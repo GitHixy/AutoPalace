@@ -174,6 +174,7 @@ public sealed partial class Runner : IDisposable
         if (!Running) return;
         Running = false;
         Navmesh.Stop();
+        SetWalking(false);
         ReleaseVbmHolds();
         // Stop means stop: the preset's NormalMovement module would keep walking otherwise.
         Vbm.ClearPreset();

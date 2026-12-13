@@ -138,10 +138,18 @@ public static unsafe class GameActions
         return inv == null ? 0 : (int)inv->GetEmptySlotsInBag();
     }
 
+    /// <summary>
+    /// Asleep, stunned or petrified: no items, no moving. Floor 29 (attempt 9): a Skatene's Chirp put us
+    /// to sleep, a Sight came back "Cannot execute at this time" and the watchdog took it for a wall.
+    /// </summary>
+    public static bool Incapacitated => HasAnyStatus(IncapacitatingStatuses);
+
+    private static readonly uint[] IncapacitatingStatuses = [1u /* Petrification */, 2u /* Stun */, 3u /* Sleep */];
+
     public static bool FreeToUseItem()
     {
         var p = Player;
-        if (p == null || p.IsCasting) return false;
+        if (p == null || p.IsCasting || Incapacitated) return false;
         var am = ActionManager.Instance();
         return am != null && am->AnimationLock <= 0.05f;
     }

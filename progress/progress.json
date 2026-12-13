@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-13T16:02:08+00:00",
+  "updated": "2026-12-13T17:26:54+00:00",
   "summary": {
-    "floorsPlayed": 459,
-    "titleFloorsPlayed": 422,
+    "floorsPlayed": 495,
+    "titleFloorsPlayed": 458,
     "deaths": 8,
     "deepestFloor": 100,
     "monstersKnown": 137,
-    "riskyMonsters": 20,
-    "attacksMeasured": 17,
+    "riskyMonsters": 19,
+    "attacksMeasured": 31,
     "jobs": [
       "MCH",
       "PLD"
@@ -16,7 +16,7 @@
   "titleRun": {
     "active": true,
     "attempt": 9,
-    "nextFloor": 1,
+    "nextFloor": 41,
     "bestFloor": 100,
     "goal": 200
   },
@@ -33,56 +33,56 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 4,
-      "titleFloors": 4,
+      "floors": 40,
+      "titleFloors": 40,
       "deaths": 0,
-      "deepestFloor": 4,
-      "hoursPlayed": 0.1
+      "deepestFloor": 40,
+      "hoursPlayed": 1.4
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 107,
+      "plays": 113,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 128.2,
-      "avgLowestHp": 0.802,
-      "emergencyHp": 0.57,
-      "favouriteStyle": "Hunter"
+      "avgSeconds": 127.0,
+      "avgLowestHp": 0.803,
+      "emergencyHp": 0.56,
+      "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 50,
+      "plays": 60,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 117.0,
-      "avgLowestHp": 0.652,
-      "emergencyHp": 0.34,
+      "avgSeconds": 115.1,
+      "avgLowestHp": 0.678,
+      "emergencyHp": 0.33,
       "favouriteStyle": "Steady"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 50,
+      "plays": 60,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 198.7,
-      "avgLowestHp": 0.458,
-      "emergencyHp": 0.41,
+      "avgSeconds": 197.1,
+      "avgLowestHp": 0.483,
+      "emergencyHp": 0.4,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 43,
+      "plays": 53,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 234.1,
-      "avgLowestHp": 0.515,
-      "emergencyHp": 0.43,
+      "avgSeconds": 212.8,
+      "avgLowestHp": 0.561,
+      "emergencyHp": 0.42,
       "favouriteStyle": "Careful"
     },
     {
@@ -237,17 +237,17 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 16,
+      "encounters": 20,
       "kills": 1,
-      "avgLowestHp": 0.672,
+      "avgLowestHp": 0.724,
       "deepestFloor": 35,
       "risky": true
     },
     {
       "name": "Palace Beetle",
-      "encounters": 24,
+      "encounters": 28,
       "kills": 1,
-      "avgLowestHp": 0.871,
+      "avgLowestHp": 0.881,
       "deepestFloor": 9,
       "risky": true
     },
@@ -292,14 +292,6 @@
       "risky": true
     },
     {
-      "name": "Spurge",
-      "encounters": 5,
-      "kills": 0,
-      "avgLowestHp": 0.327,
-      "deepestFloor": 20,
-      "risky": true
-    },
-    {
       "name": "Dark Dragon",
       "encounters": 8,
       "kills": 0,
@@ -324,19 +316,19 @@
       "risky": true
     },
     {
+      "name": "Spurge",
+      "encounters": 6,
+      "kills": 0,
+      "avgLowestHp": 0.361,
+      "deepestFloor": 20,
+      "risky": true
+    },
+    {
       "name": "Ixtab",
       "encounters": 4,
       "kills": 0,
       "avgLowestHp": 0.37,
       "deepestFloor": 40,
-      "risky": true
-    },
-    {
-      "name": "Ningishzida",
-      "encounters": 5,
-      "kills": 0,
-      "avgLowestHp": 0.381,
-      "deepestFloor": 30,
       "risky": true
     },
     {
@@ -388,6 +380,14 @@
       "risky": false
     },
     {
+      "name": "Ningishzida",
+      "encounters": 6,
+      "kills": 0,
+      "avgLowestHp": 0.4,
+      "deepestFloor": 30,
+      "risky": false
+    },
+    {
       "name": "The Black Rider",
       "encounters": 4,
       "kills": 0,
@@ -404,19 +404,19 @@
       "risky": false
     },
     {
-      "name": "Palace Deathgaze",
-      "encounters": 7,
-      "kills": 0,
-      "avgLowestHp": 0.471,
-      "deepestFloor": 10,
-      "risky": false
-    },
-    {
       "name": "Palace Corse",
       "encounters": 9,
       "kills": 0,
       "avgLowestHp": 0.483,
       "deepestFloor": 98,
+      "risky": false
+    },
+    {
+      "name": "Palace Deathgaze",
+      "encounters": 8,
+      "kills": 0,
+      "avgLowestHp": 0.485,
+      "deepestFloor": 10,
       "risky": false
     },
     {
@@ -436,14 +436,6 @@
       "risky": false
     },
     {
-      "name": "Nightmare Gourmand",
-      "encounters": 7,
-      "kills": 0,
-      "avgLowestHp": 0.508,
-      "deepestFloor": 39,
-      "risky": false
-    },
-    {
       "name": "Palace Iron Corse",
       "encounters": 8,
       "kills": 0,
@@ -460,11 +452,11 @@
       "risky": false
     },
     {
-      "name": "Nightmare Succubus",
-      "encounters": 14,
+      "name": "Nightmare Gourmand",
+      "encounters": 9,
       "kills": 0,
-      "avgLowestHp": 0.546,
-      "deepestFloor": 34,
+      "avgLowestHp": 0.543,
+      "deepestFloor": 39,
       "risky": false
     },
     {
@@ -484,14 +476,6 @@
       "risky": false
     },
     {
-      "name": "Palace Peiste",
-      "encounters": 19,
-      "kills": 0,
-      "avgLowestHp": 0.571,
-      "deepestFloor": 25,
-      "risky": false
-    },
-    {
       "name": "Palace Swarm",
       "encounters": 4,
       "kills": 0,
@@ -501,18 +485,10 @@
     },
     {
       "name": "Palace Wivre",
-      "encounters": 29,
+      "encounters": 30,
       "kills": 0,
-      "avgLowestHp": 0.581,
+      "avgLowestHp": 0.578,
       "deepestFloor": 66,
-      "risky": false
-    },
-    {
-      "name": "Nightmare Bogy",
-      "encounters": 11,
-      "kills": 0,
-      "avgLowestHp": 0.583,
-      "deepestFloor": 33,
       "risky": false
     },
     {
@@ -529,6 +505,30 @@
       "kills": 0,
       "avgLowestHp": 0.592,
       "deepestFloor": 90,
+      "risky": false
+    },
+    {
+      "name": "Palace Peiste",
+      "encounters": 23,
+      "kills": 0,
+      "avgLowestHp": 0.596,
+      "deepestFloor": 25,
+      "risky": false
+    },
+    {
+      "name": "Palace Wraith",
+      "encounters": 5,
+      "kills": 0,
+      "avgLowestHp": 0.596,
+      "deepestFloor": 93,
+      "risky": false
+    },
+    {
+      "name": "Nightmare Gargoyle",
+      "encounters": 16,
+      "kills": 0,
+      "avgLowestHp": 0.623,
+      "deepestFloor": 45,
       "risky": false
     }
   ],
@@ -558,6 +558,12 @@
       "average": 0.048
     },
     {
+      "name": "Leafstorm",
+      "seen": 2,
+      "worst": 0.251,
+      "average": 0.247
+    },
+    {
       "name": "Sap",
       "seen": 26,
       "worst": 0.227,
@@ -576,10 +582,34 @@
       "average": 0.032
     },
     {
+      "name": "Blizzard",
+      "seen": 66,
+      "worst": 0.204,
+      "average": 0.054
+    },
+    {
       "name": "Butterfly Float",
       "seen": 8,
       "worst": 0.17,
       "average": 0.06
+    },
+    {
+      "name": "Dark",
+      "seen": 50,
+      "worst": 0.17,
+      "average": 0.019
+    },
+    {
+      "name": "Shadow Flare",
+      "seen": 2,
+      "worst": 0.144,
+      "average": 0.142
+    },
+    {
+      "name": "Rhino Attack",
+      "seen": 4,
+      "worst": 0.14,
+      "average": 0.038
     },
     {
       "name": "Shackle",
@@ -588,10 +618,34 @@
       "average": 0.019
     },
     {
+      "name": "Water",
+      "seen": 26,
+      "worst": 0.118,
+      "average": 0.069
+    },
+    {
       "name": "Abyss",
       "seen": 13,
       "worst": 0.107,
       "average": 0.043
+    },
+    {
+      "name": "Stone",
+      "seen": 11,
+      "worst": 0.099,
+      "average": 0.048
+    },
+    {
+      "name": "Dark Blizzard III",
+      "seen": 20,
+      "worst": 0.097,
+      "average": 0.012
+    },
+    {
+      "name": "Scream",
+      "seen": 4,
+      "worst": 0.095,
+      "average": 0.033
     },
     {
       "name": "Infatuation",
@@ -600,10 +654,16 @@
       "average": 0.02
     },
     {
+      "name": "Smoldering Scales",
+      "seen": 7,
+      "worst": 0.084,
+      "average": 0.012
+    },
+    {
       "name": "Fireball",
-      "seen": 23,
+      "seen": 27,
       "worst": 0.072,
-      "average": 0.011
+      "average": 0.009
     },
     {
       "name": "the Ram's Breath",
@@ -618,25 +678,28 @@
       "average": 0.018
     },
     {
-      "name": "Critical Bite",
-      "seen": 3,
-      "worst": 0.056,
-      "average": 0.019
-    },
-    {
-      "name": "Foul Breath",
-      "seen": 7,
-      "worst": 0.054,
-      "average": 0.008
-    },
-    {
-      "name": "Fire",
-      "seen": 3,
-      "worst": 0.051,
-      "average": 0.034
+      "name": "Thunder",
+      "seen": 2,
+      "worst": 0.065,
+      "average": 0.032
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-13",
+      "title": "Boss moves that actually happen",
+      "body": "During boss fights every move the tactics asked for was cancelled the next frame, which looked like stutter-stepping. Bomb pushes, add chases and the Doom dash now run to the end."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Tricks from the community handbook",
+      "body": "Lust and Resolution where the guides use them on bosses, the Godfather's bombs the right way round, a Raising always ready from floor 71, Rage on 187-189, walking past monsters that only hear running, and never picking a fight with a Sasquatch that ate its banana."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Asleep is not stuck",
+      "body": "A Skatene's Chirp put the bot to sleep and it took it for a wall. Asleep, stunned or petrified now just means waiting, with no pomanders wasted."
+    },
     {
       "date": "2026-12-13",
       "title": "Adds always die first",

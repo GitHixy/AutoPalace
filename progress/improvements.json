@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-12-13",
+    "title": "Boss moves that actually happen",
+    "body": "During boss fights every move the tactics asked for was cancelled the next frame, which looked like stutter-stepping. Bomb pushes, add chases and the Doom dash now run to the end."
+  },
+  {
+    "date": "2026-12-13",
+    "title": "Tricks from the community handbook",
+    "body": "Lust and Resolution where the guides use them on bosses, the Godfather's bombs the right way round, a Raising always ready from floor 71, Rage on 187-189, walking past monsters that only hear running, and never picking a fight with a Sasquatch that ate its banana."
+  },
+  {
+    "date": "2026-12-13",
+    "title": "Asleep is not stuck",
+    "body": "A Skatene's Chirp put the bot to sleep and it took it for a wall. Asleep, stunned or petrified now just means waiting, with no pomanders wasted."
+  },
+  {
+    "date": "2026-12-13",
     "title": "Adds always die first",
     "body": "At every boss, any add alive nearby is killed before going back to the boss. On floor 100 one of Nybeth's Corses was always left alive, wearing the run down; now only Doom pulls the bot off them, onto Nybeth."
   },

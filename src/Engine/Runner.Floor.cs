@@ -31,6 +31,9 @@ public sealed unsafe partial class Runner
     private bool caution;
     private bool behindSchedule;
     private DateTime outOfCombatSince = DateTime.MinValue;
+
+    /// <summary>A Raising the game took and no KO has used yet. Lasts across floors.</summary>
+    private bool raisingArmed;
     private DateTime lastPomander = DateTime.MinValue;
     private DateTime lastScan = DateTime.MinValue;
     private DateTime lastAiCheck = DateTime.MinValue;
@@ -86,6 +89,7 @@ public sealed unsafe partial class Runner
         if (!Snap.IsBossFloor) UpdateGaze(now);
         LastStand(now);
         MeasureHits(now);
+        SneakPastSoundAggro(now);
         if (GameActions.InCombat && !Snap.IsBossFloor) BraceForLearnedHits(now);
         LastDitchPotion(now);
         CloseLeftoverWindows(now);
@@ -99,6 +103,7 @@ public sealed unsafe partial class Runner
         if (deadSince != DateTime.MinValue)
         {
             Note("Back on our feet (Pomander of Raising).");
+            raisingArmed = false;
             deadSince = DateTime.MinValue;
         }
 
@@ -200,6 +205,7 @@ public sealed unsafe partial class Runner
             if (!t.Active)
             {
                 t.Active = true;
+                raisingArmed = false;
                 t.JobId = GameActions.JobId;
                 t.StartedAt = DateTime.UtcNow;
                 t.Attempts++;
@@ -756,7 +762,7 @@ public sealed unsafe partial class Runner
                     ? (name, Math.Min(e.MinHp, hp))
                     : (name, hp);
             }
-            else if (npc.IsTargetable && Brain.IsDangerous(npc.BaseId) && Vector3.Distance(npc.Position, player.Position) < 40)
+            else if (npc.IsTargetable && (Brain.IsDangerous(npc.BaseId) || IsBuffedSasquatch(npc)) && Vector3.Distance(npc.Position, player.Position) < 40)
             {
                 dangerNear = true;
                 dangerName = npc.Name.TextValue;
@@ -1026,6 +1032,8 @@ public sealed unsafe partial class Runner
     {
         var player = GameActions.Player;
         if (player == null || GameActions.Occupied || !GameActions.Ready) return;
+        // Asleep or stunned isn't stuck: start the clock again once we can move.
+        if (GameActions.Incapacitated) { watchSince = DateTime.MinValue; return; }
 
         if (AreaStuck(now, player.Position)) return;
 
@@ -1088,7 +1096,9 @@ public sealed unsafe partial class Runner
         if (GameActions.InCombat)
         {
             bossEngaged = true;
-            if (Navmesh.Busy) Navmesh.Stop();
+            // Stop the walk up to the boss, not a move the tactics just asked for: stopping every
+            // frame cut each of those to a few centimetres (the "micro-steps" on floor 90).
+            if (Navmesh.Busy && DateTime.UtcNow > ownBossMoveUntil) Navmesh.Stop();
             SetStep(Phase.Boss, $"Floor {floor}: boss fight");
             FocusPriorityAdds();
             BossTactics(now);
@@ -1150,7 +1160,7 @@ public sealed unsafe partial class Runner
         // waited the full 20s. The confirmed count drop is proof enough.
         if (Run?.Kind == RunKind.Title && Snap.Count(Pomander.Raising) > 0 && !GameActions.HasStatusNamed("Raising")
             && BossStillAlive()
-            && !pomanderTookEffect.Contains(Pomander.Raising)
+            && !pomanderTookEffect.Contains(Pomander.Raising) && !raisingArmed
             && now - bossBuffSince < TimeSpan.FromSeconds(31))
         {
             if (!usedThisFloor.Contains(Pomander.Raising) && UsePomanderTracked(Pomander.Raising, now))
@@ -1279,6 +1289,7 @@ public sealed unsafe partial class Runner
             BossBuffsDone = bossBuffsDone,
             DangerBuffsDone = dangerBuffsDone,
             BossEngaged = bossEngaged,
+            RaisingArmed = raisingArmed,
             UsedThisFloor = usedThisFloor,
         };
 

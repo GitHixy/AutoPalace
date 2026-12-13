@@ -20,6 +20,8 @@ public sealed class PomanderContext
     public bool BossBuffsDone;
     public bool DangerBuffsDone;
     public bool BossEngaged;
+    /// <summary>A Raising is on us already (taken by the game, not used up by a KO yet).</summary>
+    public bool RaisingArmed;
     public HashSet<Pomander> UsedThisFloor = [];
 }
 
@@ -66,12 +68,21 @@ public static class PomanderPolicy
         if (cfg.PomanderSerenity && !c.InCombat && GameActions.HasAnyStatus(Ids.BadEnchantments) && Fresh(Pomander.Serenity))
             return (Pomander.Serenity, "Bad floor enchantment");
 
+        // 191-199 (Maygi): Resolution kills most in ~3 hits; a group on us is what it's for.
+        if (c.InCombat && c.Kind == RunKind.Title && p.Floor >= 191 && !p.IsBossFloor && c.Aggro >= 2 && Fresh(Pomander.Resolution))
+            return (Pomander.Resolution, $"{c.Aggro} enemies on 191+: Resolution");
+
         if (c.InCombat) return null;
+
+        // From 71 a death mid-set ends the run as surely as one on the boss (Maygi: Raising at the start
+        // of the dangerous sets). Keep one on us all the time; it re-arms on the next floor after a KO.
+        if (c.Kind == RunKind.Title && p.Floor >= 71 && !c.RaisingArmed && Fresh(Pomander.Raising))
+            return (Pomander.Raising, "Dangerous floors: a second life ready");
 
         // ------------------------------------------------------------ boss floor, before the pull
         if (p.IsBossFloor && !c.BossEngaged && !c.BossBuffsDone)
         {
-            if (cfg.PomanderRaisingOnBoss && c.Kind == RunKind.Title && Fresh(Pomander.Raising))
+            if (cfg.PomanderRaisingOnBoss && c.Kind == RunKind.Title && Fresh(Pomander.Raising) && !c.RaisingArmed)
                 return (Pomander.Raising, "Boss ahead: a second life");
             if (cfg.PomanderBuffsOnBoss && Fresh(Pomander.Steel))
                 return (Pomander.Steel, "Boss ahead");
@@ -106,6 +117,9 @@ public static class PomanderPolicy
                     return (Pomander.Safety, deep ? "Deep floor: disarm the traps" : "Disarm the traps (a spare Safety)");
                 if (mid && p.Count(Pomander.Sight) >= (deep ? 1 : 2) && Fresh(Pomander.Sight) && !c.UsedThisFloor.Contains(Pomander.Safety))
                     return (Pomander.Sight, deep ? "Deep floor: show the traps" : "Show the traps (a spare Sight)");
+                // 187-189 (Maygi): Rage one-shots everything; the leftover carries to the next floor.
+                if (p.Floor is >= 187 and <= 189 && Fresh(Pomander.Rage))
+                    return (Pomander.Rage, "187-189: Rage through the floor");
                 // Fewer monsters on the next floor is always welcome when every death is final.
                 if (p.Floor % 10 != 9 && p.Count(Pomander.Flight) >= 1 && Fresh(Pomander.Flight) && (deep || p.Count(Pomander.Flight) >= 2))
                     return (Pomander.Flight, "Fewer monsters on the next floor");
@@ -117,7 +131,8 @@ public static class PomanderPolicy
                     return (Pomander.Affluence, "More coffers on the next floor");
                 if (Fresh(Pomander.Fortune))
                     return (Pomander.Fortune, "Better coffers");
-                if (p.Floor % 10 >= 5 && Fresh(Pomander.Intuition))
+                // Only early in a bag tier (1/51/101/151) and not past the 7th floor of a set (Maygi).
+                if ((p.Floor - 1) % 50 < 10 && p.Floor % 10 is >= 1 and <= 7 && Fresh(Pomander.Intuition))
                     return (Pomander.Intuition, "Look for the Accursed Hoard");
             }
         }

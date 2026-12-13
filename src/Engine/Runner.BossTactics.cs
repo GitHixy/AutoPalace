@@ -33,6 +33,16 @@ public sealed unsafe partial class Runner
     ];
 
     private DateTime lastTactic = DateTime.MinValue;
+
+    /// <summary>Until when a boss-fight move of ours is running (UpdateBoss leaves it alone).</summary>
+    private DateTime ownBossMoveUntil = DateTime.MinValue;
+
+    /// <summary>A move during a boss fight that UpdateBoss mustn't cancel.</summary>
+    private void BossMoveTo(Vector3 goal, float seconds = 4f)
+    {
+        ownBossMoveUntil = DateTime.UtcNow + TimeSpan.FromSeconds(seconds);
+        Navmesh.MoveTo(goal);
+    }
     private bool pushingBomb;
 
     /// <summary>In a boss fight, every tick.</summary>
@@ -51,8 +61,123 @@ public sealed unsafe partial class Runner
         if (boss == null) { EndBombPush(); return; }
 
         BraceForBigHits(now, enemies, boss);
+        BossPomanders(now, player, enemies, boss);
         if (PushGiddyBomb(now, player, enemies, boss)) return;
         HugNybeth(now, player, boss);
+        LeadOutOfDouse(now, player, boss);
+        OutOfMeteorFront(now, player, boss);
+    }
+
+    // ------------------------------------------------------------------ Yaquaru 70 / Yulunggu 170
+
+    private DateTime douseSeen = DateTime.MinValue;
+    private DateTime douseMoved = DateTime.MinValue;
+
+    /// <summary>Douse leaves a puddle that hastes (and on 170 buffs) the boss: lead it out (Maygi).</summary>
+    private void LeadOutOfDouse(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
+    {
+        var name = boss.Name.TextValue;
+        if (!name.Contains("Yaquaru", StringComparison.OrdinalIgnoreCase) && !name.Contains("Yulunggu", StringComparison.OrdinalIgnoreCase)) return;
+        if (boss.IsCasting && ActionName(boss.CastActionId).Equals("Douse", StringComparison.OrdinalIgnoreCase))
+        {
+            douseSeen = now;
+            return;
+        }
+        // Cast just ended: the puddle is under the boss. Walk ~12y away so it follows us out.
+        if (douseSeen != DateTime.MinValue && now - douseSeen < TimeSpan.FromSeconds(4) && now - douseMoved > TimeSpan.FromSeconds(6))
+        {
+            douseMoved = now;
+            var away = player.Position - boss.Position;
+            away.Y = 0;
+            if (away.LengthSquared() < 0.01f) away = new Vector3(1, 0, 0);
+            var goal = boss.Position + Vector3.Normalize(away) * (boss.HitboxRadius + 12f);
+            goal.Y = player.Position.Y;
+            BossMoveTo(goal);
+            Note($"Floor {floor}: Douse puddle under {name}, leading it out.");
+        }
+    }
+
+    // ------------------------------------------------------------------ Gudanna 80 / Dendainsonne 180
+
+    private DateTime meteorMoveAt = DateTime.MinValue;
+
+    /// <summary>Under ~17% its autos between Ecliptic Meteors can finish us: not a tank, don't stand in front.</summary>
+    private void OutOfMeteorFront(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
+    {
+        var name = boss.Name.TextValue;
+        if (!name.Contains("Gudanna", StringComparison.OrdinalIgnoreCase) && !name.Contains("Dendainsonne", StringComparison.OrdinalIgnoreCase)) return;
+        if (GameActions.Role == "Tank" || boss.MaxHp == 0 || (float)boss.CurrentHp / boss.MaxHp > 0.18f) return;
+        if (now - meteorMoveAt < TimeSpan.FromSeconds(2) || Navmesh.Busy) return;
+        var facing = new Vector2(MathF.Sin(boss.Rotation), MathF.Cos(boss.Rotation));
+        var to = new Vector2(player.Position.X - boss.Position.X, player.Position.Z - boss.Position.Z);
+        if (to.LengthSquared() < 0.01f || Vector2.Dot(Vector2.Normalize(to), facing) < 0.4f) return; // already beside or behind
+        meteorMoveAt = now;
+        var back = new Vector2(boss.Position.X, boss.Position.Z) - facing * (boss.HitboxRadius + 2f);
+        BossMoveTo(new Vector3(back.X, player.Position.Y, back.Y));
+        Note($"Floor {floor}: out of {name}'s front for the meteor phase.");
+    }
+
+    /// <summary>The bomb to push into the boss: the Godmother's blue Giddy Bomb, the Godfather's red Lava Bomb.</summary>
+    private static string PushBombName(string bossName)
+        => bossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) ? "Lava Bomb" : "Giddy Bomb";
+
+    // ------------------------------------------------------------------ transformations on bosses
+
+    private DateTime lastBossPom = DateTime.MinValue;
+
+    /// <summary>
+    /// Lust (+10% damage taken per Void Fire II, up to +50%) and Resolution on the bosses where the
+    /// guides use them (Maygi's handbook). VBM plays the transformation itself (floor 99: three
+    /// monsters down in 25s under Lust).
+    /// </summary>
+    private void BossPomanders(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player,
+        System.Collections.Generic.List<IBattleNpc> enemies, IBattleNpc boss)
+    {
+        if (!Config.AutoPomanders || now - lastBossPom < TimeSpan.FromSeconds(3)) return;
+        if (GameActions.HasStatus(Ids.Transfigured) || GameActions.HasStatus(Ids.ItemPenalty)) return;
+        var name = boss.Name.TextValue;
+        var hp = boss.MaxHp > 0 ? (float)boss.CurrentHp / boss.MaxHp : 1f;
+        bool Has(Pomander x) => Snap.Count(x) > 0 && !usedThisFloor.Contains(x);
+        bool Named(string s) => name.Contains(s, StringComparison.OrdinalIgnoreCase);
+        var adds = enemies.Count(n => n.GameObjectId != boss.GameObjectId && n.IsTargetable && n.CurrentHp > 0);
+
+        (Pomander P, string Why)? pick = null;
+        if (Named("Nybeth"))
+        {
+            // Adds come back unless Resolution's Heavenly Judge hits their corpses.
+            var corpses = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => n.IsDead && n.Name.TextValue.Contains("Corse", StringComparison.OrdinalIgnoreCase)
+                                                                             && Vector3.Distance(n.Position, player.Position) < 30f);
+            if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up: Lust on the wave and the boss");
+            else if (adds == 0 && corpses >= 2 && Has(Pomander.Resolution)) pick = (Pomander.Resolution, $"Resolution on {corpses} Corse corpses so they stay down");
+        }
+        else if (Named("Gudanna") || Named("Dendainsonne"))
+        {
+            // Burn through the Ecliptic Meteor phase (17% / 15%) as fast as possible.
+            if (hp <= 0.21f && Has(Pomander.Lust)) pick = (Pomander.Lust, "Lust for the burn before Ecliptic Meteor");
+        }
+        else if (Named("Spurge") || Named("Kirtimukha"))
+        {
+            // Hornets: Final Sting can't be dodged and Witching doesn't take; Lust melts them and the boss.
+            if (enemies.Any(n => n.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase) && n.CurrentHp > 0) && Has(Pomander.Lust))
+                pick = (Pomander.Lust, "Hornets up: Lust");
+        }
+        else if (Named("Ah Puch"))
+        {
+            if (Has(Pomander.Resolution)) pick = (Pomander.Resolution, "Resolution on Ah Puch (with Strength and Steel)");
+        }
+        else if (Named("Godfather"))
+        {
+            // Not at the pull: it cleaves at once (Maygi). Left to the burst windows for now.
+        }
+        else if (Snap.Count(Pomander.Lust) >= 2 && Has(Pomander.Lust))
+        {
+            pick = (Pomander.Lust, "A spare Lust on the boss");
+        }
+
+        if (pick is not { } x) return;
+        lastBossPom = now;
+        if (UsePomanderTracked(x.P, now))
+            Note($"Floor {floor}: Pomander of {x.P} ({x.Why}).");
     }
 
     /// <summary>A big hit on its way: drink up to above it; a tank's invulnerability at the end if that's not enough.</summary>
@@ -85,8 +210,10 @@ public sealed unsafe partial class Runner
     private bool PushGiddyBomb(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player,
         System.Collections.Generic.List<IBattleNpc> enemies, IBattleNpc boss)
     {
+        // The Godmother: push the blue Giddy Bomb. The Godfather (190) is the reverse: push the red Lava Bomb.
+        var pushName = PushBombName(boss.Name.TextValue);
         var bomb = enemies.FirstOrDefault(n => n.IsTargetable && n.CurrentHp > 0
-                                               && n.Name.TextValue.Contains("Giddy Bomb", StringComparison.OrdinalIgnoreCase));
+                                               && n.Name.TextValue.Contains(pushName, StringComparison.OrdinalIgnoreCase));
         if (bomb == null || bomb.GameObjectId == boss.GameObjectId) { EndBombPush(); return false; }
 
         var b = new Vector2(bomb.Position.X, bomb.Position.Z);
@@ -109,7 +236,7 @@ public sealed unsafe partial class Runner
         if (!behind && bombWalkSince != DateTime.MinValue && now - bombWalkSince > TimeSpan.FromSeconds(6))
         {
             bombGaveUp = bomb.GameObjectId;
-            Note($"Floor {floor}: can't get behind the Giddy Bomb, killing it instead.");
+            Note($"Floor {floor}: can't get behind the {pushName}, killing it instead.");
             EndBombPush();
             return false;
         }
@@ -119,7 +246,7 @@ public sealed unsafe partial class Runner
         if (!pushingBomb)
         {
             pushingBomb = true;
-            Note($"Floor {floor}: Giddy Bomb up, pushing it into {boss.Name.TextValue} to stun her.");
+            Note($"Floor {floor}: {pushName} up, pushing it into {boss.Name.TextValue} to stun them.");
         }
 
         if (!behind)
@@ -133,7 +260,7 @@ public sealed unsafe partial class Runner
             {
                 bombWalkAt = now;
                 bombWalkGoal = spot;
-                Navmesh.MoveTo(spot);
+                BossMoveTo(spot);
             }
         }
         else
@@ -184,7 +311,7 @@ public sealed unsafe partial class Runner
         }
         if (doom && Vector3.Distance(player.Position, boss.Position) > boss.HitboxRadius + 1.5f && !Navmesh.Busy)
         {
-            Navmesh.MoveTo(boss.Position);
+            BossMoveTo(boss.Position);
             Note($"Floor {floor}: Doom coming, getting right on {boss.Name.TextValue}.");
         }
     }

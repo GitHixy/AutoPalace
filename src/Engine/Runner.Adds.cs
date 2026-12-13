@@ -13,10 +13,12 @@ namespace AutoPalace.Engine;
 /// </summary>
 public sealed unsafe partial class Runner
 {
-    private static readonly string[] PriorityAdds = ["Giddy Bomb", "Lava Bomb", "Grey Bomb", "Greybomb", "Bomb"];
+    // The Godfather (190) reverses the Godmother: his blue Remedy Bomb dies first (Deep Freeze if it blows).
+    private static readonly string[] PriorityAdds = ["Remedy Bomb", "Giddy Bomb", "Lava Bomb", "Grey Bomb", "Greybomb", "Bomb"];
 
     private readonly HashSet<ulong> addsAnnounced = [];
     private DateTime lastAddFocus = DateTime.MinValue;
+    private string lastBossName = string.Empty;
 
     /// <summary>
     /// Bosses whose adds end the run if left up (Console Games Wiki): Spurge/Kirtimukha's hornets
@@ -36,6 +38,8 @@ public sealed unsafe partial class Runner
     private int AddRankFor(IBattleNpc n, string bossName, ulong bossId)
     {
         if (IgnoreAddsBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase))) return -1;
+        // The bomb that gets pushed into the boss isn't killed: PushGiddyBomb handles it.
+        if (bossName.Length > 0 && n.Name.TextValue.Contains(PushBombName(bossName), StringComparison.OrdinalIgnoreCase)) return -1;
         var bomb = AddRank(n);
         if (bomb >= 0) return bomb;
         if (n.GameObjectId == bossId) return -1;
@@ -80,6 +84,7 @@ public sealed unsafe partial class Runner
             .ToList();
         var boss = near.FirstOrDefault(n => n.GameObjectId == bossActorId) ?? near.OrderByDescending(n => n.MaxHp).FirstOrDefault();
         var bossName = boss?.Name.TextValue ?? string.Empty;
+        lastBossName = bossName;
         // Doom: the only safe place is on Nybeth, adds wait (HugNybeth walks us there).
         if (boss != null && boss.IsCasting && ActionName(boss.CastActionId).Equals("Doom", StringComparison.OrdinalIgnoreCase))
         {
@@ -123,7 +128,9 @@ public sealed unsafe partial class Runner
     {
         if (GameActions.Role is not ("Tank" or "Melee")) { EndAddChase(); return; }
         // The Giddy Bomb has its own spot (behind it, to knock it into the Godmother): don't fight PushGiddyBomb.
-        if (add.Name.TextValue.Contains("Giddy Bomb", StringComparison.OrdinalIgnoreCase)) { EndAddChase(); return; }
+        if (add.Name.TextValue.Contains("Giddy Bomb", StringComparison.OrdinalIgnoreCase)
+            || lastBossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) && add.Name.TextValue.Contains("Lava Bomb", StringComparison.OrdinalIgnoreCase))
+        { EndAddChase(); return; }
 
         if (chaseId != add.GameObjectId)
         {
@@ -165,7 +172,7 @@ public sealed unsafe partial class Runner
         lastChaseDist = dist;
         addWalkAt = now;
         addWalkGoal = add.Position;
-        Navmesh.MoveTo(add.Position);
+        BossMoveTo(add.Position);
     }
 
     private void EndAddChase(bool keepId = false)
