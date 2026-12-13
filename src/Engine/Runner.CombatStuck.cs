@@ -1,0 +1,184 @@
+using System;
+using System.Numerics;
+using AutoPalace.Game;
+using Dalamud.Game.ClientState.Objects.Types;
+
+namespace AutoPalace.Engine;
+
+/// <summary>
+/// Stuck going after a target: VBM walks straight at it, and a mob up on a ledge or behind a
+/// corner (floor 2, a Palace Sprite) leaves us running into the wall for minutes, hitting nothing.
+/// When the character hasn't moved for 6s (5s out of combat) with its target out of reach,
+/// vnavmesh walks the real route up to it, with VBM held for that moment.
+/// </summary>
+public sealed unsafe partial class Runner
+{
+    private Vector3 combatWatchPos;
+    private DateTime combatWatchSince = DateTime.MinValue;
+    private DateTime combatWalkUntil = DateTime.MinValue;
+    private int combatWalks;
+
+    // Fight without progress: the target's HP hasn't moved for a long while.
+    private ulong progressTarget;
+    private uint progressHp;
+    private DateTime progressSince = DateTime.MinValue;
+    private int disengages;
+
+    private Vector3 areaAnchor;
+    private DateTime areaSince = DateTime.MinValue;
+    private DateTime areaWalkAt = DateTime.MinValue;
+
+    /// <summary>
+    /// Back-offs make the character shuffle a few yards, which resets the watchdog every time:
+    /// floor 28 spent 3+ minutes like that. Out of combat, 45s within 6 y of the same spot means
+    /// stuck, whatever the back-offs say: vnavmesh walks to the Cairn or a coffer (or a point 8 y off).
+    /// </summary>
+    private bool AreaStuck(DateTime now, Vector3 pos)
+    {
+        if (GameActions.InCombat || holdingForRecovery || pinnedOnCairn || Snap.IsBossFloor)
+        {
+            areaSince = DateTime.MinValue;
+            return false;
+        }
+        if (areaSince == DateTime.MinValue || Vector3.Distance(pos, areaAnchor) > 6f)
+        {
+            areaAnchor = pos;
+            areaSince = now;
+            return false;
+        }
+        if (now - areaSince < TimeSpan.FromSeconds(45) || now - areaWalkAt < TimeSpan.FromSeconds(15)) return false;
+        if (SafeNavBusy || now < selfWalkBlockedUntil) return false;
+
+        areaWalkAt = now;
+        EndBackOff();
+        backOffsInARow = 0;
+        // Often it's VBM going for a coffer it can't reach (floor 28): no more coffers on this floor.
+        if (Plan is { OpenChests: true })
+        {
+            Plan = Plan with { OpenChests = false };
+            ApplyPlan();
+            Note($"Floor {floor}: stuck near the same spot, leaving the coffers alone on this floor.");
+        }
+        var goal = PickNudgeTarget(pos);
+        if (goal is not { } g) return false;
+        Halt("combat-walk", true);
+        combatWalkUntil = now + TimeSpan.FromSeconds(8);
+        if (SafeMoveTo(g, "away from where we're stuck", now))
+            Note($"Floor {floor}: stuck around the same spot for {(now - areaSince).TotalSeconds:F0}s, walking off with vnavmesh.");
+        areaSince = now;
+        areaAnchor = pos;
+        return true;
+    }
+
+    private void ResetCombatStuck()
+    {
+        areaSince = DateTime.MinValue;
+        if (combatWalkUntil != DateTime.MinValue) Halt("combat-walk", false);
+        combatWatchSince = DateTime.MinValue;
+        combatWalkUntil = DateTime.MinValue;
+        combatWalks = 0;
+        progressSince = DateTime.MinValue;
+        progressTarget = 0;
+        disengages = 0;
+    }
+
+    /// <summary>Each explore tick, in or out of combat. True while walking the way round.</summary>
+    private bool UpdateCombatStuck(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || lookingAway) return false;
+        var inCombat = GameActions.InCombat;
+
+        // Walking the route to the target: give it a few seconds, then VBM again.
+        if (combatWalkUntil != DateTime.MinValue)
+        {
+            if (now < combatWalkUntil && (Navmesh.Busy || SafeNavBusy))
+            {
+                watchSince = DateTime.MinValue;
+                return true;
+            }
+            combatWalkUntil = DateTime.MinValue;
+            if (Navmesh.Busy) Navmesh.Stop();
+            Halt("combat-walk", false);
+            combatWatchSince = now;
+            combatWatchPos = player.Position;
+            return false;
+        }
+
+        if (inCombat && NoProgress(now, player)) return true;
+
+        if (combatWatchSince == DateTime.MinValue || Vector3.Distance(player.Position, combatWatchPos) > 1.5f)
+        {
+            combatWatchSince = now;
+            combatWatchPos = player.Position;
+            return false;
+        }
+        if (now - combatWatchSince < TimeSpan.FromSeconds(inCombat ? 6 : 5) || combatWalks >= 6) return false;
+        // Out of combat the passage walk and the Cairn have their own helpers.
+        if (!inCombat && (Snap.PassageActive || SafeNavBusy || Navmesh.Busy || backingOff || holdingForRecovery)) return false;
+
+        // Only when the target is out of reach: standing still next to it is just fighting.
+        if (Plugin.TargetManager.Target is not IBattleNpc target || target.IsDead || !GameActions.IsEnemy(target)) return false;
+        var melee = GameActions.Role is "Tank" or "Melee";
+        var reach = target.HitboxRadius + player.HitboxRadius + (!inCombat ? 6f : melee ? 3.5f : 24f);
+        var dist = Vector3.Distance(player.Position, target.Position);
+        if (dist <= reach) return false;
+
+        // Never a blind walk while traps can be anywhere: floor 21 (13:22) walked a straight
+        // vnavmesh line to a Palace Puk onto a landmine, HP 45% -> 11%. Around the trap spots or not at all.
+        combatWalks++;
+        if (TrapsMatter)
+        {
+            if (!SafeMoveTo(target.Position, target.Name.TextValue, now, optional: true)) return false;
+            combatWalkUntil = now + TimeSpan.FromSeconds(6);
+            Halt("combat-walk", true);
+        }
+        else
+        {
+            combatWalkUntil = now + TimeSpan.FromSeconds(5);
+            Halt("combat-walk", true);
+            Navmesh.MoveTo(target.Position);
+        }
+        watchSince = DateTime.MinValue;
+        Note($"Floor {floor}: stuck {dist:F0} y from {target.Name.TextValue}{(inCombat ? " in a fight" : string.Empty)}, walking the way round ({combatWalks}).");
+        return true;
+    }
+
+    /// <summary>
+    /// Floor 48 (14:44): sixteen minutes "fighting" a Nightmare Dragon on the other side of a
+    /// wall, close enough that it never counted as out of reach, its HP never moving, potions
+    /// going down. If the target's HP hasn't dropped in 45s, walk off (VBM held) to the Cairn or
+    /// somewhere else so it leashes, and let VBM pick a fight it can actually have.
+    /// </summary>
+    private bool NoProgress(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
+    {
+        if (Plugin.TargetManager.Target is not IBattleNpc target || target.IsDead || !GameActions.IsEnemy(target))
+        {
+            progressSince = DateTime.MinValue;
+            return false;
+        }
+        if (progressSince == DateTime.MinValue || target.GameObjectId != progressTarget || target.CurrentHp < progressHp)
+        {
+            progressTarget = target.GameObjectId;
+            progressHp = target.CurrentHp;
+            progressSince = now;
+            return false;
+        }
+        if (now - progressSince < TimeSpan.FromSeconds(45) || disengages >= 4 || SafeNavBusy) return false;
+
+        disengages++;
+        progressSince = now;
+        var goal = PickNudgeTarget(player.Position) ?? player.Position;
+        Halt("combat-walk", true);
+        combatWalkUntil = now + TimeSpan.FromSeconds(12);
+        var started = TrapsMatter ? SafeMoveTo(goal, "away from a fight going nowhere", now, optional: true) : Navmesh.MoveTo(goal) || true;
+        Note($"Floor {floor}: {target.Name.TextValue}'s HP hasn't moved in 45s, walking off so it gives up ({disengages}){(started ? string.Empty : ", no clean way")}.");
+        if (!started)
+        {
+            combatWalkUntil = DateTime.MinValue;
+            Halt("combat-walk", false);
+            return false;
+        }
+        return true;
+    }
+}

@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
+
+namespace AutoPalace.Learning;
+
+/// <summary>Everything worth remembering about one floor that was played.</summary>
+public sealed class FloorRecord
+{
+    public DateTime Time { get; set; } = DateTime.UtcNow;
+    public string Kind { get; set; } = "practice";
+    public string Job { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public int Floor { get; set; }
+    public string Arm { get; set; } = string.Empty;
+    public bool Caution { get; set; }
+    public double Seconds { get; set; }
+    public float MinHp { get; set; } = 1f;
+    public bool Died { get; set; }
+    public int Kills { get; set; }
+    public int Aetherpool { get; set; }
+    public int StuckEvents { get; set; }
+    public List<string> Pomanders { get; set; } = [];
+    public List<uint> Engaged { get; set; } = [];
+    public string? KilledBy { get; set; }
+
+    /// <summary>The set's timer ran out: not a death, nobody to blame, but the floor went nowhere.</summary>
+    public bool TimedOut { get; set; }
+}
+
+/// <summary>
+/// Appends every floor to runs.jsonl in the plugin's config folder. The brain learns from
+/// these live; the file is there so the history survives and can be looked at later.
+/// </summary>
+public sealed class Telemetry
+{
+    private const long MaxBytes = 4 * 1024 * 1024;
+    private readonly string path;
+    private readonly List<FloorRecord> recent = [];
+
+    public IReadOnlyList<FloorRecord> Recent => recent;
+    public int TotalFloors { get; private set; }
+
+    public Telemetry(string directory)
+    {
+        path = Path.Combine(directory, "runs.jsonl");
+        Load();
+    }
+
+    public void Add(FloorRecord record)
+    {
+        TotalFloors++;
+        recent.Add(record);
+        if (recent.Count > 400)
+            recent.RemoveRange(0, recent.Count - 400);
+
+        try
+        {
+            File.AppendAllText(path, JsonConvert.SerializeObject(record) + "\n");
+            Trim();
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, "Couldn't write the floor history");
+        }
+    }
+
+    private void Load()
+    {
+        try
+        {
+            if (!File.Exists(path)) return;
+            foreach (var line in File.ReadLines(path))
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+                try
+                {
+                    var r = JsonConvert.DeserializeObject<FloorRecord>(line);
+                    if (r == null) continue;
+                    TotalFloors++;
+                    recent.Add(r);
+                }
+                catch
+                {
+                    // A broken line is skipped, not fatal.
+                }
+            }
+            if (recent.Count > 400)
+                recent.RemoveRange(0, recent.Count - 400);
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, "Couldn't read the floor history");
+        }
+    }
+
+    /// <summary>Keeps the file from growing forever: drops the oldest half when it's too big.</summary>
+    private void Trim()
+    {
+        var info = new FileInfo(path);
+        if (!info.Exists || info.Length < MaxBytes) return;
+        var lines = File.ReadAllLines(path);
+        File.WriteAllLines(path, lines[(lines.Length / 2)..]);
+    }
+}

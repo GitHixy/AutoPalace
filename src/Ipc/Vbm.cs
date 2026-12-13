@@ -1,0 +1,358 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json.Nodes;
+using Dalamud.Plugin.Ipc;
+
+namespace AutoPalace.Ipc;
+
+/// <summary>Which BossMod answers the shared <c>BossMod.*</c> IPC.</summary>
+public enum BossModBackend
+{
+    None,
+
+    /// <summary>BossMod (VBM), from veyn's repository.</summary>
+    Vbm,
+
+    /// <summary>BossModReborn: a separate fork that registers the same IPC names, so when it's loaded it is the one AutoPalace talks to.</summary>
+    Reborn,
+}
+
+/// <summary>
+/// BossMod (VBM or BossModReborn): the AI that moves and dodges, the rotations for every job,
+/// and the Deep Dungeon module that explores floors, opens coffers and avoids traps.
+/// AutoPalace configures it through IPC and lets it fight.
+/// </summary>
+public sealed class Vbm
+{
+    /// <summary>Rotation modules added to every job's preset on top of the defaults.</summary>
+    private static readonly string[] ExtraModules =
+    [
+        "BossMod.Autorotation.xan.DeepDungeonAI",
+    ];
+
+    private readonly ICallGateSubscriber<IReadOnlyList<string>, bool, List<string>> configuration;
+    private readonly ICallGateSubscriber<bool> aiIsEnabled;
+    private readonly ICallGateSubscriber<string, string?> presetsGet;
+    private readonly ICallGateSubscriber<string, bool, bool> presetsCreate;
+    private readonly ICallGateSubscriber<string?> presetsGetActive;
+    private readonly ICallGateSubscriber<string, bool> presetsSetActive;
+    private readonly ICallGateSubscriber<bool> presetsClearActive;
+    private readonly ICallGateSubscriber<uint, bool> hasModuleByDataId;
+    private readonly ICallGateSubscriber<string, object> aiSetPreset;
+    private readonly ICallGateSubscriber<string> aiGetPreset;
+
+    /// <summary>What was set the last time, so the same command isn't sent every tick.</summary>
+    private readonly Dictionary<string, string> applied = new();
+
+    /// <summary>Fields this backend doesn't have, so they're only reported once.</summary>
+    private readonly HashSet<string> unknownFields = new();
+
+    private DateTime backendCheckedAt = DateTime.MinValue;
+    private BossModBackend backend;
+
+    /// <summary>BossModReborn has no IPC that says whether its AI is on: remember what we last told it.</summary>
+    private bool rebornAiOn;
+
+    public string? LastError { get; private set; }
+
+    public Vbm()
+    {
+        var pi = Plugin.PluginInterface;
+        configuration = pi.GetIpcSubscriber<IReadOnlyList<string>, bool, List<string>>("BossMod.Configuration");
+        aiIsEnabled = pi.GetIpcSubscriber<bool>("BossMod.AI.IsEnabled");
+        presetsGet = pi.GetIpcSubscriber<string, string?>("BossMod.Presets.Get");
+        presetsCreate = pi.GetIpcSubscriber<string, bool, bool>("BossMod.Presets.Create");
+        presetsGetActive = pi.GetIpcSubscriber<string?>("BossMod.Presets.GetActive");
+        presetsSetActive = pi.GetIpcSubscriber<string, bool>("BossMod.Presets.SetActive");
+        presetsClearActive = pi.GetIpcSubscriber<bool>("BossMod.Presets.ClearActive");
+        hasModuleByDataId = pi.GetIpcSubscriber<uint, bool>("BossMod.HasModuleByDataId");
+        aiSetPreset = pi.GetIpcSubscriber<string, object>("BossMod.AI.SetPreset");
+        aiGetPreset = pi.GetIpcSubscriber<string>("BossMod.AI.GetPreset");
+    }
+
+    /// <summary>
+    /// BossModReborn when it's loaded (it takes over the shared IPC even when VBM is loaded too),
+    /// otherwise VBM.
+    /// </summary>
+    public BossModBackend Backend
+    {
+        get
+        {
+            if (DateTime.UtcNow - backendCheckedAt < TimeSpan.FromSeconds(3)) return backend;
+            backendCheckedAt = DateTime.UtcNow;
+            var before = backend;
+            try
+            {
+                var loaded = Plugin.PluginInterface.InstalledPlugins.Where(p => p.IsLoaded).Select(p => p.InternalName).ToList();
+                backend = loaded.Contains("BossModReborn", StringComparer.OrdinalIgnoreCase) ? BossModBackend.Reborn
+                        : loaded.Contains("BossMod", StringComparer.OrdinalIgnoreCase) ? BossModBackend.Vbm
+                        : BossModBackend.None;
+            }
+            catch
+            {
+                backend = BossModBackend.None;
+            }
+            if (backend != before)
+            {
+                Plugin.Log.Info("BossMod backend: {Backend}", backend);
+                InvalidateCache();
+            }
+            return backend;
+        }
+    }
+
+    public string BackendName => Backend switch
+    {
+        BossModBackend.Reborn => "BossModReborn",
+        BossModBackend.Vbm => "VBM",
+        _ => "BossMod",
+    };
+
+    /// <summary>Both register Presets.GetActive, so it tells whether the IPC answers at all.</summary>
+    public bool Available => Try(() => { presetsGetActive.InvokeFunc(); return true; }, false, quiet: true);
+
+    public bool AiEnabled => Backend == BossModBackend.Reborn ? rebornAiOn : Try(() => aiIsEnabled.InvokeFunc(), false);
+
+    public string? ActivePreset => Backend == BossModBackend.Reborn
+        ? NullIfEmpty(Try(() => aiGetPreset.InvokeFunc(), null))
+        : Try(() => presetsGetActive.InvokeFunc(), null);
+
+    public bool HasBossModule(uint baseId) => Try(() => hasModuleByDataId.InvokeFunc(baseId), false);
+
+    /// <summary>Runs "cfg &lt;type&gt; &lt;field&gt; &lt;value&gt;". Skipped when the value is already set.</summary>
+    public bool Set(string type, string field, string value, bool force = false, bool optional = false, bool save = false)
+    {
+        var key = $"{type}.{field}";
+        if (unknownFields.Contains(key))
+            return false;
+        if (!force && applied.TryGetValue(key, out var old) && old == value)
+            return true;
+
+        var output = Try(() => configuration.InvokeFunc([type, field, value], save), null);
+        if (output == null)
+            return false;
+
+        var text = string.Join(" | ", output);
+        if (text.Contains("not found", StringComparison.OrdinalIgnoreCase))
+        {
+            unknownFields.Add(key);
+            if (optional)
+                Plugin.Log.Debug("{Backend} has no {Key}", BackendName, key);
+            else
+                Plugin.Log.Warning("{Backend} cfg {Type} {Field} {Value} failed: {Output}", BackendName, type, field, value, text);
+            return false;
+        }
+
+        applied[key] = value;
+        Plugin.Log.Debug("{Backend} cfg {Type} {Field} {Value} -> {Output}", BackendName, type, field, value, text);
+        return true;
+    }
+
+    /// <summary>Forget what was applied, so everything is sent again (e.g. after BossMod reloads, or on a new floor).</summary>
+    public void InvalidateCache()
+    {
+        applied.Clear();
+        unknownFields.Clear();
+        rebornAiOn = false;
+    }
+
+    /// <summary>
+    /// Run once at Start, outside the Palace: BossModReborn only loads its Palace floor module
+    /// (marked WIP) if WIP zone modules are allowed when the zone loads. Saved, so it sticks.
+    /// </summary>
+    public void Prepare()
+    {
+        if (Backend == BossModBackend.Reborn)
+            Set("ZoneModuleConfig", "MinMaturity", "WIP", force: true, save: true);
+    }
+
+    /// <summary>On a new floor: re-send the AI switch, in case BossModReborn dropped it on the zone change.</summary>
+    public void ForgetAiState() => rebornAiOn = false;
+
+    public void EnableAi(bool on)
+    {
+        if (Backend == BossModBackend.Reborn)
+        {
+            // BossModReborn has no AIConfig.Enabled: its AI is switched by its own command.
+            if (on)
+            {
+                Set("AIConfig", "ForbidMovement", "false");
+                Set("AIConfig", "ForbidActions", "false");
+                Set("AIConfig", "FollowSlot", "0", optional: true);
+            }
+            RunCommand(on ? "/bmrai on" : "/bmrai off");
+            rebornAiOn = on;
+            return;
+        }
+
+        Set("AIConfig", "Enabled", on ? "true" : "false", force: true);
+        if (on)
+        {
+            Set("AIConfig", "ForbidMovement", "false");
+            Set("AIConfig", "ForbidActions", "false");
+        }
+    }
+
+    /// <summary>
+    /// Creates (or refreshes) the AutoPalace preset: the per-job rotations, the role AI and
+    /// the Deep Dungeon AI (potions, transformations, kiting), then makes it the active one.
+    /// </summary>
+    public bool EnsurePreset(string name)
+    {
+        try
+        {
+            var modules = new JsonObject();
+
+            // Presets.ListAll only exists in VBM: ask for the sources by name instead.
+            foreach (var source in new[] { "VBM Default", "VBM AI" })
+            {
+                string? raw;
+                try { raw = presetsGet.InvokeFunc(source); }
+                catch { raw = null; }
+                var node = string.IsNullOrEmpty(raw) ? DefaultPresetFromDisk(source) : JsonNode.Parse(raw);
+                if (node?["Modules"] is JsonObject mods)
+                    foreach (var (key, value) in mods)
+                        if (!modules.ContainsKey(key))
+                            modules[key] = value?.DeepClone();
+            }
+
+            foreach (var extra in ExtraModules)
+                if (!modules.ContainsKey(extra))
+                    modules[extra] = new JsonArray();
+
+            if (modules.Count <= ExtraModules.Length)
+            {
+                LastError = $"{BackendName} has no 'VBM Default' preset to build from";
+                Plugin.Log.Warning(LastError);
+                return false;
+            }
+
+            var preset = new JsonObject { ["Name"] = name, ["Modules"] = modules };
+            var created = presetsCreate.InvokeFunc(preset.ToJsonString(), true);
+            var activated = ActivatePreset(name);
+            Plugin.Log.Info("{Backend} preset {Name}: created={Created} active={Active} ({Count} modules)", BackendName, name, created, activated, modules.Count);
+            LastError = activated ? null : $"{BackendName} refused to activate the preset";
+            return activated;
+        }
+        catch (Exception ex)
+        {
+            LastError = ex.Message;
+            Plugin.Log.Warning(ex, "Couldn't set up the BossMod preset");
+            return false;
+        }
+    }
+
+    public bool ActivatePreset(string name)
+    {
+        if (Backend == BossModBackend.Reborn)
+        {
+            // BossModReborn's AI runs its own preset (AI.SetPreset), separate from the manual one.
+            Try(() => { aiSetPreset.InvokeAction(name); return true; }, false);
+            return string.Equals(ActivePreset, name, StringComparison.OrdinalIgnoreCase);
+        }
+        return Try(() => presetsSetActive.InvokeFunc(name), false);
+    }
+
+    public void ClearPreset()
+    {
+        if (Backend == BossModBackend.Reborn)
+            Try(() => { aiSetPreset.InvokeAction(string.Empty); return true; }, false);
+        else
+            Try(() => presetsClearActive.InvokeFunc(), false);
+    }
+
+    /// <summary>The Deep Dungeon module's settings, as the brain wants them for this floor.</summary>
+    public void ApplyDeepDungeon(Engine.FloorPlan plan, bool minimap)
+    {
+        var chests = plan.OpenChests ? "true" : "false";
+        // Forced: closing BossModReborn's minimap window switches the module off.
+        Set("AutoDDConfig", "Enable", "true", force: true);
+        Set("AutoDDConfig", "EnableMinimap", minimap ? "true" : "false");
+        Set("AutoDDConfig", "TrapHints", "true");
+        Set("AutoDDConfig", "AutoClear", plan.Clear.ToString());
+        Set("AutoDDConfig", "MaxPull", plan.MaxPull.ToString());
+        Set("AutoDDConfig", "AutoLOS", "false");
+        Set("AutoDDConfig", "ForbidDOTs", "false");
+        Set("AutoDDConfig", "FullClear", plan.FullClear ? "true" : "false", optional: true);
+
+        if (Backend == BossModBackend.Reborn)
+        {
+            Set("ZoneModuleConfig", "MinMaturity", "WIP", optional: true, save: true);
+            Set("AutoDDConfig", "AutoPassage", "true", optional: true);
+            Set("AutoDDConfig", "AutoMoveTreasure", chests, optional: true);
+            Set("AutoDDConfig", "OpenChests", chests, optional: true);
+            Set("AutoDDConfig", "GoldCoffer", chests, optional: true);
+            Set("AutoDDConfig", "SilverCoffer", chests, optional: true);
+            Set("AutoDDConfig", "BronzeCoffer", chests, optional: true);
+        }
+        else
+        {
+            Set("AutoDDConfig", "OpenTreasure", chests, optional: true);
+        }
+    }
+
+    /// <summary>
+    /// BossModReborn doesn't hand out its built-in presets over IPC: read them from the
+    /// DefaultRotationPresets.json it ships with.
+    /// </summary>
+    private JsonNode? DefaultPresetFromDisk(string name)
+    {
+        try
+        {
+            var internalName = Backend == BossModBackend.Reborn ? "BossModReborn" : "BossMod";
+            var plugin = Plugin.PluginInterface.InstalledPlugins.FirstOrDefault(p => p.IsLoaded && string.Equals(p.InternalName, internalName, StringComparison.OrdinalIgnoreCase));
+            if (plugin == null) return null;
+            // pluginConfigs/AutoPalace -> XIVLauncher
+            var root = Plugin.PluginInterface.ConfigDirectory.Parent?.Parent;
+            if (root == null) return null;
+            var file = System.IO.Path.Combine(root.FullName, "installedPlugins", plugin.InternalName, plugin.Version.ToString(), "DefaultRotationPresets.json");
+            if (!System.IO.File.Exists(file))
+            {
+                Plugin.Log.Debug("No default presets at {File}", file);
+                return null;
+            }
+            var payload = JsonNode.Parse(System.IO.File.ReadAllText(file))?["payload"] as JsonArray;
+            var hit = payload?.FirstOrDefault(p => string.Equals((string?)p?["Name"], name, StringComparison.OrdinalIgnoreCase));
+            if (hit != null) Plugin.Log.Debug("Preset {Name} read from {File}", name, file);
+            return hit;
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Debug(ex, "Couldn't read the default presets");
+            return null;
+        }
+    }
+
+    private static void RunCommand(string command)
+    {
+        try
+        {
+            Plugin.CommandManager.ProcessCommand(command);
+            Plugin.Log.Debug("Sent {Command}", command);
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, "Couldn't send {Command}", command);
+        }
+    }
+
+    private static string? NullIfEmpty(string? s) => string.IsNullOrEmpty(s) ? null : s;
+
+    private T Try<T>(Func<T> f, T fallback, bool quiet = false)
+    {
+        try
+        {
+            return f();
+        }
+        catch (Exception ex)
+        {
+            if (!quiet)
+            {
+                LastError = ex.Message;
+                Plugin.Log.Debug("BossMod IPC failed: {Message}", ex.Message);
+            }
+            return fallback;
+        }
+    }
+}

@@ -1,0 +1,364 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Threading.Tasks;
+using AutoPalace.Game;
+
+namespace AutoPalace.Engine;
+
+/// <summary>
+/// Walking somewhere ourselves without stepping on traps. vnavmesh knows nothing about traps, so
+/// its path is checked against the spots Palantir says a trap can be and re-planned around them.
+/// When no clean path turns up: a Pomander of Safety, then a Sight and VBM (which avoids what Sight
+/// reveals), then VBM on its own for a while, and only as a last resort the path that crosses the
+/// fewest spots.
+/// </summary>
+public sealed unsafe partial class Runner
+{
+    /// <summary>How far a path has to stay from a possible-trap spot (yards, flat).</summary>
+    private const float TrapClearance = 2.2f;
+
+    private List<Vector3> trapSpots = [];
+    private int trapSpotsFloor = -1;
+
+    private Task<List<Vector3>>? safeTask;
+    private Vector3 safeGoal;
+    private string safeWhat = string.Empty;
+    private int safeTries;
+    private List<Vector3>? bestPath;
+    private int bestHits;
+    private DateTime safeSince = DateTime.MinValue;
+
+    /// <summary>How far down the fallbacks this floor has gone (0 = none used yet).</summary>
+    private int safeFallbackLevel;
+
+    /// <summary>After handing a walk over to VBM, don't take it back before this.</summary>
+    private DateTime selfWalkBlockedUntil = DateTime.MinValue;
+
+    private bool SafeNavBusy => safeTask != null;
+
+    private List<Vector3> TrapSpots()
+    {
+        if (trapSpotsFloor == floor) return trapSpots;
+        trapSpotsFloor = floor;
+        try
+        {
+            trapSpots = Plugin.PluginInterface.GetIpcSubscriber<ushort, List<Vector3>>("Palantir.GetTraps")
+                .InvokeFunc((ushort)GameActions.Territory) ?? [];
+        }
+        catch
+        {
+            trapSpots = [];
+        }
+        return trapSpots;
+    }
+
+    /// <summary>
+    /// After a Safety there are no traps on the floor; without Palantir data there's nothing to check.
+    /// Only a Safety the game took (its count dropped) counts: a request still in flight leaves the traps armed.
+    /// </summary>
+    private bool TrapsMatter => !pomanderTookEffect.Contains(Pomander.Safety) && TrapSpots().Count > 0;
+
+    // ------------------------------------------------------ pomander confirmation
+
+    /// <summary>Pomanders used this floor that the game confirmed (their count went down).</summary>
+    private readonly HashSet<Pomander> pomanderTookEffect = [];
+
+    /// <summary>Pomanders asked for and not confirmed yet: count before, when asked.</summary>
+    private readonly Dictionary<Pomander, (int Before, DateTime At)> pomanderPending = [];
+
+    /// <summary>How many times each pomander didn't go through on this floor.</summary>
+    private readonly Dictionary<Pomander, int> pomanderFailures = [];
+
+    /// <summary>The Safety walk waits for this pomander before moving.</summary>
+    private Pomander? safeWaitFor;
+
+    /// <summary>Uses a pomander and starts watching for the game to take it.</summary>
+    /// <summary>State when each pending pomander was asked for: to learn why the game drops ~1 in 5.</summary>
+    private readonly Dictionary<Pomander, (bool Combat, bool Moving)> pomanderAsked = [];
+
+    private DateTime pomanderStillSince = DateTime.MinValue;
+    private DateTime pomanderHaltUntil = DateTime.MinValue;
+
+    private bool UsePomanderTracked(Pomander p, DateTime now)
+    {
+        // Already asked and waiting for the game: don't ask twice.
+        if (pomanderPending.ContainsKey(p)) return false;
+        // The game refused it twice on this floor (e.g. one already in effect): leave it for this floor.
+        // Emergencies (Steel, Witching, Raising) get more tries: every refusal seen came back fine later.
+        var cap = p is Pomander.Steel or Pomander.Witching or Pomander.Raising ? 4 : 2;
+        if (pomanderFailures.GetValueOrDefault(p) >= cap) return false;
+        // "The items in your bag have temporarily transformed into worthless stone" (floor 29,
+        // 13:47): no pomander works until it wears off. The policy checked it, SafeNav didn't.
+        if (GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked) return false;
+        // Mid-cast or animation-locked, the game drops the request without a word: try next tick.
+        if (!GameActions.FreeToUseItem()) return false;
+        // Suspected: the game also drops pomanders used on the move (floor 29: two Safeties
+        // refused out of combat, right between back-off steps). Out of combat, hold VBM still for a
+        // moment first; in a fight wait up to 1.5s for a still moment, then try anyway.
+        var moving = FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMap.Instance()->IsPlayerMoving;
+        if (moving)
+        {
+            if (pomanderStillSince == DateTime.MinValue) pomanderStillSince = now;
+            if (!GameActions.InCombat && !Navmesh.Busy)
+            {
+                Halt("pomander", true);
+                pomanderHaltUntil = now + TimeSpan.FromSeconds(2);
+                if (now - pomanderStillSince < TimeSpan.FromSeconds(3)) return false;
+            }
+            else if (now - pomanderStillSince < TimeSpan.FromSeconds(1.5)) return false;
+        }
+        pomanderStillSince = DateTime.MinValue;
+        var before = Snap.Count(p);
+        if (!Palace.UsePomander(Snap, p)) return false;
+        lastPomander = now;
+        usedThisFloor.Add(p);
+        pomanderPending[p] = (before, now);
+        pomanderAsked[p] = (GameActions.InCombat, FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMap.Instance()->IsPlayerMoving);
+        return true;
+    }
+
+    /// <summary>Each tick: confirms pending pomanders, or forgets them (so they can be tried again) after 8s.</summary>
+    private void UpdatePomanderConfirm(DateTime now)
+    {
+        if (pomanderHaltUntil != DateTime.MinValue && (now >= pomanderHaltUntil || pomanderPending.Count == 0 && now >= pomanderHaltUntil - TimeSpan.FromSeconds(1.2)))
+        {
+            pomanderHaltUntil = DateTime.MinValue;
+            Halt("pomander", false);
+        }
+        foreach (var (p, (before, at)) in pomanderPending.ToList())
+        {
+            if (Snap.Count(p) < before)
+            {
+                pomanderPending.Remove(p);
+                pomanderTookEffect.Add(p);
+                var okAsked = pomanderAsked.GetValueOrDefault(p);
+                Plugin.Log.Debug("Floor {Floor}: {Pomander} took effect ({Before} -> {Now}, {Ms:F0} ms; when asked: combat {AskCombat}, moving {AskMoving})", floor, p, before, Snap.Count(p), (now - at).TotalMilliseconds, okAsked.Combat, okAsked.Moving);
+                if (safeWaitFor == p) SafeWalkAfterPomander();
+            }
+            else if (now - at > TimeSpan.FromSeconds(2))
+            {
+                pomanderPending.Remove(p);
+                usedThisFloor.Remove(p);
+                pomanderFailures[p] = pomanderFailures.GetValueOrDefault(p) + 1;
+                var asked = pomanderAsked.GetValueOrDefault(p);
+                var statusSheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English);
+                var statuses = string.Join(", ", (GameActions.Player?.StatusList ?? default!)
+                    .Where(st => st.StatusId != 0)
+                    .Select(st => $"{statusSheet.GetRowOrDefault(st.StatusId)?.Name.ExtractText()}#{st.StatusId}"));
+                Plugin.Log.Warning("Floor {Floor}: statuses when {Pomander} was refused: {Statuses}", floor, p, statuses);
+                Plugin.Log.Warning("Floor {Floor}: {Pomander} didn't go through (still {Count}, combat {Combat}, casting {Casting}; when asked: combat {AskCombat}, moving {AskMoving})", floor, p, Snap.Count(p), GameActions.InCombat, GameActions.Player?.IsCasting ?? false, asked.Combat, asked.Moving);
+                if (safeWaitFor == p)
+                {
+                    safeWaitFor = null;
+                    SafeNavFallback(now); // on to the next fallback, never straight across the traps
+                }
+            }
+        }
+    }
+
+    private void SafeWalkAfterPomander()
+    {
+        var p = safeWaitFor;
+        safeWaitFor = null;
+        if (p == Pomander.Safety)
+        {
+            // No traps left on the floor: the plain path is safe.
+            Note($"Floor {floor}: Safety took effect, walking to {safeWhat}.");
+            Navmesh.MoveTo(safeGoal);
+        }
+    }
+
+    private void ResetSafeNav()
+    {
+        safeTask = null;
+        bestPath = null;
+        safeFallbackLevel = 0;
+        selfWalkBlockedUntil = DateTime.MinValue;
+        safeWaitFor = null;
+        pomanderPending.Clear();
+        pomanderTookEffect.Clear();
+        pomanderFailures.Clear();
+    }
+
+    private static float FlatSegmentDistance(Vector3 p, Vector3 a, Vector3 b)
+    {
+        var p2 = new Vector2(p.X, p.Z);
+        var a2 = new Vector2(a.X, a.Z);
+        var b2 = new Vector2(b.X, b.Z);
+        var ab = b2 - a2;
+        var len = ab.LengthSquared();
+        var t = len < 1e-4f ? 0 : Math.Clamp(Vector2.Dot(p2 - a2, ab) / len, 0, 1);
+        return Vector2.Distance(p2, a2 + ab * t);
+    }
+
+    /// <summary>Spots the path passes too close to. Spots right at the goal (a Cairn, a coffer) don't count.</summary>
+    private List<Vector3> TrapsOnPath(Vector3 from, IReadOnlyList<Vector3> path, Vector3 goal)
+    {
+        var hits = new List<Vector3>();
+        foreach (var spot in TrapSpots())
+        {
+            if (Vector2.Distance(new Vector2(spot.X, spot.Z), new Vector2(goal.X, goal.Z)) < 2.5f) continue;
+            var prev = from;
+            foreach (var wp in path)
+            {
+                if (FlatSegmentDistance(spot, prev, wp) < TrapClearance)
+                {
+                    hits.Add(spot);
+                    break;
+                }
+                prev = wp;
+            }
+        }
+        return hits;
+    }
+
+    /// <summary>True when a short straight line stays clear of every possible-trap spot.</summary>
+    private bool StraightLineClear(Vector3 from, Vector3 to)
+        => !TrapsMatter || TrapSpots().All(s => FlatSegmentDistance(s, from, to) >= TrapClearance);
+
+    /// <summary>
+    /// Set when a walk started with <c>optional: true</c> found no trap-free path: nothing worth
+    /// a pomander or a possible trap (the hoard), so the caller gives up.
+    /// </summary>
+    private bool safeOptionalFailed;
+    private bool safeOptional;
+
+    /// <summary>Starts walking to <paramref name="goal"/>, planning around traps first. False if nothing was started.</summary>
+    private bool SafeMoveTo(Vector3 goal, string what, DateTime now, bool optional = false)
+    {
+        if (safeTask != null || safeWaitFor != null) return true;
+        var player = GameActions.Player;
+        if (player == null) return false;
+
+        safeOptional = optional;
+        safeOptionalFailed = false;
+        if (!TrapsMatter)
+            return Navmesh.MoveTo(goal);
+
+        safeGoal = goal;
+        safeWhat = what;
+        safeTries = 0;
+        bestPath = null;
+        bestHits = int.MaxValue;
+        safeSince = now;
+        safeTask = Navmesh.Pathfind(player.Position, goal);
+        if (safeTask == null)
+        {
+            Plugin.Log.Debug("vnavmesh wouldn't plan a path to {What}: leaving it to VBM", what);
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>Each tick: picks up finished path plans and walks, re-plans or falls back.</summary>
+    private void UpdateSafeNav(DateTime now)
+    {
+        UpdatePomanderConfirm(now);
+        // Waiting for the Safety to land: stand still, the traps are still armed.
+        if (safeWaitFor != null && Navmesh.Busy) Navmesh.Stop();
+        if (safeTask == null) return;
+        if (GameActions.InCombat)
+        {
+            safeTask = null;
+            return;
+        }
+        if (!safeTask.IsCompleted)
+        {
+            if (now - safeSince > TimeSpan.FromSeconds(8))
+            {
+                Plugin.Log.Debug("Path to {What} took too long to plan: leaving it to VBM", safeWhat);
+                safeTask = null;
+            }
+            return;
+        }
+
+        var path = safeTask.IsCompletedSuccessfully ? safeTask.Result : null;
+        safeTask = null;
+        var player = GameActions.Player;
+        if (player == null || path == null || path.Count == 0) return;
+
+        var hits = TrapsOnPath(player.Position, path, safeGoal);
+        if (hits.Count < bestHits)
+        {
+            bestHits = hits.Count;
+            bestPath = path;
+        }
+
+        if (hits.Count == 0)
+        {
+            Plugin.Log.Debug("Floor {Floor}: trap-free path to {What} ({Count} waypoints, {Tries} re-plans)", floor, safeWhat, path.Count, safeTries);
+            Navmesh.Follow(path);
+            return;
+        }
+
+        // Re-plan around the nearest spot in the way.
+        if (safeTries < 4)
+        {
+            safeTries++;
+            var spot = hits.OrderBy(h => Vector3.DistanceSquared(h, player.Position)).First();
+            safeTask = Navmesh.Pathfind(player.Position, safeGoal, spot, TrapClearance + 1.2f);
+            if (safeTask != null) return;
+        }
+
+        if (safeOptional)
+        {
+            // Not worth a pomander or stepping near a possible trap.
+            safeOptionalFailed = true;
+            return;
+        }
+        SafeNavFallback(now);
+    }
+
+    private void SafeNavFallback(DateTime now)
+    {
+        safeFallbackLevel++;
+
+        // 1. Safety: stand still until the game takes it, then walk (UpdatePomanderConfirm).
+        if (safeFallbackLevel <= 1)
+        {
+            safeFallbackLevel = 1;
+            if (Snap.Count(Pomander.Safety) > 0 && !usedThisFloor.Contains(Pomander.Safety)
+                && UsePomanderTracked(Pomander.Safety, now))
+            {
+                safeWaitFor = Pomander.Safety;
+                if (Navmesh.Busy) Navmesh.Stop();
+                Note($"Floor {floor}: no trap-free way to {safeWhat}, using a Pomander of Safety (walking once it lands).");
+                return;
+            }
+            safeFallbackLevel = 2;
+        }
+
+        // 2. Sight: the real traps shown, VBM walks around them.
+        if (safeFallbackLevel == 2)
+        {
+            if (Snap.Count(Pomander.Sight) > 0 && !usedThisFloor.Contains(Pomander.Sight)
+                && UsePomanderTracked(Pomander.Sight, now))
+            {
+                selfWalkBlockedUntil = now + TimeSpan.FromSeconds(30);
+                Note($"Floor {floor}: no trap-free way to {safeWhat}, using a Pomander of Sight and letting VBM walk around what it shows.");
+                return;
+            }
+            safeFallbackLevel = 3;
+        }
+
+        // 3. VBM on its own for a while: it steers around the possible-trap circles.
+        if (safeFallbackLevel == 3)
+        {
+            selfWalkBlockedUntil = now + TimeSpan.FromSeconds(30);
+            Note($"Floor {floor}: no trap-free way to {safeWhat}; leaving it to VBM, which steers around traps.");
+            return;
+        }
+
+        // 4. VBM had its chance and didn't get there: the path with the fewest spots it is.
+        Note($"Floor {floor}: still no trap-free way to {safeWhat}; taking the path past the fewest possible traps ({bestHits}).");
+        WalkBest();
+    }
+
+    private void WalkBest()
+    {
+        if (bestPath is { Count: > 0 } best) Navmesh.Follow(best);
+        else Navmesh.MoveTo(safeGoal);
+    }
+}

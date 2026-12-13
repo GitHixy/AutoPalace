@@ -1,0 +1,160 @@
+using System.Collections.Generic;
+using System;
+
+namespace AutoPalace.Models;
+
+/// <summary>What the campaign is ultimately after.</summary>
+public enum CampaignGoal
+{
+    /// <summary>Solo floors 1-100: "Lonely Explorer".</summary>
+    Floor100,
+
+    /// <summary>Solo floors 1-200: "The Necromancer".</summary>
+    Floor200,
+}
+
+/// <summary>Progress of the real (title) run, kept between sessions.</summary>
+public sealed class TitleRunState
+{
+    /// <summary>True once a run has been started in the title slot and not lost since.</summary>
+    public bool Active { get; set; }
+
+    /// <summary>First floor of the next set to play (1, 11, 21 ... 191). 201 means finished.</summary>
+    public int NextFloor { get; set; } = 1;
+
+    /// <summary>The job the save is locked to (ClassJob row id), 0 = none yet.</summary>
+    public uint JobId { get; set; }
+
+    public DateTime StartedAt { get; set; }
+    public int Attempts { get; set; }
+    public int BestFloor { get; set; }
+}
+
+public sealed class Configuration
+{
+    public int Version { get; set; } = 1;
+    public string LastSeenVersion { get; set; } = string.Empty;
+
+    // ---------------------------------------------------------------- campaign
+    public CampaignGoal Goal { get; set; } = CampaignGoal.Floor200;
+
+    /// <summary>Save slot (0 or 1) used for the title run.</summary>
+    public int TitleSlot { get; set; }
+
+    /// <summary>Save slot (0 or 1) used for practice and aetherpool farming. Reset freely.</summary>
+    public int FarmSlot { get; set; } = 1;
+
+    /// <summary>Farm floors 51-60 until the aetherpool reaches what the next floors need.</summary>
+    public bool FarmAetherpool { get; set; } = true;
+
+    /// <summary>Practice sets to play before the very first title attempt, so the brain has data.</summary>
+    public int WarmupSets { get; set; } = 2;
+
+    /// <summary>Practice sets played so far (counts toward <see cref="WarmupSets"/>).</summary>
+    public int PracticeSetsPlayed { get; set; }
+
+    /// <summary>Aetherpool (arm and armour) wanted before floors 51-100.</summary>
+    public int AetherpoolFor51 { get; set; } = 30;
+
+    /// <summary>Aetherpool wanted before floors 101-200.</summary>
+    public int AetherpoolFor101 { get; set; } = 99;
+
+    public TitleRunState TitleRun { get; set; } = new();
+
+    /// <summary>The user has agreed, once, that both save slots belong to AutoPalace and get reset.</summary>
+    public bool SlotsConfirmed { get; set; }
+
+    /// <summary>Whether floor 51 can be picked as a start floor. Null until the captain's menu tells us.</summary>
+    public bool? Floor51Unlocked { get; set; }
+
+    /// <summary>Last aetherpool levels read in the Palace (they're per character, not per save).</summary>
+    public int AetherpoolArm { get; set; }
+    public int AetherpoolArmor { get; set; }
+
+    // ---------------------------------------------------------------- safety
+    /// <summary>Stop after the set in progress instead of starting another.</summary>
+    public bool StopAfterSet { get; set; }
+
+    /// <summary>Warn when fewer Sustaining Potions than this are in the bags.</summary>
+    public int MinSustainingPotions { get; set; } = 20;
+
+    /// <summary>Refuse to start a title set with fewer Sustaining Potions than this.</summary>
+    public int RequiredSustainingPotions { get; set; } = 5;
+
+    /// <summary>Trade Gelmorran Potsherds for Sustaining Potions in Quarrymill when they run low.</summary>
+    public bool AutoBuyPotions { get; set; } = true;
+
+    /// <summary>Buy up to this many potions (as far as the potsherds go).</summary>
+    public int PotionTarget { get; set; } = 60;
+
+    /// <summary>Seconds without moving (out of combat) before the watchdog steps in.</summary>
+    public int StuckSeconds { get; set; } = 20;
+
+    /// <summary>Let the brain try new strategies on practice runs.</summary>
+    public bool ExploreOnPractice { get; set; } = true;
+
+    /// <summary>
+    /// On the title run, where nothing is proven yet, let the brain carefully try faster play styles
+    /// (never the riskiest, only after a clean floor and with full health).
+    /// </summary>
+    public bool ExploreOnTitle { get; set; } = true;
+
+    /// <summary>After a Pomander of Intuition shows the Accursed Hoard, go dig it up before the Cairn.</summary>
+    public bool DigHoard { get; set; } = true;
+
+    /// <summary>Open the Palace's trimmed sacks at Quarrymill between sets.</summary>
+    public bool OpenSacks { get; set; } = true;
+
+    /// <summary>Set when the plugin unloads mid-run (an update): the new copy starts itself again.</summary>
+    public bool ResumeAfterReload { get; set; }
+
+    /// <summary>Enemy casts that were landing as we died, by action id (learned): the tank's invulnerability goes up before them.</summary>
+    public Dictionary<uint, string> DeadlyCasts { get; set; } = new();
+
+    // ---------------------------------------------------------------- pomanders
+    public bool AutoPomanders { get; set; } = true;
+    public bool PomanderRaisingOnBoss { get; set; } = true;
+    public bool PomanderBuffsOnBoss { get; set; } = true;
+    public bool PomanderSerenity { get; set; } = true;
+    public bool PomanderPurity { get; set; } = true;
+    public bool PomanderEmergency { get; set; } = true;
+
+    // ---------------------------------------------------------------- integration
+    /// <summary>Name of the BossMod autorotation preset AutoPalace creates and activates.</summary>
+    public string VbmPreset { get; set; } = "AutoPalace";
+
+    /// <summary>Draw VBM's own Deep Dungeon minimap while running.</summary>
+    public bool VbmMinimap { get; set; } = true;
+
+    /// <summary>Turn the VBM AI back off when AutoPalace stops.</summary>
+    public bool RestoreVbmOnStop { get; set; } = true;
+
+    // ---------------------------------------------------------------- feedback
+    public bool EchoToChat { get; set; } = true;
+    public bool ShowOverlay { get; set; } = true;
+    public bool OverlayLocked { get; set; }
+    public bool HideWindowWhileRunning { get; set; } = true;
+
+    public void Sanitize()
+    {
+        TitleRun ??= new TitleRunState();
+        TitleSlot = Math.Clamp(TitleSlot, 0, 1);
+        FarmSlot = Math.Clamp(FarmSlot, 0, 1);
+        if (FarmSlot == TitleSlot)
+            FarmSlot = 1 - TitleSlot;
+
+        WarmupSets = Math.Clamp(WarmupSets, 0, 50);
+        AetherpoolFor51 = Math.Clamp(AetherpoolFor51, 0, 99);
+        AetherpoolFor101 = Math.Clamp(AetherpoolFor101, 0, 99);
+        MinSustainingPotions = Math.Clamp(MinSustainingPotions, 0, 999);
+        RequiredSustainingPotions = Math.Clamp(RequiredSustainingPotions, 0, MinSustainingPotions);
+        PotionTarget = Math.Clamp(PotionTarget, MinSustainingPotions, 999);
+        StuckSeconds = Math.Clamp(StuckSeconds, 8, 120);
+        TitleRun.NextFloor = Math.Clamp(TitleRun.NextFloor, 1, 201);
+        if (string.IsNullOrWhiteSpace(VbmPreset))
+            VbmPreset = "AutoPalace";
+    }
+
+    /// <summary>Last floor of the campaign.</summary>
+    public int GoalFloor => Goal == CampaignGoal.Floor100 ? 100 : 200;
+}

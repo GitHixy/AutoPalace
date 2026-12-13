@@ -1,0 +1,12 @@
+[
+  { "date": "2026-12-13", "title": "Resizable live overlay", "body": "The in-game status window now shows the plan for the floor, time left in the set, pomanders, current dangers and what the brain just learned, and it can be resized." },
+  { "date": "2026-12-13", "title": "Learns how hard every attack hits", "body": "Every enemy cast is measured against the HP it takes away. Once an attack is known to hurt, a potion goes in before it lands, and lethal ones trigger the last-stand cooldowns." },
+  { "date": "2026-12-13", "title": "Timeouts are no longer deaths", "body": "Running out of time on a set is learned as a slow strategy, not blamed on whatever monster was nearby." },
+  { "date": "2026-12-13", "title": "Unstuck in poisoned corridors", "body": "Item Penalty plus Pox could trap the run waiting for HP that never came back. It now notices that resting is useless and moves on, healing itself where the job can." },
+  { "date": "2026-12-13", "title": "Set timer read from the game", "body": "The time left in the set comes straight from the dungeon, so it stays exact across reloads." },
+  { "date": "2026-12-12", "title": "Boss tactics, floor by floor", "body": "Researched every boss from 10 to 190: Ecliptic Meteor and Massive Burst are pre-potioned, the Giddy Bomb is pushed into the Godmother, Nybeth is hugged during Doom, hornets and screaming adds die first." },
+  { "date": "2026-12-12", "title": "Last stand", "body": "Tank invulnerabilities (Hallowed Ground, Holmgang, Living Dead, Superbolide) fire under 20% HP or right before a cast known to be lethal." },
+  { "date": "2026-12-12", "title": "Walks off stuck fights and stuck paths", "body": "A fight where the target's HP doesn't move for 45 seconds is abandoned, and a Cairn of Passage path that keeps failing is given up for a minute." },
+  { "date": "2026-12-12", "title": "Picks up where it left", "body": "If the plugin reloads mid-run, it notices it is already in the Palace and carries on." },
+  { "date": "2026-12-11", "title": "First climb", "body": "Teleport, captain, save slots, floors, pomanders, bosses and the Cairn of Passage, all automatic, with a brain that picks how to play each floor." }
+]

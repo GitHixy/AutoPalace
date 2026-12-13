@@ -1,0 +1,76 @@
+<p align="center">
+  <img src="icon.png" alt="AutoPalace" width="128" height="128">
+</p>
+
+# AutoPalace
+
+**Press Start. Climb the Palace of the Dead alone, floor 1 to 200.**
+
+A [Dalamud](https://github.com/goatcorp/Dalamud) plugin for Final Fantasy XIV that plays the Palace of the Dead solo, start to finish: it travels to Quarrymill, works through the captain's menus and save slots, explores every floor, fights every boss, uses pomanders and comes back for the next set, all the way to the solo titles *Lonely Explorer* (floor 100) and *The Necromancer* (floor 200).
+
+[![Website](https://img.shields.io/badge/Website-githixypluginffxiv.vercel.app-D6B068?logo=googlechrome&logoColor=white)](https://githixypluginffxiv.vercel.app)
+[![Patreon](https://img.shields.io/badge/Patreon-Support%20me-FF424D?logo=patreon&logoColor=white)](https://www.patreon.com/GitHixy)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/9kjUjWDBkJ)
+
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+![Dalamud API](https://img.shields.io/badge/Dalamud%20API-15-6FB8E0)
+![Version](https://img.shields.io/badge/version-0.1.0-D6B068)
+
+> [!IMPORTANT]
+> **AutoPalace plays the game for you.** That's against the game's terms of service, which is why it lives only in a custom repository and will never be on the official one. Use it at your own risk.
+
+---
+
+## What it needs
+
+| Plugin | Why |
+| --- | --- |
+| **BossMod (VBM)** | Fights, dodges and explores each floor. AutoPalace builds an *AutoPalace* rotation preset from VBM's defaults for every job, its role AI and its Deep Dungeon AI, and sets up its Auto-DeepDungeon module floor by floor. |
+| **vnavmesh** | Walks to the captain in Quarrymill and around boss arenas. |
+| **Palantir** *(optional)* | Known trap locations, so VBM can walk around them. |
+
+AutoPalace checks all of this for you: after login it tells you what's missing, the Run tab opens the plugin installer on it (or copies its repository URL), Start stays disabled until the required ones answer, and a run stops safely if one of them goes away. It also warns about plugins that would fight it (RotationSolver, Wrath Combo's auto-rotation, AutoDuty, BossModReborn, Pandora's Box coffer features).
+
+**Sustaining Potions** are bought automatically: when they run low, AutoPalace trades Gelmorran Potsherds for them at the vendor next to the captain (found from the game's data, so it works in every client language). Not enough potsherds for the title run? It plays a practice set to earn some first.
+
+## How it plays
+
+**The campaign.** Your two save slots belong to AutoPalace: one for the title run, one for practice. Before the first title attempt it plays a few warm-up sets on floors 51-60 to learn, and it farms them for aetherpool until the next floors' target is met (+30 for 51-100, +99 for 101-200, adjustable). Then it starts the title run from floor 1 and keeps going while the gear is good enough, coming back to farm in between when it isn't. The title run's save is never touched while it's alive.
+
+**The brain.** Every floor is recorded: how long it took, how low HP went, who we fought, which pomanders were used, whether we were knocked out. For each set of ten floors and each role, five play styles compete, from *Careful* (straight for the exit) to *Pull three at a time*:
+
+- on practice runs it **explores** (Thompson sampling), where a knock-out costs nothing;
+- on the title run it only **exploits** styles that have proven safe there (best lower confidence bound, never one that has knocked us out on those floors);
+- it remembers **monsters that hurt** and plays carefully, with Steel and Strength ready, when one is around;
+- it tunes its own **panic threshold** per set of floors: earlier after a close call, a little later after a clean streak.
+
+Everything stays in the plugin's config folder (`brain.json`, `runs.jsonl`).
+
+**Pomanders.** Raising, Steel and Strength before bosses; Sight and Safety past floor 100; Flight on the title run; Affluence, Fortune and Intuition on practice runs; Serenity against bad enchantments, Purity against pox; Witching, Steel, Lust and Rage when HP drops below the panic line. A full stack is always used before it could waste a coffer.
+
+**Safety nets.** A watchdog that gets the character moving again when it stalls, a 60-minute budget per set that switches to *exit first* when it falls behind, retries for the captain's menus, and the way out of any duty if something goes wrong.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `/autopalace` or `/apal` | Open the window |
+| `/autopalace start` · `stop` | Start or stop |
+| `/autopalace finish` | Stop once the current set is over |
+| `/autopalace status` | Print what it's doing |
+
+## Progress log
+
+`progress/progress.json` is what the [website](https://githixypluginffxiv.vercel.app/plugins/autopalace) shows under "The climb so far": floors played per job and per set, deaths, risky monsters, the hardest hits measured and the improvements in `progress/improvements.json`. Run `python tools/export-progress.py` before a push to refresh it from the local brain; it carries no character, world or account data.
+
+## Building
+
+```
+dotnet build -c Release
+```
+
+Needs the .NET 10 SDK and Dalamud's dev files in `%AppData%\XIVLauncher\addon\Hooks\dev`. Releases are built by GitHub Actions when the version in `AutoPalace.csproj` changes.
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).

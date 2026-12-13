@@ -1,0 +1,1403 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using AutoPalace.Game;
+using AutoPalace.Learning;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.Types;
+
+namespace AutoPalace.Engine;
+
+/// <summary>Inside the Palace: floors, bosses, pomanders, the way out, and learning from it all.</summary>
+public sealed unsafe partial class Runner
+{
+    // ---------------------------------------------------------------- floor state
+    private int floor;
+    private DateTime floorStart;
+    private DateTime setStart;
+    private FloorRecord? record;
+    private readonly Dictionary<uint, (string Name, float MinHp)> engaged = new();
+    private readonly HashSet<ulong> engagedIds = [];
+    private readonly HashSet<Pomander> usedThisFloor = [];
+    private bool floorStartDone;
+    private bool bossBuffsDone;
+    private DateTime bossBuffSince = DateTime.MinValue;
+    private bool dangerBuffsDone;
+    private bool bossEngaged;
+    private bool bossDefeated;
+    private bool setCleared;
+    private bool caution;
+    private bool behindSchedule;
+    private DateTime outOfCombatSince = DateTime.MinValue;
+    private DateTime lastPomander = DateTime.MinValue;
+    private DateTime lastScan = DateTime.MinValue;
+    private DateTime lastAiCheck = DateTime.MinValue;
+
+    // ---------------------------------------------------------------- death
+    private DateTime deadSince = DateTime.MinValue;
+    private bool deathRecorded;
+
+    // ---------------------------------------------------------------- watchdog
+    private Vector3 watchPos;
+    private DateTime watchSince = DateTime.MinValue;
+    private int stuckCount;
+    private DateTime passageWaitSince = DateTime.MinValue;
+    private DateTime onCairnAt = DateTime.MinValue;
+    private int cairnWalks;
+    private float cairnWalkBest = float.MaxValue;
+
+    // ---------------------------------------------------------------- exits
+    private DateTime exitSince = DateTime.MinValue;
+
+    public int Floor => floor;
+    public bool Caution => caution;
+    public TimeSpan FloorTime => floor == 0 ? TimeSpan.Zero : DateTime.UtcNow - floorStart;
+    /// <summary>
+    /// Time spent in this set: the game's own duty timer when it can be read (60 minutes minus what's
+    /// left), our own clock otherwise. Our clock restarted at every plugin reload (13 Dec: the overlay
+    /// said 59 minutes left with 49 on the game's timer, and "behind schedule" would have come too late).
+    /// </summary>
+    public unsafe TimeSpan SetTime
+    {
+        get
+        {
+            if (floor == 0) return TimeSpan.Zero;
+            var d = Palace.Director;
+            if (d != null && d->ContentTimeLeft > 0 && d->ContentTimeLeft <= 3600)
+                return TimeSpan.FromSeconds(3600 - d->ContentTimeLeft);
+            return DateTime.UtcNow - setStart;
+        }
+    }
+
+    private void UpdatePalace(DateTime now)
+    {
+        if (Run == null)
+            Run = InferRun();
+
+        if (Snap.Floor != floor && Snap.Floor > 0)
+            OnNewFloor(Snap.Floor, now);
+
+        KeepVbmArmed(now);
+        UpdateBackOff(now);
+        UpdateSafeNav(now);
+        // Boss floors: VBM's boss module knows its gazes better than a blanket rule.
+        if (!Snap.IsBossFloor) UpdateGaze(now);
+        LastStand(now);
+        MeasureHits(now);
+        if (GameActions.InCombat && !Snap.IsBossFloor) BraceForLearnedHits(now);
+        LastDitchPotion(now);
+        CloseLeftoverWindows(now);
+        Track(now);
+
+        if (GameActions.IsDead || Addons.IsReady(Addons.DeepDungeonResult))
+        {
+            UpdateDead(now);
+            return;
+        }
+        if (deadSince != DateTime.MinValue)
+        {
+            Note("Back on our feet (Pomander of Raising).");
+            deadSince = DateTime.MinValue;
+        }
+
+        if (Snap.IsBossFloor) UpdateBoss(now);
+        else UpdateExplore(now);
+
+        UsePomanders(now);
+    }
+
+    /// <summary>Started while already inside: work out which run this is.</summary>
+    private PlannedRun InferRun()
+    {
+        var t = Config.TitleRun;
+        var isTitle = t.Active && Snap.Floor >= t.NextFloor - 1 && Snap.Floor <= t.NextFloor + 9;
+        var slot = isTitle ? Config.TitleSlot : Config.FarmSlot;
+        Note($"Already in the Palace on floor {Snap.Floor}: treating it as {(isTitle ? "the title run" : "practice")}.");
+        return new PlannedRun(isTitle ? RunKind.Title : RunKind.Practice, slot, Snap.Floor, false, "Picked up inside");
+    }
+
+    // ------------------------------------------------------------------ floors
+
+    private void OnNewFloor(int newFloor, DateTime now)
+    {
+        var previous = floor;
+        if (previous > 0)
+            FinishFloor(died: false);
+
+        // Coming off a boss floor alive means the set before it is banked.
+        if (previous > 0 && previous % 10 == 0 && newFloor == previous + 1)
+            OnSetCleared(previous);
+
+        floor = newFloor;
+        floorStart = now;
+        // A path started on the previous floor (e.g. to its Cairn) leads into a wall here.
+        if (Navmesh.Busy) Navmesh.Stop();
+        passageWaitSince = DateTime.MinValue;
+        onCairnAt = DateTime.MinValue;
+        cairnCommitted = false;
+        trapHintsOffUntil = DateTime.MinValue;
+        trapUnblocks = 0;
+        ResetSafeNav();
+        EndLookAway();
+        ResetHoard();
+        ResetCombatStuck();
+        entryTries = 0;
+        EndBackOff();
+        backOffsInARow = 0;
+        PinOnCairn(false);
+        CheckTrapData();
+        Vbm.ForgetAiState();
+        lastAiCheck = DateTime.MinValue;
+        if (newFloor % 10 == 1 || setStart == DateTime.MinValue || previous == 0)
+            setStart = now;
+
+        usedThisFloor.Clear();
+        engaged.Clear();
+        engagedIds.Clear();
+        floorStartDone = bossBuffsDone = dangerBuffsDone = false;
+        bossBuffSince = DateTime.MinValue;
+        bossEngaged = bossDefeated = false;
+        bossActorId = 0;
+        bossBaseId = 0;
+        caution = behindSchedule = false;
+        deathRecorded = false;
+        stuckCount = 0;
+        watchSince = DateTime.MinValue;
+        passageWaitSince = DateTime.MinValue;
+        cairnWalks = 0;
+        cairnWalkBest = float.MaxValue;
+        recoveryUseless = false;
+        exitSince = DateTime.MinValue;
+        outOfCombatSince = DateTime.MinValue;
+
+        var explore = Run!.Kind == RunKind.Practice && Config.ExploreOnPractice;
+        // Title run: nothing proven for this bracket yet means "Steady" forever, and Steady data only.
+        // After a clean floor, at full health, off the boss floors, carefully try something faster.
+        var guarded = !explore && Run.Kind == RunKind.Title && Config.ExploreOnTitle && !lastFloorRough
+                      && !Snap.IsBossFloor && GameActions.HpRatio >= 0.8f;
+        var arm = guarded
+            ? Brain.ChooseGuarded(GameActions.Role, Snap.Bracket)
+            : Brain.Choose(GameActions.Role, Snap.Bracket, explore);
+        Plan = MakePlan(arm, caution: false,
+            why: explore ? "exploring (practice)" : guarded ? "careful experiment (title)" : "best known");
+        ApplyPlan();
+
+        record = new FloorRecord
+        {
+            Kind = Run.Kind == RunKind.Title ? "title" : "practice",
+            Job = GameActions.JobAbbreviation,
+            Role = GameActions.Role,
+            Floor = newFloor,
+            Arm = arm.Id,
+            Aetherpool = Campaign.Aetherpool(Config),
+        };
+
+        if (Run.Kind == RunKind.Title)
+        {
+            var t = Config.TitleRun;
+            if (!t.Active)
+            {
+                t.Active = true;
+                t.JobId = GameActions.JobId;
+                t.StartedAt = DateTime.UtcNow;
+                t.Attempts++;
+                t.NextFloor = newFloor;
+                Say($"Title run attempt {t.Attempts} begins as {GameActions.JobAbbreviation}.");
+            }
+            t.BestFloor = Math.Max(t.BestFloor, newFloor);
+            plugin.ConfigService.Save();
+        }
+
+        var tweak = Plan.Clear != arm.Clear ? $" Clearing: {Plan.Clear} ({Plan.Why.TrimStart(' ', ',')})" : string.Empty;
+        Note($"Floor {newFloor}: {Plan.Arm.Label}{(Snap.IsBossFloor ? " (boss)" : string.Empty)}.{tweak}");
+    }
+
+    private FloorPlan MakePlan(Arm arm, bool caution, string why)
+    {
+        var tune = Brain.Tuning(Snap.Bracket);
+        var clear = arm.Clear;
+        var pull = arm.MaxPull;
+        var level = GameActions.Player?.Level ?? 0;
+        var atCap = level >= 60;
+
+        // "Level up, then the exit": already at the level this floor wants, there's nothing to level.
+        // Kill only what opens the Cairn.
+        if (clear == ClearMode.Leveling && level >= WantedLevel(Snap.Floor))
+        {
+            clear = ClearMode.Passage;
+            why += $", level {level} is enough";
+        }
+
+        if (caution)
+        {
+            pull = 0;
+            if (atCap) clear = ClearMode.Passage;
+            why += ", dangerous monster around";
+        }
+        if (behindSchedule)
+        {
+            pull = 0;
+            clear = atCap ? ClearMode.Passage : ClearMode.Leveling;
+            why += ", running out of time";
+        }
+
+        var emergency = Run?.Kind == RunKind.Title ? tune.EmergencyHp : Math.Max(0.3, tune.EmergencyHp - 0.05);
+        return new FloorPlan(arm, clear, pull, OpenChests: true, FullClear: false, caution, emergency, why);
+    }
+
+    /// <summary>The level worth having on a floor: a few levels above it, up to the Palace cap.</summary>
+    private static int WantedLevel(int floorNumber) => Math.Min(60, floorNumber + 5);
+
+    /// <summary>The last floor knocked us out or left us under half HP: no experiments on the next one.</summary>
+    private bool lastFloorRough;
+
+    private void ApplyPlan()
+    {
+        if (Plan == null) return;
+        Vbm.ApplyDeepDungeon(Plan, Config.VbmMinimap);
+        if (record != null) record.Caution |= Plan.Caution;
+    }
+
+    // ------------------------------------------------------------- recovery
+
+    private bool holdingForRecovery;
+    private DateTime recoveryStart = DateTime.MinValue;
+    private float recoveryStartHp;
+    // Floor 53 (attempt 7): Item Penalty and HP falling out of combat; "done waiting" was followed by
+    // a new wait in the same tick, over and over. Once waiting has got nothing back, not again this floor.
+    private bool recoveryUseless;
+    private DateTime selfHealAt = DateTime.MinValue;
+
+    /// <summary>
+    /// Out of combat with a short debuff ticking (poison, slow, pox, a trap's silence...) or low HP:
+    /// stand still with the AI off until it's gone, so the next pull isn't fought crippled.
+    /// Combat (something found us) ends the wait at once.
+    /// </summary>
+    private bool HoldForRecovery(DateTime now)
+    {
+        if (GameActions.InCombat || GameActions.IsDead)
+        {
+            ReleaseRecoveryHold();
+            return false;
+        }
+
+        // A healer's own heal out of combat (Paladin: Clemency) beats standing around, and works with
+        // Item Penalty or no natural regen.
+        if (GameActions.HpRatio < RecoverBelowHp() && SelfHeal(now))
+        {
+            if (!holdingForRecovery)
+            {
+                holdingForRecovery = true;
+                recoveryStart = now;
+                recoveryStartHp = GameActions.HpRatio;
+                if (Navmesh.Busy) Navmesh.Stop();
+                Halt("recovery", true);
+            }
+            SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: healing up (HP {GameActions.HpRatio:P0})");
+            watchSince = DateTime.MinValue;
+            return true;
+        }
+
+        string? why = null;
+        if (GameActions.ShortDebuff(60) is { } d)
+            why = $"{d.Name} ({d.Left:F0}s)";
+        else if (GameActions.HpRatio < RecoverBelowHp())
+        {
+            if (!GameActions.NoNaturalRegen && !recoveryUseless)
+                why = $"HP {GameActions.HpRatio:P0}";
+            // Auto-heal Penalty: waiting gets nothing back. A potion, or carry on.
+            else if (TryPotion(now, "no natural regen on this floor") || now - lastPotion < TimeSpan.FromSeconds(4))
+                why = "a potion";
+        }
+
+        // HP not coming back after 15s (a drain, a hidden penalty): waiting is pointless on this floor.
+        var notRising = holdingForRecovery && why != null && why.StartsWith("HP ")
+                        && now - recoveryStart > TimeSpan.FromSeconds(15) && GameActions.HpRatio <= recoveryStartHp + 0.01f;
+        if (notRising)
+        {
+            recoveryUseless = true;
+            Note($"Floor {floor}: HP isn't coming back while waiting ({GameActions.HpRatio:P0}), not waiting again on this floor.");
+        }
+        // Never more than 75s in a row: the floor timer matters too.
+        if (why == null || notRising || (holdingForRecovery && now - recoveryStart > TimeSpan.FromSeconds(75)))
+        {
+            if (holdingForRecovery && why != null && !notRising) recoveryUseless = true;
+            if (holdingForRecovery && why != null)
+                Note($"Floor {floor}: done waiting, moving on with {why}.");
+            ReleaseRecoveryHold();
+            return false;
+        }
+
+        if (!holdingForRecovery)
+        {
+            holdingForRecovery = true;
+            recoveryStart = now;
+            recoveryStartHp = GameActions.HpRatio;
+            Note($"Floor {floor}: waiting out {why} before the next pull.");
+            if (Navmesh.Busy) Navmesh.Stop();
+            Halt("recovery", true);
+        }
+        SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: recovering ({why})");
+        watchSince = DateTime.MinValue;
+        return true;
+    }
+
+    /// <summary>
+    /// Tanks and healers heal themselves through the next pull: waiting from 60% wastes time.
+    /// With a dangerous monster near, everyone waits from 60%.
+    /// </summary>
+    private float RecoverBelowHp()
+        => (GameActions.Role is "Tank" or "Healer") && Plan is not { Caution: true } ? 0.5f : 0.6f;
+
+    private DateTime lastPotion = DateTime.MinValue;
+
+    /// <summary>
+    /// VBM drinks potions in fights, but the floor-80 boss still took us to 10%. Under 30% in a fight,
+    /// drink one ourselves (the game's own cooldown keeps it from doubling up with VBM's).
+    /// </summary>
+    private void LastDitchPotion(DateTime now)
+    {
+        // Boss fights hit harder and in bursts: from 45% there, not 30%.
+        var below = Snap.IsBossFloor ? 0.45f : 0.3f;
+        if (!GameActions.InCombat || GameActions.IsDead || GameActions.HpRatio >= below) return;
+        TryPotion(now, Snap.IsBossFloor ? "boss fight" : "last ditch, in a fight");
+    }
+
+    /// <summary>
+    /// Drinks a Sustaining Potion when there's one, items aren't blocked and the game will take it.
+    /// In fights VBM's Deep Dungeon module drinks them itself; this is for out of combat only.
+    /// </summary>
+    private bool TryPotion(DateTime now, string why)
+    {
+        if (now - lastPotion < TimeSpan.FromSeconds(3)) return false;
+        if (GameActions.ItemCount(Ids.SustainingPotion) <= 0 || GameActions.ItemsBlocked) return false;
+        if (!GameActions.FreeToUseItem()) return false;
+        if (!GameActions.UseItem(Ids.SustainingPotion)) return false;
+        lastPotion = now;
+        Note($"Floor {floor}: Sustaining Potion at HP {GameActions.HpRatio:P0} ({why}).");
+        return true;
+    }
+
+    /// <summary>Out of combat, a job's own single-target heal on ourselves. Paladin only for now (Clemency, level 58).</summary>
+    private unsafe bool SelfHeal(DateTime now)
+    {
+        if (GameActions.InCombat || now - selfHealAt < TimeSpan.FromSeconds(3)) return false;
+        var player = GameActions.Player;
+        if (player == null || player.IsCasting) return player?.IsCasting == true && now - selfHealAt < TimeSpan.FromSeconds(4);
+        uint action = player.ClassJob.RowId == 19 && player.Level >= 58 ? 3541u : 0u;
+        if (action == 0 || player.CurrentMp < 2000) return false;
+        var am = FFXIVClientStructs.FFXIV.Client.Game.ActionManager.Instance();
+        if (am == null || am->GetActionStatus(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId) != 0) return false;
+        if (Navmesh.Busy) Navmesh.Stop();
+        if (!am->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId)) return false;
+        selfHealAt = now;
+        Plugin.Log.Debug("Floor {Floor}: Clemency on ourselves at HP {Hp:P0}", floor, GameActions.HpRatio);
+        return true;
+    }
+
+    private void ReleaseRecoveryHold()
+    {
+        if (!holdingForRecovery) return;
+        holdingForRecovery = false;
+        Halt("recovery", false);
+    }
+
+    /// <summary>
+    /// Once the Cairn is open, stop hunting: new spawns would otherwise pull VBM back into fights.
+    /// Only while the character is well behind on levels (and healthy) keep clearing.
+    /// </summary>
+    private void KeepPassageSafe(DateTime now)
+    {
+        if (Plan == null) return;
+        // Walking to the hoard: VBM mustn't drag us off after a mob.
+        if (hoardActive)
+        {
+            Vbm.Set("AutoDDConfig", "AutoClear", nameof(ClearMode.Passage));
+            return;
+        }
+        if (!Snap.PassageActive)
+        {
+            // Back to the plan after a fight that switched the module to "All".
+            Vbm.Set("AutoDDConfig", "AutoClear", Plan.Clear.ToString());
+            return;
+        }
+        if (Plan.Clear == ClearMode.Passage || Plan.Clear == ClearMode.None)
+        {
+            Vbm.Set("AutoDDConfig", "AutoClear", Plan.Clear.ToString());
+            return;
+        }
+        var level = GameActions.Player?.Level ?? 0;
+        var wanted = WantedLevel(floor);
+        // The level exception only lasts a short while: once we head for the Cairn, we go.
+        var early = passageWaitSince == DateTime.MinValue || now - passageWaitSince < TimeSpan.FromSeconds(12);
+        var keepHunting = early && !cairnCommitted && level < wanted && !Plan.Caution && GameActions.HpRatio >= 0.8f;
+        Vbm.Set("AutoDDConfig", "AutoClear", keepHunting ? Plan.Clear.ToString() : nameof(ClearMode.Passage));
+    }
+
+    /// <summary>
+    /// In "Passage" mode VBM's module stops treating mobs as targets, even the one hitting us.
+    /// Something has aggro on us: fight it (module on "All", attacker targeted). Out of combat
+    /// <see cref="KeepPassageSafe"/> puts the module back.
+    /// </summary>
+    private void FightBack()
+    {
+        var player = GameActions.Player;
+        if (player == null) return;
+        var attacker = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.TargetObjectId == player.GameObjectId)
+            .OrderBy(n => Vector3.DistanceSquared(n.Position, player.Position))
+            .FirstOrDefault();
+        if (attacker == null) return;
+
+        Vbm.Set("AutoDDConfig", "AutoClear", nameof(ClearMode.All));
+        var current = Plugin.TargetManager.Target as IBattleNpc;
+        if (current == null || current.IsDead || !GameActions.IsEnemy(current))
+        {
+            Plugin.TargetManager.Target = attacker;
+            Plugin.Log.Debug("Floor {Floor}: fighting back against {Name}", floor, attacker.Name.TextValue);
+        }
+    }
+
+    // ----------------------------------------------------------------- halt
+
+    private readonly HashSet<string> halts = new();
+    private bool Halted => halts.Count > 0;
+
+    /// <summary>
+    /// Stops VBM moving us. Turning its AI off isn't enough: the movement comes from the preset's
+    /// NormalMovement module, so the preset goes too. Back on when no reason is left.
+    /// </summary>
+    private void Halt(string reason, bool on)
+    {
+        var was = Halted;
+        if (on) halts.Add(reason); else halts.Remove(reason);
+        if (was == Halted) return;
+
+        if (Halted)
+        {
+            Vbm.ClearPreset();
+            Vbm.EnableAi(false);
+            Vbm.Set("AIConfig", "ForbidMovement", "true");
+        }
+        else
+        {
+            Vbm.Set("AIConfig", "ForbidMovement", "false");
+            Vbm.EnableAi(true);
+            if (!Vbm.ActivatePreset(Config.VbmPreset))
+                Vbm.EnsurePreset(Config.VbmPreset);
+            lastAiCheck = DateTime.MinValue;
+        }
+        Plugin.Log.Debug("VBM {State} ({Reason})", Halted ? "halted" : "released", reason);
+    }
+
+    // ---------------------------------------------------------------- traps
+
+    private DateTime trapHintsOffUntil = DateTime.MinValue;
+    private int trapUnblocks;
+
+    /// <summary>
+    /// VBM steers around every spot Palantir says a trap *can* be. Once a Safety (no traps) or a
+    /// Sight (the real ones shown, which VBM always avoids) was used, those circles only get in
+    /// the way, so they're switched off for the rest of the floor.
+    /// </summary>
+    private void UpdateTrapAvoidance(DateTime now)
+    {
+        var known = pomanderTookEffect.Contains(Pomander.Safety) || pomanderTookEffect.Contains(Pomander.Sight);
+        var on = !known && now >= trapHintsOffUntil;
+        Vbm.Set("AutoDDConfig", "TrapHints", on ? "true" : "false");
+    }
+
+    private bool TryUnblockTraps(DateTime now)
+    {
+        if (trapUnblocks >= 2) return false;
+        trapUnblocks++;
+        backOffsInARow = 0;
+        watchSince = now;
+        // Only spend a Safety when the circles really are all around us: floors 72 and 91 burnt the
+        // last one while the real problem was VBM chasing a mob it couldn't reach.
+        var me = GameActions.Player?.Position ?? Vector3.Zero;
+        var aroundUs = TrapSpots().Count(s => Vector2.Distance(new Vector2(s.X, s.Z), new Vector2(me.X, me.Z)) < 6f);
+        if (aroundUs >= 3 && !usedThisFloor.Contains(Pomander.Safety) && Snap.Count(Pomander.Safety) > 0 && UsePomanderTracked(Pomander.Safety, now))
+        {
+            // The trap circles go away once the game confirms it (TrapsCleared), not before.
+            Note($"Floor {floor}: boxed in by possible-trap spots, using a Pomander of Safety.");
+        }
+        else
+        {
+            trapHintsOffUntil = now + TimeSpan.FromSeconds(12);
+            Note($"Floor {floor}: boxed in by possible-trap spots, ignoring them for 12s to get out.");
+        }
+        UpdateTrapAvoidance(now);
+        return true;
+    }
+
+    // ------------------------------------------------------------- back-off
+
+    private bool backingOff;
+    private DateTime backOffAt = DateTime.MinValue;
+    private int backOffsInARow;
+    private Vector3 backOffFrom;
+
+    /// <summary>
+    /// VBM pushing into a wall leaves the character running on the spot. Hold VBM for a moment,
+    /// walk a few yards back (and a bit to the side) with vnavmesh, then let VBM path again.
+    /// </summary>
+    private bool TryBackOff(DateTime now, IPlayerCharacter player)
+    {
+        if (backingOff || now - backOffAt < TimeSpan.FromSeconds(8) || backOffsInARow >= 3) return false;
+
+        // Stuck again where the last step back started, with possible-trap circles all around:
+        // that's the circles boxing us in, not a wall. More steps back won't help, unblock now.
+        if (backOffsInARow >= 1 && Vector3.Distance(player.Position, backOffFrom) < 3f && TrapsMatter)
+        {
+            var p2 = new Vector2(player.Position.X, player.Position.Z);
+            var close = TrapSpots().Count(s => Vector2.Distance(new Vector2(s.X, s.Z), p2) < 6f);
+            if (close >= 3)
+            {
+                Plugin.Log.Debug("Floor {Floor}: stuck at the same spot with {Count} possible traps around: boxed in", floor, close);
+                backOffsInARow = 3;
+                return false;
+            }
+        }
+
+        // Backwards first, then fanning out to the sides; never across a possible trap.
+        var r = player.Rotation + MathF.PI;
+        var flip = Random.Shared.Next(2) == 0 ? 1f : -1f;
+        Vector3? found = null;
+        foreach (var turn in new[] { 0.35f, -0.35f, 0.9f, -0.9f, 1.57f, -1.57f, 2.3f, -2.3f })
+        {
+            var a = r + turn * flip;
+            var candidate = player.Position + new Vector3(MathF.Sin(a), 0, MathF.Cos(a)) * 4.5f;
+            if (StraightLineClear(player.Position, candidate))
+            {
+                found = candidate;
+                break;
+            }
+        }
+        if (found is not { } goal)
+        {
+            Plugin.Log.Debug("Floor {Floor}: every way back passes a possible trap, not stepping back", floor);
+            backOffsInARow = 3;
+            return false;
+        }
+
+        backingOff = true;
+        backOffAt = now;
+        backOffFrom = player.Position;
+        backOffsInARow++;
+        Plugin.Log.Info("Floor {Floor}: not moving for 5s, stepping back from the wall ({Count})", floor, backOffsInARow);
+        Halt("back-off", true);
+        ClearTarget();
+        Navmesh.MoveTo(goal);
+        watchPos = player.Position;
+        watchSince = now;
+        return true;
+    }
+
+    private void UpdateBackOff(DateTime now)
+    {
+        if (backingOff)
+        {
+            var elapsed = now - backOffAt;
+            if ((elapsed > TimeSpan.FromSeconds(1) && !Navmesh.Busy) || elapsed > TimeSpan.FromSeconds(4) || GameActions.InCombat)
+                EndBackOff();
+        }
+        // Moving freely again for a while: the next wall gets a fresh set of tries.
+        else if (backOffsInARow > 0 && now - backOffAt > TimeSpan.FromSeconds(30))
+        {
+            backOffsInARow = 0;
+        }
+    }
+
+    private void EndBackOff()
+    {
+        if (!backingOff) return;
+        backingOff = false;
+        if (Navmesh.Busy && !lookingAway) Navmesh.Stop();
+        Halt("back-off", false);
+    }
+
+    private bool cairnCommitted;
+    private bool pinnedOnCairn;
+
+    /// <summary>
+    /// Standing on the Cairn out of combat: VBM mustn't walk us off it to chase a mob.
+    /// Combat, leaving the Cairn, a new floor or Stop free it again.
+    /// </summary>
+    private void PinOnCairn(bool pin)
+    {
+        if (pin == pinnedOnCairn) return;
+        pinnedOnCairn = pin;
+        Halt("cairn", pin);
+        if (pin)
+        {
+            Vbm.Set("AutoDDConfig", "AutoClear", nameof(ClearMode.Passage));
+            ClearTarget();
+        }
+        Plugin.Log.Debug("Floor {Floor}: {State} on the Cairn", floor, pin ? "holding still" : "free to move");
+    }
+
+    private uint trapDataCheckedFor;
+
+    /// <summary>
+    /// VBM avoids traps at the positions Palantir knows. Palantir that never synced with its
+    /// server knows only the traps we stepped on ourselves: say so once per territory.
+    /// </summary>
+    private void CheckTrapData()
+    {
+        var territory = GameActions.Territory;
+        if (territory == trapDataCheckedFor) return;
+        trapDataCheckedFor = territory;
+        try
+        {
+            var traps = Plugin.PluginInterface.GetIpcSubscriber<ushort, List<Vector3>>("Palantir.GetTraps").InvokeFunc((ushort)territory);
+            Plugin.Log.Info("Palantir knows {Count} trap spots here (territory {Territory})", traps?.Count ?? 0, territory);
+            if ((traps?.Count ?? 0) < 20)
+                Note($"Palantir knows only {traps?.Count ?? 0} trap spots on these floors: VBM can't steer around the others. Make sure Palantir is connected to its server so it downloads the shared trap map.");
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Debug("Palantir trap data unavailable: {Message}", ex.Message);
+        }
+    }
+
+    /// <summary>On Stop: never leave VBM unable to move.</summary>
+    private void ReleaseVbmHolds()
+    {
+        EndBackOff();
+        PinOnCairn(false);
+        holdingForRecovery = false;
+        halts.Clear();
+        Vbm.Set("AIConfig", "ForbidMovement", "false", force: true);
+    }
+
+    private static void ClearTarget()
+    {
+        try { Plugin.TargetManager.Target = null; }
+        catch (Exception ex) { Plugin.Log.Debug(ex, "Couldn't clear the target"); }
+    }
+
+    private DateTime lastSprint = DateTime.MinValue;
+
+    /// <summary>Sprint between fights: shorter floors, fewer patrols catching up.</summary>
+    private void TrySprint(DateTime now)
+    {
+        if (now - lastSprint < TimeSpan.FromSeconds(2) || !GameActions.Ready || GameActions.Occupied) return;
+        var player = GameActions.Player;
+        if (player == null) return;
+        // Only when actually going somewhere.
+        var moving = Navmesh.Busy || (watchSince != DateTime.MinValue && Vector3.Distance(player.Position, watchPos) > 0.5f);
+        if (!moving) return;
+        lastSprint = now;
+        if (GameActions.Sprint())
+            Plugin.Log.Debug("Floor {Floor}: sprint", floor);
+    }
+
+    private DateTime lastLeftoverCheck = DateTime.MinValue;
+
+    /// <summary>The captain's save-slot window and menu stay open after entering: close them.</summary>
+    private void CloseLeftoverWindows(DateTime now)
+    {
+        if (now - lastLeftoverCheck < TimeSpan.FromSeconds(1.5)) return;
+        lastLeftoverCheck = now;
+        foreach (var name in new[] { Addons.DeepDungeonSaveData, Addons.DeepDungeonMenu })
+            if (Addons.TryGetReady(name, out var a))
+            {
+                Plugin.Log.Debug("Closing leftover {Name}", name);
+                Addons.Close(a);
+            }
+    }
+
+    private void KeepVbmArmed(DateTime now)
+    {
+        if (now - lastAiCheck < TimeSpan.FromSeconds(4)) return;
+        lastAiCheck = now;
+        if (Halted) return;
+        if (!Vbm.AiEnabled)
+            Vbm.EnableAi(true);
+        if (Vbm.ActivePreset != Config.VbmPreset && !Vbm.ActivatePreset(Config.VbmPreset))
+            Vbm.EnsurePreset(Config.VbmPreset);
+    }
+
+    /// <summary>Who we're fighting, how low we went, and whether we're keeping pace.</summary>
+    private void Track(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || record == null) return;
+
+        var hp = GameActions.HpRatio;
+        if (!GameActions.IsDead)
+            record.MinHp = Math.Min(record.MinHp, hp);
+
+        if (now - lastScan < TimeSpan.FromMilliseconds(250)) return;
+        lastScan = now;
+
+        var seen = new HashSet<ulong>();
+        var dangerNear = false;
+        string? dangerName = null;
+        foreach (var o in Plugin.ObjectTable)
+        {
+            if (o is not IBattleNpc npc || !GameActions.IsEnemy(npc)) continue;
+            if (npc.IsDead || npc.CurrentHp == 0)
+            {
+                if (engagedIds.Remove(npc.GameObjectId))
+                    record.Kills++;
+                continue;
+            }
+
+            if (npc.TargetObjectId == player.GameObjectId && (npc.StatusFlags & StatusFlags.InCombat) != 0)
+            {
+                seen.Add(npc.GameObjectId);
+                engagedIds.Add(npc.GameObjectId);
+                var name = npc.Name.TextValue;
+                engaged[npc.BaseId] = engaged.TryGetValue(npc.BaseId, out var e)
+                    ? (name, Math.Min(e.MinHp, hp))
+                    : (name, hp);
+            }
+            else if (npc.IsTargetable && Brain.IsDangerous(npc.BaseId) && Vector3.Distance(npc.Position, player.Position) < 40)
+            {
+                dangerNear = true;
+                dangerName = npc.Name.TextValue;
+            }
+        }
+        // Gone from the table while engaged: killed out of sight or despawned; count it.
+        foreach (var id in engagedIds.Where(id => !seen.Contains(id) && Plugin.ObjectTable.SearchById(id) == null).ToList())
+        {
+            engagedIds.Remove(id);
+            record.Kills++;
+        }
+
+        this.dangerNear = dangerNear;
+        DangerName = dangerName;
+        if (Run?.Kind == RunKind.Title && dangerNear && !caution && !Snap.IsBossFloor)
+        {
+            caution = true;
+            Plan = MakePlan(Plan!.Arm, true, Plan.Why);
+            ApplyPlan();
+            Note($"Floor {floor}: a monster that hurt us before is here. Playing it safe.");
+        }
+
+        // Each set has 60 minutes; keep a margin.
+        if (!behindSchedule && !Snap.IsBossFloor)
+        {
+            var index = (floor - 1) % 10;
+            var budget = TimeSpan.FromMinutes((index + 1) * 5.4);
+            if (SetTime > budget)
+            {
+                behindSchedule = true;
+                Plan = MakePlan(Plan!.Arm, caution, Plan.Why);
+                ApplyPlan();
+                Note($"Floor {floor}: behind schedule ({SetTime:mm\\:ss} into the set), heading for the exit.");
+            }
+        }
+
+        if (!GameActions.InCombat)
+        {
+            if (outOfCombatSince == DateTime.MinValue) outOfCombatSince = now;
+        }
+        else
+        {
+            outOfCombatSince = DateTime.MinValue;
+        }
+    }
+
+    private bool dangerNear;
+
+    /// <summary>A monster the brain fears, within 40 y (for the overlay).</summary>
+    public string? DangerName { get; private set; }
+
+    private void FinishFloor(bool died, string? killedBy = null, bool timedOut = false)
+    {
+        if (record == null) return;
+        record.Seconds = (DateTime.UtcNow - floorStart).TotalSeconds;
+        record.Died = died && !timedOut;
+        record.TimedOut = timedOut;
+        record.KilledBy = killedBy;
+        record.StuckEvents = stuckCount;
+        record.Pomanders = usedThisFloor.Select(p => p.ToString()).ToList();
+        record.Engaged = engaged.Keys.ToList();
+        Telemetry.Add(record);
+        Brain.Learn(record, engaged);
+        lastFloorRough = died || record.MinHp < 0.5;
+        SessionFloors++;
+        record = null;
+    }
+
+    private void OnSetCleared(int bossFloor)
+    {
+        if (setCleared) return;
+        setCleared = true;
+        SessionSets++;
+        Note($"Floors {bossFloor - 9}-{bossFloor} cleared.");
+
+        if (Run?.Kind == RunKind.Title)
+        {
+            var t = Config.TitleRun;
+            t.NextFloor = bossFloor + 1;
+            t.BestFloor = Math.Max(t.BestFloor, bossFloor);
+            plugin.ConfigService.Save();
+            if (bossFloor >= Config.GoalFloor)
+            {
+                Say($"Floor {bossFloor} cleared solo. The title is yours!");
+                return;
+            }
+            var need = Campaign.RequiredAetherpool(Config, t.NextFloor);
+            if (Config.FarmAetherpool && Campaign.Aetherpool(Config) < need)
+                Note($"Floors {t.NextFloor}+ want aetherpool +{need}: leaving to farm, the save is kept.");
+        }
+        else
+        {
+            Config.PracticeSetsPlayed++;
+            plugin.ConfigService.Save();
+        }
+    }
+
+    /// <summary>After a set: keep going in the title run when it's safe to, otherwise go back out.</summary>
+    private bool ShouldLeaveAfterSet()
+    {
+        if (stopWhenOutside || Config.StopAfterSet) return true;
+        if (Run?.Kind != RunKind.Title) return true;
+        var t = Config.TitleRun;
+        if (t.NextFloor > Config.GoalFloor) return true;
+        return Config.FarmAetherpool && Campaign.Aetherpool(Config) < Campaign.RequiredAetherpool(Config, t.NextFloor);
+    }
+
+    // ------------------------------------------------------------------ exploring
+
+    private void UpdateExplore(DateTime now)
+    {
+        // A new set started right after a boss we wanted to stop at: leave, the save is banked.
+        if (setCleared && floor % 10 == 1 && ShouldLeaveAfterSet())
+        {
+            SetStep(Phase.Exiting, "Set banked, heading out");
+            if (GameActions.CanLeaveDuty() && !GameActions.InCombat && ActionReady(5))
+                GameActions.LeaveDuty();
+            AcceptYesno();
+            return;
+        }
+        if (floor % 10 != 1) setCleared = false;
+
+        var inCombat = GameActions.InCombat;
+        SetStep(Phase.Exploring, inCombat
+            ? $"Floor {floor}: fighting"
+            : Snap.PassageActive ? $"Floor {floor}: to the Cairn of Passage" : $"Floor {floor}: exploring ({Snap.RoomsRevealed}/{Snap.RoomsTotal} rooms)");
+
+        if (inCombat)
+        {
+            if (Navmesh.Busy && !lookingAway && combatWalkUntil == DateTime.MinValue) Navmesh.Stop();
+            watchSince = DateTime.MinValue;
+            ReleaseRecoveryHold();
+            PinOnCairn(false);
+            FightBack();
+            UpdateCombatStuck(now);
+            return;
+        }
+
+        if (HoldForRecovery(now)) return;
+        UpdateTrapAvoidance(now);
+        KeepPassageSafe(now);
+        TrySprint(now);
+        if (UpdateHoard(now)) return;
+
+        if (Snap.PassageActive)
+        {
+            var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
+            if (cairn != null)
+            {
+                var d = GameActions.FlatDistance(cairn.Position, GameActions.Player!.Position);
+                if (d < 2.2f)
+                {
+                    onCairnAt = now;
+                    PinOnCairn(true);
+                    // The transference only starts near the middle: the edge of the circle isn't enough.
+                    if (d > 0.7f)
+                    {
+                        if (!Navmesh.Busy && ActionReady(1.5))
+                            Navmesh.MoveTo(cairn.Position);
+                    }
+                    else if (Navmesh.Busy)
+                    {
+                        Navmesh.Stop();
+                    }
+                    SetStep(Phase.Exploring, $"Floor {floor}: on the Cairn, waiting for transference");
+                    watchSince = DateTime.MinValue;
+                    return;
+                }
+                PinOnCairn(false);
+                if (passageWaitSince == DateTime.MinValue) passageWaitSince = now;
+                // VBM normally walks us there; help if it hasn't after a while.
+                // Not right after standing on it: that's the transference starting, not VBM stalling.
+                // VBM walks there around the traps; only step in when it has really stalled
+                // (not moving for 6s) or is taking far too long.
+                var vbmStalled = watchSince != DateTime.MinValue && now - watchSince > TimeSpan.FromSeconds(6);
+                var tooLong = now - passageWaitSince > TimeSpan.FromSeconds(45);
+                if (now - passageWaitSince > TimeSpan.FromSeconds(20) && (vbmStalled || tooLong)
+                    && now - onCairnAt > TimeSpan.FromSeconds(10) && now >= selfWalkBlockedUntil
+                    && !GameActions.BetweenAreas && !Navmesh.Busy && !SafeNavBusy && ActionReady(3))
+                {
+                    cairnCommitted = true;
+                    Vbm.Set("AutoDDConfig", "AutoClear", nameof(ClearMode.Passage));
+                    ClearTarget();
+                    // vnavmesh knows every corridor a floor could have, VBM knows the ones this floor
+                    // has: floor 34 (attempt 6) walked into a wall where a corridor wasn't, over and over,
+                    // each walk taking the floor back from VBM. Three walks without getting closer: hands off.
+                    var cairnDist = GameActions.DistanceTo(cairn.Position);
+                    if (cairnWalks == 0 || cairnDist < cairnWalkBest - 3f)
+                    {
+                        cairnWalkBest = Math.Min(cairnWalkBest, cairnDist);
+                        if (cairnWalks > 0) cairnWalks = 0;
+                    }
+                    if (cairnWalks >= 3)
+                    {
+                        cairnWalks = 0;
+                        cairnWalkBest = float.MaxValue;
+                        selfWalkBlockedUntil = now + TimeSpan.FromSeconds(60);
+                        Note($"Floor {floor}: walking to the Cairn myself isn't getting closer ({cairnDist:F0} y), leaving it to VBM for a minute.");
+                    }
+                    else if (SafeMoveTo(cairn.Position, "the Cairn", now))
+                    {
+                        cairnWalks++;
+                        Note($"Floor {floor}: VBM isn't getting to the Cairn, walking there myself (around the traps).");
+                    }
+                }
+            }
+        }
+        else
+        {
+            passageWaitSince = DateTime.MinValue;
+        }
+
+        if (Vbm.Backend == Ipc.BossModBackend.Reborn)
+            RebornExplore(now);
+        // VBM after a mob (or a coffer) it can't path to: the way round first, then the watchdog.
+        if (UpdateCombatStuck(now)) return;
+        Watchdog(now);
+    }
+
+    private DateTime rebornHopAt = DateTime.MinValue;
+
+    /// <summary>
+    /// BossModReborn often loads a floor's walls before the game has the map (tileset 255) and
+    /// never retries, so its module only chases mobs it can see and stands still otherwise.
+    /// When it idles out of combat, walk to the next thing ourselves: a mob, the Cairn, a coffer.
+    /// </summary>
+    private void RebornExplore(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || GameActions.Occupied || !GameActions.Ready || Navmesh.Busy) return;
+        if (watchSince == DateTime.MinValue || now - watchSince < TimeSpan.FromSeconds(4)) return;
+        if (now - rebornHopAt < TimeSpan.FromSeconds(4)) return;
+
+        var from = player.Position;
+        Vector3? goal = null;
+        string what = "";
+
+        var mob = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && n.CurrentHp > 0)
+            .Select(n => (n, d: Vector3.Distance(n.Position, from)))
+            .Where(x => x.d > 3 && x.d < 60)
+            .OrderBy(x => x.d)
+            .Select(x => x.n)
+            .FirstOrDefault();
+        var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
+
+        if (mob != null && !(Snap.PassageActive && Plan?.Clear == ClearMode.Passage))
+        {
+            goal = mob.Position; what = mob.Name.TextValue;
+        }
+        else if (Snap.PassageActive && cairn != null)
+        {
+            goal = cairn.Position; what = "the Cairn of Passage";
+        }
+        else if (PickNudgeTarget(from) is { } g)
+        {
+            goal = g; what = "somewhere new";
+        }
+
+        if (goal is not { } target) return;
+        rebornHopAt = now;
+        Plugin.Log.Debug("Floor {Floor}: BossModReborn idle, walking to {What}", floor, what);
+        SafeMoveTo(target, what, now);
+    }
+
+    private void Watchdog(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || GameActions.Occupied || !GameActions.Ready) return;
+
+        if (AreaStuck(now, player.Position)) return;
+
+        if (watchSince == DateTime.MinValue || Vector3.Distance(player.Position, watchPos) > 1.5f)
+        {
+            watchPos = player.Position;
+            watchSince = now;
+            return;
+        }
+        // Running in place against a wall or a corner: step back first, quickly.
+        if (now - watchSince >= TimeSpan.FromSeconds(5) && !GameActions.InCombat && TryBackOff(now, player))
+            return;
+        // Stepping back didn't help: often the possible-trap circles close the corridor off.
+        if (now - watchSince >= TimeSpan.FromSeconds(5) && !GameActions.InCombat && backOffsInARow >= 3 && TrapsMatter && TryUnblockTraps(now))
+            return;
+        if (now - watchSince < TimeSpan.FromSeconds(Config.StuckSeconds)) return;
+
+        stuckCount++;
+        watchSince = now;
+        switch (stuckCount)
+        {
+            case 1:
+                Note($"Floor {floor}: standing still for {Config.StuckSeconds}s, nudging {Vbm.BackendName}.");
+                Vbm.InvalidateCache();
+                Vbm.EnableAi(true);
+                ApplyPlan();
+                break;
+            case 2:
+                Note($"Floor {floor}: still stuck, telling {Vbm.BackendName} to explore everything.");
+                Plan = Plan! with { Clear = ClearMode.All, FullClear = true };
+                ApplyPlan();
+                break;
+            default:
+                var goal = PickNudgeTarget(player.Position);
+                if (goal is { } g)
+                {
+                    if (now >= selfWalkBlockedUntil && SafeMoveTo(g, "a nearby point", now))
+                        Note($"Floor {floor}: stuck ({stuckCount}), walking to a nearby point myself (around the traps).");
+                }
+                break;
+        }
+    }
+
+    /// <summary>Somewhere useful to walk to when VBM has stalled: the Cairn, a coffer, or a bit away.</summary>
+    private Vector3? PickNudgeTarget(Vector3 from)
+    {
+        foreach (var id in new[] { Ids.CairnOfPassage, Ids.GoldCoffer, Ids.SilverCoffer })
+            if (GameActions.Nearest(id, targetableOnly: false) is { } o && Vector3.Distance(o.Position, from) > 8)
+                return o.Position;
+        var angle = Random.Shared.NextDouble() * Math.PI * 2;
+        return from + new Vector3((float)Math.Cos(angle) * 8, 0, (float)Math.Sin(angle) * 8);
+    }
+
+    // ------------------------------------------------------------------ boss
+
+    private DateTime bossPullAt = DateTime.MinValue;
+
+    private void UpdateBoss(DateTime now)
+    {
+        if (GameActions.InCombat)
+        {
+            bossEngaged = true;
+            if (Navmesh.Busy) Navmesh.Stop();
+            SetStep(Phase.Boss, $"Floor {floor}: boss fight");
+            FocusPriorityAdds();
+            BossTactics(now);
+            return;
+        }
+        EndBombPush(); // never leave VBM held once the fight is over
+
+        // Out of combat isn't enough: right after a Pomander of Raising we're out of combat too, with
+        // the boss very much alive (floor 90, attempt 1). The boss itself must be dead or gone.
+        if (bossEngaged && !bossDefeated && outOfCombatSince != DateTime.MinValue && now - outOfCombatSince > TimeSpan.FromSeconds(3)
+            && (BossExitVisible() || !BossStillAlive()))
+        {
+            bossDefeated = true;
+            Note($"Floor {floor}: boss down.");
+            OnSetCleared(floor);
+        }
+
+        if (bossDefeated || BossExitVisible())
+        {
+            UpdateBossExit(now);
+            return;
+        }
+
+        // Only before the pull: once the boss was engaged there's nothing left to rest for.
+        if (!bossEngaged && HoldForRecovery(now)) return;
+
+        // Before the pull: buffs first (the policy hands them out), then walk up to the boss.
+        if (now - floorStart < TimeSpan.FromSeconds(3) || !GameActions.Ready)
+        {
+            SetStep(Phase.Boss, $"Floor {floor}: getting ready");
+            return;
+        }
+        if (!bossBuffsDone)
+        {
+            // The window counts from when buffing starts, not from the floor start: on floor 100
+            // (attempt 2) recovery took 42s, the 9s were long gone, the buffs were skipped in the
+            // same tick and Nybeth killed us with two Raisings still in the bag.
+            if (bossBuffSince == DateTime.MinValue) bossBuffSince = now;
+            SetStep(Phase.Boss, $"Floor {floor}: buffing up");
+            if (now - bossBuffSince > TimeSpan.FromSeconds(11))
+                bossBuffsDone = true;
+            return;
+        }
+
+        // Title run: a Raising in the bag must be on us before the pull (floor 100, attempt 2).
+        // Bounded, in case the status reads under another name: 20s more at most.
+        if (Run?.Kind == RunKind.Title && Snap.Count(Pomander.Raising) > 0 && !GameActions.HasStatusNamed("Raising")
+            && now - bossBuffSince < TimeSpan.FromSeconds(31))
+        {
+            if (!usedThisFloor.Contains(Pomander.Raising) && UsePomanderTracked(Pomander.Raising, now))
+                Note($"Floor {floor}: Pomander of Raising before the pull.");
+            SetStep(Phase.Boss, $"Floor {floor}: waiting for Raising");
+            return;
+        }
+
+        var boss = NearestEnemy();
+        if (boss == null)
+        {
+            SetStep(Phase.Boss, $"Floor {floor}: waiting for the boss");
+            return;
+        }
+
+        SetStep(Phase.Boss, $"Floor {floor}: pulling {boss.Name.TextValue}");
+        Plugin.TargetManager.Target = boss;
+        bossActorId = boss.GameObjectId;
+        bossBaseId = boss.BaseId;
+        var dist = GameActions.DistanceTo(boss.Position);
+        if (dist > 15 && !Navmesh.Busy && now - bossPullAt > TimeSpan.FromSeconds(3))
+        {
+            bossPullAt = now;
+            Navmesh.MoveTo(boss.Position);
+        }
+        else if (dist <= 15 && Navmesh.Busy)
+        {
+            Navmesh.Stop();
+        }
+    }
+
+    private ulong bossActorId;
+    private uint bossBaseId;
+
+    /// <summary>The boss we pulled (or any enemy of its kind) is still standing.</summary>
+    private bool BossStillAlive()
+    {
+        if (Plugin.ObjectTable.SearchById(bossActorId) is IBattleNpc { IsDead: false, CurrentHp: > 0 })
+            return true;
+        if (bossBaseId != 0 && Plugin.ObjectTable.OfType<IBattleNpc>()
+                .Any(n => n.BaseId == bossBaseId && !n.IsDead && n.CurrentHp > 0))
+            return true;
+        // Never pulled through us (fight started some other way): any live enemy in the arena counts.
+        return bossActorId == 0 && NearestEnemy() != null;
+    }
+
+    private static bool BossExitVisible()
+        => GameActions.Nearest(Ids.BossExit) != null;
+
+    private void UpdateBossExit(DateTime now)
+    {
+        if (exitSince == DateTime.MinValue) exitSince = now;
+        AcceptYesno();
+
+        // The set is banked once the boss is down: leave right away when we're not continuing.
+        if (bossDefeated && ShouldLeaveAfterSet())
+        {
+            SetStep(Phase.Exiting, $"Floor {floor}: set banked, leaving");
+            if (now - exitSince > TimeSpan.FromSeconds(4) && GameActions.CanLeaveDuty() && ActionReady(8))
+                GameActions.LeaveDuty();
+            return;
+        }
+
+        var exit = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false) ?? GameActions.Nearest(Ids.BossExit);
+        if (exit == null)
+        {
+            SetStep(Phase.Exiting, $"Floor {floor}: waiting for the exit to appear");
+            if (now - exitSince > TimeSpan.FromSeconds(60) && GameActions.CanLeaveDuty() && ActionReady(10))
+            {
+                Note($"Floor {floor}: no exit after a minute; leaving the duty (the set is banked).");
+                if (!setCleared) OnSetCleared(floor);
+                GameActions.LeaveDuty();
+            }
+            return;
+        }
+
+        var d = GameActions.FlatDistance(exit.Position, GameActions.Player!.Position);
+        SetStep(Phase.Exiting, $"Floor {floor}: to the exit ({d:F0} y)");
+        if (d > 2.0f)
+        {
+            if (!Navmesh.Busy && ActionReady(2))
+                Navmesh.MoveTo(exit.Position);
+            return;
+        }
+
+        if (Navmesh.Busy) Navmesh.Stop();
+        if (exit.BaseId == Ids.BossExit && exit.IsTargetable && GameActions.Ready && !GameActions.Occupied && ActionReady(3))
+            GameActions.Interact(exit);
+    }
+
+    private static IBattleNpc? NearestEnemy()
+    {
+        var player = GameActions.Player;
+        if (player == null) return null;
+        return Plugin.ObjectTable
+            .OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && n.IsTargetable && !n.IsDead && n.CurrentHp > 0)
+            .OrderBy(n => Vector3.DistanceSquared(n.Position, player.Position))
+            .FirstOrDefault();
+    }
+
+    // ------------------------------------------------------------------ pomanders
+
+    private void UsePomanders(DateTime now)
+    {
+        if (Plan == null || Run == null) return;
+        if (now - lastPomander < TimeSpan.FromSeconds(2.5)) return;
+        if (!GameActions.Ready || GameActions.Occupied) return;
+        if (now - floorStart < TimeSpan.FromSeconds(2)) return;
+
+        var player = GameActions.Player!;
+        var aggro = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Count(n => GameActions.IsEnemy(n) && !n.IsDead && n.TargetObjectId == player.GameObjectId);
+
+        var ctx = new PomanderContext
+        {
+            Palace = Snap,
+            Config = Config,
+            Kind = Run.Kind,
+            Plan = Plan,
+            InCombat = GameActions.InCombat,
+            HpRatio = GameActions.HpRatio,
+            Aggro = aggro,
+            DangerNear = dangerNear,
+            FloorStartDone = floorStartDone,
+            BossBuffsDone = bossBuffsDone,
+            DangerBuffsDone = dangerBuffsDone,
+            BossEngaged = bossEngaged,
+            UsedThisFloor = usedThisFloor,
+        };
+
+        var choice = PomanderPolicy.Decide(ctx);
+        if (choice == null)
+        {
+            // Nothing left to do for this stage: close it so the next one can start.
+            if (!ctx.InCombat)
+            {
+                if (Snap.IsBossFloor) bossBuffsDone = true;
+                else floorStartDone = true;
+                if (dangerNear) dangerBuffsDone = true;
+            }
+            return;
+        }
+
+        var (pom, why) = choice.Value;
+        if (UsePomanderTracked(pom, now))
+            Note($"Floor {floor}: {Palace.Name(pom)} ({why}).");
+    }
+
+    // ------------------------------------------------------------------ death and leaving
+
+    private void UpdateDead(DateTime now)
+    {
+        if (deadSince == DateTime.MinValue)
+        {
+            deadSince = now;
+            LearnDeadlyCast(now);
+        }
+        SetStep(Phase.Dead, $"Floor {floor}: knocked out");
+
+        // Raising brings us back within a few seconds; only call it a death when the game does.
+        var confirmed = Addons.IsReady(Addons.DeepDungeonResult) || now - deadSince > TimeSpan.FromSeconds(20);
+        if (confirmed && !deathRecorded)
+            RecordDeath();
+
+        if (Addons.TryGetReady(Addons.DeepDungeonResult, out var result) && ActionReady(2))
+            Addons.Callback(result, true, -1);
+        AcceptYesno();
+
+        if (deathRecorded && now - deadSince > TimeSpan.FromSeconds(40) && GameActions.CanLeaveDuty() && ActionReady(10))
+            GameActions.LeaveDuty();
+    }
+
+    private void RecordDeath()
+    {
+        deathRecorded = true;
+        SessionDeaths++;
+        // The result screen without being knocked out: the set's timer ran out.
+        var timedOut = !GameActions.IsDead && Addons.IsReady(Addons.DeepDungeonResult);
+        var killer = timedOut ? "the clock" : engaged.OrderBy(e => e.Value.MinHp).Select(e => e.Value.Name).FirstOrDefault();
+        FinishFloor(died: true, killedBy: timedOut ? null : killer, timedOut: timedOut);
+
+        if (Run?.Kind == RunKind.Title)
+        {
+            var t = Config.TitleRun;
+            Say($"The title run ended on floor {floor}{(killer != null ? $" ({killer})" : string.Empty)}. Learning from it and starting over.", error: true);
+            t.Active = false;
+            t.NextFloor = 1;
+            t.JobId = 0;
+            plugin.ConfigService.Save();
+        }
+        else
+        {
+            Note($"Practice: knocked out on floor {floor}{(killer != null ? $" by {killer}" : string.Empty)}. Noted.");
+        }
+    }
+
+    /// <summary>Back in Quarrymill (or anywhere outside): close the books on what happened inside.</summary>
+    private void OnLeftPalace()
+    {
+        if (record != null)
+        {
+            // Left a boss floor whose boss we beat: the set is banked even without a floor change.
+            if (floor % 10 == 0 && bossDefeated && !setCleared)
+                OnSetCleared(floor);
+            FinishFloor(died: deathRecorded);
+        }
+
+        floor = 0;
+        setStart = DateTime.MinValue;
+        setCleared = false;
+        deadSince = DateTime.MinValue;
+        deathRecorded = false;
+        exitSince = DateTime.MinValue;
+        Run = null;
+        Plan = null;
+        Navmesh.Stop();
+        ResetOutsideState();
+    }
+
+    /// <summary>In a duty that isn't a Palace floor (the exit hall): find the way out.</summary>
+    private void UpdateDutyExit(DateTime now)
+    {
+        if (exitSince == DateTime.MinValue) exitSince = now;
+        AcceptYesno();
+        if (Addons.TryGetReady(Addons.DeepDungeonResult, out var result) && ActionReady(2))
+            Addons.Callback(result, true, -1);
+
+        var exit = GameActions.Nearest(Ids.LobbyExit) ?? GameActions.Nearest(Ids.BossExit);
+        if (exit != null)
+        {
+            var d = GameActions.DistanceTo(exit.Position);
+            SetStep(Phase.Exiting, $"Leaving the Palace ({d:F0} y)");
+            if (d > 3)
+            {
+                if (!Navmesh.Busy && ActionReady(2)) Navmesh.MoveTo(exit.Position);
+            }
+            else if (GameActions.Ready && !GameActions.Occupied && ActionReady(3))
+            {
+                Navmesh.Stop();
+                GameActions.Interact(exit);
+            }
+        }
+        else
+        {
+            // Also seen for a moment while a floor loads, before the Palace state is readable.
+            SetStep(Phase.Travelling, "Loading");
+        }
+
+        if (now - exitSince > TimeSpan.FromSeconds(45) && GameActions.CanLeaveDuty() && !GameActions.InCombat && ActionReady(10))
+        {
+            Note("Taking the quick way out.");
+            GameActions.LeaveDuty();
+        }
+    }
+
+    private void AcceptYesno()
+    {
+        if (Addons.TryGetReady(Addons.SelectYesno, out var yesno) && ActionReady(1))
+        {
+            Note($"Yes to \"{Addons.YesnoText(yesno)}\"");
+            Addons.ClickYes(yesno);
+        }
+    }
+}

@@ -1,0 +1,590 @@
+{
+  "updated": "2026-12-13T14:20:41+00:00",
+  "summary": {
+    "floorsPlayed": 429,
+    "titleFloorsPlayed": 392,
+    "deaths": 7,
+    "deepestFloor": 100,
+    "monstersKnown": 136,
+    "riskyMonsters": 15,
+    "attacksMeasured": 3,
+    "jobs": [
+      "PLD"
+    ]
+  },
+  "titleRun": {
+    "active": true,
+    "attempt": 7,
+    "nextFloor": 71,
+    "bestFloor": 100,
+    "goal": 200
+  },
+  "jobs": [
+    {
+      "job": "PLD",
+      "role": "Tank",
+      "floors": 429,
+      "titleFloors": 392,
+      "deaths": 7,
+      "deepestFloor": 100,
+      "hoursPlayed": 19.6
+    }
+  ],
+  "sets": [
+    {
+      "from": 1,
+      "to": 10,
+      "plays": 102,
+      "deaths": 3,
+      "timeouts": 0,
+      "avgSeconds": 131.8,
+      "avgLowestHp": 0.795,
+      "emergencyHp": 0.57,
+      "favouriteStyle": "Hunter"
+    },
+    {
+      "from": 11,
+      "to": 20,
+      "plays": 50,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 117.0,
+      "avgLowestHp": 0.652,
+      "emergencyHp": 0.34,
+      "favouriteStyle": "Steady"
+    },
+    {
+      "from": 21,
+      "to": 30,
+      "plays": 50,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 198.7,
+      "avgLowestHp": 0.458,
+      "emergencyHp": 0.41,
+      "favouriteStyle": "Hunter"
+    },
+    {
+      "from": 31,
+      "to": 40,
+      "plays": 43,
+      "deaths": 1,
+      "timeouts": 0,
+      "avgSeconds": 234.1,
+      "avgLowestHp": 0.515,
+      "emergencyHp": 0.43,
+      "favouriteStyle": "Careful"
+    },
+    {
+      "from": 41,
+      "to": 50,
+      "plays": 39,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 214.8,
+      "avgLowestHp": 0.543,
+      "emergencyHp": 0.32,
+      "favouriteStyle": "Hunter"
+    },
+    {
+      "from": 51,
+      "to": 60,
+      "plays": 40,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 161.8,
+      "avgLowestHp": 0.605,
+      "emergencyHp": 0.39,
+      "favouriteStyle": "Pull two"
+    },
+    {
+      "from": 61,
+      "to": 70,
+      "plays": 40,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 133.1,
+      "avgLowestHp": 0.625,
+      "emergencyHp": 0.35,
+      "favouriteStyle": "Steady"
+    },
+    {
+      "from": 71,
+      "to": 80,
+      "plays": 35,
+      "deaths": 1,
+      "timeouts": 0,
+      "avgSeconds": 157.2,
+      "avgLowestHp": 0.659,
+      "emergencyHp": 0.45,
+      "favouriteStyle": "Steady"
+    },
+    {
+      "from": 81,
+      "to": 90,
+      "plays": 20,
+      "deaths": 1,
+      "timeouts": 0,
+      "avgSeconds": 186.1,
+      "avgLowestHp": 0.497,
+      "emergencyHp": 0.46,
+      "favouriteStyle": "Careful"
+    },
+    {
+      "from": 91,
+      "to": 100,
+      "plays": 10,
+      "deaths": 1,
+      "timeouts": 0,
+      "avgSeconds": 188.4,
+      "avgLowestHp": 0.362,
+      "emergencyHp": 0.43,
+      "favouriteStyle": "Steady"
+    }
+  ],
+  "deaths": [
+    {
+      "date": "2026-12-12",
+      "floor": 34,
+      "kind": "title",
+      "job": "PLD",
+      "killedBy": "Nightmare Ogre"
+    },
+    {
+      "date": "2026-12-12",
+      "floor": 6,
+      "kind": "title",
+      "job": "PLD",
+      "killedBy": "Palace Beetle"
+    },
+    {
+      "date": "2026-12-12",
+      "floor": 1,
+      "kind": "title",
+      "job": "PLD",
+      "killedBy": "Palace Sprite"
+    },
+    {
+      "date": "2026-12-12",
+      "floor": 80,
+      "kind": "title",
+      "job": "PLD",
+      "killedBy": "Gudanna"
+    },
+    {
+      "date": "2026-12-12",
+      "floor": 100,
+      "kind": "title",
+      "job": "PLD",
+      "killedBy": "Nybeth Obdilord"
+    },
+    {
+      "date": "2026-12-11",
+      "floor": 90,
+      "kind": "title",
+      "job": "PLD",
+      "killedBy": "The Godmother"
+    },
+    {
+      "date": "2026-12-11",
+      "floor": 1,
+      "kind": "practice",
+      "job": "PLD",
+      "killedBy": "Palace Ziz"
+    }
+  ],
+  "monsters": [
+    {
+      "name": "Nybeth Obdilord",
+      "encounters": 1,
+      "kills": 1,
+      "avgLowestHp": 0.0,
+      "deepestFloor": 100,
+      "risky": true
+    },
+    {
+      "name": "The Godmother",
+      "encounters": 2,
+      "kills": 1,
+      "avgLowestHp": 0.231,
+      "deepestFloor": 90,
+      "risky": true
+    },
+    {
+      "name": "Gudanna",
+      "encounters": 3,
+      "kills": 1,
+      "avgLowestHp": 0.341,
+      "deepestFloor": 80,
+      "risky": true
+    },
+    {
+      "name": "Nightmare Ogre",
+      "encounters": 16,
+      "kills": 1,
+      "avgLowestHp": 0.672,
+      "deepestFloor": 35,
+      "risky": true
+    },
+    {
+      "name": "Palace Beetle",
+      "encounters": 24,
+      "kills": 1,
+      "avgLowestHp": 0.871,
+      "deepestFloor": 9,
+      "risky": true
+    },
+    {
+      "name": "Palace Ziz",
+      "encounters": 24,
+      "kills": 1,
+      "avgLowestHp": 0.883,
+      "deepestFloor": 4,
+      "risky": true
+    },
+    {
+      "name": "Palace Sprite",
+      "encounters": 25,
+      "kills": 1,
+      "avgLowestHp": 0.928,
+      "deepestFloor": 3,
+      "risky": true
+    },
+    {
+      "name": "Spurge",
+      "encounters": 5,
+      "kills": 0,
+      "avgLowestHp": 0.327,
+      "deepestFloor": 20,
+      "risky": true
+    },
+    {
+      "name": "Edda Blackbosom",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.335,
+      "deepestFloor": 50,
+      "risky": true
+    },
+    {
+      "name": "Grey Bomb",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.35,
+      "deepestFloor": 90,
+      "risky": true
+    },
+    {
+      "name": "Palace Swarm",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.362,
+      "deepestFloor": 92,
+      "risky": true
+    },
+    {
+      "name": "Ixtab",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.37,
+      "deepestFloor": 40,
+      "risky": true
+    },
+    {
+      "name": "Ningishzida",
+      "encounters": 5,
+      "kills": 0,
+      "avgLowestHp": 0.381,
+      "deepestFloor": 30,
+      "risky": true
+    },
+    {
+      "name": "Lava Bomb",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.385,
+      "deepestFloor": 90,
+      "risky": true
+    },
+    {
+      "name": "Yaquaru",
+      "encounters": 3,
+      "kills": 0,
+      "avgLowestHp": 0.388,
+      "deepestFloor": 70,
+      "risky": true
+    },
+    {
+      "name": "Iron Corse",
+      "encounters": 1,
+      "kills": 0,
+      "avgLowestHp": 0.071,
+      "deepestFloor": 100,
+      "risky": false
+    },
+    {
+      "name": "Giant Corse",
+      "encounters": 1,
+      "kills": 0,
+      "avgLowestHp": 0.084,
+      "deepestFloor": 100,
+      "risky": false
+    },
+    {
+      "name": "Bicephalic Corse",
+      "encounters": 1,
+      "kills": 0,
+      "avgLowestHp": 0.084,
+      "deepestFloor": 100,
+      "risky": false
+    },
+    {
+      "name": "Ishgardian Pikeman",
+      "encounters": 1,
+      "kills": 0,
+      "avgLowestHp": 0.333,
+      "deepestFloor": 24,
+      "risky": false
+    },
+    {
+      "name": "Frenzied Freebooter",
+      "encounters": 1,
+      "kills": 0,
+      "avgLowestHp": 0.369,
+      "deepestFloor": 21,
+      "risky": false
+    },
+    {
+      "name": "The Black Rider",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.405,
+      "deepestFloor": 60,
+      "risky": false
+    },
+    {
+      "name": "Dark Dragon",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.422,
+      "deepestFloor": 99,
+      "risky": false
+    },
+    {
+      "name": "Palace Corse",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.451,
+      "deepestFloor": 98,
+      "risky": false
+    },
+    {
+      "name": "Voidsent Discarnate",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.46,
+      "deepestFloor": 60,
+      "risky": false
+    },
+    {
+      "name": "Palace Knight",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.461,
+      "deepestFloor": 99,
+      "risky": false
+    },
+    {
+      "name": "Palace Deathgaze",
+      "encounters": 7,
+      "kills": 0,
+      "avgLowestHp": 0.471,
+      "deepestFloor": 10,
+      "risky": false
+    },
+    {
+      "name": "Palace Gourmand",
+      "encounters": 3,
+      "kills": 0,
+      "avgLowestHp": 0.48,
+      "deepestFloor": 99,
+      "risky": false
+    },
+    {
+      "name": "Nightmare Gourmand",
+      "encounters": 7,
+      "kills": 0,
+      "avgLowestHp": 0.508,
+      "deepestFloor": 39,
+      "risky": false
+    },
+    {
+      "name": "Palace Iron Corse",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.517,
+      "deepestFloor": 97,
+      "risky": false
+    },
+    {
+      "name": "Palace Roselet",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.544,
+      "deepestFloor": 92,
+      "risky": false
+    },
+    {
+      "name": "Nightmare Succubus",
+      "encounters": 14,
+      "kills": 0,
+      "avgLowestHp": 0.546,
+      "deepestFloor": 34,
+      "risky": false
+    },
+    {
+      "name": "Flame Dragon",
+      "encounters": 11,
+      "kills": 0,
+      "avgLowestHp": 0.554,
+      "deepestFloor": 89,
+      "risky": false
+    },
+    {
+      "name": "Palace Wamouracampa",
+      "encounters": 5,
+      "kills": 0,
+      "avgLowestHp": 0.556,
+      "deepestFloor": 83,
+      "risky": false
+    },
+    {
+      "name": "Nightmare Manticore",
+      "encounters": 8,
+      "kills": 0,
+      "avgLowestHp": 0.557,
+      "deepestFloor": 43,
+      "risky": false
+    },
+    {
+      "name": "Palace Idol",
+      "encounters": 9,
+      "kills": 0,
+      "avgLowestHp": 0.563,
+      "deepestFloor": 56,
+      "risky": false
+    },
+    {
+      "name": "Palace Peiste",
+      "encounters": 19,
+      "kills": 0,
+      "avgLowestHp": 0.571,
+      "deepestFloor": 25,
+      "risky": false
+    },
+    {
+      "name": "Palace Wivre",
+      "encounters": 29,
+      "kills": 0,
+      "avgLowestHp": 0.581,
+      "deepestFloor": 66,
+      "risky": false
+    },
+    {
+      "name": "Nightmare Bogy",
+      "encounters": 11,
+      "kills": 0,
+      "avgLowestHp": 0.583,
+      "deepestFloor": 33,
+      "risky": false
+    },
+    {
+      "name": "Giddy Bomb",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.592,
+      "deepestFloor": 90,
+      "risky": false
+    },
+    {
+      "name": "Palace Chimera",
+      "encounters": 10,
+      "kills": 0,
+      "avgLowestHp": 0.594,
+      "deepestFloor": 89,
+      "risky": false
+    }
+  ],
+  "attacks": [
+    {
+      "name": "Infatuation",
+      "seen": 6,
+      "worst": 0.091,
+      "average": 0.02
+    },
+    {
+      "name": "Critical Bite",
+      "seen": 3,
+      "worst": 0.056,
+      "average": 0.019
+    },
+    {
+      "name": "Foul Breath",
+      "seen": 7,
+      "worst": 0.054,
+      "average": 0.008
+    }
+  ],
+  "improvements": [
+    {
+      "date": "2026-12-13",
+      "title": "Resizable live overlay",
+      "body": "The in-game status window now shows the plan for the floor, time left in the set, pomanders, current dangers and what the brain just learned, and it can be resized."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Learns how hard every attack hits",
+      "body": "Every enemy cast is measured against the HP it takes away. Once an attack is known to hurt, a potion goes in before it lands, and lethal ones trigger the last-stand cooldowns."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Timeouts are no longer deaths",
+      "body": "Running out of time on a set is learned as a slow strategy, not blamed on whatever monster was nearby."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Unstuck in poisoned corridors",
+      "body": "Item Penalty plus Pox could trap the run waiting for HP that never came back. It now notices that resting is useless and moves on, healing itself where the job can."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Set timer read from the game",
+      "body": "The time left in the set comes straight from the dungeon, so it stays exact across reloads."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Boss tactics, floor by floor",
+      "body": "Researched every boss from 10 to 190: Ecliptic Meteor and Massive Burst are pre-potioned, the Giddy Bomb is pushed into the Godmother, Nybeth is hugged during Doom, hornets and screaming adds die first."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Last stand",
+      "body": "Tank invulnerabilities (Hallowed Ground, Holmgang, Living Dead, Superbolide) fire under 20% HP or right before a cast known to be lethal."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Walks off stuck fights and stuck paths",
+      "body": "A fight where the target's HP doesn't move for 45 seconds is abandoned, and a Cairn of Passage path that keeps failing is given up for a minute."
+    },
+    {
+      "date": "2026-12-12",
+      "title": "Picks up where it left",
+      "body": "If the plugin reloads mid-run, it notices it is already in the Palace and carries on."
+    },
+    {
+      "date": "2026-12-11",
+      "title": "First climb",
+      "body": "Teleport, captain, save slots, floors, pomanders, bosses and the Cairn of Passage, all automatic, with a brain that picks how to play each floor."
+    }
+  ]
+}

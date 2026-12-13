@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using AutoPalace.Game;
+using Dalamud.Game.ClientState.Objects.Types;
+
+namespace AutoPalace.Engine;
+
+/// <summary>
+/// Learns how hard each enemy cast hits: when a cast near us ends, our HP right then is compared with
+/// our HP a moment later, and the drop (share of max HP) goes to the brain. Next time that cast starts,
+/// a potion goes in first if it would leave us too low, and a tank's invulnerability if it would kill.
+/// Nothing is hand-written: every cast in the Palace gets measured, bosses and monsters alike.
+/// </summary>
+public sealed unsafe partial class Runner
+{
+    private readonly Dictionary<ulong, (uint Action, string Name)> castsSeen = [];
+    private readonly List<(string Name, float HpBefore, DateTime At)> pendingHits = [];
+    private DateTime lastHitScan = DateTime.MinValue;
+
+    private void MeasureHits(DateTime now)
+    {
+        if (now - lastHitScan < TimeSpan.FromSeconds(0.1)) return;
+        lastHitScan = now;
+        var player = GameActions.Player;
+        if (player == null || player.MaxHp == 0) return;
+        var hp = GameActions.HpRatio;
+
+        // Hits waiting to be measured: the damage lands within about a second of the cast ending.
+        for (var i = pendingHits.Count - 1; i >= 0; i--)
+        {
+            var (name, before, at) = pendingHits[i];
+            if (now - at < TimeSpan.FromSeconds(1.2)) continue;
+            pendingHits.RemoveAt(i);
+            var drop = GameActions.IsDead ? before : before - hp;
+            // Dodged or harmless counts too (0): otherwise only the hits that landed would be remembered.
+            Brain.LearnHit(name, Math.Max(0f, drop));
+        }
+
+        if (!GameActions.InCombat && castsSeen.Count == 0) return;
+
+        var stillCasting = new HashSet<ulong>();
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
+        {
+            if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
+            if (Vector3.Distance(n.Position, player.Position) > 40f) continue;
+            stillCasting.Add(n.GameObjectId);
+            if (!castsSeen.TryGetValue(n.GameObjectId, out var c) || c.Action != n.CastActionId)
+                castsSeen[n.GameObjectId] = (n.CastActionId, ActionName(n.CastActionId));
+        }
+
+        // Casts that just ended: measure what they do to us.
+        foreach (var id in castsSeen.Keys.Where(k => !stillCasting.Contains(k)).ToList())
+        {
+            pendingHits.Add((castsSeen[id].Name, hp, now));
+            castsSeen.Remove(id);
+        }
+    }
+
+    /// <summary>Learned hits from any enemy: top up before one that would leave us under 20%.</summary>
+    private void BraceForLearnedHits(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || GameActions.IsDead) return;
+        var hp = GameActions.HpRatio;
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
+        {
+            if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
+            if (Vector3.Distance(n.Position, player.Position) > 40f) continue;
+            var name = ActionName(n.CastActionId);
+            var expect = Brain.ExpectedHit(name);
+            if (expect < 0.15) continue;
+            if (hp - expect < 0.2f)
+                TryPotion(now, $"{name} hits for about {expect:P0}");
+        }
+    }
+
+    /// <summary>A cast we know would take at least what we have left.</summary>
+    private bool LearnedLethal(string castName)
+        => Brain.ExpectedHit(castName) is var e && e >= 0.5 && e >= GameActions.HpRatio - 0.02;
+}

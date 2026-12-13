@@ -1,0 +1,237 @@
+using System;
+using System.Linq;
+using System.Numerics;
+using AutoPalace.Engine;
+using AutoPalace.Game;
+using AutoPalace.Learning;
+using AutoPalace.UI;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+
+namespace AutoPalace.Windows;
+
+/// <summary>
+/// A compact card shown while a run is going, in three blocks: NOW (what it's doing and why, the set
+/// clock, pomanders, warnings), LEARNING (how this way of playing has gone here, what the brain knows,
+/// the latest thing it picked up) and the footer (stats, last event, buttons). Every line is clipped
+/// to the card's width, so nothing spills.
+/// </summary>
+public sealed class StatusOverlay
+{
+    private const float Width = 380f;
+
+    private static readonly (Pomander P, string Label)[] Pomanders =
+    [
+        (Pomander.Steel, "Steel"), (Pomander.Strength, "Str"), (Pomander.Raising, "Raise"),
+        (Pomander.Safety, "Safety"), (Pomander.Sight, "Sight"), (Pomander.Witching, "Witch"), (Pomander.Purity, "Purity"),
+    ];
+
+    private readonly Plugin plugin;
+    private float contentHeight = 320f;
+
+    public StatusOverlay(Plugin plugin)
+    {
+        this.plugin = plugin;
+    }
+
+    public void Draw()
+    {
+        var cfg = plugin.Configuration;
+        var runner = plugin.Runner;
+        if (!cfg.ShowOverlay || !runner.Running) return;
+        if (Plugin.ClientState.IsGPosing) return;
+
+        var flags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoFocusOnAppearing
+                    | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoCollapse;
+        if (cfg.OverlayLocked) flags |= ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoResize;
+
+        using var theme = Theme.Push();
+        var vp = ImGui.GetMainViewport();
+        ImGui.SetNextWindowPos(new Vector2(vp.Pos.X + vp.Size.X * 0.5f, vp.Pos.Y + 70), ImGuiCond.FirstUseEver, new Vector2(0.5f, 0));
+        // Width: drag the edge (kept between 300 and 1000). Height follows the content (last frame's).
+        ImGui.SetNextWindowSize(new Vector2(Width, contentHeight), ImGuiCond.FirstUseEver);
+        ImGui.SetNextWindowSizeConstraints(new Vector2(300, contentHeight), new Vector2(1000, contentHeight));
+        ImGui.SetNextWindowBgAlpha(0.9f);
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(6, 3));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(12, 10));
+        if (ImGui.Begin("AutoPalace status###AutoPalaceOverlayV4", flags))
+        {
+            Header(runner);
+            if (runner.Snap.InPalace) Now(runner);
+            else Line(runner.Step, Theme.Text);
+            Learning(runner);
+            Footer(runner, cfg);
+            contentHeight = ImGui.GetCursorPosY() + ImGui.GetStyle().WindowPadding.Y;
+        }
+        ImGui.End();
+        ImGui.PopStyleVar(2);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static float W => ImGui.GetContentRegionAvail().X;
+
+    /// <summary>One line of text, cut with an ellipsis at the card's edge.</summary>
+    private static void Line(string text, Vector4 color, float indent = 0)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        Theme.ClipText(dl, new Vector2(p.X + indent, p.Y), W - indent, text, Theme.U32(color));
+        ImGui.Dummy(new Vector2(W, ImGui.GetTextLineHeight()));
+    }
+
+    /// <summary>A caption on the left and a value on the right of the same line.</summary>
+    private static void Pair(string caption, string value, Vector4 valueColor)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var vw = Math.Min(ImGui.CalcTextSize(value).X, W * 0.62f);
+        Theme.ClipText(dl, p, W - vw - 8, caption, Theme.U32(Theme.TextMuted));
+        Theme.ClipText(dl, new Vector2(p.X + W - vw, p.Y), vw, value, Theme.U32(valueColor));
+        ImGui.Dummy(new Vector2(W, ImGui.GetTextLineHeight()));
+    }
+
+    private static void Section(string title)
+    {
+        ImGui.Dummy(new Vector2(0, 3));
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var ts = ImGui.CalcTextSize(title);
+        dl.AddText(p, Theme.U32(Theme.GoldDim), title);
+        var y = p.Y + ts.Y * 0.55f;
+        dl.AddLine(new Vector2(p.X + ts.X + 6, y), new Vector2(p.X + W, y), Theme.U32(Theme.LineSoft), 1f);
+        ImGui.Dummy(new Vector2(W, ts.Y));
+    }
+
+    // ------------------------------------------------------------------ blocks
+
+    private static void Header(Runner runner)
+    {
+        var (badge, color) = runner.Phase switch
+        {
+            Phase.Dead => ("KO", Theme.Bad),
+            Phase.Error => ("Error", Theme.Bad),
+            Phase.Boss => ("Boss", Theme.Warn),
+            _ => (runner.Phase.ToString(), Theme.Crystal),
+        };
+        var w = W;
+        Theme.Icon(FontAwesomeIcon.Dungeon, Theme.Gold);
+        ImGui.SameLine();
+        ImGui.TextColored(Theme.Gold, "AutoPalace");
+        ImGui.SameLine();
+        ImGui.TextColored(Theme.TextFaint, runner.Run?.Kind == RunKind.Title ? "title run" : runner.Run != null ? "practice" : string.Empty);
+
+        var floor = runner.Snap.InPalace ? $"Floor {runner.Floor}" : string.Empty;
+        var right = ImGui.CalcTextSize(badge).X + 14 + ImGui.CalcTextSize(floor).X + 8;
+        ImGui.SameLine(w - right + 12);
+        ImGui.TextColored(Theme.GoldBright, floor);
+        ImGui.SameLine();
+        Theme.Badge(badge, color, filled: true);
+    }
+
+    private void Now(Runner runner)
+    {
+        Section("NOW");
+        Line(runner.Step, Theme.Text);
+        if (runner.Plan is { } plan)
+        {
+            // The plan and why it was chosen, e.g. "Steady · best known, level 60 is enough".
+            var name = plan.Arm.Label.Split(':')[0];
+            Line($"{name} · {plan.Why}", plan.Caution || runner.Caution ? Theme.Warn : Theme.TextMuted);
+        }
+
+        // Set clock: time left in the set; green while the pace would finish it in time, amber/red when it wouldn't.
+        var done = (runner.Floor - 1) % 10;
+        var projected = done >= 1 ? TimeSpan.FromSeconds(runner.SetTime.TotalSeconds / done * 10) : (TimeSpan?)null;
+        var pace = projected is { } p ? p.TotalMinutes > 55 ? Theme.Bad : p.TotalMinutes > 45 ? Theme.Warn : Theme.Good : Theme.Crystal;
+        ImGui.Dummy(new Vector2(0, 2));
+        var left = TimeSpan.FromMinutes(60) - runner.SetTime;
+        if (left < TimeSpan.Zero) left = TimeSpan.Zero;
+        var label = $"{left:mm\\:ss} left in this set   ·   {runner.FloorTime:m\\:ss} on this floor";
+        Theme.Meter(Math.Clamp((float)(runner.SetTime.TotalMinutes / 60.0), 0f, 1f), W, 16, pace, label);
+
+        // Pomanders: a grid, count on top, name under it, empty ones dimmed.
+        ImGui.Dummy(new Vector2(0, 2));
+        if (ImGui.BeginTable("##poms", Pomanders.Length, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX))
+        {
+            foreach (var (pom, text) in Pomanders)
+            {
+                ImGui.TableNextColumn();
+                var n = runner.Snap.Count(pom);
+                var key = pom is Pomander.Raising or Pomander.Steel or Pomander.Strength;
+                Centered(n.ToString(), n == 0 ? Theme.TextFaint : key ? Theme.GoldBright : Theme.CrystalBright);
+                Centered(text, n == 0 ? Theme.TextFaint : Theme.TextMuted);
+            }
+            ImGui.EndTable();
+        }
+
+        // What's against us right now, only when there is something.
+        var against = new[]
+        {
+            GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked ? "Item Penalty: no items" : null,
+            GameActions.HasStatus(Ids.Pox) ? "Pox" : null,
+            GameActions.NoNaturalRegen ? "No natural regen" : null,
+            runner.DangerName is { } d ? $"Danger: {d}" : null,
+        }.Where(s => s != null);
+        var warn = string.Join("  ·  ", against);
+        if (warn.Length > 0) Line(warn, Theme.Bad);
+    }
+
+    private static void Centered(string text, Vector4 color)
+    {
+        var cw = ImGui.GetContentRegionAvail().X;
+        var tw = ImGui.CalcTextSize(text).X;
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + Math.Max(0, (cw - tw) * 0.5f));
+        ImGui.TextColored(color, text);
+    }
+
+    private static void Learning(Runner runner)
+    {
+        var brain = runner.Brain;
+        var data = brain.Data;
+        Section("LEARNING");
+
+        // How the current way of playing has gone in this set of floors.
+        if (runner.Snap.InPalace && runner.Plan is { } plan)
+        {
+            var s = brain.Stats(Brain.Context(GameActions.Role, runner.Snap.Bracket), plan.Arm.Id);
+            var name = plan.Arm.Label.Split(':')[0];
+            var tune = brain.Tuning(runner.Snap.Bracket);
+            Pair($"{name} on {runner.Snap.Bracket * 10 + 1}-{runner.Snap.Bracket * 10 + 10}",
+                s.N < 0.5 ? "first try" : $"{s.N:F0} floors · low HP {s.AvgMinHp:P0} · {s.Deaths:F0} KO",
+                s.Deaths >= 0.5 ? Theme.Bad : Theme.Text);
+            Pair("Emergency pomanders below", $"{tune.EmergencyHp:P0} HP", Theme.Text);
+        }
+
+        var dangerous = data.Mobs.Values.Count(m => m.IsDangerous);
+        Pair("Knows", $"{data.Floors} floors · {data.Mobs.Count} mobs ({dangerous} risky) · {data.Hits.Count} hits", Theme.Text);
+
+        // The last floor's verdict and the latest lesson.
+        if (runner.Telemetry.Recent.Count > 0)
+        {
+            var r = runner.Telemetry.Recent[^1];
+            var verdict = r.TimedOut ? "out of time" : r.Died ? "knocked out" : $"low HP {r.MinHp:P0}";
+            Pair($"Last floor ({r.Floor})", $"{TimeSpan.FromSeconds(r.Seconds):m\\:ss} · {verdict} · score {Brain.Reward(r):+0.00;-0.00}",
+                r.Died || r.TimedOut ? Theme.Bad : r.MinHp < 0.4 ? Theme.Warn : Theme.Good);
+        }
+        if (!string.IsNullOrEmpty(brain.LastLesson))
+            Line("› " + brain.LastLesson, Theme.Crystal);
+    }
+
+    private void Footer(Runner runner, Models.Configuration cfg)
+    {
+        Theme.HairLine();
+        var t = cfg.TitleRun;
+        Line($"Potions {GameActions.ItemCount(Ids.SustainingPotion)}  ·  attempt {Math.Max(1, t.Attempts)}  ·  best floor {t.BestFloor}  ·  {runner.SessionFloors} floors / {runner.SessionDeaths} KO today",
+            Theme.TextFaint);
+        if (runner.Events.Count > 0)
+            Line(runner.Events[^1].Text, Theme.TextMuted);
+
+        ImGui.Dummy(new Vector2(0, 2));
+        if (Theme.DangerButton("Stop")) runner.Stop("you pressed Stop");
+        ImGui.SameLine();
+        if (Theme.GhostButton("After this set")) runner.StopAfterSet();
+        ImGui.SameLine();
+        if (Theme.GhostButton("Window")) plugin.MainWindow.IsOpen = true;
+    }
+}
