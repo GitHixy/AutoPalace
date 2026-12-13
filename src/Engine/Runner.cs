@@ -67,10 +67,12 @@ public sealed partial class Runner : IDisposable
         Brain = new Brain(dir);
         Telemetry = new Telemetry(dir);
         Deps = new Dependencies(Vbm, Navmesh);
+        HookPomanderFeedback();
     }
 
     public void Dispose()
     {
+        UnhookPomanderFeedback();
         if (Running)
         {
             // An update reloads the plugin: carry on afterwards instead of waiting for Start.
@@ -97,7 +99,7 @@ public sealed partial class Runner : IDisposable
         else if (!GameActions.IsCombatJob)
             issues.Add("Switch to a combat job.");
         if (Config.TitleRun.Active && Config.TitleRun.JobId != 0 && GameActions.Player != null
-            && Config.TitleRun.JobId != GameActions.JobId)
+            && Config.TitleRun.JobId != GameActions.JobId && !JobSwitchIsFree)
             issues.Add($"The title run's save is locked to another job (id {Config.TitleRun.JobId}). Switch back to it, or reset the title run in Settings.");
         return issues;
     }
@@ -122,10 +124,23 @@ public sealed partial class Runner : IDisposable
         Start();
     }
 
+    /// <summary>A different job while the title run is still in its first set: nothing to lose.</summary>
+    private bool JobSwitchIsFree => Config.TitleRun.NextFloor <= 10;
+
     public bool Start()
     {
         if (Running) return true;
         var issues = Preflight();
+        // Switching job early: the title run starts over as the new job (its slot is reset on entry).
+        var t = Config.TitleRun;
+        if (issues.Count == 0 && t.Active && t.JobId != 0 && GameActions.Player != null && t.JobId != GameActions.JobId && JobSwitchIsFree)
+        {
+            t.Active = false;
+            t.JobId = 0;
+            t.NextFloor = 1;
+            plugin.ConfigService.Save();
+            Say($"New job ({GameActions.JobAbbreviation}): the title run starts over with it.");
+        }
         if (issues.Count > 0)
         {
             ErrorText = string.Join(" ", issues);

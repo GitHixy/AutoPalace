@@ -25,8 +25,11 @@ public sealed unsafe partial class Runner
     /// </summary>
     private static readonly string[] KillAddsFirstBosses = ["Spurge", "Kirtimukha", "Ixtab", "Ah Puch", "Tisiphone"];
 
-    /// <summary>Nybeth's adds come back when killed: the boss is the target, not them.</summary>
-    private static readonly string[] IgnoreAddsBosses = ["Nybeth"];
+    /// <summary>
+    /// Bosses whose adds are left alone. Empty now: on floor 100 (attempt 7) ignoring Nybeth's Corses
+    /// meant one was always alive and hitting us, and they wore us down to the killing blow.
+    /// </summary>
+    private static readonly string[] IgnoreAddsBosses = [];
 
     private static readonly string[] UrgentAdds = ["Fanatic Succubus", "Fanatic Zombie", "Palace Hornet", "Hornet"];
 
@@ -35,13 +38,21 @@ public sealed unsafe partial class Runner
         if (IgnoreAddsBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase))) return -1;
         var bomb = AddRank(n);
         if (bomb >= 0) return bomb;
-        if (n.GameObjectId == bossId || !KillAddsFirstBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase)))
-            return -1;
-        var name = n.Name.TextValue;
-        for (var i = 0; i < UrgentAdds.Length; i++)
-            if (name.Contains(UrgentAdds[i], StringComparison.OrdinalIgnoreCase))
-                return 10 + i;
-        return 20;
+        if (n.GameObjectId == bossId) return -1;
+        if (KillAddsFirstBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase)))
+        {
+            var name = n.Name.TextValue;
+            for (var i = 0; i < UrgentAdds.Length; i++)
+                if (name.Contains(UrgentAdds[i], StringComparison.OrdinalIgnoreCase))
+                    return 10 + i;
+            return 20;
+        }
+        // Every other boss: adds always die before we go back to the boss (the user's rule, after
+        // Nybeth's Corses wore us down on floor 100). The ones already on us first, then the rest.
+        var player = GameActions.Player;
+        if (player != null && n.TargetObjectId == player.GameObjectId) return 30;
+        if (player != null && Vector3.Distance(n.Position, player.Position) < 30f) return 31;
+        return -1;
     }
 
     private static int AddRank(IBattleNpc n)
@@ -69,6 +80,12 @@ public sealed unsafe partial class Runner
             .ToList();
         var boss = near.FirstOrDefault(n => n.GameObjectId == bossActorId) ?? near.OrderByDescending(n => n.MaxHp).FirstOrDefault();
         var bossName = boss?.Name.TextValue ?? string.Empty;
+        // Doom: the only safe place is on Nybeth, adds wait (HugNybeth walks us there).
+        if (boss != null && boss.IsCasting && ActionName(boss.CastActionId).Equals("Doom", StringComparison.OrdinalIgnoreCase))
+        {
+            EndAddChase();
+            return;
+        }
         var bossId = boss?.GameObjectId ?? 0;
         var add = near
             .Select(n => (Npc: n, Rank: AddRankFor(n, bossName, bossId)))
@@ -77,11 +94,87 @@ public sealed unsafe partial class Runner
             .ThenBy(x => x.Npc.CurrentHp)
             .Select(x => x.Npc)
             .FirstOrDefault();
-        if (add == null) return;
+        if (add == null) { EndAddChase(); return; }
 
         if (Plugin.TargetManager.Target?.GameObjectId != add.GameObjectId)
             Plugin.TargetManager.Target = add;
         if (addsAnnounced.Add(add.GameObjectId))
             Note($"Floor {floor}: {add.Name.TextValue} up, killing it first.");
+        ChaseAdd(now, player, add);
+    }
+
+    // ------------------------------------------------------------------ get on the add
+
+    private ulong chaseId;
+    private DateTime chaseSince = DateTime.MinValue;
+    private DateTime addWalkAt = DateTime.MinValue;
+    private Vector3 addWalkGoal;
+    private bool chaseHeld;
+    private bool stuckNearAdd;
+    private float lastChaseDist = float.MaxValue;
+
+    /// <summary>
+    /// Floor 90 (attempt 7): the Grey Bomb was targeted but VBM poked it from range and it lived to
+    /// Burst for 72%. Tanks and melee get on the add they must kill first and stay there.
+    /// Only VBM's movement is held (ForbidMovement): the rotation keeps hitting the whole time. A full
+    /// Halt clears the preset, and toggling it every second made the "micro-steps" with no damage.
+    /// </summary>
+    private void ChaseAdd(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc add)
+    {
+        if (GameActions.Role is not ("Tank" or "Melee")) { EndAddChase(); return; }
+        // The Giddy Bomb has its own spot (behind it, to knock it into the Godmother): don't fight PushGiddyBomb.
+        if (add.Name.TextValue.Contains("Giddy Bomb", StringComparison.OrdinalIgnoreCase)) { EndAddChase(); return; }
+
+        if (chaseId != add.GameObjectId)
+        {
+            chaseId = add.GameObjectId;
+            chaseSince = now;
+            stuckNearAdd = false;
+            lastChaseDist = float.MaxValue;
+            addWalkAt = DateTime.MinValue;
+        }
+        // No time cap: the user wants the add focused even standing in an AoE (VBM's dodging walked
+        // us off the bomb every time). The hold ends when the add dies or another takes priority.
+
+        if (!chaseHeld)
+        {
+            chaseHeld = true;
+            Vbm.Set("AIConfig", "ForbidMovement", "true");
+            Note($"Floor {floor}: getting on the {add.Name.TextValue}.");
+        }
+
+        // Melee range is 3y from the edge of the target's hitbox; aim a bit inside it.
+        var reach = add.HitboxRadius + 2.5f;
+        var dist = Vector2.Distance(new Vector2(player.Position.X, player.Position.Z), new Vector2(add.Position.X, add.Position.Z));
+        if (dist <= reach || stuckNearAdd)
+        {
+            // There (or as close as the floor lets us): stand still and hit. Stop walking once.
+            if (Navmesh.Busy) Navmesh.Stop();
+            // Only start walking again if the add really moves away.
+            if (stuckNearAdd && Vector3.Distance(addWalkGoal, add.Position) > 3f) stuckNearAdd = false;
+            return;
+        }
+        // Floor 90: vnavmesh stopped short of the bomb's centre and we re-sent the path every 0.3s,
+        // a stutter on the spot. Give a path time to run; if it didn't bring us closer, stay put.
+        if (now - addWalkAt < TimeSpan.FromSeconds(1.2) && Vector3.Distance(addWalkGoal, add.Position) < 1.5f) return;
+        if (addWalkAt != DateTime.MinValue && Vector3.Distance(addWalkGoal, add.Position) < 1.5f && dist > lastChaseDist - 0.3f && dist < reach + 3f)
+        {
+            stuckNearAdd = true;
+            return;
+        }
+        lastChaseDist = dist;
+        addWalkAt = now;
+        addWalkGoal = add.Position;
+        Navmesh.MoveTo(add.Position);
+    }
+
+    private void EndAddChase(bool keepId = false)
+    {
+        if (!keepId) chaseId = 0;
+        if (!chaseHeld) return;
+        chaseHeld = false;
+        Navmesh.Stop();
+        // Give VBM its feet back, unless something else is holding it.
+        if (!Halted) Vbm.Set("AIConfig", "ForbidMovement", "false");
     }
 }

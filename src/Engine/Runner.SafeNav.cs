@@ -140,6 +140,15 @@ public sealed unsafe partial class Runner
             else if (now - at > TimeSpan.FromSeconds(2))
             {
                 pomanderPending.Remove(p);
+                var reason = PomanderRefusalReason(at);
+                if (reason != null && MeansAlreadyActive(reason))
+                {
+                    // Nothing to fix: it's on already. Don't ask again this floor.
+                    pomanderTookEffect.Add(p);
+                    Plugin.Log.Info("Floor {Floor}: {Pomander} is already in effect, not asking again.", floor, p);
+                    if (safeWaitFor == p) SafeWalkAfterPomander();
+                    continue;
+                }
                 usedThisFloor.Remove(p);
                 pomanderFailures[p] = pomanderFailures.GetValueOrDefault(p) + 1;
                 var asked = pomanderAsked.GetValueOrDefault(p);
@@ -148,7 +157,7 @@ public sealed unsafe partial class Runner
                     .Where(st => st.StatusId != 0)
                     .Select(st => $"{statusSheet.GetRowOrDefault(st.StatusId)?.Name.ExtractText()}#{st.StatusId}"));
                 Plugin.Log.Warning("Floor {Floor}: statuses when {Pomander} was refused: {Statuses}", floor, p, statuses);
-                Plugin.Log.Warning("Floor {Floor}: {Pomander} didn't go through (still {Count}, combat {Combat}, casting {Casting}; when asked: combat {AskCombat}, moving {AskMoving})", floor, p, Snap.Count(p), GameActions.InCombat, GameActions.Player?.IsCasting ?? false, asked.Combat, asked.Moving);
+                Plugin.Log.Warning("Floor {Floor}: {Pomander} didn't go through (still {Count}, combat {Combat}, casting {Casting}; when asked: combat {AskCombat}, moving {AskMoving}; game said: {Reason})", floor, p, Snap.Count(p), GameActions.InCombat, GameActions.Player?.IsCasting ?? false, asked.Combat, asked.Moving, reason ?? "nothing");
                 if (safeWaitFor == p)
                 {
                     safeWaitFor = null;

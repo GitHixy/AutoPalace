@@ -127,6 +127,15 @@ public sealed class StatusOverlay
         ImGui.TextColored(Theme.GoldBright, floor);
         ImGui.SameLine();
         Theme.Badge(badge, color, filled: true);
+
+        // Aetherpool, right under the title: what the gear is worth down here (99 is the cap).
+        if (runner.Snap.InPalace)
+        {
+            var arm = runner.Snap.WeaponLevel;
+            var armor = runner.Snap.ArmorLevel;
+            var c = arm >= 99 && armor >= 99 ? Theme.Good : Theme.Crystal;
+            Pair("Aetherpool", $"Arm +{arm} · Armor +{armor}", c);
+        }
     }
 
     private void Now(Runner runner)

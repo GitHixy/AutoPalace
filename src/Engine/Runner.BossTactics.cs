@@ -100,8 +100,19 @@ public sealed unsafe partial class Runner
         var spot = new Vector3(spot2.X, player.Position.Y, spot2.Y);
         var me = new Vector2(player.Position.X, player.Position.Z);
         var fromBomb = me - b;
-        var behind = fromBomb.LengthSquared() > 0.01f && Vector2.Dot(Vector2.Normalize(fromBomb), dir) > 0.75f
-                     && fromBomb.Length() < bomb.HitboxRadius + 3.5f;
+        var behind = fromBomb.LengthSquared() > 0.01f && Vector2.Dot(Vector2.Normalize(fromBomb), dir) > 0.6f
+                     && fromBomb.Length() < bomb.HitboxRadius + 4f;
+
+        // A spot we can't reach (off the floor, past the lava): after 6s of walking, just kill it.
+        if (bombGaveUp == bomb.GameObjectId) { EndBombPush(); return false; }
+        if (bombId != bomb.GameObjectId) { bombId = bomb.GameObjectId; bombWalkSince = DateTime.MinValue; }
+        if (!behind && bombWalkSince != DateTime.MinValue && now - bombWalkSince > TimeSpan.FromSeconds(6))
+        {
+            bombGaveUp = bomb.GameObjectId;
+            Note($"Floor {floor}: can't get behind the Giddy Bomb, killing it instead.");
+            EndBombPush();
+            return false;
+        }
 
         if (Plugin.TargetManager.Target?.GameObjectId != bomb.GameObjectId)
             Plugin.TargetManager.Target = bomb;
@@ -113,22 +124,35 @@ public sealed unsafe partial class Runner
 
         if (!behind)
         {
-            // Walk round it: VBM held so it doesn't walk us back to the front.
+            if (bombWalkSince == DateTime.MinValue) bombWalkSince = now;
+            // Walk round it: VBM held (no hits from the wrong side, no walking us back to the front).
             Halt("giddy bomb", true);
-            if (!Navmesh.Busy || now - bombWalkAt > TimeSpan.FromSeconds(1))
+            // Floor 90: re-sent every 0.2s while vnavmesh was idle short of the spot, a stutter on
+            // the spot. A new path only when the spot moved or the last one had time to run.
+            if (now - bombWalkAt > TimeSpan.FromSeconds(1.5) || Vector3.Distance(bombWalkGoal, spot) > 1.5f)
             {
                 bombWalkAt = now;
+                bombWalkGoal = spot;
                 Navmesh.MoveTo(spot);
             }
         }
         else
         {
+            bombWalkSince = DateTime.MinValue;
             if (Navmesh.Busy) Navmesh.Stop();
-            Halt("giddy bomb", false); // VBM hits the target: each hit knocks it toward her
+            // Floor 90 (attempt 7): a full release let VBM walk us off the line and the bomb never
+            // reached her. Rotation back on, feet still held: each hit knocks it toward her.
+            Halt("giddy bomb", false);
+            if (!Halted) Vbm.Set("AIConfig", "ForbidMovement", "true");
         }
         return true;
     }
 
+    private ulong bombId;
+    private ulong bombGaveUp;
+    private DateTime bombWalkSince = DateTime.MinValue;
+
+    private Vector3 bombWalkGoal;
     private DateTime bombWalkAt = DateTime.MinValue;
 
     private void EndBombPush()
@@ -136,21 +160,29 @@ public sealed unsafe partial class Runner
         if (!pushingBomb) return;
         pushingBomb = false;
         Halt("giddy bomb", false);
+        if (!Halted) Vbm.Set("AIConfig", "ForbidMovement", "false");
     }
 
     private DateTime lastHug = DateTime.MinValue;
+
+    private static bool AddsUp(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
+        => Plugin.ObjectTable.OfType<IBattleNpc>().Any(n => n.GameObjectId != boss.GameObjectId && !n.IsDead && n.CurrentHp > 0
+                                                           && n.IsTargetable && GameActions.IsEnemy(n)
+                                                           && Vector3.Distance(n.Position, player.Position) < 30f);
 
     /// <summary>Nybeth: the boss is the target (adds come back), and right on him when Doom is cast.</summary>
     private void HugNybeth(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
         if (!boss.Name.TextValue.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return;
-        if (Plugin.TargetManager.Target?.GameObjectId != boss.GameObjectId && now - lastHug > TimeSpan.FromSeconds(1))
+        var doom = boss.IsCasting && ActionName(boss.CastActionId).Equals("Doom", StringComparison.OrdinalIgnoreCase);
+        // The boss is the target only when no add is up (FocusPriorityAdds picks those) or Doom is coming.
+        if ((doom || chaseId == 0 && !AddsUp(player, boss))
+            && Plugin.TargetManager.Target?.GameObjectId != boss.GameObjectId && now - lastHug > TimeSpan.FromSeconds(1))
         {
             lastHug = now;
             Plugin.TargetManager.Target = boss;
         }
-        if (boss.IsCasting && ActionName(boss.CastActionId).Equals("Doom", StringComparison.OrdinalIgnoreCase)
-            && Vector3.Distance(player.Position, boss.Position) > boss.HitboxRadius + 1.5f && !Navmesh.Busy)
+        if (doom && Vector3.Distance(player.Position, boss.Position) > boss.HitboxRadius + 1.5f && !Navmesh.Busy)
         {
             Navmesh.MoveTo(boss.Position);
             Note($"Floor {floor}: Doom coming, getting right on {boss.Name.TextValue}.");

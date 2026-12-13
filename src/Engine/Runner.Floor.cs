@@ -1095,6 +1095,7 @@ public sealed unsafe partial class Runner
             return;
         }
         EndBombPush(); // never leave VBM held once the fight is over
+        EndAddChase();
 
         // Out of combat isn't enough: right after a Pomander of Raising we're out of combat too, with
         // the boss very much alive (floor 90, attempt 1). The boss itself must be dead or gone.
@@ -1111,6 +1112,16 @@ public sealed unsafe partial class Runner
             UpdateBossExit(now);
             return;
         }
+
+        // Floor 90 (attempt 7): the Godmother died, and in the 3s before "boss down" counted the
+        // pre-pull steps ran again and spent the last Raising on an empty arena. Once the boss was
+        // fought, out of combat only means "dead" or "we were raised": never buff up again for it.
+        if (bossEngaged && (!BossStillAlive() || now - outOfCombatSince < TimeSpan.FromSeconds(3)))
+        {
+            SetStep(Phase.Boss, $"Floor {floor}: checking the boss is down");
+            return;
+        }
+        if (bossEngaged) bossBuffsDone = true; // raised mid-fight: straight back to it
 
         // Only before the pull: once the boss was engaged there's nothing left to rest for.
         if (!bossEngaged && HoldForRecovery(now)) return;
@@ -1135,7 +1146,11 @@ public sealed unsafe partial class Runner
 
         // Title run: a Raising in the bag must be on us before the pull (floor 100, attempt 2).
         // Bounded, in case the status reads under another name: 20s more at most.
+        // Floor 90 (attempt 7): Raising went through (2 -> 1) but no status reads "Raising", so it
+        // waited the full 20s. The confirmed count drop is proof enough.
         if (Run?.Kind == RunKind.Title && Snap.Count(Pomander.Raising) > 0 && !GameActions.HasStatusNamed("Raising")
+            && BossStillAlive()
+            && !pomanderTookEffect.Contains(Pomander.Raising)
             && now - bossBuffSince < TimeSpan.FromSeconds(31))
         {
             if (!usedThisFloor.Contains(Pomander.Raising) && UsePomanderTracked(Pomander.Raising, now))
