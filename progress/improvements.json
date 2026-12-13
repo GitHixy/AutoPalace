@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-13",
+    "title": "Pulling instead of walking over traps",
+    "body": "With the target past a field of known traps the bot used to stand still or walk round in circles. Tanks and melee now pull it with their ranged attack, the way players do, and let it come over the traps."
+  },
+  {
+    "date": "2026-12-13",
+    "title": "Witching for big pulls",
+    "body": "Six enemies on us on floor 64 and Witching waited for the emergency HP: too late. Three or more on us now means Witching straight away."
+  },
+  {
+    "date": "2026-12-13",
     "title": "Community records",
     "body": "Every installation can now send its floors anonymously (job, floor, time, deaths and their cause; no names or worlds). The site adds them up: records by job, deaths per set and what kills people most. Off in Settings for anyone who prefers not to share."
   },

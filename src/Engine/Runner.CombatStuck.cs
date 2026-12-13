@@ -17,6 +17,8 @@ public sealed unsafe partial class Runner
     private DateTime combatWatchSince = DateTime.MinValue;
     private DateTime combatWalkUntil = DateTime.MinValue;
     private int combatWalks;
+    private ulong rangedPullTarget;
+    private int rangedPulls;
 
     // Fight without progress: the target's HP hasn't moved for a long while.
     private ulong progressTarget;
@@ -123,6 +125,23 @@ public sealed unsafe partial class Runner
         var reach = target.HitboxRadius + player.HitboxRadius + (!inCombat ? 6f : melee ? 3.5f : 24f);
         var dist = Vector3.Distance(player.Position, target.Position);
         if (dist <= reach) return false;
+
+        // Floors 3-21 (attempt 10, DRG): the target sat past a field of known traps, VBM wouldn't cross them
+        // and the walk round found no trap-free way: four stops a floor. Players pull with the ranged
+        // attack and let the monster come over the traps instead. Twice per target, then the walk.
+        if (melee && (target.GameObjectId != rangedPullTarget || rangedPulls < 2))
+        {
+            if (target.GameObjectId != rangedPullTarget) { rangedPullTarget = target.GameObjectId; rangedPulls = 0; }
+            if (GameActions.RangedPull(target))
+            {
+                rangedPulls++;
+                combatWatchSince = now;
+                combatWatchPos = player.Position;
+                watchSince = DateTime.MinValue;
+                Note($"Floor {floor}: {target.Name.TextValue} is {dist:F0} y away, pulling it with a ranged attack instead of walking over the traps.");
+                return true;
+            }
+        }
 
         // Never a blind walk while traps can be anywhere: floor 21 (13:22) walked a straight
         // vnavmesh line to a Palace Puk onto a landmine, HP 45% -> 11%. Around the trap spots or not at all.

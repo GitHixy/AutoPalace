@@ -1,22 +1,23 @@
 {
-  "updated": "2026-12-13T18:09:48+00:00",
+  "updated": "2026-12-13T19:44:30+00:00",
   "summary": {
-    "floorsPlayed": 515,
-    "titleFloorsPlayed": 478,
-    "deaths": 8,
+    "floorsPlayed": 559,
+    "titleFloorsPlayed": 522,
+    "deaths": 9,
     "deepestFloor": 100,
     "monstersKnown": 137,
-    "riskyMonsters": 19,
-    "attacksMeasured": 37,
+    "riskyMonsters": 20,
+    "attacksMeasured": 46,
     "jobs": [
+      "DRG",
       "MCH",
       "PLD"
     ]
   },
   "titleRun": {
     "active": true,
-    "attempt": 9,
-    "nextFloor": 61,
+    "attempt": 10,
+    "nextFloor": 41,
     "bestFloor": 100,
     "goal": 200
   },
@@ -33,56 +34,65 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 60,
-      "titleFloors": 60,
+      "floors": 64,
+      "titleFloors": 64,
+      "deaths": 1,
+      "deepestFloor": 64,
+      "hoursPlayed": 2.1
+    },
+    {
+      "job": "DRG",
+      "role": "Melee",
+      "floors": 40,
+      "titleFloors": 40,
       "deaths": 0,
-      "deepestFloor": 60,
-      "hoursPlayed": 2.0
+      "deepestFloor": 40,
+      "hoursPlayed": 1.5
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 113,
+      "plays": 123,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 127.0,
-      "avgLowestHp": 0.803,
-      "emergencyHp": 0.56,
+      "avgSeconds": 123.5,
+      "avgLowestHp": 0.806,
+      "emergencyHp": 0.55,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 60,
+      "plays": 70,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 115.1,
-      "avgLowestHp": 0.678,
-      "emergencyHp": 0.33,
+      "avgSeconds": 114.1,
+      "avgLowestHp": 0.676,
+      "emergencyHp": 0.32,
       "favouriteStyle": "Steady"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 60,
+      "plays": 70,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 197.1,
-      "avgLowestHp": 0.483,
-      "emergencyHp": 0.4,
+      "avgSeconds": 190.3,
+      "avgLowestHp": 0.49,
+      "emergencyHp": 0.39,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 53,
+      "plays": 63,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 212.8,
-      "avgLowestHp": 0.561,
-      "emergencyHp": 0.42,
+      "avgSeconds": 208.7,
+      "avgLowestHp": 0.56,
+      "emergencyHp": 0.45,
       "favouriteStyle": "Careful"
     },
     {
@@ -110,12 +120,12 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 40,
-      "deaths": 0,
+      "plays": 44,
+      "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 133.1,
-      "avgLowestHp": 0.625,
-      "emergencyHp": 0.35,
+      "avgSeconds": 129.2,
+      "avgLowestHp": 0.595,
+      "emergencyHp": 0.46,
       "favouriteStyle": "Steady"
     },
     {
@@ -153,6 +163,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-13",
+      "floor": 64,
+      "kind": "title",
+      "job": "MCH",
+      "killedBy": "Palace Blade"
+    },
     {
       "date": "2026-12-13",
       "floor": 100,
@@ -236,34 +253,42 @@
       "risky": true
     },
     {
-      "name": "Nightmare Ogre",
-      "encounters": 20,
+      "name": "Palace Blade",
+      "encounters": 7,
       "kills": 1,
-      "avgLowestHp": 0.724,
+      "avgLowestHp": 0.625,
+      "deepestFloor": 66,
+      "risky": true
+    },
+    {
+      "name": "Nightmare Ogre",
+      "encounters": 23,
+      "kills": 1,
+      "avgLowestHp": 0.729,
       "deepestFloor": 35,
       "risky": true
     },
     {
       "name": "Palace Beetle",
-      "encounters": 28,
+      "encounters": 31,
       "kills": 1,
-      "avgLowestHp": 0.881,
+      "avgLowestHp": 0.884,
       "deepestFloor": 9,
       "risky": true
     },
     {
       "name": "Palace Ziz",
-      "encounters": 25,
+      "encounters": 27,
       "kills": 1,
-      "avgLowestHp": 0.888,
+      "avgLowestHp": 0.892,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 27,
+      "encounters": 28,
       "kills": 1,
-      "avgLowestHp": 0.931,
+      "avgLowestHp": 0.934,
       "deepestFloor": 3,
       "risky": true
     },
@@ -316,22 +341,6 @@
       "risky": true
     },
     {
-      "name": "Spurge",
-      "encounters": 6,
-      "kills": 0,
-      "avgLowestHp": 0.361,
-      "deepestFloor": 20,
-      "risky": true
-    },
-    {
-      "name": "Ixtab",
-      "encounters": 4,
-      "kills": 0,
-      "avgLowestHp": 0.37,
-      "deepestFloor": 40,
-      "risky": true
-    },
-    {
       "name": "Palace Gourmand",
       "encounters": 7,
       "kills": 0,
@@ -356,6 +365,22 @@
       "risky": true
     },
     {
+      "name": "Spurge",
+      "encounters": 7,
+      "kills": 0,
+      "avgLowestHp": 0.391,
+      "deepestFloor": 20,
+      "risky": true
+    },
+    {
+      "name": "Ningishzida",
+      "encounters": 7,
+      "kills": 0,
+      "avgLowestHp": 0.391,
+      "deepestFloor": 30,
+      "risky": true
+    },
+    {
       "name": "Palace Knight",
       "encounters": 8,
       "kills": 0,
@@ -372,27 +397,19 @@
       "risky": false
     },
     {
-      "name": "Frenzied Freebooter",
-      "encounters": 1,
-      "kills": 0,
-      "avgLowestHp": 0.369,
-      "deepestFloor": 21,
-      "risky": false
-    },
-    {
-      "name": "Ningishzida",
-      "encounters": 6,
-      "kills": 0,
-      "avgLowestHp": 0.4,
-      "deepestFloor": 30,
-      "risky": false
-    },
-    {
       "name": "The Black Rider",
       "encounters": 4,
       "kills": 0,
       "avgLowestHp": 0.405,
       "deepestFloor": 60,
+      "risky": false
+    },
+    {
+      "name": "Ixtab",
+      "encounters": 5,
+      "kills": 0,
+      "avgLowestHp": 0.414,
+      "deepestFloor": 40,
       "risky": false
     },
     {
@@ -413,9 +430,9 @@
     },
     {
       "name": "Palace Deathgaze",
-      "encounters": 8,
+      "encounters": 9,
       "kills": 0,
-      "avgLowestHp": 0.485,
+      "avgLowestHp": 0.491,
       "deepestFloor": 10,
       "risky": false
     },
@@ -453,10 +470,26 @@
     },
     {
       "name": "Nightmare Gourmand",
-      "encounters": 9,
+      "encounters": 10,
       "kills": 0,
-      "avgLowestHp": 0.543,
+      "avgLowestHp": 0.546,
       "deepestFloor": 39,
+      "risky": false
+    },
+    {
+      "name": "Palace Wivre",
+      "encounters": 34,
+      "kills": 0,
+      "avgLowestHp": 0.558,
+      "deepestFloor": 66,
+      "risky": false
+    },
+    {
+      "name": "Frenzied Freebooter",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.564,
+      "deepestFloor": 28,
       "risky": false
     },
     {
@@ -468,11 +501,11 @@
       "risky": false
     },
     {
-      "name": "Palace Wivre",
-      "encounters": 30,
+      "name": "Palace Peiste",
+      "encounters": 27,
       "kills": 0,
-      "avgLowestHp": 0.578,
-      "deepestFloor": 66,
+      "avgLowestHp": 0.59,
+      "deepestFloor": 25,
       "risky": false
     },
     {
@@ -492,14 +525,6 @@
       "risky": false
     },
     {
-      "name": "Palace Peiste",
-      "encounters": 23,
-      "kills": 0,
-      "avgLowestHp": 0.596,
-      "deepestFloor": 25,
-      "risky": false
-    },
-    {
       "name": "Palace Wraith",
       "encounters": 5,
       "kills": 0,
@@ -508,27 +533,19 @@
       "risky": false
     },
     {
-      "name": "Nightmare Succubus",
-      "encounters": 18,
-      "kills": 0,
-      "avgLowestHp": 0.632,
-      "deepestFloor": 34,
-      "risky": false
-    },
-    {
-      "name": "Nightmare Manticore",
-      "encounters": 11,
-      "kills": 0,
-      "avgLowestHp": 0.637,
-      "deepestFloor": 43,
-      "risky": false
-    },
-    {
-      "name": "Nightmare Catoblepas",
+      "name": "Nightmare Haagenti",
       "encounters": 10,
       "kills": 0,
-      "avgLowestHp": 0.641,
-      "deepestFloor": 37,
+      "avgLowestHp": 0.613,
+      "deepestFloor": 39,
+      "risky": false
+    },
+    {
+      "name": "Palace Elbst",
+      "encounters": 10,
+      "kills": 0,
+      "avgLowestHp": 0.614,
+      "deepestFloor": 63,
       "risky": false
     }
   ],
@@ -559,9 +576,9 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 2,
+      "seen": 3,
       "worst": 0.251,
-      "average": 0.247
+      "average": 0.215
     },
     {
       "name": "In Health",
@@ -589,9 +606,15 @@
     },
     {
       "name": "Blizzard",
-      "seen": 87,
+      "seen": 108,
       "worst": 0.204,
-      "average": 0.053
+      "average": 0.055
+    },
+    {
+      "name": "Wild Horn",
+      "seen": 19,
+      "worst": 0.192,
+      "average": 0.015
     },
     {
       "name": "Butterfly Float",
@@ -601,9 +624,9 @@
     },
     {
       "name": "Dark",
-      "seen": 50,
+      "seen": 73,
       "worst": 0.17,
-      "average": 0.019
+      "average": 0.013
     },
     {
       "name": "Black Honeymoon",
@@ -612,16 +635,34 @@
       "average": 0.095
     },
     {
+      "name": "Third Leg Forward",
+      "seen": 13,
+      "worst": 0.146,
+      "average": 0.017
+    },
+    {
       "name": "Shadow Flare",
-      "seen": 2,
+      "seen": 3,
       "worst": 0.144,
-      "average": 0.142
+      "average": 0.095
+    },
+    {
+      "name": "Tortoise Stomp",
+      "seen": 11,
+      "worst": 0.143,
+      "average": 0.013
     },
     {
       "name": "Rhino Attack",
-      "seen": 4,
+      "seen": 7,
       "worst": 0.14,
-      "average": 0.038
+      "average": 0.022
+    },
+    {
+      "name": "Water",
+      "seen": 57,
+      "worst": 0.132,
+      "average": 0.059
     },
     {
       "name": "Paralyze III",
@@ -630,16 +671,16 @@
       "average": 0.066
     },
     {
+      "name": "Hex Eye",
+      "seen": 20,
+      "worst": 0.128,
+      "average": 0.015
+    },
+    {
       "name": "Shackle",
       "seen": 16,
       "worst": 0.125,
       "average": 0.019
-    },
-    {
-      "name": "Water",
-      "seen": 30,
-      "worst": 0.118,
-      "average": 0.067
     },
     {
       "name": "Abyss",
@@ -649,42 +690,28 @@
     },
     {
       "name": "Stone",
-      "seen": 11,
+      "seen": 39,
       "worst": 0.099,
-      "average": 0.048
+      "average": 0.049
     },
     {
       "name": "Dark Blizzard III",
-      "seen": 20,
+      "seen": 28,
       "worst": 0.097,
-      "average": 0.012
-    },
-    {
-      "name": "Scream",
-      "seen": 4,
-      "worst": 0.095,
-      "average": 0.033
-    },
-    {
-      "name": "Infatuation",
-      "seen": 14,
-      "worst": 0.091,
-      "average": 0.01
-    },
-    {
-      "name": "Smoldering Scales",
-      "seen": 7,
-      "worst": 0.084,
-      "average": 0.012
-    },
-    {
-      "name": "Abyssal Swing",
-      "seen": 6,
-      "worst": 0.074,
-      "average": 0.012
+      "average": 0.009
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-13",
+      "title": "Pulling instead of walking over traps",
+      "body": "With the target past a field of known traps the bot used to stand still or walk round in circles. Tanks and melee now pull it with their ranged attack, the way players do, and let it come over the traps."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Witching for big pulls",
+      "body": "Six enemies on us on floor 64 and Witching waited for the emergency HP: too late. Three or more on us now means Witching straight away."
+    },
     {
       "date": "2026-12-13",
       "title": "Community records",

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
@@ -190,6 +191,26 @@ public static unsafe class GameActions
         var inv = InventoryManager.Instance();
         if (inv == null) return 0;
         return inv->GetInventoryItemCount(itemId) + inv->GetInventoryItemCount(itemId, true);
+    }
+
+    /// <summary>The ranged attack of each tank and melee job (and its base class): how players pull in the Palace.</summary>
+    private static readonly Dictionary<string, uint> RangedPulls = new()
+    {
+        ["GLA"] = 24, ["PLD"] = 24, ["MRD"] = 46, ["WAR"] = 46, ["DRK"] = 3624, ["GNB"] = 16143,
+        ["LNC"] = 90, ["DRG"] = 90, ["ROG"] = 2274, ["NIN"] = 2274, ["SAM"] = 7486, ["RPR"] = 24386, ["VPR"] = 34632,
+    };
+
+    /// <summary>
+    /// Pulls the target with the job's ranged attack (Piercing Talon, Shield Lob...), when the game says it
+    /// can land now: in range, in sight, off cooldown. False for jobs without one (Monk) or when it can't.
+    /// </summary>
+    public static bool RangedPull(IGameObject target)
+    {
+        if (!RangedPulls.TryGetValue(JobAbbreviation, out var id)) return false;
+        var am = ActionManager.Instance();
+        if (am == null) return false;
+        if (am->GetActionStatus(ActionType.Action, id, target.GameObjectId) != 0) return false;
+        return am->UseAction(ActionType.Action, id, target.GameObjectId);
     }
 
     /// <summary>Sprint (action 3), out of combat, when it's off cooldown and not already running.</summary>

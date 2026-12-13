@@ -45,6 +45,13 @@ public static class PomanderPolicy
         bool Has(Pomander x) => p.Count(x) > 0;
         bool Fresh(Pomander x) => Has(x) && !c.UsedThisFloor.Contains(x);
 
+        // ------------------------------------------------------------ big pulls
+        // Floor 64 (attempt 9, MCH): six on us twelve seconds into the floor, none down in 21s; Witching
+        // waited for the emergency HP, went off at 29% and two seconds too late. Three or more on us is
+        // what it's for: frogs and imps right away, whatever the HP.
+        if (cfg.PomanderEmergency && c.InCombat && c.Aggro >= 3 && !p.IsBossFloor && Fresh(Pomander.Witching))
+            return (Pomander.Witching, $"{c.Aggro} enemies on us");
+
         // ------------------------------------------------------------ emergencies
         if (cfg.PomanderEmergency && c.InCombat && c.HpRatio < c.Plan.EmergencyHp)
         {
