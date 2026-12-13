@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-13T17:58:10+00:00",
+  "updated": "2026-12-13T18:09:48+00:00",
   "summary": {
-    "floorsPlayed": 511,
-    "titleFloorsPlayed": 474,
+    "floorsPlayed": 515,
+    "titleFloorsPlayed": 478,
     "deaths": 8,
     "deepestFloor": 100,
     "monstersKnown": 137,
     "riskyMonsters": 19,
-    "attacksMeasured": 36,
+    "attacksMeasured": 37,
     "jobs": [
       "MCH",
       "PLD"
@@ -16,7 +16,7 @@
   "titleRun": {
     "active": true,
     "attempt": 9,
-    "nextFloor": 51,
+    "nextFloor": 61,
     "bestFloor": 100,
     "goal": 200
   },
@@ -33,11 +33,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 56,
-      "titleFloors": 56,
+      "floors": 60,
+      "titleFloors": 60,
       "deaths": 0,
-      "deepestFloor": 56,
-      "hoursPlayed": 1.9
+      "deepestFloor": 60,
+      "hoursPlayed": 2.0
     }
   ],
   "sets": [
@@ -99,11 +99,11 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 46,
+      "plays": 50,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 154.1,
-      "avgLowestHp": 0.63,
+      "avgSeconds": 149.4,
+      "avgLowestHp": 0.642,
       "emergencyHp": 0.38,
       "favouriteStyle": "Pull two"
     },
@@ -516,19 +516,19 @@
       "risky": false
     },
     {
-      "name": "Palace Idol",
-      "encounters": 12,
-      "kills": 0,
-      "avgLowestHp": 0.635,
-      "deepestFloor": 56,
-      "risky": false
-    },
-    {
       "name": "Nightmare Manticore",
       "encounters": 11,
       "kills": 0,
       "avgLowestHp": 0.637,
       "deepestFloor": 43,
+      "risky": false
+    },
+    {
+      "name": "Nightmare Catoblepas",
+      "encounters": 10,
+      "kills": 0,
+      "avgLowestHp": 0.641,
+      "deepestFloor": 37,
       "risky": false
     }
   ],
@@ -637,9 +637,9 @@
     },
     {
       "name": "Water",
-      "seen": 26,
+      "seen": 30,
       "worst": 0.118,
-      "average": 0.069
+      "average": 0.067
     },
     {
       "name": "Abyss",
@@ -667,9 +667,9 @@
     },
     {
       "name": "Infatuation",
-      "seen": 6,
+      "seen": 14,
       "worst": 0.091,
-      "average": 0.02
+      "average": 0.01
     },
     {
       "name": "Smoldering Scales",
@@ -678,10 +678,10 @@
       "average": 0.012
     },
     {
-      "name": "Fireball",
-      "seen": 27,
-      "worst": 0.072,
-      "average": 0.009
+      "name": "Abyssal Swing",
+      "seen": 6,
+      "worst": 0.074,
+      "average": 0.012
     }
   ],
   "improvements": [

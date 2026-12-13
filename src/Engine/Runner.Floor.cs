@@ -169,6 +169,7 @@ public sealed unsafe partial class Runner
         manualBossHanded = false;
         bossActorId = 0;
         bossBaseId = 0;
+        noBossSince = DateTime.MinValue;
         caution = behindSchedule = false;
         deathRecorded = false;
         stuckCount = 0;
@@ -1182,9 +1183,20 @@ public sealed unsafe partial class Runner
         var boss = NearestEnemy();
         if (boss == null)
         {
+            // Floor 60 (attempt 9): reloaded 7s after the kill, before the exit showed up. Nothing
+            // told us the boss was gone and we waited for it forever. An arena with nobody in it is done.
+            if (noBossSince == DateTime.MinValue) noBossSince = now;
+            if (now - noBossSince > TimeSpan.FromSeconds(8))
+            {
+                bossDefeated = true;
+                Note($"Floor {floor}: nobody in the arena, the boss must be down already.");
+                OnSetCleared(floor);
+                return;
+            }
             SetStep(Phase.Boss, $"Floor {floor}: waiting for the boss");
             return;
         }
+        noBossSince = DateTime.MinValue;
 
         if (ManualBoss)
         {
@@ -1213,6 +1225,7 @@ public sealed unsafe partial class Runner
 
     private ulong bossActorId;
     private uint bossBaseId;
+    private DateTime noBossSince = DateTime.MinValue;
 
     // ------------------------------------------------------------ manual bosses
 
@@ -1335,7 +1348,7 @@ public sealed unsafe partial class Runner
             Aggro = aggro,
             DangerNear = dangerNear,
             FloorStartDone = floorStartDone,
-            BossBuffsDone = bossBuffsDone || bossDefeated || (Snap.IsBossFloor && BossExitVisible()), // reload after the kill: nothing to buff for
+            BossBuffsDone = bossBuffsDone || bossDefeated || (Snap.IsBossFloor && !bossEngaged && (BossExitVisible() || NearestEnemy() == null)), // no boss in sight (reload after the kill): nothing to buff for
             DangerBuffsDone = dangerBuffsDone,
             BossEngaged = bossEngaged,
             RaisingArmed = raisingArmed,
