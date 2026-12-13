@@ -63,6 +63,10 @@ Everything stays in the plugin's config folder (`brain.json`, `runs.jsonl`).
 
 `progress/progress.json` is what the [website](https://githixypluginffxiv.vercel.app/plugins/autopalace) shows under "The climb so far": floors played per job and per set, deaths, risky monsters, the hardest hits measured and the improvements in `progress/improvements.json`. Run `python tools/export-progress.py` before a push to refresh it from the local brain; it carries no character, world or account data.
 
+## Anonymous stats
+
+By default the plugin sends each floor it plays to the plugin site: job, floor, time, lowest HP, kills, whether it died and to what, the pomanders used, and the plugin version. A random id made on first run tells installations apart. Your character name, world and chat are never sent. The site adds everything up into community records and the bot's fixes come from them. Turn it off in Settings, "Share anonymous stats".
+
 ## Building
 
 ```

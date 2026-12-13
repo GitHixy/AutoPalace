@@ -119,6 +119,16 @@ public sealed class Configuration
     public bool PomanderPurity { get; set; } = true;
     public bool PomanderEmergency { get; set; } = true;
 
+    // ---------------------------------------------------------------- community
+    /// <summary>Anonymous floor reports to the plugin site (no character name or world). On unless turned off.</summary>
+    public bool ShareAnonymousStats { get; set; } = true;
+    /// <summary>Random, made on first run: tells installations apart on the site without saying whose they are.</summary>
+    public string InstallId { get; set; } = string.Empty;
+
+    // ---------------------------------------------------------------- bosses
+    /// <summary>Boss floors (10, 20 ... 200) the player fights by hand: the bot buffs up, then hands over. Empty: the bot fights them all.</summary>
+    public HashSet<int> ManualBossFloors { get; set; } = new();
+
     // ---------------------------------------------------------------- integration
     /// <summary>Name of the BossMod autorotation preset AutoPalace creates and activates.</summary>
     public string VbmPreset { get; set; } = "AutoPalace";

@@ -61,6 +61,7 @@ public sealed unsafe partial class Runner
         if (boss == null) { EndBombPush(); return; }
 
         BraceForBigHits(now, enemies, boss);
+        LeaveTransformation(now, player, boss);
         BossPomanders(now, player, enemies, boss);
         if (PushGiddyBomb(now, player, enemies, boss)) return;
         HugNybeth(now, player, boss);
@@ -122,6 +123,29 @@ public sealed unsafe partial class Runner
         => bossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) ? "Lava Bomb" : "Giddy Bomb";
 
     // ------------------------------------------------------------------ transformations on bosses
+
+    private DateTime lastTransformOff = DateTime.MinValue;
+
+    /// <summary>
+    /// Transformed we can't heal (user rule): once the boss carries 3 of the 5 stacks we put on it
+    /// (Lust's Void Fire II, +10% damage taken each) the transformation has done its job, so drop it
+    /// and fight on in normal form. Below 40% HP it goes at once, stacks or not.
+    /// </summary>
+    private void LeaveTransformation(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
+    {
+        if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
+        var stacks = boss.StatusList
+            .Where(st => st.SourceId == player.EntityId)
+            .Select(st => (int)st.Param)
+            .DefaultIfEmpty(0).Max();
+        var low = GameActions.HpRatio < 0.4f;
+        if (stacks < 3 && !low) return;
+        lastTransformOff = now;
+        if (FFXIVClientStructs.FFXIV.Client.Game.StatusManager.ExecuteStatusOff(Ids.Transfigured))
+            Note(low
+                ? $"Floor {floor}: HP {GameActions.HpRatio:P0} while transformed, back to normal form to heal."
+                : $"Floor {floor}: {stacks} stacks on {boss.Name.TextValue}, back to normal form so we can heal.");
+    }
 
     private DateTime lastBossPom = DateTime.MinValue;
 

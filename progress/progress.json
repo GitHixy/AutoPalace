@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-13T17:26:54+00:00",
+  "updated": "2026-12-13T17:58:10+00:00",
   "summary": {
-    "floorsPlayed": 495,
-    "titleFloorsPlayed": 458,
+    "floorsPlayed": 511,
+    "titleFloorsPlayed": 474,
     "deaths": 8,
     "deepestFloor": 100,
     "monstersKnown": 137,
     "riskyMonsters": 19,
-    "attacksMeasured": 31,
+    "attacksMeasured": 36,
     "jobs": [
       "MCH",
       "PLD"
@@ -16,7 +16,7 @@
   "titleRun": {
     "active": true,
     "attempt": 9,
-    "nextFloor": 41,
+    "nextFloor": 51,
     "bestFloor": 100,
     "goal": 200
   },
@@ -33,11 +33,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 40,
-      "titleFloors": 40,
+      "floors": 56,
+      "titleFloors": 56,
       "deaths": 0,
-      "deepestFloor": 40,
-      "hoursPlayed": 1.4
+      "deepestFloor": 56,
+      "hoursPlayed": 1.9
     }
   ],
   "sets": [
@@ -88,23 +88,23 @@
     {
       "from": 41,
       "to": 50,
-      "plays": 39,
+      "plays": 49,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 214.8,
-      "avgLowestHp": 0.543,
-      "emergencyHp": 0.32,
+      "avgSeconds": 193.4,
+      "avgLowestHp": 0.578,
+      "emergencyHp": 0.31,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 40,
+      "plays": 46,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 161.8,
-      "avgLowestHp": 0.605,
-      "emergencyHp": 0.39,
+      "avgSeconds": 154.1,
+      "avgLowestHp": 0.63,
+      "emergencyHp": 0.38,
       "favouriteStyle": "Pull two"
     },
     {
@@ -460,22 +460,6 @@
       "risky": false
     },
     {
-      "name": "Nightmare Manticore",
-      "encounters": 8,
-      "kills": 0,
-      "avgLowestHp": 0.557,
-      "deepestFloor": 43,
-      "risky": false
-    },
-    {
-      "name": "Palace Idol",
-      "encounters": 9,
-      "kills": 0,
-      "avgLowestHp": 0.563,
-      "deepestFloor": 56,
-      "risky": false
-    },
-    {
       "name": "Palace Swarm",
       "encounters": 4,
       "kills": 0,
@@ -524,11 +508,27 @@
       "risky": false
     },
     {
-      "name": "Nightmare Gargoyle",
-      "encounters": 16,
+      "name": "Nightmare Succubus",
+      "encounters": 18,
       "kills": 0,
-      "avgLowestHp": 0.623,
-      "deepestFloor": 45,
+      "avgLowestHp": 0.632,
+      "deepestFloor": 34,
+      "risky": false
+    },
+    {
+      "name": "Palace Idol",
+      "encounters": 12,
+      "kills": 0,
+      "avgLowestHp": 0.635,
+      "deepestFloor": 56,
+      "risky": false
+    },
+    {
+      "name": "Nightmare Manticore",
+      "encounters": 11,
+      "kills": 0,
+      "avgLowestHp": 0.637,
+      "deepestFloor": 43,
       "risky": false
     }
   ],
@@ -564,6 +564,12 @@
       "average": 0.247
     },
     {
+      "name": "In Health",
+      "seen": 10,
+      "worst": 0.246,
+      "average": 0.029
+    },
+    {
       "name": "Sap",
       "seen": 26,
       "worst": 0.227,
@@ -583,9 +589,9 @@
     },
     {
       "name": "Blizzard",
-      "seen": 66,
+      "seen": 87,
       "worst": 0.204,
-      "average": 0.054
+      "average": 0.053
     },
     {
       "name": "Butterfly Float",
@@ -600,6 +606,12 @@
       "average": 0.019
     },
     {
+      "name": "Black Honeymoon",
+      "seen": 3,
+      "worst": 0.167,
+      "average": 0.095
+    },
+    {
       "name": "Shadow Flare",
       "seen": 2,
       "worst": 0.144,
@@ -610,6 +622,12 @@
       "seen": 4,
       "worst": 0.14,
       "average": 0.038
+    },
+    {
+      "name": "Paralyze III",
+      "seen": 2,
+      "worst": 0.131,
+      "average": 0.066
     },
     {
       "name": "Shackle",
@@ -664,27 +682,24 @@
       "seen": 27,
       "worst": 0.072,
       "average": 0.009
-    },
-    {
-      "name": "the Ram's Breath",
-      "seen": 7,
-      "worst": 0.072,
-      "average": 0.01
-    },
-    {
-      "name": "the Dragon's Breath",
-      "seen": 4,
-      "worst": 0.072,
-      "average": 0.018
-    },
-    {
-      "name": "Thunder",
-      "seen": 2,
-      "worst": 0.065,
-      "average": 0.032
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-13",
+      "title": "Community records",
+      "body": "Every installation can now send its floors anonymously (job, floor, time, deaths and their cause; no names or worlds). The site adds them up: records by job, deaths per set and what kills people most. Off in Settings for anyone who prefers not to share."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Pick the bosses you fight yourself",
+      "body": "A list of the 20 bosses, all fought by the bot by default. Untick one and the bot buffs up, stops in front of it and tells you it's your turn; once it's down it carries on to the exit."
+    },
+    {
+      "date": "2026-12-13",
+      "title": "Out of the transformation in time",
+      "body": "Transformed you can't heal: on bosses the bot now drops back to normal form once Lust has put 3 of its 5 stacks on the boss, or straight away below 40% HP. No more boss buffs wasted on a floor whose boss is already dead."
+    },
     {
       "date": "2026-12-13",
       "title": "Boss moves that actually happen",

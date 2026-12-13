@@ -54,6 +54,7 @@ public sealed partial class Runner : IDisposable
     public int SessionDeaths { get; private set; }
 
     private Configuration Config => plugin.Configuration;
+    public CommunityReporter Community { get; }
 
     private DateTime lastTick = DateTime.MinValue;
     private DateTime nextAction = DateTime.MinValue;
@@ -66,6 +67,12 @@ public sealed partial class Runner : IDisposable
         var dir = Plugin.PluginInterface.ConfigDirectory.FullName;
         Brain = new Brain(dir);
         Telemetry = new Telemetry(dir);
+        if (!Guid.TryParse(Config.InstallId, out _))
+        {
+            Config.InstallId = Guid.NewGuid().ToString();
+            plugin.ConfigService.Save();
+        }
+        Community = new CommunityReporter(dir, Config.InstallId, () => Config.ShareAnonymousStats);
         Deps = new Dependencies(Vbm, Navmesh);
         HookPomanderFeedback();
     }
@@ -73,6 +80,7 @@ public sealed partial class Runner : IDisposable
     public void Dispose()
     {
         UnhookPomanderFeedback();
+        Community.Dispose();
         if (Running)
         {
             // An update reloads the plugin: carry on afterwards instead of waiting for Start.

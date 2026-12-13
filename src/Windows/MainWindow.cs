@@ -437,12 +437,37 @@ public sealed class MainWindow : Window
         Toggle("Emergencies: Witching, Steel, Lust, Rage", () => Config.PomanderEmergency, v => Config.PomanderEmergency = v);
 
         Theme.Rule();
+        Theme.SectionHeader("Bosses the bot fights", FontAwesomeIcon.Dragon);
+        ImGui.TextWrapped("Ticked: the bot fights it. Unticked: it buffs up, stops in front of the boss and tells you it's your turn; once the boss is down it carries on by itself.");
+        if (ImGui.SmallButton("All")) { Config.ManualBossFloors.Clear(); Changed(); }
+        ImGui.SameLine();
+        if (ImGui.SmallButton("None")) { foreach (var (f, _) in Engine.Bosses.All) Config.ManualBossFloors.Add(f); Changed(); }
+        if (ImGui.BeginTable("##bosses", 2))
+        {
+            foreach (var (f, name) in Engine.Bosses.All)
+            {
+                ImGui.TableNextColumn();
+                var auto = !Config.ManualBossFloors.Contains(f);
+                if (ImGui.Checkbox($"{f}  {name}##boss{f}", ref auto))
+                {
+                    if (auto) Config.ManualBossFloors.Remove(f); else Config.ManualBossFloors.Add(f);
+                    Changed();
+                }
+            }
+            ImGui.EndTable();
+        }
+
+        Theme.Rule();
         Theme.SectionHeader("BossMod and feedback", FontAwesomeIcon.Plug);
         Toggle("VBM's Deep Dungeon minimap", () => Config.VbmMinimap, v => Config.VbmMinimap = v);
         Toggle("Messages in chat", () => Config.EchoToChat, v => Config.EchoToChat = v);
         Toggle("Status overlay while running", () => Config.ShowOverlay, v => Config.ShowOverlay = v);
         Toggle("Close this window when a run starts", () => Config.HideWindowWhileRunning, v => Config.HideWindowWhileRunning = v);
         Toggle("Lock the overlay", () => Config.OverlayLocked, v => Config.OverlayLocked = v);
+        Toggle("Share anonymous stats", () => Config.ShareAnonymousStats, v => Config.ShareAnonymousStats = v,
+            "Sends each floor (job, floor, time, lowest HP, deaths and what caused them, pomanders) to the plugin site for the community records "
+            + "and to improve the bot. No character name, world or chat; a random id tells installations apart.");
+        ImGui.TextDisabled($"    {Runner.Community.LastResult}");
 
         Theme.Rule();
         Theme.SectionHeader("Start over", FontAwesomeIcon.Undo);

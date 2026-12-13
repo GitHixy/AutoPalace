@@ -110,7 +110,8 @@ public sealed unsafe partial class Runner
         if (Snap.IsBossFloor) UpdateBoss(now);
         else UpdateExplore(now);
 
-        UsePomanders(now);
+        // The player's fight: no pomander from us once it's handed over.
+        if (!manualBossHanded) UsePomanders(now);
     }
 
     /// <summary>Started while already inside: work out which run this is.</summary>
@@ -164,6 +165,8 @@ public sealed unsafe partial class Runner
         floorStartDone = bossBuffsDone = dangerBuffsDone = false;
         bossBuffSince = DateTime.MinValue;
         bossEngaged = bossDefeated = false;
+        Halt("manual boss", false); // never carry the player's fight into the next floor
+        manualBossHanded = false;
         bossActorId = 0;
         bossBaseId = 0;
         caution = behindSchedule = false;
@@ -1096,6 +1099,12 @@ public sealed unsafe partial class Runner
         if (GameActions.InCombat)
         {
             bossEngaged = true;
+            if (ManualBoss)
+            {
+                if (!manualBossHanded) HandOverBoss(); // pulled before we got to it
+                SetStep(Phase.Boss, $"Floor {floor}: your fight");
+                return;
+            }
             // Stop the walk up to the boss, not a move the tactics just asked for: stopping every
             // frame cut each of those to a few centimetres (the "micro-steps" on floor 90).
             if (Navmesh.Busy && DateTime.UtcNow > ownBossMoveUntil) Navmesh.Stop();
@@ -1114,6 +1123,7 @@ public sealed unsafe partial class Runner
         {
             bossDefeated = true;
             Note($"Floor {floor}: boss down.");
+            TakeBackBoss();
             OnSetCleared(floor);
         }
 
@@ -1176,6 +1186,15 @@ public sealed unsafe partial class Runner
             return;
         }
 
+        if (ManualBoss)
+        {
+            bossActorId = boss.GameObjectId;
+            bossBaseId = boss.BaseId;
+            if (!manualBossHanded) HandOverBoss(boss.Name.TextValue);
+            SetStep(Phase.Boss, $"Floor {floor}: your turn, {boss.Name.TextValue} is waiting");
+            return;
+        }
+
         SetStep(Phase.Boss, $"Floor {floor}: pulling {boss.Name.TextValue}");
         Plugin.TargetManager.Target = boss;
         bossActorId = boss.GameObjectId;
@@ -1194,6 +1213,36 @@ public sealed unsafe partial class Runner
 
     private ulong bossActorId;
     private uint bossBaseId;
+
+    // ------------------------------------------------------------ manual bosses
+
+    private bool manualBossHanded;
+
+    /// <summary>The player asked to fight this floor's boss themselves (Settings, "Bosses the bot fights").</summary>
+    private bool ManualBoss => Config.ManualBossFloors.Contains(floor);
+
+    /// <summary>Buffs are up: stop VBM, tell the player loudly that the boss is theirs.</summary>
+    private void HandOverBoss(string? name = null)
+    {
+        manualBossHanded = true;
+        if (Navmesh.Busy) Navmesh.Stop();
+        EndBombPush();
+        EndAddChase();
+        Halt("manual boss", true);
+        var who = string.IsNullOrEmpty(name) ? "The boss" : name;
+        var text = $"Floor {floor}: {who} is here. Your turn: AutoPalace takes over again once it's down.";
+        Note(text);
+        Plugin.ChatGui.Print(text, "AutoPalace");
+        Plugin.ToastGui.ShowQuest($"AutoPalace: {who} is yours");
+        FFXIVClientStructs.FFXIV.Client.UI.UIGlobals.PlayChatSoundEffect(6);
+    }
+
+    private void TakeBackBoss()
+    {
+        if (!manualBossHanded) return;
+        Halt("manual boss", false);
+        Note($"Floor {floor}: thanks, taking it from here.");
+    }
 
     /// <summary>The boss we pulled (or any enemy of its kind) is still standing.</summary>
     private bool BossStillAlive()
@@ -1286,7 +1335,7 @@ public sealed unsafe partial class Runner
             Aggro = aggro,
             DangerNear = dangerNear,
             FloorStartDone = floorStartDone,
-            BossBuffsDone = bossBuffsDone,
+            BossBuffsDone = bossBuffsDone || bossDefeated || (Snap.IsBossFloor && BossExitVisible()), // reload after the kill: nothing to buff for
             DangerBuffsDone = dangerBuffsDone,
             BossEngaged = bossEngaged,
             RaisingArmed = raisingArmed,

@@ -1,6 +1,21 @@
 [
   {
     "date": "2026-12-13",
+    "title": "Community records",
+    "body": "Every installation can now send its floors anonymously (job, floor, time, deaths and their cause; no names or worlds). The site adds them up: records by job, deaths per set and what kills people most. Off in Settings for anyone who prefers not to share."
+  },
+  {
+    "date": "2026-12-13",
+    "title": "Pick the bosses you fight yourself",
+    "body": "A list of the 20 bosses, all fought by the bot by default. Untick one and the bot buffs up, stops in front of it and tells you it's your turn; once it's down it carries on to the exit."
+  },
+  {
+    "date": "2026-12-13",
+    "title": "Out of the transformation in time",
+    "body": "Transformed you can't heal: on bosses the bot now drops back to normal form once Lust has put 3 of its 5 stacks on the boss, or straight away below 40% HP. No more boss buffs wasted on a floor whose boss is already dead."
+  },
+  {
+    "date": "2026-12-13",
     "title": "Boss moves that actually happen",
     "body": "During boss fights every move the tactics asked for was cancelled the next frame, which looked like stutter-stepping. Bomb pushes, add chases and the Doom dash now run to the end."
   },
