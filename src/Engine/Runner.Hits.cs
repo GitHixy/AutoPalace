@@ -69,7 +69,8 @@ public sealed unsafe partial class Runner
             if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
             if (Vector3.Distance(n.Position, player.Position) > 40f) continue;
             var name = ActionName(n.CastActionId);
-            var expect = Brain.ExpectedHit(name);
+            // What we measured, or the bestiary's "N% of max HP" the first time we meet it.
+            var expect = Math.Max(Brain.ExpectedHit(name), Learning.Bestiary.ExpectedShare(n.CastActionId));
             if (expect < 0.15) continue;
             if (hp - expect < 0.2f)
                 TryPotion(now, $"{name} hits for about {expect:P0}");

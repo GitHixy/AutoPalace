@@ -40,6 +40,9 @@ public sealed class Vbm
     [
         ("BossMod.Autorotation.xan.DRG", "Dive", "NoMove"),   // no Dragonfire Dive / Stardiver leaps
         ("BossMod.Autorotation.xan.PLD", "Intervene", "Delay"),
+        // The melee role AI dashes to the target (Winged Glide, Thunderclap, Shukuchi, Gyoten, Hell's
+        // Ingress, Slither): floor 96 (attempt 15, DRG) leapt into a pack of six and died.
+        ("BossMod.Autorotation.xan.MeleeAI", "Dash", "Disabled"),
     ];
 
     private readonly ICallGateSubscriber<IReadOnlyList<string>, bool, List<string>> configuration;

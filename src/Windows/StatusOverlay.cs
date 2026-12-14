@@ -214,6 +214,7 @@ public sealed class StatusOverlay
 
         var dangerous = data.Mobs.Values.Count(m => m.IsDangerous);
         Pair("Knows", $"{data.Floors} floors · {data.Mobs.Count} mobs ({dangerous} risky) · {data.Hits.Count} hits", Theme.Text);
+        Pair("Bestiary", AutoPalace.Learning.Bestiary.Status, Theme.Text);
 
         // The last floor's verdict and the latest lesson.
         if (runner.Telemetry.Recent.Count > 0)

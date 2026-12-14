@@ -68,7 +68,8 @@ public sealed unsafe partial class Runner
             lastEnemyCastSeen = now;
             if (lastEnemyCastName.Length == 0 || !lastEnemyCastName.Equals(ActionName(n.CastActionId)))
                 lastEnemyCastName = ActionName(n.CastActionId);
-            if ((Config.DeadlyCasts.ContainsKey(n.CastActionId) || KnownDeadly(lastEnemyCastName) || LearnedLethal(lastEnemyCastName)) && n.TotalCastTime - n.CurrentCastTime < 2f)
+            if ((Config.DeadlyCasts.ContainsKey(n.CastActionId) || KnownDeadly(lastEnemyCastName) || LearnedLethal(lastEnemyCastName)
+                 || (Learning.Bestiary.ExpectedShare(n.CastActionId) is var book && book >= 0.5 && book >= GameActions.HpRatio - 0.02)) && n.TotalCastTime - n.CurrentCastTime < 2f)
                 deadly = n;
         }
 

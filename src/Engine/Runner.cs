@@ -66,6 +66,7 @@ public sealed partial class Runner : IDisposable
         this.plugin = plugin;
         var dir = Plugin.PluginInterface.ConfigDirectory.FullName;
         Brain = new Brain(dir);
+        Learning.Bestiary.Load(dir);
         Telemetry = new Telemetry(dir);
         if (!Guid.TryParse(Config.InstallId, out _))
         {
@@ -106,9 +107,6 @@ public sealed partial class Runner : IDisposable
             issues.Add("Log in first.");
         else if (!GameActions.IsCombatJob)
             issues.Add("Switch to a combat job.");
-        if (Config.TitleRun.Active && Config.TitleRun.JobId != 0 && GameActions.Player != null
-            && Config.TitleRun.JobId != GameActions.JobId && !JobSwitchIsFree)
-            issues.Add($"The title run's save is locked to another job (id {Config.TitleRun.JobId}). Switch back to it, or reset the title run in Settings.");
         return issues;
     }
 
@@ -133,21 +131,44 @@ public sealed partial class Runner : IDisposable
     }
 
     /// <summary>A different job while the title run is still in its first set: nothing to lose.</summary>
-    private bool JobSwitchIsFree => Config.TitleRun.NextFloor <= 10;
+    private static string JobName(uint jobId)
+        => Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.ClassJob>().GetRowOrDefault(jobId)?.Abbreviation.ExtractText() is { Length: > 0 } a
+            ? a : $"job {jobId}";
 
-    public bool Start()
+    /// <summary>
+    /// The question to ask before starting, when the title run's save belongs to another job: starting
+    /// as this one wipes it (the slot is reset on entry). Null when there's nothing to lose.
+    /// </summary>
+    public string? JobSwitchQuestion()
+    {
+        var t = Config.TitleRun;
+        if (!t.Active || t.JobId == 0 || GameActions.Player == null || t.JobId == GameActions.JobId) return null;
+        var where = t.NextFloor > 1 ? $"saved at floor {t.NextFloor}" : "just started";
+        return $"The title run belongs to {JobName(t.JobId)} ({where}, attempt {t.Attempts}). Starting as {GameActions.JobAbbreviation} "
+               + $"deletes it to make room: the title slot is reset and {GameActions.JobAbbreviation} starts from floor 1. "
+               + $"Switch back to {JobName(t.JobId)} to keep it.";
+    }
+
+    /// <param name="jobSwitchConfirmed">The player agreed to lose the other job's title run (see <see cref="JobSwitchQuestion"/>).</param>
+    public bool Start(bool jobSwitchConfirmed = false)
     {
         if (Running) return true;
         var issues = Preflight();
-        // Switching job early: the title run starts over as the new job (its slot is reset on entry).
+        // Another job's title run is in the slot: only with the player's say-so is it thrown away.
         var t = Config.TitleRun;
-        if (issues.Count == 0 && t.Active && t.JobId != 0 && GameActions.Player != null && t.JobId != GameActions.JobId && JobSwitchIsFree)
+        if (issues.Count == 0 && JobSwitchQuestion() is { } question)
         {
-            t.Active = false;
-            t.JobId = 0;
-            t.NextFloor = 1;
-            plugin.ConfigService.Save();
-            Say($"New job ({GameActions.JobAbbreviation}): the title run starts over with it.");
+            if (!jobSwitchConfirmed)
+                issues.Add(question + " Confirm it in the AutoPalace window.");
+            else
+            {
+                var old = JobName(t.JobId);
+                t.Active = false;
+                t.JobId = 0;
+                t.NextFloor = 1;
+                plugin.ConfigService.Save();
+                Say($"New job ({GameActions.JobAbbreviation}): {old}'s title run deleted, starting over from floor 1.");
+            }
         }
         if (issues.Count > 0)
         {

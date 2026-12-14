@@ -35,6 +35,7 @@ public sealed unsafe partial class Runner
         captainSince = DateTime.MinValue;
         queuedSince = DateTime.MinValue;
         ResetShopState();
+        ResetSackState();
     }
 
     private void UpdateOutside(DateTime now)
@@ -116,7 +117,7 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        // The Palace's sacks: open them while there's room for what comes out.
+        // The Accursed Hoard's sacks: the Expedition Bishop appraises them, while there's room for what comes out.
         if (queuedSince == DateTime.MinValue && saveMode == SaveMenuMode.None && UpdateSacks(now))
             return;
 

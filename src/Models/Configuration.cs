@@ -102,7 +102,7 @@ public sealed class Configuration
     /// <summary>After a Pomander of Intuition shows the Accursed Hoard, go dig it up before the Cairn.</summary>
     public bool DigHoard { get; set; } = true;
 
-    /// <summary>Open the Palace's trimmed sacks at Quarrymill between sets.</summary>
+    /// <summary>Have the Expedition Bishop appraise the Accursed Hoard's trimmed sacks at Quarrymill between runs.</summary>
     public bool OpenSacks { get; set; } = true;
 
     /// <summary>Set when the plugin unloads mid-run (an update): the new copy starts itself again.</summary>

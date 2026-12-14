@@ -14,5 +14,7 @@
     <Content Include="icon.png" Link="images\icon.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Mob data from NecroLens (MIT, Jukkales): aggro type, patrols, danger. See data/NECROLENS-LICENSE.txt. -->
+    <EmbeddedResource Include="data\necrolens-mobs.json" LogicalName="AutoPalace.necrolens-mobs.json" />
   </ItemGroup>
 </Project>

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using AutoPalace.Game;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -16,6 +17,7 @@ public sealed unsafe partial class Runner
     private Vector3 combatWatchPos;
     private DateTime combatWatchSince = DateTime.MinValue;
     private DateTime combatWalkUntil = DateTime.MinValue;
+    private DateTime combatWalkStarted = DateTime.MinValue;
     private int combatWalks;
     private ulong rangedPullTarget;
     private int rangedPulls;
@@ -74,6 +76,7 @@ public sealed unsafe partial class Runner
         if (goal is not { } g) return false;
         Halt("combat-walk", true);
         combatWalkUntil = now + TimeSpan.FromSeconds(8);
+        combatWalkStarted = now;
         if (SafeMoveTo(g, "away from where we're stuck", now))
             Note($"Floor {floor}: stuck around the same spot for {(now - areaSince).TotalSeconds:F0}s, walking off with vnavmesh.");
         areaSince = now;
@@ -105,7 +108,7 @@ public sealed unsafe partial class Runner
         // Walking the route to the target: give it a few seconds, then VBM again.
         if (combatWalkUntil != DateTime.MinValue)
         {
-            if (now < combatWalkUntil && (Navmesh.Busy || SafeNavBusy))
+            if (now < combatWalkUntil && (Navmesh.Busy || SafeNavBusy || now - combatWalkStarted < TimeSpan.FromSeconds(2)))
             {
                 watchSince = DateTime.MinValue;
                 return true;
@@ -170,6 +173,19 @@ public sealed unsafe partial class Runner
             }
         }
 
+        // Floors 6/12/14/15 (attempts 13-14): VBM stops at its possible-trap circles short of a mob, the
+        // walks round fail, and ~50s later the stuck-spot helper pops a Sight, after which VBM walks
+        // straight there (the circles go once the real traps show). Two failed walks are enough to know.
+        if (combatWalks >= 2 && TrapsMatter && !usedThisFloor.Contains(Pomander.Sight) && !usedThisFloor.Contains(Pomander.Safety)
+            && Snap.Count(Pomander.Sight) > 0 && UsePomanderTracked(Pomander.Sight, now))
+        {
+            combatWalks++;
+            combatWatchSince = now;
+            combatWatchPos = player.Position;
+            Note($"Floor {floor}: {target.Name.TextValue} is past the possible-trap circles, using a Pomander of Sight so VBM can see the real ones.");
+            return true;
+        }
+
         // Never a blind walk while traps can be anywhere: floor 21 (13:22) walked a straight
         // vnavmesh line to a Palace Puk onto a landmine, HP 45% -> 11%. Around the trap spots or not at all.
         combatWalks++;
@@ -177,11 +193,13 @@ public sealed unsafe partial class Runner
         {
             if (!SafeMoveTo(target.Position, target.Name.TextValue, now, optional: true)) return false;
             combatWalkUntil = now + TimeSpan.FromSeconds(6);
+            combatWalkStarted = now;
             Halt("combat-walk", true);
         }
         else
         {
             combatWalkUntil = now + TimeSpan.FromSeconds(5);
+            combatWalkStarted = now;
             Halt("combat-walk", true);
             Navmesh.MoveTo(target.Position);
         }
@@ -210,13 +228,27 @@ public sealed unsafe partial class Runner
             progressSince = now;
             return false;
         }
-        if (now - progressSince < TimeSpan.FromSeconds(45) || disengages >= 4 || SafeNavBusy) return false;
+        if (now - progressSince < TimeSpan.FromSeconds(45) || disengages >= 8 || SafeNavBusy) return false;
 
         disengages++;
         progressSince = now;
+
+        // Floor 72 (04:03, DRG): a Palace Wolf standing among possible-trap circles. VBM won't step into
+        // them, stays out of melee range and never swings; walking off didn't shake it. Every other try,
+        // switch the circles off for a few seconds so VBM can close in and land hits.
+        var tp = new Vector2(target.Position.X, target.Position.Z);
+        if (TrapsMatter && disengages % 2 == 1 && TrapSpots().Any(sp => Vector2.Distance(new Vector2(sp.X, sp.Z), tp) < 6f))
+        {
+            trapHintsOffUntil = now + TimeSpan.FromSeconds(10);
+            UpdateTrapAvoidance(now);
+            Note($"Floor {floor}: {target.Name.TextValue}'s HP hasn't moved in 45s and it stands among trap circles: ignoring them for 10s to get to it ({disengages}).");
+            return false;
+        }
+
         var goal = PickNudgeTarget(player.Position) ?? player.Position;
         Halt("combat-walk", true);
         combatWalkUntil = now + TimeSpan.FromSeconds(12);
+        combatWalkStarted = now;
         var started = TrapsMatter ? SafeMoveTo(goal, "away from a fight going nowhere", now, optional: true) : Navmesh.MoveTo(goal) || true;
         Note($"Floor {floor}: {target.Name.TextValue}'s HP hasn't moved in 45s, walking off so it gives up ({disengages}){(started ? string.Empty : ", no clean way")}.");
         if (!started)

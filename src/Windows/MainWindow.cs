@@ -19,6 +19,7 @@ public sealed class MainWindow : Window
     private int tab;
     private bool confirmSlots;
     private bool confirmResetTitle;
+    private bool confirmJobSwitch;
     private bool confirmResetBrain;
     private DateTime lastEdit = DateTime.MinValue;
 
@@ -41,6 +42,13 @@ public sealed class MainWindow : Window
             IsOpen = true;
             tab = 0;
             confirmSlots = true;
+            return;
+        }
+        if (Runner.JobSwitchQuestion() != null)
+        {
+            IsOpen = true;
+            tab = 0;
+            confirmJobSwitch = true;
             return;
         }
         Runner.Start();
@@ -93,12 +101,32 @@ public sealed class MainWindow : Window
                 Config.SlotsConfirmed = true;
                 plugin.ConfigService.Save();
                 confirmSlots = false;
-                Runner.Start();
-                if (Runner.Running && Config.HideWindowWhileRunning) IsOpen = false;
+                RequestStart();
             }
             ImGui.SameLine();
             if (Theme.GhostButton("Not now")) confirmSlots = false;
             Theme.Rule();
+        }
+
+        // A job change would throw away the other job's title run: ask first.
+        if (confirmJobSwitch)
+        {
+            var question = Runner.JobSwitchQuestion();
+            if (question == null)
+                confirmJobSwitch = false;
+            else
+            {
+                Theme.Callout(FontAwesomeIcon.ExclamationTriangle, "Delete the title run to make room?", question, Theme.Warn);
+                if (Theme.DangerButton($"Delete it and start as {Game.GameActions.JobAbbreviation}"))
+                {
+                    confirmJobSwitch = false;
+                    Runner.Start(jobSwitchConfirmed: true);
+                    if (Runner.Running && Config.HideWindowWhileRunning) IsOpen = false;
+                }
+                ImGui.SameLine();
+                if (Theme.GhostButton("Keep it")) confirmJobSwitch = false;
+                Theme.Rule();
+            }
         }
 
         var deps = Runner.Deps;
@@ -408,8 +436,8 @@ public sealed class MainWindow : Window
                 "When a Pomander of Intuition shows the hoard, walk there (around the traps) and dig it up before the Cairn. Skipped with fewer than 3 free inventory slots, on boss floors, and after 45s."))
         { Config.DigHoard = dig; Changed(); }
         var sacks = Config.OpenSacks;
-        if (Theme.ToggleRow("Open the Palace sacks", ref sacks,
-                "Between sets, at Quarrymill, open the Bronze/Iron/Silver-trimmed Sacks while there are at least 2 free inventory slots."))
+        if (Theme.ToggleRow("Have the hoard sacks appraised", ref sacks,
+                "Between runs, at Quarrymill, the Expedition Bishop next to the captain appraises the Bronze/Iron/Silver/Gold-trimmed Sacks from the Accursed Hoard (they can't be opened any other way). Needs at least 2 free inventory slots."))
         { Config.OpenSacks = sacks; Changed(); }
 
         Theme.Rule();

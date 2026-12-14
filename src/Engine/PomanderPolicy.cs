@@ -22,6 +22,8 @@ public sealed class PomanderContext
     public bool BossEngaged;
     /// <summary>A Raising is on us already (taken by the game, not used up by a KO yet).</summary>
     public bool RaisingArmed;
+    /// <summary>How long since our last Witching (MaxValue if never).</summary>
+    public TimeSpan SinceWitching = TimeSpan.MaxValue;
     public HashSet<Pomander> UsedThisFloor = [];
 }
 
@@ -44,6 +46,9 @@ public static class PomanderPolicy
 
         bool Has(Pomander x) => p.Count(x) > 0;
         bool Fresh(Pomander x) => Has(x) && !c.UsedThisFloor.Contains(x);
+        // Witching is for each new pack, not once a floor: floor 27 (attempt 14, DRG) took a second
+        // pack of three after the first Witching and died with one still in the bag.
+        bool WitchingReady() => Has(Pomander.Witching) && (!c.UsedThisFloor.Contains(Pomander.Witching) || c.SinceWitching > TimeSpan.FromSeconds(25));
         // The last Steel and Strength of a set belong to its boss. Both deaths on Nybeth (floor 100,
         // PLD) came after 91-99 had spent every one on monsters: the boss was fought with none.
         var hardSet = c.Kind == RunKind.Title && !p.IsBossFloor && (p.Floor % 10 >= 6 || p.Floor is >= 91 and <= 99 or >= 181 and <= 189);
@@ -53,14 +58,14 @@ public static class PomanderPolicy
         // Floor 64 (attempt 9, MCH): six on us twelve seconds into the floor, none down in 21s; Witching
         // waited for the emergency HP, went off at 29% and two seconds too late. Three or more on us is
         // what it's for: frogs and imps right away, whatever the HP.
-        if (cfg.PomanderEmergency && c.InCombat && c.Aggro >= 3 && !p.IsBossFloor && Fresh(Pomander.Witching))
+        if (cfg.PomanderEmergency && c.InCombat && c.Aggro >= 3 && !p.IsBossFloor && WitchingReady())
             return (Pomander.Witching, $"{c.Aggro} enemies on us");
 
         // ------------------------------------------------------------ emergencies
         if (cfg.PomanderEmergency && c.InCombat && c.HpRatio < c.Plan.EmergencyHp)
         {
             // Witching does nothing to a boss (floor 80: not even taken).
-            if (c.Aggro >= 2 && Fresh(Pomander.Witching) && !p.IsBossFloor)
+            if (c.Aggro >= 2 && WitchingReady() && !p.IsBossFloor)
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
             if (Spare(Pomander.Steel) && !GameActions.HasStatus(Ids.Steel) && !GameActions.HasStatusNamed("Steel"))
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
@@ -82,8 +87,12 @@ public static class PomanderPolicy
 
         // From 71 a death mid-set ends the run as surely as one on the boss (Maygi: Raising at the start
         // of the dangerous sets). Keep one on us all the time; it re-arms on the next floor after a KO.
-        if (c.Kind == RunKind.Title && p.Floor >= 71 && !c.RaisingArmed && Fresh(Pomander.Raising))
-            return (Pomander.Raising, "Dangerous floors: a second life ready");
+        // Any floor, in fact: the Raising stays on us until a KO uses it or the set ends (each set is its own
+        // instance), so arming it at the start of every set costs nothing.
+        // Floor 28 (attempt 13, DRG): a Centaur's Berserk and a Dark Blizzard III, dead in 18s with a
+        // Raising in the bag, the run over.
+        if (c.Kind == RunKind.Title && !c.RaisingArmed && Fresh(Pomander.Raising))
+            return (Pomander.Raising, "A second life ready");
 
         // ------------------------------------------------------------ boss floor, before the pull
         if (p.IsBossFloor && !c.BossEngaged && !c.BossBuffsDone)
@@ -112,15 +121,20 @@ public static class PomanderPolicy
         if (!c.FloorStartDone && !p.IsBossFloor)
         {
             var deep = p.Floor >= 101;
+            // From 81 one trap ends the run: floor 89 (attempt 12, DRG) stepped on a toad trap Palantir had
+            // 54 confirmations of, mid-fight, and died transformed with a Sight still in the bag. The last
+            // floor of a set is spent too: the boss floor has no traps to see.
+            var lastOfSet = p.Floor % 10 == 9;
+            var keepNone = p.Floor >= 81 || lastOfSet;
             // From 51 the traps hurt (toads, big landmines) and Palantir doesn't know every spot:
             // spend the spares, keep one Safety for getting boxed in.
             var mid = p.Floor >= 51;
             if (c.Kind == RunKind.Title)
             {
                 // Past 100 traps can end a run: see them, or switch them off.
-                if (mid && p.Count(Pomander.Safety) >= 2 && Fresh(Pomander.Safety))
+                if (mid && p.Count(Pomander.Safety) >= (keepNone && !deep ? 1 : 2) && Fresh(Pomander.Safety))
                     return (Pomander.Safety, deep ? "Deep floor: disarm the traps" : "Disarm the traps (a spare Safety)");
-                if (mid && p.Count(Pomander.Sight) >= (deep ? 1 : 2) && Fresh(Pomander.Sight) && !c.UsedThisFloor.Contains(Pomander.Safety))
+                if (mid && p.Count(Pomander.Sight) >= (deep || keepNone ? 1 : 2) && Fresh(Pomander.Sight) && !c.UsedThisFloor.Contains(Pomander.Safety))
                     return (Pomander.Sight, deep ? "Deep floor: show the traps" : "Show the traps (a spare Sight)");
                 // 187-189 (Maygi): Rage one-shots everything; the leftover carries to the next floor.
                 if (p.Floor is >= 187 and <= 189 && Fresh(Pomander.Rage))
@@ -142,16 +156,8 @@ public static class PomanderPolicy
             }
         }
 
-        // ------------------------------------------------------------ make room
-        foreach (var x in Palace.All())
-        {
-            if (p.Count(x) < 3 || Transformations.Contains(x)) continue;
-            if (x == Pomander.Witching) continue; // only does something in combat
-            if (!Spare(x)) continue;
-            if (x is Pomander.Raising && !p.IsBossFloor && c.Kind == RunKind.Title && p.Floor % 10 != 9) continue;
-            if (x is Pomander.Affluence or Pomander.Flight or Pomander.Alteration && p.Floor % 10 == 9) continue; // the boss floor wouldn't benefit
-            return (x, "Full stack: making room for the next one");
-        }
+        // No "make room" at 3: the stack is kept full for the wall. When a coffer has a 4th one the
+        // game leaves it in the coffer, and Runner.Overcap uses one then so it can be taken.
 
         return null;
     }

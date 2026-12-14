@@ -81,6 +81,8 @@ public sealed unsafe partial class Runner
     private DateTime pomanderStillSince = DateTime.MinValue;
     private DateTime pomanderHaltUntil = DateTime.MinValue;
 
+    private readonly System.Collections.Generic.Dictionary<Pomander, DateTime> pomanderLastUsed = [];
+
     private bool UsePomanderTracked(Pomander p, DateTime now)
     {
         // Already asked and waiting for the game: don't ask twice.
@@ -114,6 +116,7 @@ public sealed unsafe partial class Runner
         if (!Palace.UsePomander(Snap, p)) return false;
         lastPomander = now;
         usedThisFloor.Add(p);
+        pomanderLastUsed[p] = now;
         pomanderPending[p] = (before, now);
         pomanderAsked[p] = (GameActions.InCombat, FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMap.Instance()->IsPlayerMoving);
         return true;

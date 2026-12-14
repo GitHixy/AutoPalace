@@ -16,6 +16,10 @@ public static unsafe class Addons
     public const string SelectString = "SelectString";
     public const string SelectIconString = "SelectIconString";
     public const string Talk = "Talk";
+    /// <summary>The appraiser's list of sealed items ("Lockbox"): a row index picks one.</summary>
+    public const string ItemInspectionList = "ItemInspectionList";
+    /// <summary>What one appraisal gave; 0 goes on to the next.</summary>
+    public const string ItemInspectionResult = "ItemInspectionResult";
     public const string ContentsFinderConfirm = "ContentsFinderConfirm";
 
     public static AtkUnitBase* Get(string name)
@@ -62,7 +66,10 @@ public static unsafe class Addons
             {
                 try
                 {
-                    var text = v.GetValueAsString();
+                    var text = v.String.Value != null
+                        ? Dalamud.Memory.MemoryHelper.ReadSeStringNullTerminated((nint)v.String.Value).TextValue
+                        : v.GetValueAsString();
+                    text = PlainText(text);
                     if (!string.IsNullOrWhiteSpace(text))
                         result.Add(text);
                 }
@@ -75,6 +82,30 @@ public static unsafe class Addons
         return result;
     }
 
+    /// <summary>
+    /// A window's text without the game's markup: an item link or a colour is a payload from 0x02 to
+    /// 0x03 that otherwise shows up as stray characters. The words between payloads stay.
+    /// </summary>
+    public static string PlainText(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        var sb = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '\u0002')
+            {
+                var end = text.IndexOf('\u0003', i + 1);
+                if (end < 0) break;
+                i = end;
+                continue;
+            }
+            if (char.IsControl(c) || c == '\uFFFD' || char.IsSurrogate(c) || (c >= '\uE000' && c <= '\uF8FF')) continue;
+            sb.Append(c);
+        }
+        return System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"\s+", " ").Trim();
+    }
+
     /// <summary>The question a Yes/No box is asking.</summary>
     public static string YesnoText(AtkUnitBase* addon)
     {
@@ -84,6 +115,31 @@ public static unsafe class Addons
 
     public static void ClickYes(AtkUnitBase* addon) => Callback(addon, true, 0);
     public static void ClickNo(AtkUnitBase* addon) => Callback(addon, true, 1);
+
+    /// <summary>Clicks a row of the appraiser's list as the mouse would: a callback alone isn't taken.</summary>
+    public static bool ClickInspectionRow(AtkUnitBase* addon, int row)
+    {
+        if (addon == null || !IsReady(addon)) return false;
+        var list = addon->GetComponentListById(7);
+        if (list == null) return false;
+        list->SelectItem(row, true);
+        AtkComponentListItemRenderer* renderer = null;
+        for (var i = 0; i < list->UldManager.NodeListCount; i++)
+        {
+            var node = list->UldManager.NodeList[i]->GetAsAtkComponentNode();
+            var r = node != null ? node->GetAsAtkComponentListItemRenderer() : null;
+            if (r != null && r->ListItemIndex == row) { renderer = r; break; }
+        }
+        if (renderer == null) return false;
+        var data = new AtkEventData();
+        data.ListItemData.ListItemRenderer = renderer;
+        data.ListItemData.SelectedIndex = row;
+        data.ListItemData.MouseButtonId = 0;
+        var evt = new AtkEvent { Node = renderer->AtkResNode, Listener = (AtkEventListener*)addon, Param = 0 };
+        Plugin.Log.Debug("Click {Addon} row {Row}", addon->NameString, row);
+        addon->ReceiveEvent(AtkEventType.ListItemClick, 0, &evt, &data);
+        return true;
+    }
 
     /// <summary>Picks an option of a SelectString menu.</summary>
     public static void SelectOption(AtkUnitBase* addon, int index) => Callback(addon, true, index);

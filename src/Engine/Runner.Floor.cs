@@ -91,6 +91,8 @@ public sealed unsafe partial class Runner
         if (!Snap.IsBossFloor) UpdateGaze(now);
         LastStand(now);
         UseBloodbath(now);
+        ControlCasts(now);
+        UseOvercapPomander(now);
         LeaveTransformationWhenLow(now);
         MeasureHits(now);
         SneakPastSoundAggro(now);
@@ -163,6 +165,10 @@ public sealed unsafe partial class Runner
         lastAiCheck = DateTime.MinValue;
         if (newFloor % 10 == 1 || setStart == DateTime.MinValue || previous == 0)
             setStart = now;
+        // Each set of ten is its own instance: a Raising from the last set is gone. Floor 96 (attempt 15,
+        // DRG): armed on 53, "still armed" by our count, dead with two in the bag, the run over.
+        if (newFloor % 10 == 1 || previous == 0 || newFloor != previous + 1)
+            raisingArmed = false;
 
         usedThisFloor.Clear();
         engaged.Clear();
@@ -776,7 +782,7 @@ public sealed unsafe partial class Runner
                     ? (name, Math.Min(e.MinHp, hp))
                     : (name, hp);
             }
-            else if (npc.IsTargetable && (Brain.IsDangerous(npc.BaseId) || IsBuffedSasquatch(npc)) && Vector3.Distance(npc.Position, player.Position) < 40)
+            else if (npc.IsTargetable && (Brain.IsDangerous(npc.BaseId) || IsBuffedSasquatch(npc) || Learning.Bestiary.IsDangerous(npc.NameId, floor)) && Vector3.Distance(npc.Position, player.Position) < 40)
             {
                 dangerNear = true;
                 dangerName = npc.Name.TextValue;
@@ -796,7 +802,7 @@ public sealed unsafe partial class Runner
             caution = true;
             Plan = MakePlan(Plan!.Arm, true, Plan.Why);
             ApplyPlan();
-            Note($"Floor {floor}: a monster that hurt us before is here. Playing it safe.");
+            Note($"Floor {floor}: {DangerName ?? "a dangerous monster"} is here (it hurt us before, or the bestiary says so). Playing it safe.");
         }
 
         // Each set has 60 minutes; keep a margin.
@@ -1362,6 +1368,7 @@ public sealed unsafe partial class Runner
             DangerBuffsDone = dangerBuffsDone,
             BossEngaged = bossEngaged,
             RaisingArmed = raisingArmed,
+            SinceWitching = pomanderLastUsed.TryGetValue(Pomander.Witching, out var wAt) ? now - wAt : TimeSpan.MaxValue,
             UsedThisFloor = usedThisFloor,
         };
 

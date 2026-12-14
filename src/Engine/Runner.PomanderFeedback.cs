@@ -18,12 +18,14 @@ public sealed partial class Runner
     private void HookPomanderFeedback()
     {
         Plugin.ChatGui.LogMessage += OnPomanderLogMessage;
+        Plugin.ChatGui.LogMessage += OnOvercapLogMessage;
         Plugin.ToastGui.ErrorToast += OnPomanderErrorToast;
     }
 
     private void UnhookPomanderFeedback()
     {
         Plugin.ChatGui.LogMessage -= OnPomanderLogMessage;
+        Plugin.ChatGui.LogMessage -= OnOvercapLogMessage;
         Plugin.ToastGui.ErrorToast -= OnPomanderErrorToast;
     }
 

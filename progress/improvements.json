@@ -1,6 +1,36 @@
 [
   {
     "date": "2026-12-14",
+    "title": "A bestiary from day one",
+    "body": "The bot now starts every run knowing the Palace's monsters, from the community's data: NecroLens (aggro, patrols, danger) and OfDungeonsDeep (the Deep Dungeon Compendium's abilities, vulnerabilities and notes). Dangerous monsters make it play safe on sight, and moves that take a share of max HP get a potion or an invulnerability the first time, not after a death."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Interrupts and stuns, for every role",
+    "body": "Tanks interrupt anything interruptible and stun dangerous casts; melee stun them; physical ranged interrupt with Head Graze. Only monsters the bestiary says can be stunned get a stun."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Full pomander stacks for the wall",
+    "body": "No more using a pomander early just because the stack is at 3. When a coffer holds a fourth, the game leaves it in the coffer: the bot uses one of its own and takes it, a free use. The stacks reach floors 81-99 full."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "The Expedition Bishop appraises the sacks",
+    "body": "Between runs, at Quarrymill, the bot hands the Accursed Hoard sacks to the Expedition Bishop, kind after kind, before entering again."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Asks before deleting a run",
+    "body": "Starting with another job when the title run belongs to a different one now asks first: the slot is freed only after confirming in the window."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Raising, Witching and Sight where deaths happened",
+    "body": "Raising is armed on any floor and again in every new set; Witching can be used again 25 seconds later for a second pack; Sight and Safety are used from floor 81 and on the last floor of each set."
+  },
+  {
+    "date": "2026-12-14",
     "title": "Pomanders kept for the boss",
     "body": "Both deaths on Nybeth (floor 100) came after floors 91-99 had used up every Steel and Strength: the boss was fought with none. The last of each in a set now waits for its boss, and Nybeth's Corse waves get Resolution, one per wave, as the solo guides advise."
   },
