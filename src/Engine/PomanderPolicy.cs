@@ -44,6 +44,10 @@ public static class PomanderPolicy
 
         bool Has(Pomander x) => p.Count(x) > 0;
         bool Fresh(Pomander x) => Has(x) && !c.UsedThisFloor.Contains(x);
+        // The last Steel and Strength of a set belong to its boss. Both deaths on Nybeth (floor 100,
+        // PLD) came after 91-99 had spent every one on monsters: the boss was fought with none.
+        var hardSet = c.Kind == RunKind.Title && !p.IsBossFloor && (p.Floor % 10 >= 6 || p.Floor is >= 91 and <= 99 or >= 181 and <= 189);
+        bool Spare(Pomander x) => Fresh(x) && (!hardSet || x is not (Pomander.Steel or Pomander.Strength) || p.Count(x) > 1);
 
         // ------------------------------------------------------------ big pulls
         // Floor 64 (attempt 9, MCH): six on us twelve seconds into the floor, none down in 21s; Witching
@@ -58,15 +62,10 @@ public static class PomanderPolicy
             // Witching does nothing to a boss (floor 80: not even taken).
             if (c.Aggro >= 2 && Fresh(Pomander.Witching) && !p.IsBossFloor)
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
-            if (Fresh(Pomander.Steel) && !GameActions.HasStatus(Ids.Steel) && !GameActions.HasStatusNamed("Steel"))
+            if (Spare(Pomander.Steel) && !GameActions.HasStatus(Ids.Steel) && !GameActions.HasStatusNamed("Steel"))
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
-            if (c.HpRatio < c.Plan.EmergencyHp * 0.7 && !p.IsBossFloor)
-            {
-                if (c.Aggro >= 2 && Has(Pomander.Lust))
-                    return (Pomander.Lust, $"HP {c.HpRatio:P0}: last resort against {c.Aggro} enemies");
-                if (Has(Pomander.Rage))
-                    return (Pomander.Rage, $"HP {c.HpRatio:P0}: last resort");
-            }
+            // No Lust or Rage as a last resort: transformed we can't heal or drink a potion. Floor 96
+            // (attempt 10, DRG): Lust at 39% against three, dead 12s later; raised, Lust at 35%, dead again.
         }
 
         // ------------------------------------------------------------ cures
@@ -103,10 +102,9 @@ public static class PomanderPolicy
         {
             // Close to a boss the last Steel/Strength belong to it: floor 98 (attempt 2) spent the
             // last Steel on a monster and Nybeth was fought without one.
-            var keep = p.Floor % 10 >= 6 ? 1 : 0;
-            if (Fresh(Pomander.Steel) && p.Count(Pomander.Steel) > keep)
+            if (Spare(Pomander.Steel))
                 return (Pomander.Steel, "Dangerous monster nearby");
-            if (Fresh(Pomander.Strength) && p.Count(Pomander.Strength) > keep)
+            if (Spare(Pomander.Strength))
                 return (Pomander.Strength, "Dangerous monster nearby");
         }
 
@@ -149,6 +147,7 @@ public static class PomanderPolicy
         {
             if (p.Count(x) < 3 || Transformations.Contains(x)) continue;
             if (x == Pomander.Witching) continue; // only does something in combat
+            if (!Spare(x)) continue;
             if (x is Pomander.Raising && !p.IsBossFloor && c.Kind == RunKind.Title && p.Floor % 10 != 9) continue;
             if (x is Pomander.Affluence or Pomander.Flight or Pomander.Alteration && p.Floor % 10 == 9) continue; // the boss floor wouldn't benefit
             return (x, "Full stack: making room for the next one");

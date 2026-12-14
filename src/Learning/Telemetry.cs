@@ -48,6 +48,8 @@ public sealed class Telemetry
         Load();
     }
 
+    private readonly object writeLock = new();
+
     public void Add(FloorRecord record)
     {
         TotalFloors++;
@@ -55,15 +57,23 @@ public sealed class Telemetry
         if (recent.Count > 400)
             recent.RemoveRange(0, recent.Count - 400);
 
-        try
+        var line = JsonConvert.SerializeObject(record) + "\n";
+        // Off the game thread: reading and rewriting the history file is a hitch (see Brain.SaveIfDue).
+        System.Threading.Tasks.Task.Run(() =>
         {
-            File.AppendAllText(path, JsonConvert.SerializeObject(record) + "\n");
-            Trim();
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Warning(ex, "Couldn't write the floor history");
-        }
+            lock (writeLock)
+            {
+                try
+                {
+                    File.AppendAllText(path, line);
+                    Trim();
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Log.Warning(ex, "Couldn't write the floor history");
+                }
+            }
+        });
     }
 
     private void Load()

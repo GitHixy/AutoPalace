@@ -31,6 +31,17 @@ public sealed class Vbm
         "BossMod.Autorotation.xan.DeepDungeonAI",
     ];
 
+    /// <summary>
+    /// Track settings forced on in the Palace. Dashes to the target fly over traps (floor 41, DRG:
+    /// Dragonfire Dive onto a monster behind a trap set it off), so the rotations keep the dives that
+    /// don't move us and never dash in. Walking there goes through VBM's trap-aware pathing.
+    /// </summary>
+    private static readonly (string Module, string Track, string Option)[] Overrides =
+    [
+        ("BossMod.Autorotation.xan.DRG", "Dive", "NoMove"),   // no Dragonfire Dive / Stardiver leaps
+        ("BossMod.Autorotation.xan.PLD", "Intervene", "Delay"),
+    ];
+
     private readonly ICallGateSubscriber<IReadOnlyList<string>, bool, List<string>> configuration;
     private readonly ICallGateSubscriber<bool> aiIsEnabled;
     private readonly ICallGateSubscriber<string, string?> presetsGet;
@@ -220,6 +231,14 @@ public sealed class Vbm
             foreach (var extra in ExtraModules)
                 if (!modules.ContainsKey(extra))
                     modules[extra] = new JsonArray();
+
+            foreach (var (module, track, option) in Overrides)
+            {
+                if (modules[module] is not JsonArray tracks) continue;
+                for (var i = tracks.Count - 1; i >= 0; i--)
+                    if (tracks[i]?["Track"]?.GetValue<string>() == track) tracks.RemoveAt(i);
+                tracks.Add(new JsonObject { ["Track"] = track, ["Option"] = option });
+            }
 
             if (modules.Count <= ExtraModules.Length)
             {

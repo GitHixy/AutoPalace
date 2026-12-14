@@ -27,7 +27,7 @@ A [Dalamud](https://github.com/goatcorp/Dalamud) plugin for Final Fantasy XIV th
 | --- | --- |
 | **BossMod (VBM)** | Fights, dodges and explores each floor. AutoPalace builds an *AutoPalace* rotation preset from VBM's defaults for every job, its role AI and its Deep Dungeon AI, and sets up its Auto-DeepDungeon module floor by floor. |
 | **vnavmesh** | Walks to the captain in Quarrymill and around boss arenas. |
-| **Palantir** *(optional)* | Known trap locations, so VBM can walk around them. |
+| **Palantir** | Known trap locations, so VBM and the bot's own walks steer around them. |
 
 AutoPalace checks all of this for you: after login it tells you what's missing, the Run tab opens the plugin installer on it (or copies its repository URL), Start stays disabled until the required ones answer, and a run stops safely if one of them goes away. It also warns about plugins that would fight it (RotationSolver, Wrath Combo's auto-rotation, AutoDuty, BossModReborn, Pandora's Box coffer features).
 

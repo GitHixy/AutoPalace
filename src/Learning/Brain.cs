@@ -369,15 +369,30 @@ public sealed class Brain
         SaveIfDue(force: true);
     }
 
+    private readonly object writeLock = new();
+
     public void SaveIfDue(bool force = false)
     {
         if (!dirty) return;
         if (!force && DateTime.UtcNow - lastSave < TimeSpan.FromSeconds(30)) return;
         try
         {
-            File.WriteAllText(path, JsonConvert.SerializeObject(Data, Formatting.Indented));
+            // Serialised here (the data only changes on this thread), written off it: the write of
+            // ~100 KB at every floor change was a ~70 ms hitch ([HITCH] in dalamud.log).
+            var json = JsonConvert.SerializeObject(Data, Formatting.Indented);
             lastSave = DateTime.UtcNow;
             dirty = false;
+            void Write()
+            {
+                lock (writeLock)
+                {
+                    try { File.WriteAllText(path, json); }
+                    catch (Exception ex) { Plugin.Log.Warning(ex, "Couldn't save what the brain learned"); }
+                }
+            }
+            // A forced save is a stop or an unload: it has to be on disk before we go.
+            if (force) Write();
+            else System.Threading.Tasks.Task.Run(Write);
         }
         catch (Exception ex)
         {

@@ -131,6 +131,16 @@ public sealed unsafe partial class Runner
     /// (Lust's Void Fire II, +10% damage taken each) the transformation has done its job, so drop it
     /// and fight on in normal form. Below 40% HP it goes at once, stacks or not.
     /// </summary>
+    /// <summary>Any floor: transformed (VBM uses them too) and under 40% HP, back to normal form to heal.</summary>
+    private void LeaveTransformationWhenLow(DateTime now)
+    {
+        if (!GameActions.HasStatus(Ids.Transfigured) || GameActions.HpRatio >= 0.4f || GameActions.IsDead
+            || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
+        lastTransformOff = now;
+        if (FFXIVClientStructs.FFXIV.Client.Game.StatusManager.ExecuteStatusOff(Ids.Transfigured))
+            Note($"Floor {floor}: HP {GameActions.HpRatio:P0} while transformed, back to normal form to heal.");
+    }
+
     private void LeaveTransformation(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
         if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
@@ -171,7 +181,10 @@ public sealed unsafe partial class Runner
             // Adds come back unless Resolution's Heavenly Judge hits their corpses.
             var corpses = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => n.IsDead && n.Name.TextValue.Contains("Corse", StringComparison.OrdinalIgnoreCase)
                                                                              && Vector3.Distance(n.Position, player.Position) < 30f);
-            if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up: Lust on the wave and the boss");
+            // Guides (moegamer solo guide): three Resolution for 100, one per wave (~90/70/30%): Heavenly
+            // Judge kills the wave and, again on the corpses, keeps it down. Lust only when none are left.
+            if (adds >= 2 && Has(Pomander.Resolution)) pick = (Pomander.Resolution, $"{adds} Corses up: Resolution on the wave");
+            else if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up: Lust on the wave and the boss");
             else if (adds == 0 && corpses >= 2 && Has(Pomander.Resolution)) pick = (Pomander.Resolution, $"Resolution on {corpses} Corse corpses so they stay down");
         }
         else if (Named("Gudanna") || Named("Dendainsonne"))

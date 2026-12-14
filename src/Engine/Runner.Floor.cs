@@ -83,15 +83,20 @@ public sealed unsafe partial class Runner
             OnNewFloor(Snap.Floor, now);
 
         KeepVbmArmed(now);
+        // The ranged pull quiets VBM for half a second; whatever path we took since, never longer than 2s.
+        if (rangedHoldSince != DateTime.MinValue && now - rangedHoldSince > TimeSpan.FromSeconds(2)) EndRangedHold();
         UpdateBackOff(now);
         UpdateSafeNav(now);
         // Boss floors: VBM's boss module knows its gazes better than a blanket rule.
         if (!Snap.IsBossFloor) UpdateGaze(now);
         LastStand(now);
+        UseBloodbath(now);
+        LeaveTransformationWhenLow(now);
         MeasureHits(now);
         SneakPastSoundAggro(now);
         if (GameActions.InCombat && !Snap.IsBossFloor) BraceForLearnedHits(now);
         LastDitchPotion(now);
+        KeepFed(now);
         CloseLeftoverWindows(now);
         Track(now);
 
@@ -184,11 +189,16 @@ public sealed unsafe partial class Runner
         var explore = Run!.Kind == RunKind.Practice && Config.ExploreOnPractice;
         // Title run: nothing proven for this bracket yet means "Steady" forever, and Steady data only.
         // After a clean floor, at full health, off the boss floors, carefully try something faster.
+        // From floor 51 the title run never plays "Pull two/three at a time": its last three non-boss deaths
+        // (64 MCH, 96 and 75 DRG) were all "Pull two", picked as an experiment, three on us with nothing
+        // left in the bag. Title floors past 50 so far: pull2 52 floors 3 deaths; hunter 58, careful 53: none.
+        var deep = Run.Kind == RunKind.Title && newFloor > 50;
         var guarded = !explore && Run.Kind == RunKind.Title && Config.ExploreOnTitle && !lastFloorRough
                       && !Snap.IsBossFloor && GameActions.HpRatio >= 0.8f;
         var arm = guarded
             ? Brain.ChooseGuarded(GameActions.Role, Snap.Bracket)
             : Brain.Choose(GameActions.Role, Snap.Bracket, explore);
+        if (deep && arm.Risk >= 3) arm = Brain.DefaultArm(Snap.Bracket);
         Plan = MakePlan(arm, caution: false,
             why: explore ? "exploring (practice)" : guarded ? "careful experiment (title)" : "best known");
         ApplyPlan();

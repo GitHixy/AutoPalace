@@ -1,8 +1,33 @@
 [
   {
-    "date": "2026-12-13",
-    "title": "Pulling instead of walking over traps",
-    "body": "With the target past a field of known traps the bot used to stand still or walk round in circles. Tanks and melee now pull it with their ranged attack, the way players do, and let it come over the traps."
+    "date": "2026-12-14",
+    "title": "Pomanders kept for the boss",
+    "body": "Both deaths on Nybeth (floor 100) came after floors 91-99 had used up every Steel and Strength: the boss was fought with none. The last of each in a set now waits for its boss, and Nybeth's Corse waves get Resolution, one per wave, as the solo guides advise."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Food",
+    "body": "The bot eats before Well Fed runs out, out of combat: Vitality food first, otherwise the best food in the bag."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "No dashing over traps",
+    "body": "Dragoon dives and Paladin's Intervene leapt over a trap and set it off. In the Palace the rotation now keeps the jumps that don't move you, and walks in around the traps."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Bloodbath in time",
+    "body": "Bloodbath used to wait for 30% HP, when there's little left to steal life from. It now goes up as soon as two enemies are on us, HP drops under 75%, or a boss fight goes under 90%."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Smoother frames",
+    "body": "Saving what the bot learned caused a short stutter on every floor change. Those saves now happen in the background."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Out of a transformation to heal",
+    "body": "Below 40% HP while transformed the bot drops the transformation on any floor, so it can heal and drink a potion again. Lust is no longer used as a last resort."
   },
   {
     "date": "2026-12-13",

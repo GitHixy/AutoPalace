@@ -204,12 +204,45 @@ public static unsafe class GameActions
     /// Pulls the target with the job's ranged attack (Piercing Talon, Shield Lob...), when the game says it
     /// can land now: in range, in sight, off cooldown. False for jobs without one (Monk) or when it can't.
     /// </summary>
-    public static bool RangedPull(IGameObject target)
+    /// <summary>
+    /// The job has a ranged attack and the target is within its reach. The game's status hides "out of range"
+    /// behind "Not yet ready" (floor 61: queued at 26 y, never landed), so the range is checked here:
+    /// every one of these reaches 20 y to the target's edge (Harpe 25).
+    /// </summary>
+    public static bool CanRangedPull(IGameObject target)
     {
-        if (!RangedPulls.TryGetValue(JobAbbreviation, out var id)) return false;
+        var player = Player;
+        return player != null && RangedPulls.TryGetValue(JobAbbreviation, out var id) && Unlocked(id)
+               && Vector3.Distance(player.Position, target.Position) - target.HitboxRadius <= (id == 24386 ? 25f : 20f);
+    }
+
+    private static readonly Dictionary<uint, bool> unlockedActions = new();
+
+    /// <summary>
+    /// Piercing Talon, Shield Lob, Tomahawk... come with the level-15 class quest (their UnlockLink): without it
+    /// the game turns them down as "Not yet ready" (floors 51-82, attempt 10, DRG: refused every time).
+    /// </summary>
+    public static bool Unlocked(uint actionId)
+    {
+        if (unlockedActions.TryGetValue(actionId, out var known)) return known;
+        var row = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRowOrDefault(actionId);
+        var link = row?.UnlockLink.RowId ?? 0;
+        var ok = link == 0 || UIState.Instance()->IsUnlockLinkUnlockedOrQuestCompleted(link);
+        unlockedActions[actionId] = ok;
+        if (!ok) Plugin.Log.Info("{Action} isn't unlocked on this character (its class quest): no ranged pulls, walking instead.", row?.Name.ExtractText() ?? actionId.ToString());
+        return ok;
+    }
+
+    public static bool RangedPull(IGameObject target, out uint status)
+    {
+        status = uint.MaxValue;
+        if (!CanRangedPull(target) || !RangedPulls.TryGetValue(JobAbbreviation, out var id)) return false;
         var am = ActionManager.Instance();
         if (am == null) return false;
-        if (am->GetActionStatus(ActionType.Action, id, target.GameObjectId) != 0) return false;
+        status = am->GetActionStatus(ActionType.Action, id, target.GameObjectId);
+        // 582 "Not yet ready." / 572 "Cannot use yet.": the global cooldown is still rolling (floor 51,
+        // attempt 10): the game queues the action for when it ends. Range, sight and the rest: no.
+        if (status is not (0 or 582 or 572)) return false;
         return am->UseAction(ActionType.Action, id, target.GameObjectId);
     }
 

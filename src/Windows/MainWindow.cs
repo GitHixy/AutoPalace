@@ -435,6 +435,10 @@ public sealed class MainWindow : Window
         Toggle("Serenity against bad enchantments", () => Config.PomanderSerenity, v => Config.PomanderSerenity = v);
         Toggle("Purity against pox", () => Config.PomanderPurity, v => Config.PomanderPurity = v);
         Toggle("Emergencies: Witching, Steel, Lust, Rage", () => Config.PomanderEmergency, v => Config.PomanderEmergency = v);
+        Toggle("Eat food (keeps Well Fed up)", () => Config.AutoFood, v => Config.AutoFood = v,
+            "Out of combat, when Well Fed is missing or under 5 minutes. HQ Vitality food is +10% HP. Uses the best Vitality meal in the bag unless an item id is set below.");
+        var foodId = (int)Config.FoodItemId;
+        if (ImGui.InputInt("Food item id (0 = best in the bag)", ref foodId) && foodId >= 0) { Config.FoodItemId = (uint)foodId; Changed(); }
 
         Theme.Rule();
         Theme.SectionHeader("Bosses the bot fights", FontAwesomeIcon.Dragon);

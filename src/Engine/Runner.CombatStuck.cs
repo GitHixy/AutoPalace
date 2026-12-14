@@ -19,6 +19,15 @@ public sealed unsafe partial class Runner
     private int combatWalks;
     private ulong rangedPullTarget;
     private int rangedPulls;
+    private DateTime rangedHoldSince = DateTime.MinValue;
+    private const bool RangedPullsEnabled = false;
+
+    private void EndRangedHold()
+    {
+        if (rangedHoldSince == DateTime.MinValue) return;
+        rangedHoldSince = DateTime.MinValue;
+        Halt("ranged pull", false);
+    }
 
     // Fight without progress: the target's HP hasn't moved for a long while.
     private ulong progressTarget;
@@ -88,7 +97,9 @@ public sealed unsafe partial class Runner
     private bool UpdateCombatStuck(DateTime now)
     {
         var player = GameActions.Player;
-        if (player == null || lookingAway) return false;
+        if (player == null || lookingAway) { EndRangedHold(); return false; }
+        // Never leave VBM quiet: the pull takes half a second, anything longer means it went elsewhere.
+        if (rangedHoldSince != DateTime.MinValue && now - rangedHoldSince > TimeSpan.FromSeconds(2)) EndRangedHold();
         var inCombat = GameActions.InCombat;
 
         // Walking the route to the target: give it a few seconds, then VBM again.
@@ -129,12 +140,28 @@ public sealed unsafe partial class Runner
         // Floors 3-21 (attempt 10, DRG): the target sat past a field of known traps, VBM wouldn't cross them
         // and the walk round found no trap-free way: four stops a floor. Players pull with the ranged
         // attack and let the monster come over the traps instead. Twice per target, then the walk.
-        if (melee && (target.GameObjectId != rangedPullTarget || rangedPulls < 2))
+        // Floors 63-68: the game turned the attack down every time while VBM's AI was on (its action hook
+        // keeps anything but its own rotation out). So VBM goes quiet for half a second, then the attack.
+        // OFF: on DRG the game answered 582 "Not yet ready" to every call (floors 51-92), at any range, with
+        // VBM paused and the action unlocked. Kept for when the cause is known; the walk round does the job meanwhile.
+        if (RangedPullsEnabled && melee && GameActions.CanRangedPull(target) && (target.GameObjectId != rangedPullTarget || rangedPulls < 2))
         {
             if (target.GameObjectId != rangedPullTarget) { rangedPullTarget = target.GameObjectId; rangedPulls = 0; }
-            if (GameActions.RangedPull(target))
+            if (rangedHoldSince == DateTime.MinValue)
             {
-                rangedPulls++;
+                rangedHoldSince = now;
+                Halt("ranged pull", true);
+                return true;
+            }
+            if (now - rangedHoldSince < TimeSpan.FromSeconds(0.5)) return true;
+            var pulled = GameActions.RangedPull(target, out var pullStatus);
+            EndRangedHold();
+            rangedPulls++; // a refused one counts too: twice, then the walk
+            if (!pulled)
+                Plugin.Log.Debug("Floor {Floor}: ranged pull on {Name} at {Dist:F0} y refused, status {Status} (job {Job}, role {Role})",
+                    floor, target.Name.TextValue, dist, pullStatus, GameActions.JobAbbreviation, GameActions.Role);
+            if (pulled)
+            {
                 combatWatchSince = now;
                 combatWatchPos = player.Position;
                 watchSince = DateTime.MinValue;

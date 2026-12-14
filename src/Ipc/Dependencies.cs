@@ -70,7 +70,7 @@ public sealed class Dependencies
         [
             new("BossMod (VBM or BossModReborn)", ["BossModReborn", "BossMod"], true, "Fights, dodges, explores each floor and opens coffers. Either VBM or BossModReborn works.", VeynRepo, () => vbm.Available),
             new("vnavmesh", ["vnavmesh"], true, "Walks to the captain and the vendor in Quarrymill, and around boss arenas.", VeynRepo, () => navmesh.Available),
-            new("Palantir", ["Palantir", "PalacePal"], false, "Known trap locations, so VBM walks around them. Without it only revealed traps are avoided.", null),
+            new("Palantir", ["Palantir", "PalacePal"], true, "Known trap locations: VBM, the walks round and the stuck helpers all steer around them. Without it only revealed traps are avoided, and that has cost runs.", null),
         ];
     }
 

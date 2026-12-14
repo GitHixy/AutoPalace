@@ -119,6 +119,12 @@ public sealed class Configuration
     public bool PomanderPurity { get; set; } = true;
     public bool PomanderEmergency { get; set; } = true;
 
+    // ---------------------------------------------------------------- food
+    /// <summary>Keeps Well Fed up inside the Palace (+10% Vitality from HQ food).</summary>
+    public bool AutoFood { get; set; } = true;
+    /// <summary>The food to eat; 0 = the best Vitality meal in the bag.</summary>
+    public uint FoodItemId { get; set; }
+
     // ---------------------------------------------------------------- community
     /// <summary>Anonymous floor reports to the plugin site (no character name or world). On unless turned off.</summary>
     public bool ShareAnonymousStats { get; set; } = true;
