@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-15T14:09:22+00:00",
+  "updated": "2026-12-15T14:21:11+00:00",
   "summary": {
-    "floorsPlayed": 1585,
-    "titleFloorsPlayed": 1548,
+    "floorsPlayed": 1588,
+    "titleFloorsPlayed": 1551,
     "deaths": 20,
     "deepestFloor": 150,
     "monstersKnown": 205,
@@ -63,11 +63,11 @@
     {
       "job": "DNC",
       "role": "Ranged",
-      "floors": 25,
-      "titleFloors": 25,
+      "floors": 28,
+      "titleFloors": 28,
       "deaths": 0,
-      "deepestFloor": 25,
-      "hoursPlayed": 0.7
+      "deepestFloor": 28,
+      "hoursPlayed": 0.9
     }
   ],
   "sets": [
@@ -96,11 +96,11 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 180,
+      "plays": 183,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 162.9,
-      "avgLowestHp": 0.545,
+      "avgSeconds": 164.4,
+      "avgLowestHp": 0.548,
       "emergencyHp": 0.48,
       "favouriteStyle": "Hunter"
     },
@@ -438,9 +438,9 @@
     },
     {
       "name": "Palace Marolith",
-      "encounters": 40,
+      "encounters": 42,
       "kills": 1,
-      "avgLowestHp": 0.65,
+      "avgLowestHp": 0.655,
       "deepestFloor": 29,
       "risky": true
     },
@@ -470,9 +470,9 @@
     },
     {
       "name": "Palace Centaur",
-      "encounters": 48,
+      "encounters": 51,
       "kills": 1,
-      "avgLowestHp": 0.726,
+      "avgLowestHp": 0.738,
       "deepestFloor": 29,
       "risky": true
     },
@@ -764,9 +764,9 @@
     },
     {
       "name": "Berserk",
-      "seen": 81,
+      "seen": 87,
       "worst": 0.468,
-      "average": 0.013
+      "average": 0.012
     },
     {
       "name": "Shadow Flare",
@@ -794,7 +794,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 866,
+      "seen": 891,
       "worst": 0.28,
       "average": 0.045
     },
@@ -854,6 +854,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-15",
+      "title": "You choose what happens after a lost run",
+      "body": "Retry with the same job or another one, wait outside, close the game or shut the PC down: unattended nights no longer end with the bot starting over blindly."
+    },
     {
       "date": "2026-12-15",
       "title": "Physical ranged get their defences",

@@ -138,6 +138,15 @@ public sealed class MainWindow : Window
             ImGui.Spacing();
         }
 
+        if (Runner.ClosingAt != DateTime.MinValue)
+        {
+            var left = Math.Max(0, (int)(Runner.ClosingAt - DateTime.UtcNow).TotalSeconds);
+            Theme.Callout(FontAwesomeIcon.PowerOff, "Title run lost",
+                Runner.ShuttingDownPc ? $"The game closes in {left}s, then the PC shuts down." : $"The game closes in {left}s.", Theme.Bad);
+            if (Theme.DangerButton("Cancel", new Vector2(120, 30))) Runner.CancelClosing();
+            Theme.Rule();
+        }
+
         // Big button and state.
         if (running)
         {
@@ -454,6 +463,7 @@ public sealed class MainWindow : Window
         if (Theme.SliderInt("Seconds standing still before the watchdog acts", ref stuck, 8, 120)) { Config.StuckSeconds = stuck; Changed(); }
         var stopAfter = Config.StopAfterSet;
         if (Theme.ToggleRow("Stop after every set", ref stopAfter, "Plays one set of ten floors, then stops.")) { Config.StopAfterSet = stopAfter; Changed(); }
+        DrawAfterDeath();
 
         Theme.Rule();
         Theme.SectionHeader("Pomanders", FontAwesomeIcon.Magic);
@@ -540,6 +550,56 @@ public sealed class MainWindow : Window
     }
 
     // ------------------------------------------------------------------ Diagnostics
+
+    private static readonly string[] AfterDeathLabels =
+    [
+        "Try again with the same job",
+        "Try again with another job",
+        "Stop and wait outside the Palace",
+        "Close the game",
+        "Close the game and shut down the PC",
+    ];
+
+    private void DrawAfterDeath()
+    {
+        ImGui.TextColored(Theme.TextMuted, "After a lost title run");
+        ImGui.SameLine();
+        var current = (int)Config.AfterDeath;
+        ImGui.SetNextItemWidth(280);
+        if (ImGui.BeginCombo("##afterdeath", AfterDeathLabels[current]))
+        {
+            for (var i = 0; i < AfterDeathLabels.Length; i++)
+                if (ImGui.Selectable(AfterDeathLabels[i], i == current)) { Config.AfterDeath = (AfterDeathAction)i; Changed(); }
+            ImGui.EndCombo();
+        }
+
+        if (Config.AfterDeath == AfterDeathAction.RetryOtherJob)
+        {
+            var jobs = Runner.JobsWithGearsets();
+            var label = Config.AfterDeathJobId == 0 ? "Pick a job" : Runner.JobLabel(Config.AfterDeathJobId);
+            ImGui.TextColored(Theme.TextMuted, "Next job");
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(160);
+            if (ImGui.BeginCombo("##afterdeathjob", label))
+            {
+                foreach (var j in jobs)
+                    if (ImGui.Selectable(Runner.JobLabel(j), j == Config.AfterDeathJobId)) { Config.AfterDeathJobId = j; Changed(); }
+                ImGui.EndCombo();
+            }
+            ImGui.SameLine();
+            ImGui.TextColored(Theme.TextFaint, jobs.Count == 0 ? "no gear sets found" : "uses that job's gear set");
+        }
+
+        var help = Config.AfterDeath switch
+        {
+            AfterDeathAction.RetrySameJob => "A new attempt starts from floor 1 right away.",
+            AfterDeathAction.RetryOtherJob => "Back outside, changes gear set, then starts a new attempt from floor 1.",
+            AfterDeathAction.StayOutside => "Leaves the Palace and stops. Press Start for the next attempt.",
+            AfterDeathAction.CloseGame => "Leaves the Palace, then closes the game after 30 seconds (cancel button in this window).",
+            _ => "Leaves the Palace, closes the game after 30 seconds and shuts Windows down after 90 (cancel button in this window, or 'shutdown /a').",
+        };
+        ImGui.TextColored(Theme.TextFaint, help);
+    }
 
     private void DrawDiagnostics()
     {

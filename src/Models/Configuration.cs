@@ -13,6 +13,21 @@ public enum CampaignGoal
     Floor200,
 }
 
+/// <summary>What to do once the title run is lost (knocked out, or out of time).</summary>
+public enum AfterDeathAction
+{
+    /// <summary>Start a new attempt from floor 1 with the same job.</summary>
+    RetrySameJob,
+    /// <summary>Change to another job's gear set, then start a new attempt from floor 1.</summary>
+    RetryOtherJob,
+    /// <summary>Stop outside the Palace and wait.</summary>
+    StayOutside,
+    /// <summary>Close the game.</summary>
+    CloseGame,
+    /// <summary>Close the game and shut the PC down.</summary>
+    ShutDownPc,
+}
+
 /// <summary>Progress of the real (title) run, kept between sessions.</summary>
 public sealed class TitleRunState
 {
@@ -79,6 +94,12 @@ public sealed class Configuration
     // ---------------------------------------------------------------- safety
     /// <summary>Stop after the set in progress instead of starting another.</summary>
     public bool StopAfterSet { get; set; }
+
+    /// <summary>What happens after a lost title run.</summary>
+    public AfterDeathAction AfterDeath { get; set; } = AfterDeathAction.RetrySameJob;
+
+    /// <summary>The job for <see cref="AfterDeathAction.RetryOtherJob"/> (ClassJob id).</summary>
+    public uint AfterDeathJobId { get; set; }
 
     /// <summary>Warn when fewer Sustaining Potions than this are in the bags.</summary>
     public int MinSustainingPotions { get; set; } = 20;

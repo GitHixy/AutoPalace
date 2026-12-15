@@ -1476,11 +1476,12 @@ public sealed unsafe partial class Runner
         if (Run?.Kind == RunKind.Title)
         {
             var t = Config.TitleRun;
-            Say($"The title run ended on floor {floor}{(killer != null ? $" ({killer})" : string.Empty)}. Learning from it and starting over.", error: true);
+            Say($"The title run ended on floor {floor}{(killer != null ? $" ({killer})" : string.Empty)}. Learning from it.", error: true);
             t.Active = false;
             t.NextFloor = 1;
             t.JobId = 0;
             plugin.ConfigService.Save();
+            OnTitleLost();
         }
         else
         {

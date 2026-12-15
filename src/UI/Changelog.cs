@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.4", "Your call after a lost run",
+        [
+            new(NoteKind.Added, "Settings > Safety > After a lost title run: try again with the same job, switch to another job's gear set and try again, "
+                                + "stop outside the Palace, close the game, or close the game and shut the PC down (30s/90s, with a Cancel button)."),
+        ]),
         new("0.3.3", "A defensive kit for physical ranged",
         [
             new(NoteKind.Added, "Bard, Machinist and Dancer, with no invulnerability or stun, now reach for Second Wind under half HP, "

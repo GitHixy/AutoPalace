@@ -47,6 +47,9 @@ public sealed unsafe partial class Runner
             Vbm.EnableAi(false);
         }
 
+        if (Run == null && UpdateAfterDeath(now))
+            return;
+
         if (stopWhenOutside || Config.StopAfterSet && SessionSets > 0 && Run == null)
         {
             Stop("the set is over, as asked");

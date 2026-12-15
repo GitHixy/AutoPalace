@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-15",
+    "title": "You choose what happens after a lost run",
+    "body": "Retry with the same job or another one, wait outside, close the game or shut the PC down: unattended nights no longer end with the bot starting over blindly."
+  },
+  {
+    "date": "2026-12-15",
     "title": "Physical ranged get their defences",
     "body": "A Dancer title run showed the gap: no invulnerability, no stun, only potions. Second Wind, Curing Waltz, Shield Samba and Tactician now go up when a fight turns bad."
   },

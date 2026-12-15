@@ -160,6 +160,7 @@ public sealed class Plugin : IDalamudPlugin
             Runner.WatchDependencies();
             Runner.ResumeIfReloaded();
             Runner.Update();
+            Runner.TickClosing();
             if (Runner.DependenciesNeedAttention)
             {
                 Runner.DependenciesNeedAttention = false;
