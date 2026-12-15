@@ -105,6 +105,17 @@ public sealed unsafe partial class Runner
         CloseLeftoverWindows(now);
         Track(now);
 
+        // Floors 100 and 200 end the duty with the result screen once the boss is down: that's the set
+        // cleared, not the clock running out.
+        if (!GameActions.IsDead && floor % 10 == 0 && bossDefeated && !deathRecorded
+            && Addons.TryGetReady(Addons.DeepDungeonResult, out var done))
+        {
+            if (!setCleared) OnSetCleared(floor);
+            SetStep(Phase.Exiting, $"Floor {floor}: set cleared, closing the results");
+            if (ActionReady(2)) Addons.Callback(done, true, -1);
+            return;
+        }
+
         if (GameActions.IsDead || Addons.IsReady(Addons.DeepDungeonResult))
         {
             UpdateDead(now);

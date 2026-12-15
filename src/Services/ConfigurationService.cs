@@ -43,6 +43,16 @@ public sealed class ConfigurationService : IDisposable
     {
         try
         {
+            // A hand-fixed config dropped next to it: the unloading plugin saves over config.json, so a
+            // correction made from outside goes here and takes its place on the next load.
+            var pending = Path.ChangeExtension(configFilePath, ".pending.json");
+            if (File.Exists(pending))
+            {
+                File.Copy(pending, configFilePath, overwrite: true);
+                File.Delete(pending);
+                Plugin.Log.Info("Configuration replaced from {Pending}", pending);
+            }
+
             if (File.Exists(configFilePath))
             {
                 var json = File.ReadAllText(configFilePath);
