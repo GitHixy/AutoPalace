@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Physical ranged get their defences",
+    "body": "A Dancer title run showed the gap: no invulnerability, no stun, only potions. Second Wind, Curing Waltz, Shield Samba and Tactician now go up when a fight turns bad."
+  },
+  {
+    "date": "2026-12-15",
     "title": "Floor 150 on the clock",
     "body": "The Warrior's second run cleared 149 floors without a KO, then ran out of time on Tisiphone: 54 minutes on floors 141-149. Past 100 the bot now goes straight for the Cairn with a tighter pace per floor, and drops the hoard and other detours when it falls behind."
   },

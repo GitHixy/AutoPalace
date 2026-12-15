@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.3", "A defensive kit for physical ranged",
+        [
+            new(NoteKind.Added, "Bard, Machinist and Dancer, with no invulnerability or stun, now reach for Second Wind under half HP, "
+                                + "the Dancer's Curing Waltz, and Shield Samba or Tactician when a pack, a big cast or a boss is biting."),
+            new(NoteKind.Added, "Dancers heal themselves with Curing Waltz between pulls instead of waiting for HP to come back."),
+        ]),
         new("0.3.2", "Faster past floor 100",
         [
             new(NoteKind.Improved, "Past floor 100 the title run goes straight for the Cairn of Passage: no hunting, no coffer detours, "

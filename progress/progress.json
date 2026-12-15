@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-15T13:33:55+00:00",
+  "updated": "2026-12-15T14:09:22+00:00",
   "summary": {
-    "floorsPlayed": 1565,
-    "titleFloorsPlayed": 1528,
+    "floorsPlayed": 1585,
+    "titleFloorsPlayed": 1548,
     "deaths": 20,
     "deepestFloor": 150,
     "monstersKnown": 205,
@@ -19,7 +19,7 @@
   "titleRun": {
     "active": true,
     "attempt": 23,
-    "nextFloor": 1,
+    "nextFloor": 21,
     "bestFloor": 150,
     "goal": 200
   },
@@ -63,44 +63,44 @@
     {
       "job": "DNC",
       "role": "Ranged",
-      "floors": 5,
-      "titleFloors": 5,
+      "floors": 25,
+      "titleFloors": 25,
       "deaths": 0,
-      "deepestFloor": 5,
-      "hoursPlayed": 0.1
+      "deepestFloor": 25,
+      "hoursPlayed": 0.7
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 248,
+      "plays": 253,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 103.9,
-      "avgLowestHp": 0.828,
-      "emergencyHp": 0.43,
+      "avgSeconds": 103.3,
+      "avgLowestHp": 0.825,
+      "emergencyHp": 0.42,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 190,
+      "plays": 200,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 110.0,
-      "avgLowestHp": 0.683,
-      "emergencyHp": 0.35,
-      "favouriteStyle": "Steady"
+      "avgSeconds": 109.5,
+      "avgLowestHp": 0.69,
+      "emergencyHp": 0.34,
+      "favouriteStyle": "Hunter"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 175,
+      "plays": 180,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 164.1,
-      "avgLowestHp": 0.542,
+      "avgSeconds": 162.9,
+      "avgLowestHp": 0.545,
       "emergencyHp": 0.48,
       "favouriteStyle": "Hunter"
     },
@@ -502,9 +502,9 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 64,
+      "encounters": 68,
       "kills": 1,
-      "avgLowestHp": 0.904,
+      "avgLowestHp": 0.909,
       "deepestFloor": 9,
       "risky": true
     },
@@ -566,9 +566,9 @@
     },
     {
       "name": "Spurge",
-      "encounters": 17,
+      "encounters": 18,
       "kills": 0,
-      "avgLowestHp": 0.439,
+      "avgLowestHp": 0.446,
       "deepestFloor": 20,
       "risky": false
     },
@@ -752,15 +752,15 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 90,
+      "seen": 95,
       "worst": 0.645,
-      "average": 0.047
+      "average": 0.045
     },
     {
       "name": "Brackish Drop",
-      "seen": 96,
+      "seen": 101,
       "worst": 0.551,
-      "average": 0.015
+      "average": 0.014
     },
     {
       "name": "Berserk",
@@ -776,33 +776,33 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 35,
+      "seen": 37,
       "worst": 0.345,
-      "average": 0.112
+      "average": 0.113
+    },
+    {
+      "name": "Rhino Attack",
+      "seen": 94,
+      "worst": 0.293,
+      "average": 0.056
     },
     {
       "name": "Stone Gaze",
-      "seen": 133,
+      "seen": 139,
       "worst": 0.293,
       "average": 0.005
     },
     {
-      "name": "Rhino Attack",
-      "seen": 90,
-      "worst": 0.283,
-      "average": 0.053
-    },
-    {
       "name": "Blizzard",
-      "seen": 853,
+      "seen": 866,
       "worst": 0.28,
-      "average": 0.044
+      "average": 0.045
     },
     {
       "name": "Labored Leap",
-      "seen": 25,
+      "seen": 27,
       "worst": 0.271,
-      "average": 0.011
+      "average": 0.01
     },
     {
       "name": "Stone",
@@ -854,6 +854,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-15",
+      "title": "Physical ranged get their defences",
+      "body": "A Dancer title run showed the gap: no invulnerability, no stun, only potions. Second Wind, Curing Waltz, Shield Samba and Tactician now go up when a fight turns bad."
+    },
     {
       "date": "2026-12-15",
       "title": "Floor 150 on the clock",

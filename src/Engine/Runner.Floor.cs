@@ -96,6 +96,7 @@ public sealed unsafe partial class Runner
         DragFromPack(now);
         LastStand(now);
         UseBloodbath(now);
+        UseRangedKit(now);
         OpeningPotion(now);
         UseOvercapPomander(now);
         LeaveTransformationWhenLow(now);
@@ -444,14 +445,16 @@ public sealed unsafe partial class Runner
         if (GameActions.InCombat || now - selfHealAt < TimeSpan.FromSeconds(3)) return false;
         var player = GameActions.Player;
         if (player == null || player.IsCasting) return player?.IsCasting == true && now - selfHealAt < TimeSpan.FromSeconds(4);
-        uint action = player.ClassJob.RowId == 19 && player.Level >= 58 ? 3541u : 0u;
-        if (action == 0 || player.CurrentMp < 2000) return false;
+        // Paladin: Clemency (MP). Dancer: Curing Waltz (no MP, 60s recast).
+        uint action = player.ClassJob.RowId == 19 && player.Level >= 58 ? 3541u
+                    : player.ClassJob.RowId == 38 && player.Level >= 52 ? 16015u : 0u;
+        if (action == 0 || (action == 3541u && player.CurrentMp < 2000)) return false;
         var am = FFXIVClientStructs.FFXIV.Client.Game.ActionManager.Instance();
         if (am == null || am->GetActionStatus(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId) != 0) return false;
         if (Navmesh.Busy) Navmesh.Stop();
         if (!am->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId)) return false;
         selfHealAt = now;
-        Plugin.Log.Debug("Floor {Floor}: Clemency on ourselves at HP {Hp:P0}", floor, GameActions.HpRatio);
+        Plugin.Log.Debug("Floor {Floor}: self-heal {Action} at HP {Hp:P0}", floor, action, GameActions.HpRatio);
         return true;
     }
 
