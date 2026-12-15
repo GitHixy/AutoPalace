@@ -289,12 +289,24 @@ public sealed unsafe partial class Runner
             why += ", running out of time";
         }
 
+        // Past floor 100 on the title run: nothing left to level, every extra fight is a risk and the set
+        // timer counts. Kill what opens the Cairn and go (anything that attacks us still gets fought).
+        if (DeepTitleFloor && clear != ClearMode.Passage)
+        {
+            clear = ClearMode.Passage;
+            pull = 0;
+            why += ", past 100: straight for the Cairn";
+        }
+
         var emergency = Run?.Kind == RunKind.Title ? tune.EmergencyHp : Math.Max(0.3, tune.EmergencyHp - 0.05);
         return new FloorPlan(arm, clear, pull, OpenChests: true, FullClear: false, caution, emergency, why);
     }
 
     /// <summary>The level worth having on a floor: a few levels above it, up to the Palace cap.</summary>
     private static int WantedLevel(int floorNumber) => Math.Min(60, floorNumber + 5);
+
+    /// <summary>A title-run floor past 100: straight for the Cairn once it's open, no detours.</summary>
+    private bool DeepTitleFloor => Run?.Kind == RunKind.Title && floor > 100 && !Snap.IsBossFloor;
 
     /// <summary>The last floor knocked us out or left us under half HP: no experiments on the next one.</summary>
     private bool lastFloorRough;
@@ -829,7 +841,9 @@ public sealed unsafe partial class Runner
         if (!behindSchedule && !Snap.IsBossFloor)
         {
             var index = (floor - 1) % 10;
-            var budget = TimeSpan.FromMinutes((index + 1) * 5.4);
+            // Past 100 the boss takes far longer (Tisiphone, attempt 22: 54 minutes for 141-149 left two for
+            // her and the set ran out): a tighter pace on the floors.
+            var budget = TimeSpan.FromMinutes((index + 1) * (floor > 100 ? 4.6 : 5.4));
             if (SetTime > budget)
             {
                 behindSchedule = true;
@@ -953,7 +967,7 @@ public sealed unsafe partial class Runner
             var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
             if (cairn != null)
             {
-                if (CairnCoffer(now, cairn)) return;
+                if (!DeepTitleFloor && CairnCoffer(now, cairn)) return;
                 var d = GameActions.FlatDistance(cairn.Position, GameActions.Player!.Position);
                 if (d < 2.2f)
                 {
@@ -981,7 +995,9 @@ public sealed unsafe partial class Runner
                 // (not moving for 6s) or is taking far too long.
                 var vbmStalled = watchSince != DateTime.MinValue && now - watchSince > TimeSpan.FromSeconds(6);
                 var tooLong = now - passageWaitSince > TimeSpan.FromSeconds(45);
-                if (now - passageWaitSince > TimeSpan.FromSeconds(20) && (vbmStalled || tooLong)
+                // Past 100 we don't wait for VBM to wander over: we walk as soon as the Cairn opens.
+                var waitFirst = DeepTitleFloor ? TimeSpan.FromSeconds(2) : TimeSpan.FromSeconds(20);
+                if (now - passageWaitSince > waitFirst && (vbmStalled || tooLong || DeepTitleFloor)
                     && now - onCairnAt > TimeSpan.FromSeconds(10) && now >= selfWalkBlockedUntil
                     && !GameActions.BetweenAreas && !Navmesh.Busy && !SafeNavBusy && ActionReady(3))
                 {
@@ -1426,7 +1442,9 @@ public sealed unsafe partial class Runner
         if (deadSince == DateTime.MinValue)
         {
             deadSince = now;
-            LearnDeadlyCast(now);
+            // The set's clock running out isn't a death: nothing to learn about the cast going on
+            // (floor 150, attempt 22: Void Fire IV was blamed for the timer).
+            if (GameActions.IsDead) LearnDeadlyCast(now);
         }
         SetStep(Phase.Dead, $"Floor {floor}: knocked out");
 

@@ -28,6 +28,17 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.2", "Faster past floor 100",
+        [
+            new(NoteKind.Improved, "Past floor 100 the title run goes straight for the Cairn of Passage: no hunting, no coffer detours, "
+                                   + "and it walks there as soon as the Cairn opens (it still fights anything that attacks)."),
+            new(NoteKind.Improved, "A tighter pace on floors 101-199 (4.6 minutes a floor) so the boss has time; behind schedule, "
+                                   + "no Accursed Hoard digging and no pulling fights away from sleeping monsters."),
+            new(NoteKind.Fixed, "Pulling a fight away from sleeping monsters: at most three times a floor, never again for a monster "
+                                + "that doesn't follow (casters)."),
+            new(NoteKind.Fixed, "The set's timer running out is no longer taken for a death caused by the cast going on."),
+            new(NoteKind.Added, "AutoPalace writes its own log (autopalace.log in its config folder), since dalamud.log stops at 100 MB."),
+        ]),
         new("0.3.1", "More of the deep floors' moves dodged",
         [
             new(NoteKind.Added, "AoEs around the caster are left while they're cast (100-tonze Swing, the Ram's Voice, Tremblor, Cry), "

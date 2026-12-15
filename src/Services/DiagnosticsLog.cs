@@ -85,12 +85,41 @@ public sealed class DiagnosticsLog
         }
 
         var entry = new LogEntry(DateTime.Now, level, Render(template, args), ex is null ? null : Describe(ex));
+        if (level != LogLevel.Debug) Mirror(entry);
         lock (gate)
         {
             if (entries.Count >= Capacity)
                 entries.Dequeue();
             entries.Enqueue(entry);
             Revision++;
+        }
+    }
+
+    private string? mirrorPath;
+    private readonly object mirrorGate = new();
+
+    /// <summary>
+    /// Info and up, also in AutoPalace's own autopalace.log: dalamud.log stops at 100 MB until the game
+    /// restarts (it did at floor 124, attempt 22), and everything after was invisible. Rolls at 20 MB.
+    /// </summary>
+    private void Mirror(LogEntry e)
+    {
+        try
+        {
+            lock (mirrorGate)
+            {
+                mirrorPath ??= System.IO.Path.Combine(Plugin.PluginInterface.ConfigDirectory.FullName, "autopalace.log");
+                var info = new System.IO.FileInfo(mirrorPath);
+                if (info.Exists && info.Length > 20 * 1024 * 1024)
+                    System.IO.File.Move(mirrorPath, mirrorPath + ".old", overwrite: true);
+                var tag = e.Level switch { LogLevel.Warning => "WRN", LogLevel.Error => "ERR", _ => "INF" };
+                System.IO.File.AppendAllText(mirrorPath,
+                    $"{e.Time:yyyy-MM-dd HH:mm:ss.fff zzz} [{tag}] [AutoPalace] {e.Message}{(e.Exception is null ? string.Empty : " | " + e.Exception)}\n");
+            }
+        }
+        catch
+        {
+            // Never let the log break the bot.
         }
     }
 

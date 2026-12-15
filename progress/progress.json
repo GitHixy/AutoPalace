@@ -1,14 +1,15 @@
 {
-  "updated": "2026-12-15T11:31:02+00:00",
+  "updated": "2026-12-15T13:33:55+00:00",
   "summary": {
-    "floorsPlayed": 1537,
-    "titleFloorsPlayed": 1500,
+    "floorsPlayed": 1565,
+    "titleFloorsPlayed": 1528,
     "deaths": 20,
-    "deepestFloor": 142,
-    "monstersKnown": 195,
-    "riskyMonsters": 23,
-    "attacksMeasured": 110,
+    "deepestFloor": 150,
+    "monstersKnown": 205,
+    "riskyMonsters": 21,
+    "attacksMeasured": 115,
     "jobs": [
+      "DNC",
       "DRG",
       "MCH",
       "PLD",
@@ -17,9 +18,9 @@
   },
   "titleRun": {
     "active": true,
-    "attempt": 22,
-    "nextFloor": 121,
-    "bestFloor": 142,
+    "attempt": 23,
+    "nextFloor": 1,
+    "bestFloor": 150,
     "goal": 200
   },
   "jobs": [
@@ -44,11 +45,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 269,
-      "titleFloors": 269,
+      "floors": 292,
+      "titleFloors": 292,
       "deaths": 1,
-      "deepestFloor": 142,
-      "hoursPlayed": 11.8
+      "deepestFloor": 150,
+      "hoursPlayed": 13.8
     },
     {
       "job": "MCH",
@@ -58,17 +59,26 @@
       "deaths": 1,
       "deepestFloor": 64,
       "hoursPlayed": 2.1
+    },
+    {
+      "job": "DNC",
+      "role": "Ranged",
+      "floors": 5,
+      "titleFloors": 5,
+      "deaths": 0,
+      "deepestFloor": 5,
+      "hoursPlayed": 0.1
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 243,
+      "plays": 248,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 104.4,
-      "avgLowestHp": 0.826,
+      "avgSeconds": 103.9,
+      "avgLowestHp": 0.828,
       "emergencyHp": 0.43,
       "favouriteStyle": "Steady"
     },
@@ -196,34 +206,34 @@
     {
       "from": 121,
       "to": 130,
-      "plays": 17,
+      "plays": 20,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 269.1,
-      "avgLowestHp": 0.697,
-      "emergencyHp": 0.44,
+      "avgSeconds": 273.1,
+      "avgLowestHp": 0.702,
+      "emergencyHp": 0.43,
       "favouriteStyle": "Careful"
     },
     {
       "from": 131,
       "to": 140,
-      "plays": 10,
+      "plays": 20,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 245.3,
-      "avgLowestHp": 0.732,
-      "emergencyHp": 0.44,
+      "avgSeconds": 249.4,
+      "avgLowestHp": 0.742,
+      "emergencyHp": 0.43,
       "favouriteStyle": "Careful"
     },
     {
       "from": 141,
       "to": 150,
-      "plays": 2,
+      "plays": 12,
       "deaths": 1,
-      "timeouts": 0,
-      "avgSeconds": 273.6,
-      "avgLowestHp": 0.05,
-      "emergencyHp": 0.56,
+      "timeouts": 1,
+      "avgSeconds": 345.2,
+      "avgLowestHp": 0.432,
+      "emergencyHp": 0.55,
       "favouriteStyle": "Careful"
     }
   ],
@@ -396,10 +406,10 @@
     },
     {
       "name": "Deep Palace Manticore",
-      "encounters": 2,
+      "encounters": 4,
       "kills": 1,
-      "avgLowestHp": 0.39,
-      "deepestFloor": 142,
+      "avgLowestHp": 0.464,
+      "deepestFloor": 143,
       "risky": true
     },
     {
@@ -452,10 +462,10 @@
     },
     {
       "name": "Mimic",
-      "encounters": 91,
+      "encounters": 94,
       "kills": 1,
-      "avgLowestHp": 0.723,
-      "deepestFloor": 138,
+      "avgLowestHp": 0.725,
+      "deepestFloor": 148,
       "risky": true
     },
     {
@@ -500,17 +510,17 @@
     },
     {
       "name": "Palace Ziz",
-      "encounters": 45,
+      "encounters": 46,
       "kills": 1,
-      "avgLowestHp": 0.921,
+      "avgLowestHp": 0.923,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 44,
+      "encounters": 45,
       "kills": 1,
-      "avgLowestHp": 0.956,
+      "avgLowestHp": 0.957,
       "deepestFloor": 3,
       "risky": true
     },
@@ -539,22 +549,6 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Demon",
-      "encounters": 2,
-      "kills": 0,
-      "avgLowestHp": 0.05,
-      "deepestFloor": 142,
-      "risky": true
-    },
-    {
-      "name": "Deep Palace Gargoyle",
-      "encounters": 2,
-      "kills": 0,
-      "avgLowestHp": 0.354,
-      "deepestFloor": 142,
-      "risky": true
-    },
-    {
       "name": "Ishgardian Pikeman",
       "encounters": 1,
       "kills": 0,
@@ -563,11 +557,11 @@
       "risky": false
     },
     {
-      "name": "Alfard",
-      "encounters": 1,
+      "name": "Deep Palace Demon",
+      "encounters": 4,
       "kills": 0,
-      "avgLowestHp": 0.402,
-      "deepestFloor": 130,
+      "avgLowestHp": 0.434,
+      "deepestFloor": 142,
       "risky": false
     },
     {
@@ -587,6 +581,14 @@
       "risky": false
     },
     {
+      "name": "Deep Palace Gargoyle",
+      "encounters": 6,
+      "kills": 0,
+      "avgLowestHp": 0.466,
+      "deepestFloor": 145,
+      "risky": false
+    },
+    {
       "name": "The Black Rider",
       "encounters": 10,
       "kills": 0,
@@ -600,6 +602,14 @@
       "kills": 0,
       "avgLowestHp": 0.49,
       "deepestFloor": 10,
+      "risky": false
+    },
+    {
+      "name": "Deep Palace Succubus",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.503,
+      "deepestFloor": 149,
       "risky": false
     },
     {
@@ -651,6 +661,14 @@
       "risky": false
     },
     {
+      "name": "Alfard",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.55,
+      "deepestFloor": 130,
+      "risky": false
+    },
+    {
       "name": "Giddy Bomb",
       "encounters": 7,
       "kills": 0,
@@ -681,14 +699,6 @@
       "avgLowestHp": 0.564,
       "deepestFloor": 28,
       "risky": false
-    },
-    {
-      "name": "Palace Knight",
-      "encounters": 23,
-      "kills": 0,
-      "avgLowestHp": 0.574,
-      "deepestFloor": 99,
-      "risky": false
     }
   ],
   "attacks": [
@@ -706,9 +716,9 @@
     },
     {
       "name": "Charybdis",
-      "seen": 56,
+      "seen": 59,
       "worst": 0.973,
-      "average": 0.048
+      "average": 0.046
     },
     {
       "name": "Self-destruct",
@@ -724,21 +734,21 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 51,
+      "seen": 59,
       "worst": 0.732,
-      "average": 0.031
+      "average": 0.027
     },
     {
       "name": "Infatuation",
-      "seen": 205,
+      "seen": 210,
       "worst": 0.69,
       "average": 0.021
     },
     {
       "name": "Entropic Flame",
-      "seen": 41,
+      "seen": 43,
       "worst": 0.68,
-      "average": 0.028
+      "average": 0.027
     },
     {
       "name": "Rotten Stench",
@@ -754,9 +764,9 @@
     },
     {
       "name": "Berserk",
-      "seen": 79,
+      "seen": 81,
       "worst": 0.468,
-      "average": 0.014
+      "average": 0.013
     },
     {
       "name": "Shadow Flare",
@@ -784,7 +794,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 849,
+      "seen": 853,
       "worst": 0.28,
       "average": 0.044
     },
@@ -796,15 +806,21 @@
     },
     {
       "name": "Stone",
-      "seen": 686,
+      "seen": 789,
       "worst": 0.271,
-      "average": 0.043
+      "average": 0.042
     },
     {
       "name": "Water",
-      "seen": 496,
+      "seen": 521,
       "worst": 0.262,
-      "average": 0.049
+      "average": 0.048
+    },
+    {
+      "name": "Void Fire IV",
+      "seen": 43,
+      "worst": 0.25,
+      "average": 0.033
     },
     {
       "name": "In Health",
@@ -814,9 +830,9 @@
     },
     {
       "name": "Terror Eye",
-      "seen": 45,
+      "seen": 48,
       "worst": 0.241,
-      "average": 0.011
+      "average": 0.01
     },
     {
       "name": "Maelstrom",
@@ -835,15 +851,14 @@
       "seen": 31,
       "worst": 0.22,
       "average": 0.033
-    },
-    {
-      "name": "Dark Thorn",
-      "seen": 24,
-      "worst": 0.218,
-      "average": 0.027
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-15",
+      "title": "Floor 150 on the clock",
+      "body": "The Warrior's second run cleared 149 floors without a KO, then ran out of time on Tisiphone: 54 minutes on floors 141-149. Past 100 the bot now goes straight for the Cairn with a tighter pace per floor, and drops the hoard and other detours when it falls behind."
+    },
     {
       "date": "2026-12-15",
       "title": "Every dodge the bestiary describes",

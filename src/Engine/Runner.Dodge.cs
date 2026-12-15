@@ -126,6 +126,11 @@ public sealed unsafe partial class Runner
     private DateTime dragSince = DateTime.MinValue;
     private DateTime lastDrag = DateTime.MinValue;
     private Vector3 dragGoal;
+    private int dragsThisFloor;
+    private int dragFloor;
+    /// <summary>Monsters that didn't follow a drag (casters stand and cast): no more drags while they're in the fight.</summary>
+    private readonly System.Collections.Generic.HashSet<ulong> wontFollow = [];
+    private System.Collections.Generic.List<ulong> dragged = [];
 
     /// <summary>
     /// In a fight next to monsters that are still asleep: walk away from them, our monster follows, and
@@ -142,16 +147,29 @@ public sealed unsafe partial class Runner
         {
             // Walked far enough, or long enough: fight here.
             if (Vector3.Distance(player.Position, dragGoal) < 2.5f || now - dragSince > TimeSpan.FromSeconds(8))
+            {
+                // Floor 138 (attempt 22): a Troubador stayed put and cast, VBM walked back, eight drags. A monster
+                // that didn't come along won't next time either.
+                foreach (var id in dragged)
+                    if (Plugin.ObjectTable.SearchById(id) is IBattleNpc m && !m.IsDead
+                        && Vector3.Distance(m.Position, player.Position) > m.HitboxRadius + 6f)
+                        wontFollow.Add(id);
                 EndDrag();
+            }
             return;
         }
         if (now - lastDrag < TimeSpan.FromSeconds(15)) return;
+        // Floor 148 (attempt 22): fifteen drags, VBM heading back toward the same pack each time, the set ran
+        // out. Three a floor, none once we're behind schedule.
+        if (dragFloor != floor) { dragFloor = floor; dragsThisFloor = 0; }
+        if (behindSchedule || dragsThisFloor >= 3) return;
 
-        var engaged = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Count(n => GameActions.IsEnemy(n) && !n.IsDead
+        var engagedList = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead
                         && (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) != 0
-                        && Vector3.Distance(n.Position, player.Position) < 30f);
-        if (engaged is 0 or > 2) return;
+                        && Vector3.Distance(n.Position, player.Position) < 30f)
+            .ToList();
+        if (engagedList.Count is 0 or > 2 || engagedList.Any(n => wontFollow.Contains(n.GameObjectId))) return;
 
         // Sleeping monsters whose reach we're at the edge of (3y to spare).
         var near = Plugin.ObjectTable.OfType<IBattleNpc>()
@@ -175,6 +193,9 @@ public sealed unsafe partial class Runner
         var zones = SleepingZones(player.Position, onMesh);
         if (zones.Any(z => InZone(z, onMesh))) return;
 
+        dragged = engagedList.Select(n => n.GameObjectId).ToList();
+        if (dragFloor != floor) { dragFloor = floor; dragsThisFloor = 0; }
+        dragsThisFloor++;
         dragHeld = true;
         dragSince = now;
         lastDrag = now;
