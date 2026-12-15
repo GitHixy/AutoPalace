@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.5", "No limited jobs",
+        [
+            new(NoteKind.Fixed, "Start now refuses limited jobs (Blue Mage, Beastmaster), which the Palace of the Dead turns away, instead of trying anyway."),
+        ]),
         new("0.3.4", "Your call after a lost run",
         [
             new(NoteKind.Added, "Settings > Safety > After a lost title run: try again with the same job, switch to another job's gear set and try again, "

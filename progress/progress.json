@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-15T14:21:11+00:00",
+  "updated": "2026-12-15T14:33:45+00:00",
   "summary": {
-    "floorsPlayed": 1588,
-    "titleFloorsPlayed": 1551,
+    "floorsPlayed": 1591,
+    "titleFloorsPlayed": 1554,
     "deaths": 20,
     "deepestFloor": 150,
     "monstersKnown": 205,
@@ -19,7 +19,7 @@
   "titleRun": {
     "active": true,
     "attempt": 23,
-    "nextFloor": 21,
+    "nextFloor": 31,
     "bestFloor": 150,
     "goal": 200
   },
@@ -63,11 +63,11 @@
     {
       "job": "DNC",
       "role": "Ranged",
-      "floors": 28,
-      "titleFloors": 28,
+      "floors": 31,
+      "titleFloors": 31,
       "deaths": 0,
-      "deepestFloor": 28,
-      "hoursPlayed": 0.9
+      "deepestFloor": 31,
+      "hoursPlayed": 1.0
     }
   ],
   "sets": [
@@ -96,22 +96,22 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 183,
+      "plays": 185,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 164.4,
-      "avgLowestHp": 0.548,
-      "emergencyHp": 0.48,
+      "avgSeconds": 163.5,
+      "avgLowestHp": 0.552,
+      "emergencyHp": 0.47,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 149,
+      "plays": 150,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 183.1,
-      "avgLowestHp": 0.599,
+      "avgSeconds": 183.4,
+      "avgLowestHp": 0.6,
       "emergencyHp": 0.48,
       "favouriteStyle": "Careful"
     },
@@ -438,9 +438,9 @@
     },
     {
       "name": "Palace Marolith",
-      "encounters": 42,
+      "encounters": 43,
       "kills": 1,
-      "avgLowestHp": 0.655,
+      "avgLowestHp": 0.661,
       "deepestFloor": 29,
       "risky": true
     },
@@ -454,9 +454,9 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 55,
+      "encounters": 56,
       "kills": 1,
-      "avgLowestHp": 0.711,
+      "avgLowestHp": 0.716,
       "deepestFloor": 35,
       "risky": true
     },
@@ -469,19 +469,19 @@
       "risky": true
     },
     {
-      "name": "Palace Centaur",
-      "encounters": 51,
-      "kills": 1,
-      "avgLowestHp": 0.738,
-      "deepestFloor": 29,
-      "risky": true
-    },
-    {
       "name": "Palace Bandersnatch",
       "encounters": 47,
       "kills": 1,
       "avgLowestHp": 0.742,
       "deepestFloor": 75,
+      "risky": true
+    },
+    {
+      "name": "Palace Centaur",
+      "encounters": 52,
+      "kills": 1,
+      "avgLowestHp": 0.743,
+      "deepestFloor": 29,
       "risky": true
     },
     {
@@ -764,7 +764,7 @@
     },
     {
       "name": "Berserk",
-      "seen": 87,
+      "seen": 89,
       "worst": 0.468,
       "average": 0.012
     },

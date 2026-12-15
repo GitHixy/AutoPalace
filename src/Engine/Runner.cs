@@ -110,6 +110,8 @@ public sealed partial class Runner : IDisposable
             issues.Add("Log in first.");
         else if (!GameActions.IsCombatJob)
             issues.Add("Switch to a combat job.");
+        else if (GameActions.Player.ClassJob.Value.IsLimitedJob)
+            issues.Add($"{GameActions.JobAbbreviation} is a limited job and can't enter the Palace of the Dead: switch to another job.");
         return issues;
     }
 
