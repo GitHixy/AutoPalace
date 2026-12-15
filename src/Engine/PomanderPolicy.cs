@@ -107,9 +107,10 @@ public static class PomanderPolicy
         {
             if (cfg.PomanderRaisingOnBoss && c.Kind == RunKind.Title && Fresh(Pomander.Raising) && !c.RaisingArmed)
                 return (Pomander.Raising, "Boss ahead: a second life");
-            // Bosses 10-90 go down without them; there the last one stays in the bag for 100 and beyond
+            // Bosses 10-80 go down without them; there the last one stays in the bag for 90 and beyond
             // (attempt 23, DNC: Steel and Strength on every boss and almost every floor from 58 to 100).
-            bool ForBoss(Pomander x) => Fresh(x) && (c.Kind != RunKind.Title || p.Floor >= 100 || p.Count(x) >= 2);
+            // Not the Godmother (90): attempt 24 (RPR) kept its last Steel there and took an 89% hit.
+            bool ForBoss(Pomander x) => Fresh(x) && (c.Kind != RunKind.Title || p.Floor >= 90 || p.Count(x) >= 2);
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Steel))
                 return (Pomander.Steel, "Boss ahead");
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Strength))

@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.8", "The Godmother gets the buffs",
+        [
+            new(NoteKind.Fixed, "Floor 90's boss is fought with Steel and Strength again, even the last ones: keeping them cost an 89% hit from the Godmother."),
+        ]),
         new("0.3.7", "Steel and Strength kept for the deep floors",
         [
             new(NoteKind.Improved, "Below floor 100, Steel and Strength go on a dangerous monster only from a full stack of three, and on bosses 10-90 only when "
