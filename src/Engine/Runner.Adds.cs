@@ -132,6 +132,23 @@ public sealed unsafe partial class Runner
             || lastBossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) && add.Name.TextValue.Contains("Lava Bomb", StringComparison.OrdinalIgnoreCase))
         { EndAddChase(); return; }
 
+        // Floor 140 (attempt 21, WAR): held on a Follower, Entropic Flame (a 3s line VBM would have
+        // dodged) took 68%. A cast we know hits hard gives VBM its feet back until it's over.
+        var heavy = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n =>
+            GameActions.IsEnemy(n) && !n.IsDead && n.IsCasting && n.CastActionId != 0
+            && (Brain.ExpectedHit(ActionName(n.CastActionId)) >= 0.4 || Learning.Bestiary.ExpectedShare(n.CastActionId) >= 0.4));
+        if (heavy != null)
+        {
+            if (chaseHeld)
+            {
+                chaseHeld = false;
+                Navmesh.Stop();
+                if (!Halted) Vbm.Set("AIConfig", "ForbidMovement", "false");
+                Note($"Floor {floor}: {ActionName(heavy.CastActionId)} coming, letting VBM dodge before going back to the {add.Name.TextValue}.");
+            }
+            return;
+        }
+
         if (chaseId != add.GameObjectId)
         {
             chaseId = add.GameObjectId;

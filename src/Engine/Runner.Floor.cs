@@ -92,6 +92,8 @@ public sealed unsafe partial class Runner
         UpdateGaze(now, Snap.IsBossFloor);
         // Stopping the cast first: an interrupt or stun spares the invulnerability.
         ControlCasts(now);
+        DodgeDirectional(now);
+        DragFromPack(now);
         LastStand(now);
         UseBloodbath(now);
         OpeningPotion(now);

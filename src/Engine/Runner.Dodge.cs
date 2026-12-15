@@ -1,0 +1,167 @@
+using System;
+using System.Linq;
+using System.Numerics;
+using AutoPalace.Game;
+using AutoPalace.Learning;
+using Dalamud.Game.ClientState.Objects.Types;
+
+namespace AutoPalace.Engine;
+
+/// <summary>
+/// What VBM doesn't know about ordinary Palace monsters. Its floor modules only handle gazes and a few
+/// interrupts, so an untelegraphed cone like the Manticore's Ripper Claw (up to 73%, floor 142, attempt 21)
+/// is never dodged. The bestiary marks those moves "directional": we step behind the caster.
+/// The same death taught two more things: Charybdis (90% of max HP) can be interrupted, so the interrupt
+/// is kept for it; and four monsters at once is what emptied the defensive cooldowns, so a fight that
+/// starts next to sleeping monsters is moved away from them.
+/// </summary>
+public sealed unsafe partial class Runner
+{
+    private bool dodgeHeld;
+    private ulong dodgeCaster;
+
+    /// <summary>An untelegraphed cone aimed at us: get behind the caster until the cast is over.</summary>
+    private void DodgeDirectional(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || GameActions.IsDead || GameActions.HasStatus(Ids.Transfigured)) { EndDodge(); return; }
+
+        IBattleNpc? caster = null;
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
+        {
+            if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
+            if (Vector3.Distance(n.Position, player.Position) > n.HitboxRadius + 15f) continue;
+            if (Bestiary.Ability(n.CastActionId) is not { Directional: true }) continue;
+            caster = n;
+            break;
+        }
+        if (caster == null) { EndDodge(); return; }
+
+        var facing = new Vector3(MathF.Sin(caster.Rotation), 0, MathF.Cos(caster.Rotation));
+        var to = player.Position - caster.Position;
+        to.Y = 0;
+        var len = to.Length();
+        // Already well beside or behind it (more than 75° off its nose): stay and keep hitting.
+        var inFront = len < 0.5f || Vector3.Dot(to / len, facing) > MathF.Cos(75f * MathF.PI / 180f);
+        if (!inFront)
+        {
+            if (Navmesh.Busy && dodgeHeld) Navmesh.Stop();
+            return;
+        }
+
+        if (!dodgeHeld || dodgeCaster != caster.GameObjectId)
+        {
+            dodgeHeld = true;
+            dodgeCaster = caster.GameObjectId;
+            Vbm.Set("AIConfig", "ForbidMovement", "true");
+            Note($"Floor {floor}: {ActionName(caster.CastActionId)} from the {caster.Name.TextValue}, getting behind it.");
+        }
+        var behind = caster.Position - facing * (caster.HitboxRadius + 1.5f);
+        BossMoveTo(behind, 2f);
+    }
+
+    private void EndDodge()
+    {
+        if (!dodgeHeld) return;
+        dodgeHeld = false;
+        dodgeCaster = 0;
+        Navmesh.Stop();
+        if (!Halted && !chaseHeld && !dragHeld) Vbm.Set("AIConfig", "ForbidMovement", "false");
+    }
+
+    /// <summary>
+    /// A monster in the fight with a deadly move that can be interrupted (Charybdis, 90% of max HP):
+    /// the interrupt waits for it instead of going on a Fireball.
+    /// </summary>
+    private bool InterruptReserved(IBattleNpc caster)
+    {
+        var player = GameActions.Player;
+        if (player == null) return false;
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
+        {
+            if (n.GameObjectId == caster.GameObjectId || !GameActions.IsEnemy(n) || n.IsDead) continue;
+            if ((n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0) continue;
+            if (Vector3.Distance(n.Position, player.Position) > 30f) continue;
+            if (Bestiary.Get(n.NameId, floor)?.Abilities.Any(DeadlyInterruptible) ?? false) return true;
+        }
+        return false;
+    }
+
+    private static bool DeadlyInterruptible(BeastAbility a)
+        => a.Interruptible && (a.MaxHpShare >= 0.5
+                               || a.Note.Contains("enrage", StringComparison.OrdinalIgnoreCase)
+                               || a.Note.Contains("paralysis", StringComparison.OrdinalIgnoreCase));
+
+    // ------------------------------------------------------------------ fight away from the pack
+
+    private bool dragHeld;
+    private DateTime dragSince = DateTime.MinValue;
+    private DateTime lastDrag = DateTime.MinValue;
+    private Vector3 dragGoal;
+
+    /// <summary>
+    /// In a fight next to monsters that are still asleep: walk away from them, our monster follows, and
+    /// the fight goes on out of their reach instead of turning into four at once.
+    /// </summary>
+    private void DragFromPack(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || GameActions.IsDead || Snap.IsBossFloor || !GameActions.InCombat
+            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld)
+        { EndDrag(); return; }
+
+        if (dragHeld)
+        {
+            // Walked far enough, or long enough: fight here.
+            if (Vector3.Distance(player.Position, dragGoal) < 2.5f || now - dragSince > TimeSpan.FromSeconds(8))
+                EndDrag();
+            return;
+        }
+        if (now - lastDrag < TimeSpan.FromSeconds(15)) return;
+
+        var engaged = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Count(n => GameActions.IsEnemy(n) && !n.IsDead
+                        && (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) != 0
+                        && Vector3.Distance(n.Position, player.Position) < 30f);
+        if (engaged is 0 or > 2) return;
+
+        // Sleeping monsters whose reach we're at the edge of (3y to spare).
+        var near = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && n.CurrentHp > 0
+                        && (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0
+                        && Vector3.Distance(n.Position, player.Position) < n.HitboxRadius + AggroReach + 3f)
+            .ToList();
+        if (near.Count == 0) return;
+
+        // Away from all of them: the opposite of their average direction, 12y out (no path there: no drag).
+        var away = Vector3.Zero;
+        foreach (var n in near)
+        {
+            var d = player.Position - n.Position;
+            d.Y = 0;
+            if (d.LengthSquared() > 0.01f) away += Vector3.Normalize(d);
+        }
+        if (away.LengthSquared() < 0.01f) return;
+        var onMesh = player.Position + Vector3.Normalize(away) * 12f;
+        // Not into another sleeping monster's reach.
+        var zones = SleepingZones(player.Position, onMesh);
+        if (zones.Any(z => InZone(z, onMesh))) return;
+
+        dragHeld = true;
+        dragSince = now;
+        lastDrag = now;
+        dragGoal = onMesh;
+        Vbm.Set("AIConfig", "ForbidMovement", "true");
+        Note($"Floor {floor}: fighting next to {near.Count} sleeping {(near.Count == 1 ? "monster" : "monsters")} ({string.Join(", ", near.Select(n => n.Name.TextValue).Distinct())}), pulling ours away from them.");
+        if (!SafeMoveTo(onMesh, "away from the pack", now, optional: true))
+            EndDrag();
+    }
+
+    private void EndDrag()
+    {
+        if (!dragHeld) return;
+        dragHeld = false;
+        Navmesh.Stop();
+        if (!Halted && !chaseHeld && !dodgeHeld) Vbm.Set("AIConfig", "ForbidMovement", "false");
+    }
+}

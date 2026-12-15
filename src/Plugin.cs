@@ -40,6 +40,7 @@ public sealed class Plugin : IDalamudPlugin
     public static DiagnosticsLog Log { get; } = new(() => DalamudLog);
 
     public ConfigurationService ConfigService { get; }
+    public Services.UpdateCheck Updates { get; private set; } = null!;
     public Runner Runner { get; }
     public MainWindow MainWindow { get; }
     public StatusOverlay Overlay { get; }
@@ -61,6 +62,7 @@ public sealed class Plugin : IDalamudPlugin
             MainWindow = new MainWindow(this);
             Overlay = new StatusOverlay(this);
             ChangelogWindow = new ChangelogWindow(this);
+            Updates = new Services.UpdateCheck();
 
             CommandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
             {
@@ -98,6 +100,7 @@ public sealed class Plugin : IDalamudPlugin
             Runner?.Dispose();
             MainWindow?.Dispose();
             ChangelogWindow?.Dispose();
+            Updates?.Dispose();
             ConfigService?.Dispose();
 
             CommandManager.RemoveHandler(CommandName);

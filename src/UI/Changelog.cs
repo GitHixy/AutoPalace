@@ -28,6 +28,18 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.0", "Floors 141-200: dodging what VBM doesn't know",
+        [
+            new(NoteKind.Added, "Untelegraphed cones the community marks as directional (the Manticore's Ripper Claw, the Fachan's "
+                                + "instant death, Snowclops, Arch Demon, Shabti) are dodged by stepping behind the caster."),
+            new(NoteKind.Added, "One monster at a time: a fight that starts next to sleeping monsters is pulled away from them before "
+                                + "it turns into four at once."),
+            new(NoteKind.Added, "An update check: a chat line and a toast when the repository has a newer AutoPalace."),
+            new(NoteKind.Improved, "The interrupt is kept for deadly moves that can be interrupted (the Demon's Charybdis, 90% of max HP) "
+                                   + "instead of going on harmless casts."),
+            new(NoteKind.Improved, "While chasing an add, a cast known to hit hard gives VBM its feet back to dodge it (Ah Puch's Entropic Flame)."),
+            new(NoteKind.Improved, "Instant hits with no cast bar (Final Sting) are logged with who was around."),
+        ]),
         new("0.2.0", "Past floor 100: Lonely Explorer on a Warrior",
         [
             new(NoteKind.Added, "A bestiary from day one: every Palace monster's aggro, danger and moves from NecroLens and "

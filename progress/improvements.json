@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Floor 142, and what VBM doesn't dodge",
+    "body": "The Warrior's first title run ended on floor 142: Ripper Claw, then Charybdis with four monsters on us and no cooldowns left. VBM's floor modules know gazes and a few interrupts, nothing about these. Now directional moves are dodged from behind, the interrupt waits for Charybdis, and fights next to sleeping monsters are pulled away from them."
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Update check",
+    "body": "AutoPalace now says in chat when the repository has a newer version."
+  },
+  {
+    "date": "2026-12-15",
     "title": "Through floor 130 on the same run",
     "body": "Floors 101-130 cleared on the Warrior's title run, still without a KO. Past floor 100 the last Steel and Strength are now kept for the boss, after Alfard on 130 was fought without them."
   },

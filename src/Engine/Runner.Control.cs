@@ -54,7 +54,10 @@ public sealed unsafe partial class Runner
                             || (book?.Note.Contains("inflicts", StringComparison.OrdinalIgnoreCase) ?? false);
 
             // Anything interruptible: the cast is lost for them, the 30s cooldown is all it costs us.
-            if (interrupt != 0 && (n.IsCastInterruptible || (book?.Interruptible ?? false)) && TryControl(interrupt, n, name, "interrupt", now))
+            // Floor 142 (attempt 21): Charybdis (90% of max HP) can be interrupted, but Interject had gone on
+            // something harmless. With such a monster in the fight, only dangerous casts get the interrupt.
+            if (interrupt != 0 && (n.IsCastInterruptible || (book?.Interruptible ?? false))
+                && (dangerous || !InterruptReserved(n)) && TryControl(interrupt, n, name, "interrupt", now))
                 return;
 
             // A dangerous cast of a monster that can be stunned: a stun ends it.

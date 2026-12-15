@@ -22,6 +22,8 @@ public sealed class BeastAbility
     /// <summary>"used 37 seconds after pull": an enrage on a timer.</summary>
     public int AfterPullSeconds { get; init; }
     public string Note { get; init; } = string.Empty;
+    /// <summary>"untelegraphed conal AoE - don't stand in front": a move to dodge by getting behind the caster.</summary>
+    public bool Directional { get; init; }
 }
 
 /// <summary>What the community knows about one monster of the Palace, before we ever meet it.</summary>
@@ -146,6 +148,7 @@ public static class Bestiary
                                 if (aid == 0) continue;
                                 var potency = (string?)a["Potency"] ?? string.Empty;
                                 var note = notes.GetValueOrDefault($"AbilityNote_PalaceOfTheDead_{set}_{id}_{aid}", string.Empty);
+                                var warning = notes.GetValueOrDefault($"AbilityWarning_PalaceOfTheDead_{set}_{id}_{aid}", string.Empty);
                                 var ability = new BeastAbility
                                 {
                                     ActionId = aid,
@@ -154,10 +157,11 @@ public static class Bestiary
                                     Interruptible = note.Contains("can be interrupted", StringComparison.OrdinalIgnoreCase),
                                     AfterPullSeconds = AfterPull(note),
                                     Note = note,
+                                    Directional = warning.Equals("directional", StringComparison.OrdinalIgnoreCase),
                                 };
                                 abl.Add(ability);
                                 // The same move on several monsters: keep the worst reading.
-                                if (!byAction.TryGetValue(aid, out var had) || ability.MaxHpShare > had.MaxHpShare || (ability.Interruptible && !had.Interruptible))
+                                if (!byAction.TryGetValue(aid, out var had) || ability.MaxHpShare > had.MaxHpShare || (ability.Interruptible && !had.Interruptible) || (ability.Directional && !had.Directional))
                                     byAction[aid] = ability;
                             }
                             var enemyNote = notes.GetValueOrDefault($"EnemyNote_PalaceOfTheDead_{set}_{id}", string.Empty);
