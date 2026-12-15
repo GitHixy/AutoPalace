@@ -45,7 +45,10 @@ public sealed unsafe partial class Runner
         if (gazeCache.TryGetValue(actionId, out var known)) return known;
         var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>(Dalamud.Game.ClientLanguage.English)
             .GetRowOrDefault(actionId)?.Name.ExtractText() ?? string.Empty;
-        var gaze = GazeWords.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase));
+        // Hypnotize (Deepeye, 151-155) and Foregone Gleam (Diplocaulus, 166-169) say nothing of a gaze in
+        // their names: the bestiary's "gaze" warning catches them.
+        var gaze = GazeWords.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase))
+                   || (Learning.Bestiary.Ability(actionId)?.Gaze ?? false);
         gazeCache[actionId] = gaze;
         return gaze;
     }

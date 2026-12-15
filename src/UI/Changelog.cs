@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.1", "More of the deep floors' moves dodged",
+        [
+            new(NoteKind.Added, "AoEs around the caster are left while they're cast (100-tonze Swing, the Ram's Voice, Tremblor, Cry), "
+                                + "and donuts are dodged by getting in close (the Dragon's Voice, Death Spiral)."),
+            new(NoteKind.Fixed, "Gazes whose names don't say so are now turned away from too: Hypnotize, Foregone Gleam and the "
+                                + "minimum gaze on floors 131-139."),
+        ]),
         new("0.3.0", "Floors 141-200: dodging what VBM doesn't know",
         [
             new(NoteKind.Added, "Untelegraphed cones the community marks as directional (the Manticore's Ripper Claw, the Fachan's "

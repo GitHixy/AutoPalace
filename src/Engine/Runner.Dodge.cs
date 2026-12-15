@@ -20,33 +20,57 @@ public sealed unsafe partial class Runner
     private bool dodgeHeld;
     private ulong dodgeCaster;
 
-    /// <summary>An untelegraphed cone aimed at us: get behind the caster until the cast is over.</summary>
+    /// <summary>
+    /// Moves the bestiary says to dodge, while the cast lasts: an untelegraphed cone aimed at us (get behind
+    /// the caster), an AoE around the caster (get out: 100-tonze Swing, the Ram's Voice, Tremblor, Cry) or a
+    /// donut (get in: the Dragon's Voice, Death Spiral).
+    /// </summary>
     private void DodgeDirectional(DateTime now)
     {
         var player = GameActions.Player;
         if (player == null || GameActions.IsDead || GameActions.HasStatus(Ids.Transfigured)) { EndDodge(); return; }
 
         IBattleNpc? caster = null;
+        Learning.BeastAbility? move = null;
         foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
         {
             if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
             if (Vector3.Distance(n.Position, player.Position) > n.HitboxRadius + 15f) continue;
-            if (Bestiary.Ability(n.CastActionId) is not { Directional: true }) continue;
+            if (Bestiary.Ability(n.CastActionId) is not { } a || !(a.Directional || a.GetOut || a.GetIn)) continue;
             caster = n;
+            move = a;
             break;
         }
-        if (caster == null) { EndDodge(); return; }
+        if (caster == null || move == null) { EndDodge(); return; }
 
-        var facing = new Vector3(MathF.Sin(caster.Rotation), 0, MathF.Cos(caster.Rotation));
         var to = player.Position - caster.Position;
         to.Y = 0;
         var len = to.Length();
-        // Already well beside or behind it (more than 75° off its nose): stay and keep hitting.
-        var inFront = len < 0.5f || Vector3.Dot(to / len, facing) > MathF.Cos(75f * MathF.PI / 180f);
-        if (!inFront)
+        var dir = len > 0.5f ? to / len : new Vector3(MathF.Sin(caster.Rotation), 0, MathF.Cos(caster.Rotation));
+        Vector3 goal;
+        string how;
+        if (move.Directional)
         {
-            if (Navmesh.Busy && dodgeHeld) Navmesh.Stop();
-            return;
+            var facing = new Vector3(MathF.Sin(caster.Rotation), 0, MathF.Cos(caster.Rotation));
+            // Already well beside or behind it (more than 75° off its nose): stay and keep hitting.
+            if (len >= 0.5f && Vector3.Dot(dir, facing) <= MathF.Cos(75f * MathF.PI / 180f)) { HoldStill(); return; }
+            goal = caster.Position - facing * (caster.HitboxRadius + 1.5f);
+            how = "getting behind it";
+        }
+        else if (move.GetOut)
+        {
+            // Radius unknown: "huge" ones get more room.
+            var safe = caster.HitboxRadius + (move.Huge ? 13f : 9f);
+            if (len >= safe) { HoldStill(); return; }
+            goal = caster.Position + dir * (safe + 1f);
+            how = "getting out of it";
+        }
+        else
+        {
+            var inside = caster.HitboxRadius + 1f;
+            if (len <= inside) { HoldStill(); return; }
+            goal = caster.Position + dir * (caster.HitboxRadius * 0.5f);
+            how = "getting in close, the middle is safe";
         }
 
         if (!dodgeHeld || dodgeCaster != caster.GameObjectId)
@@ -54,10 +78,14 @@ public sealed unsafe partial class Runner
             dodgeHeld = true;
             dodgeCaster = caster.GameObjectId;
             Vbm.Set("AIConfig", "ForbidMovement", "true");
-            Note($"Floor {floor}: {ActionName(caster.CastActionId)} from the {caster.Name.TextValue}, getting behind it.");
+            Note($"Floor {floor}: {ActionName(caster.CastActionId)} from the {caster.Name.TextValue}, {how}.");
         }
-        var behind = caster.Position - facing * (caster.HitboxRadius + 1.5f);
-        BossMoveTo(behind, 2f);
+        BossMoveTo(goal, 2f);
+
+        void HoldStill()
+        {
+            if (dodgeHeld && Navmesh.Busy) Navmesh.Stop();
+        }
     }
 
     private void EndDodge()

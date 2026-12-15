@@ -22,8 +22,18 @@ public sealed class BeastAbility
     /// <summary>"used 37 seconds after pull": an enrage on a timer.</summary>
     public int AfterPullSeconds { get; init; }
     public string Note { get; init; } = string.Empty;
+    /// <summary>The community's warning tag: directional, gaze, pointblank, donut, explosion, movement, idle...</summary>
+    public string Warning { get; init; } = string.Empty;
     /// <summary>"untelegraphed conal AoE - don't stand in front": a move to dodge by getting behind the caster.</summary>
-    public bool Directional { get; init; }
+    public bool Directional => Warning.Equals("directional", StringComparison.OrdinalIgnoreCase);
+    public bool Gaze => Warning.Equals("gaze", StringComparison.OrdinalIgnoreCase);
+    /// <summary>An AoE around the caster to get out of ("get away", "get OUT", Tremblor after the draw-in).</summary>
+    public bool GetOut => Warning.Equals("pointblank", StringComparison.OrdinalIgnoreCase)
+                          || (Warning.Equals("explosion", StringComparison.OrdinalIgnoreCase) && Note.Contains("pointblank", StringComparison.OrdinalIgnoreCase));
+    /// <summary>A donut: the safe spot is right next to the caster.</summary>
+    public bool GetIn => Warning.Equals("donut", StringComparison.OrdinalIgnoreCase);
+    /// <summary>"huge" or "large" in the note: a wider escape.</summary>
+    public bool Huge => Note.Contains("huge", StringComparison.OrdinalIgnoreCase) || Note.Contains("large", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>What the community knows about one monster of the Palace, before we ever meet it.</summary>
@@ -157,11 +167,11 @@ public static class Bestiary
                                     Interruptible = note.Contains("can be interrupted", StringComparison.OrdinalIgnoreCase),
                                     AfterPullSeconds = AfterPull(note),
                                     Note = note,
-                                    Directional = warning.Equals("directional", StringComparison.OrdinalIgnoreCase),
+                                    Warning = warning,
                                 };
                                 abl.Add(ability);
                                 // The same move on several monsters: keep the worst reading.
-                                if (!byAction.TryGetValue(aid, out var had) || ability.MaxHpShare > had.MaxHpShare || (ability.Interruptible && !had.Interruptible) || (ability.Directional && !had.Directional))
+                                if (!byAction.TryGetValue(aid, out var had) || ability.MaxHpShare > had.MaxHpShare || (ability.Interruptible && !had.Interruptible) || (ability.Warning.Length > 0 && had.Warning.Length == 0))
                                     byAction[aid] = ability;
                             }
                             var enemyNote = notes.GetValueOrDefault($"EnemyNote_PalaceOfTheDead_{set}_{id}", string.Empty);

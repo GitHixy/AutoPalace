@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Every dodge the bestiary describes",
+    "body": "Floors 141-200 checked monster by monster: AoEs around the caster are left, donuts are entered, and the gazes whose names don't say so (Hypnotize, Foregone Gleam) are turned away from."
+  },
+  {
+    "date": "2026-12-15",
     "title": "Floor 142, and what VBM doesn't dodge",
     "body": "The Warrior's first title run ended on floor 142: Ripper Claw, then Charybdis with four monsters on us and no cooldowns left. VBM's floor modules know gazes and a few interrupts, nothing about these. Now directional moves are dodged from behind, the interrupt waits for Charybdis, and fights next to sleeping monsters are pulled away from them."
   },

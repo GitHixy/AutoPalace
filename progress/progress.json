@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-15T11:13:41+00:00",
+  "updated": "2026-12-15T11:31:02+00:00",
   "summary": {
-    "floorsPlayed": 1533,
-    "titleFloorsPlayed": 1496,
+    "floorsPlayed": 1537,
+    "titleFloorsPlayed": 1500,
     "deaths": 20,
     "deepestFloor": 142,
     "monstersKnown": 195,
@@ -44,11 +44,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 265,
-      "titleFloors": 265,
+      "floors": 269,
+      "titleFloors": 269,
       "deaths": 1,
       "deepestFloor": 142,
-      "hoursPlayed": 11.6
+      "hoursPlayed": 11.8
     },
     {
       "job": "MCH",
@@ -196,11 +196,11 @@
     {
       "from": 121,
       "to": 130,
-      "plays": 13,
+      "plays": 17,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 281.9,
-      "avgLowestHp": 0.713,
+      "avgSeconds": 269.1,
+      "avgLowestHp": 0.697,
       "emergencyHp": 0.44,
       "favouriteStyle": "Careful"
     },
@@ -754,9 +754,9 @@
     },
     {
       "name": "Berserk",
-      "seen": 75,
+      "seen": 79,
       "worst": 0.468,
-      "average": 0.013
+      "average": 0.014
     },
     {
       "name": "Shadow Flare",
@@ -772,7 +772,7 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 132,
+      "seen": 133,
       "worst": 0.293,
       "average": 0.005
     },
@@ -784,9 +784,9 @@
     },
     {
       "name": "Blizzard",
-      "seen": 816,
+      "seen": 849,
       "worst": 0.28,
-      "average": 0.045
+      "average": 0.044
     },
     {
       "name": "Labored Leap",
@@ -844,6 +844,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-15",
+      "title": "Every dodge the bestiary describes",
+      "body": "Floors 141-200 checked monster by monster: AoEs around the caster are left, donuts are entered, and the gazes whose names don't say so (Hypnotize, Foregone Gleam) are turned away from."
+    },
     {
       "date": "2026-12-15",
       "title": "Floor 142, and what VBM doesn't dodge",
