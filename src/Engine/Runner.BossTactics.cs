@@ -127,9 +127,9 @@ public sealed unsafe partial class Runner
     private DateTime lastTransformOff = DateTime.MinValue;
 
     /// <summary>
-    /// Transformed we can't heal (user rule): once the boss carries 3 of the 5 stacks we put on it
-    /// (Lust's Void Fire II, +10% damage taken each) the transformation has done its job, so drop it
-    /// and fight on in normal form. Below 40% HP it goes at once, stacks or not.
+    /// Transformed we can't heal (user rule): Lust's Void Fire II puts up to 5 stacks on the boss
+    /// (+10% damage taken each). Healthy (60%+ HP) we stay for all 5; lower, 3 are enough and we drop
+    /// it to heal; below 40% HP it goes at once, stacks or not.
     /// </summary>
     /// <summary>Any floor: transformed (VBM uses them too) and under 40% HP, back to normal form to heal.</summary>
     private void LeaveTransformationWhenLow(DateTime now)
@@ -149,7 +149,9 @@ public sealed unsafe partial class Runner
             .Select(st => (int)st.Param)
             .DefaultIfEmpty(0).Max();
         var low = GameActions.HpRatio < 0.4f;
-        if (stacks < 3 && !low) return;
+        // Not in danger: all five stacks (+50%). Hurting: three will do.
+        var wanted = GameActions.HpRatio >= 0.6f ? 5 : 3;
+        if (stacks < wanted && !low) return;
         lastTransformOff = now;
         if (FFXIVClientStructs.FFXIV.Client.Game.StatusManager.ExecuteStatusOff(Ids.Transfigured))
             Note(low
@@ -252,6 +254,21 @@ public sealed unsafe partial class Runner
         var bomb = enemies.FirstOrDefault(n => n.IsTargetable && n.CurrentHp > 0
                                                && n.Name.TextValue.Contains(pushName, StringComparison.OrdinalIgnoreCase));
         if (bomb == null || bomb.GameObjectId == boss.GameObjectId) { EndBombPush(); return false; }
+
+        // Something big on its way (floor 90, attempt 21: a Self-destruct for 96% of max HP landed while
+        // the push had VBM switched off, Holmgang at 3%): drop the push, VBM dodges and the last stand
+        // gets its chance.
+        var big = enemies.FirstOrDefault(n => n.IsCasting && n.CastActionId != 0
+                                              && (ActionName(n.CastActionId).Contains("Self-destruct", StringComparison.OrdinalIgnoreCase)
+                                                  || Brain.ExpectedHit(ActionName(n.CastActionId)) >= 0.5
+                                                  || Learning.Bestiary.ExpectedShare(n.CastActionId) >= 0.5));
+        if (big != null)
+        {
+            if (pushingBomb)
+                Note($"Floor {floor}: {big.Name.TextValue} is casting {ActionName(big.CastActionId)}, leaving the {pushName} to VBM.");
+            EndBombPush();
+            return false;
+        }
 
         var b = new Vector2(bomb.Position.X, bomb.Position.Z);
         var o = new Vector2(boss.Position.X, boss.Position.Z);

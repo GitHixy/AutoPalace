@@ -28,6 +28,11 @@ public sealed class TitleRunState
     public DateTime StartedAt { get; set; }
     public int Attempts { get; set; }
     public int BestFloor { get; set; }
+    /// <summary>This attempt's Sustaining Potions: picked up and drunk inside the Palace.</summary>
+    public int PotionsFound { get; set; }
+    public int PotionsUsed { get; set; }
+    /// <summary>Pieces of the Accursed Hoard dug up this attempt.</summary>
+    public int HoardFound { get; set; }
 }
 
 public sealed class Configuration

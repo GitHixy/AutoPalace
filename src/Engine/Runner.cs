@@ -54,6 +54,9 @@ public sealed partial class Runner : IDisposable
     public int SessionDeaths { get; private set; }
 
     private Configuration Config => plugin.Configuration;
+
+    /// <summary>The title attempt's state, for the overlay.</summary>
+    public TitleRunState TitleState => Config.TitleRun;
     public CommunityReporter Community { get; }
 
     private DateTime lastTick = DateTime.MinValue;

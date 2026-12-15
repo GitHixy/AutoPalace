@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-15",
+    "title": "Lonely Explorer: floor 100 solo, no KO",
+    "body": "A Warrior climbed from floor 1 to Nybeth Obdilord alone without falling once, earning Pal-less Palace II and the Lonely Explorer title. Next: 200."
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Walks around sleeping monsters",
+    "body": "Paths are checked against every idle monster's aggro range (sight cones and proximity, from the bestiary) and re-planned around them, so the bot stops waking packs on its way."
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Sustaining Potions, generously",
+    "body": "One on the pull against a dangerous monster, again whenever the regen wears off with three or more enemies on us (two below 90% HP), and on bosses almost on cooldown."
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Coffers next to the Cairn",
+    "body": "When the Cairn of Passage is already lit, gold and silver coffers within reach of it are opened before leaving."
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Smarter pomanders",
+    "body": "Lust stays up to five stacks on a boss when HP allows, Intuition is used when the game says the Accursed Hoard is on the floor, and no second Witching on a pack that is already transformed."
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Never push a bomb into a Self-destruct",
+    "body": "The Giddy Bomb push on floor 90 is dropped and left to VBM whenever something is casting Self-destruct or a big hit is coming."
+  },
+  {
+    "date": "2026-12-15",
+    "title": "A fuller overlay",
+    "body": "Job and level, potions found and drunk, Accursed Hoard pieces this run and all sixteen pomanders."
+  },
+  {
     "date": "2026-12-14",
     "title": "A bestiary from day one",
     "body": "The bot now starts every run knowing the Palace's monsters, from the community's data: NecroLens (aggro, patrols, danger) and OfDungeonsDeep (the Deep Dungeon Compendium's abilities, vulnerabilities and notes). Dangerous monsters make it play safe on sight, and moves that take a share of max HP get a potion or an invulnerability the first time, not after a death."

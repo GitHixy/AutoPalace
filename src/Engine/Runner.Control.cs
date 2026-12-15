@@ -19,6 +19,8 @@ public sealed unsafe partial class Runner
     private const uint Interject = 7538, LowBlow = 7540, LegSweep = 7863, HeadGraze = 7551;
     private DateTime lastControl = DateTime.MinValue;
     private DateTime lastControlScan = DateTime.MinValue;
+    /// <summary>The monster we last interrupted or stunned: its cast still shows for a moment after.</summary>
+    private ulong lastControlledId;
 
     private void ControlCasts(DateTime now)
     {
@@ -70,6 +72,7 @@ public sealed unsafe partial class Runner
         if (am->GetActionStatus(ActionType.Action, action, target.GameObjectId) != 0) return false;
         if (!am->UseAction(ActionType.Action, action, target.GameObjectId)) return false;
         lastControl = now;
+        lastControlledId = target.GameObjectId;
         Note($"Floor {floor}: {ActionName(action)} on {target.Name.TextValue} ({what} {castName}).");
         return true;
     }

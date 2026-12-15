@@ -28,6 +28,10 @@ public sealed unsafe partial class Runner
     private int safeTries;
     private List<Vector3>? bestPath;
     private int bestHits;
+    /// <summary>The trap-free path that wakes the fewest sleeping monsters, and how many.</summary>
+    private List<Vector3>? cleanPath;
+    private int cleanAggro;
+    private int aggroTries;
     private DateTime safeSince = DateTime.MinValue;
 
     /// <summary>How far down the fallbacks this floor has gone (0 = none used yet).</summary>
@@ -82,6 +86,7 @@ public sealed unsafe partial class Runner
     private DateTime pomanderHaltUntil = DateTime.MinValue;
 
     private readonly System.Collections.Generic.Dictionary<Pomander, DateTime> pomanderLastUsed = [];
+    private readonly HashSet<ulong> witchedIds = [];
 
     private bool UsePomanderTracked(Pomander p, DateTime now)
     {
@@ -117,6 +122,11 @@ public sealed unsafe partial class Runner
         lastPomander = now;
         usedThisFloor.Add(p);
         pomanderLastUsed[p] = now;
+        // Who this Witching is for: a second one is only for a pack it didn't catch.
+        if (p == Pomander.Witching && GameActions.Player is { } me)
+            foreach (var n in Plugin.ObjectTable.OfType<Dalamud.Game.ClientState.Objects.Types.IBattleNpc>()
+                         .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.TargetObjectId == me.GameObjectId))
+                witchedIds.Add(n.GameObjectId);
         pomanderPending[p] = (before, now);
         pomanderAsked[p] = (GameActions.InCombat, FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMap.Instance()->IsPlayerMoving);
         return true;
@@ -166,6 +176,10 @@ public sealed unsafe partial class Runner
                 if (safeWaitFor == p)
                 {
                     safeWaitFor = null;
+                    // A Safety turned down without a word usually goes through the second time (floor 38:
+                    // refused once, and the fallback burnt a Sight too). One more try before the Sight.
+                    if (p == Pomander.Safety && reason == null && pomanderFailures.GetValueOrDefault(p) < 2)
+                        safeFallbackLevel = 0;
                     SafeNavFallback(now); // on to the next fallback, never straight across the traps
                 }
             }
@@ -248,7 +262,8 @@ public sealed unsafe partial class Runner
 
         safeOptional = optional;
         safeOptionalFailed = false;
-        if (!TrapsMatter)
+        // No traps to mind and nobody asleep near the way: a plain walk.
+        if (!TrapsMatter && SleepingZones(player.Position, goal).Count == 0)
             return Navmesh.MoveTo(goal);
 
         safeGoal = goal;
@@ -256,6 +271,9 @@ public sealed unsafe partial class Runner
         safeTries = 0;
         bestPath = null;
         bestHits = int.MaxValue;
+        cleanPath = null;
+        cleanAggro = int.MaxValue;
+        aggroTries = 0;
         safeSince = now;
         safeTask = Navmesh.Pathfind(player.Position, goal);
         if (safeTask == null)
@@ -293,7 +311,7 @@ public sealed unsafe partial class Runner
         var player = GameActions.Player;
         if (player == null || path == null || path.Count == 0) return;
 
-        var hits = TrapsOnPath(player.Position, path, safeGoal);
+        var hits = TrapsMatter ? TrapsOnPath(player.Position, path, safeGoal) : [];
         if (hits.Count < bestHits)
         {
             bestHits = hits.Count;
@@ -302,8 +320,36 @@ public sealed unsafe partial class Runner
 
         if (hits.Count == 0)
         {
-            Plugin.Log.Debug("Floor {Floor}: trap-free path to {What} ({Count} waypoints, {Tries} re-plans)", floor, safeWhat, path.Count, safeTries);
-            Navmesh.Follow(path);
+            // Trap-free. Does it brush past someone asleep? Then try going round them (3 tries);
+            // aggro is never worth a pomander, so after that the path waking the fewest it is.
+            var woken = AggroOnPath(player.Position, path, safeGoal);
+            if (woken.Count < cleanAggro)
+            {
+                cleanAggro = woken.Count;
+                cleanPath = path;
+            }
+            if (woken.Count > 0 && aggroTries < 3)
+            {
+                aggroTries++;
+                var z = woken[0];
+                safeTask = Navmesh.Pathfind(player.Position, safeGoal, z.Center, z.Radius + 1f);
+                if (safeTask != null) return;
+            }
+            var walk = cleanPath ?? path;
+            if (cleanAggro > 0)
+                Plugin.Log.Debug("Floor {Floor}: path to {What} wakes {Count} sleeping monster(s), no way round ({Tries} tries)", floor, safeWhat, cleanAggro, aggroTries);
+            else if (aggroTries > 0)
+                Plugin.Log.Debug("Floor {Floor}: path to {What} goes round the sleeping monsters ({Tries} re-plans)", floor, safeWhat, aggroTries);
+            Plugin.Log.Debug("Floor {Floor}: trap-free path to {What} ({Count} waypoints, {Tries} re-plans)", floor, safeWhat, walk.Count, safeTries);
+            Navmesh.Follow(walk);
+            return;
+        }
+
+        // A re-plan around a monster brought a trap back: the earlier trap-free path will do.
+        if (cleanPath != null)
+        {
+            Plugin.Log.Debug("Floor {Floor}: going round a monster crossed a trap spot; trap-free path to {What} waking {Count}", floor, safeWhat, cleanAggro);
+            Navmesh.Follow(cleanPath);
             return;
         }
 

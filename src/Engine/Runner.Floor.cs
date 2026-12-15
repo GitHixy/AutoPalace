@@ -83,15 +83,18 @@ public sealed unsafe partial class Runner
             OnNewFloor(Snap.Floor, now);
 
         KeepVbmArmed(now);
+        CountPotions();
         // The ranged pull quiets VBM for half a second; whatever path we took since, never longer than 2s.
         if (rangedHoldSince != DateTime.MinValue && now - rangedHoldSince > TimeSpan.FromSeconds(2)) EndRangedHold();
         UpdateBackOff(now);
         UpdateSafeNav(now);
-        // Boss floors: VBM's boss module knows its gazes better than a blanket rule.
-        if (!Snap.IsBossFloor) UpdateGaze(now);
+        // Boss floors: VBM's boss module knows its gazes; we only take the ones it leaves (Cold Feet).
+        UpdateGaze(now, Snap.IsBossFloor);
+        // Stopping the cast first: an interrupt or stun spares the invulnerability.
+        ControlCasts(now);
         LastStand(now);
         UseBloodbath(now);
-        ControlCasts(now);
+        OpeningPotion(now);
         UseOvercapPomander(now);
         LeaveTransformationWhenLow(now);
         MeasureHits(now);
@@ -150,6 +153,7 @@ public sealed unsafe partial class Runner
         passageWaitSince = DateTime.MinValue;
         onCairnAt = DateTime.MinValue;
         cairnCommitted = false;
+        ResetCairnCoffers();
         trapHintsOffUntil = DateTime.MinValue;
         trapUnblocks = 0;
         ResetSafeNav();
@@ -173,6 +177,8 @@ public sealed unsafe partial class Runner
         usedThisFloor.Clear();
         engaged.Clear();
         engagedIds.Clear();
+        openedWithPotion.Clear();
+        witchedIds.Clear();
         floorStartDone = bossBuffsDone = dangerBuffsDone = false;
         bossBuffSince = DateTime.MinValue;
         bossEngaged = bossDefeated = false;
@@ -229,6 +235,7 @@ public sealed unsafe partial class Runner
                 t.JobId = GameActions.JobId;
                 t.StartedAt = DateTime.UtcNow;
                 t.Attempts++;
+                t.PotionsFound = t.PotionsUsed = t.HoardFound = 0;
                 t.NextFloor = newFloor;
                 Say($"Title run attempt {t.Attempts} begins as {GameActions.JobAbbreviation}.");
             }
@@ -916,6 +923,7 @@ public sealed unsafe partial class Runner
             watchSince = DateTime.MinValue;
             ReleaseRecoveryHold();
             PinOnCairn(false);
+            EndCairnCoffer();
             FightBack();
             UpdateCombatStuck(now);
             return;
@@ -932,6 +940,7 @@ public sealed unsafe partial class Runner
             var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
             if (cairn != null)
             {
+                if (CairnCoffer(now, cairn)) return;
                 var d = GameActions.FlatDistance(cairn.Position, GameActions.Player!.Position);
                 if (d < 2.2f)
                 {
@@ -1350,8 +1359,11 @@ public sealed unsafe partial class Runner
         if (now - floorStart < TimeSpan.FromSeconds(2)) return;
 
         var player = GameActions.Player!;
-        var aggro = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Count(n => GameActions.IsEnemy(n) && !n.IsDead && n.TargetObjectId == player.GameObjectId);
+        var onUs = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.TargetObjectId == player.GameObjectId)
+            .Select(n => n.GameObjectId).ToList();
+        var aggro = onUs.Count;
+        var freshAggro = onUs.Count(id => !witchedIds.Contains(id));
 
         var ctx = new PomanderContext
         {
@@ -1368,8 +1380,12 @@ public sealed unsafe partial class Runner
             DangerBuffsDone = dangerBuffsDone,
             BossEngaged = bossEngaged,
             RaisingArmed = raisingArmed,
+            FreshAggro = freshAggro,
             SinceWitching = pomanderLastUsed.TryGetValue(Pomander.Witching, out var wAt) ? now - wAt : TimeSpan.MaxValue,
             UsedThisFloor = usedThisFloor,
+            // Sensed on entering, not as the answer to our own Intuition, and not dug up yet.
+            HoardSensed = hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10)
+                          && !usedThisFloor.Contains(Pomander.Intuition) && hoardDugAt < floorStart,
         };
 
         var choice = PomanderPolicy.Decide(ctx);

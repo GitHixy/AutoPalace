@@ -21,6 +21,19 @@ public sealed unsafe partial class Runner
 
     private static readonly Dictionary<uint, bool> gazeCache = [];
 
+    /// <summary>
+    /// Boss gazes VBM's boss modules leave to us. Floor 50, Edda Blackbosom's Cold Feet: facing her
+    /// when it ends gives Hysteria, which runs us around (doesn't kill, wastes the fight's time).
+    /// </summary>
+    private static readonly string[] BossGazeNames = ["Cold Feet"];
+
+    private static bool IsBossGazeWeHandle(uint actionId)
+    {
+        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>(Dalamud.Game.ClientLanguage.English)
+            .GetRowOrDefault(actionId)?.Name.ExtractText() ?? string.Empty;
+        return BossGazeNames.Any(w => name.Equals(w, StringComparison.OrdinalIgnoreCase));
+    }
+
     private bool lookingAway;
     private DateTime lookAwayUntil = DateTime.MinValue;
     private ulong gazeCaster;
@@ -37,8 +50,8 @@ public sealed unsafe partial class Runner
         return gaze;
     }
 
-    /// <summary>Each tick inside the Palace, in or out of combat.</summary>
-    private void UpdateGaze(DateTime now)
+    /// <summary>Each tick inside the Palace, in or out of combat. On boss floors only the gazes VBM leaves to us.</summary>
+    private void UpdateGaze(DateTime now, bool bossFloor = false)
     {
         var player = GameActions.Player;
         if (player == null || GameActions.IsDead)
@@ -48,7 +61,8 @@ public sealed unsafe partial class Runner
         }
 
         var caster = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsCasting && IsGaze(n.CastActionId)
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsCasting
+                        && (bossFloor ? IsBossGazeWeHandle(n.CastActionId) : IsGaze(n.CastActionId) || IsBossGazeWeHandle(n.CastActionId))
                         && Vector3.Distance(n.Position, player.Position) < 30f)
             .OrderBy(n => n.TotalCastTime - n.CurrentCastTime)
             .FirstOrDefault();

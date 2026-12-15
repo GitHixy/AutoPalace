@@ -24,7 +24,11 @@ public sealed class PomanderContext
     public bool RaisingArmed;
     /// <summary>How long since our last Witching (MaxValue if never).</summary>
     public TimeSpan SinceWitching = TimeSpan.MaxValue;
+    /// <summary>Enemies on us that the last Witching didn't catch (a new pack).</summary>
+    public int FreshAggro;
     public HashSet<Pomander> UsedThisFloor = [];
+    /// <summary>The game said "You sense the Accursed Hoard calling you..." on entering this floor.</summary>
+    public bool HoardSensed;
 }
 
 /// <summary>
@@ -48,7 +52,11 @@ public static class PomanderPolicy
         bool Fresh(Pomander x) => Has(x) && !c.UsedThisFloor.Contains(x);
         // Witching is for each new pack, not once a floor: floor 27 (attempt 14, DRG) took a second
         // pack of three after the first Witching and died with one still in the bag.
-        bool WitchingReady() => Has(Pomander.Witching) && (!c.UsedThisFloor.Contains(Pomander.Witching) || c.SinceWitching > TimeSpan.FromSeconds(25));
+        // But never two on the same pack (floor 76: three in 30s on one pack of five): a second one only
+        // for two or more enemies the first didn't catch.
+        bool WitchingReady() => Has(Pomander.Witching)
+                                && (!c.UsedThisFloor.Contains(Pomander.Witching)
+                                    || (c.SinceWitching > TimeSpan.FromSeconds(25) && c.FreshAggro >= 2));
         // The last Steel and Strength of a set belong to its boss. Both deaths on Nybeth (floor 100,
         // PLD) came after 91-99 had spent every one on monsters: the boss was fought with none.
         var hardSet = c.Kind == RunKind.Title && !p.IsBossFloor && (p.Floor % 10 >= 6 || p.Floor is >= 91 and <= 99 or >= 181 and <= 189);
@@ -111,11 +119,19 @@ public static class PomanderPolicy
         {
             // Close to a boss the last Steel/Strength belong to it: floor 98 (attempt 2) spent the
             // last Steel on a monster and Nybeth was fought without one.
-            if (Spare(Pomander.Steel))
+            // Before the wall (81+) only from a stack of two or more: the last one is for 81-99.
+            bool Plenty(Pomander x) => Spare(x) && (p.Floor >= 81 || p.Count(x) >= 2);
+            if (Plenty(Pomander.Steel))
                 return (Pomander.Steel, "Dangerous monster nearby");
-            if (Spare(Pomander.Strength))
+            if (Plenty(Pomander.Strength))
                 return (Pomander.Strength, "Dangerous monster nearby");
         }
+
+        // ------------------------------------------------------------ the hoard
+        // Intuition only where the game says a hoard is buried: none wasted on empty floors. Out of
+        // combat, not with a dangerous monster around (the dig is a detour).
+        if (c.HoardSensed && !c.InCombat && !p.IsBossFloor && !c.Plan.Caution && Fresh(Pomander.Intuition))
+            return (Pomander.Intuition, "The Accursed Hoard is on this floor");
 
         // ------------------------------------------------------------ floor start
         if (!c.FloorStartDone && !p.IsBossFloor)
@@ -139,6 +155,10 @@ public static class PomanderPolicy
                 // 187-189 (Maygi): Rage one-shots everything; the leftover carries to the next floor.
                 if (p.Floor is >= 187 and <= 189 && Fresh(Pomander.Rage))
                     return (Pomander.Rage, "187-189: Rage through the floor");
+                // The hoard: a spare Intuition at the start of an ordinary floor (one kept for a floor
+                // the game says has one). Not at the wall, not on the last floors of a set.
+                if (p.Floor < 81 && p.Floor % 10 is >= 1 and <= 7 && p.Count(Pomander.Intuition) >= 2 && Fresh(Pomander.Intuition))
+                    return (Pomander.Intuition, "Look for the Accursed Hoard (a spare Intuition)");
                 // Fewer monsters on the next floor is always welcome when every death is final.
                 if (p.Floor % 10 != 9 && p.Count(Pomander.Flight) >= 1 && Fresh(Pomander.Flight) && (deep || p.Count(Pomander.Flight) >= 2))
                     return (Pomander.Flight, "Fewer monsters on the next floor");

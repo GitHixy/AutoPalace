@@ -18,6 +18,8 @@ public sealed partial class Runner
 
     private Pomander overcap = Pomander.None;
     private DateTime overcapAt = DateTime.MinValue;
+    /// <summary>When a full stack was left in its coffer (nothing gained by using one): stop going back to it.</summary>
+    private DateTime overcapLeftAt = DateTime.MinValue;
 
     private void OnOvercapLogMessage(ILogMessage message)
     {
@@ -53,6 +55,7 @@ public sealed partial class Runner
             || (p == Pomander.Raising && (raisingArmed || GameActions.HasStatusNamed("Raising"))))
         {
             Plugin.Log.Debug("Floor {Floor}: {Pomander} at 3, nothing gained by using one: coffer left", floor, p);
+            overcapLeftAt = now;
             overcap = Pomander.None;
             return;
         }

@@ -177,7 +177,8 @@ public sealed unsafe partial class Runner
         // walks round fail, and ~50s later the stuck-spot helper pops a Sight, after which VBM walks
         // straight there (the circles go once the real traps show). Two failed walks are enough to know.
         if (combatWalks >= 2 && TrapsMatter && !usedThisFloor.Contains(Pomander.Sight) && !usedThisFloor.Contains(Pomander.Safety)
-            && Snap.Count(Pomander.Sight) > 0 && UsePomanderTracked(Pomander.Sight, now))
+            // Before the wall only from a stack of two: the last Sight is for 81-99.
+            && Snap.Count(Pomander.Sight) >= (floor >= 81 ? 1 : 2) && UsePomanderTracked(Pomander.Sight, now))
         {
             combatWalks++;
             combatWatchSince = now;

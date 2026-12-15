@@ -303,7 +303,8 @@ public sealed unsafe partial class Runner
 
         if (exit == null)
         {
-            if (!GameActions.CanTeleport() && now - hallLoggedAt > TimeSpan.FromSeconds(15))
+            // Just asked for a teleport: it's being cast, not refused.
+            if (!GameActions.CanTeleport() && now - hallLoggedAt > TimeSpan.FromSeconds(15) && now - lastTeleport > TimeSpan.FromSeconds(15))
             {
                 hallLoggedAt = now;
                 var around = string.Join(", ", Plugin.ObjectTable

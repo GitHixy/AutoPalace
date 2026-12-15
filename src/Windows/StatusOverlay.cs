@@ -22,8 +22,11 @@ public sealed class StatusOverlay
 
     private static readonly (Pomander P, string Label)[] Pomanders =
     [
-        (Pomander.Steel, "Steel"), (Pomander.Strength, "Str"), (Pomander.Raising, "Raise"),
-        (Pomander.Safety, "Safety"), (Pomander.Sight, "Sight"), (Pomander.Witching, "Witch"), (Pomander.Purity, "Purity"),
+        // Two rows of eight: all sixteen, the ones the bot leans on first.
+        (Pomander.Steel, "Steel"), (Pomander.Strength, "Str"), (Pomander.Raising, "Raise"), (Pomander.Witching, "Witch"),
+        (Pomander.Safety, "Safety"), (Pomander.Sight, "Sight"), (Pomander.Serenity, "Seren"), (Pomander.Purity, "Purity"),
+        (Pomander.Resolution, "Resol"), (Pomander.Lust, "Lust"), (Pomander.Rage, "Rage"), (Pomander.Intuition, "Intuit"),
+        (Pomander.Affluence, "Afflu"), (Pomander.Flight, "Flight"), (Pomander.Alteration, "Alter"), (Pomander.Fortune, "Fortune"),
     ];
 
     private readonly Plugin plugin;
@@ -134,7 +137,21 @@ public sealed class StatusOverlay
             var arm = runner.Snap.WeaponLevel;
             var armor = runner.Snap.ArmorLevel;
             var c = arm >= 99 && armor >= 99 ? Theme.Good : Theme.Crystal;
+            // The job and the level the Palace has taken it to (60 is the cap down here).
+            var lvl = AutoPalace.Game.GameActions.Player?.Level ?? 0;
+            Pair("Job", $"{AutoPalace.Game.GameActions.JobAbbreviation} · level {lvl}", lvl >= 60 ? Theme.Good : Theme.Text);
             Pair("Aetherpool", $"Arm +{arm} · Armor +{armor}", c);
+        }
+
+        // Sustaining Potions this attempt: dropped vs drunk, and what's in the bag.
+        var t = runner.TitleState;
+        if (runner.Snap.InPalace && t.Active)
+        {
+            var bag = AutoPalace.Game.GameActions.ItemCount(AutoPalace.Game.Ids.SustainingPotion);
+            var net = t.PotionsFound - t.PotionsUsed;
+            Pair("Potions", $"+{t.PotionsFound} found · -{t.PotionsUsed} drunk ({(net >= 0 ? "+" : "")}{net}) · {bag} in bag",
+                net >= 0 ? Theme.Good : Theme.Warn);
+            Pair("Accursed Hoard", $"{t.HoardFound} this run", t.HoardFound > 0 ? Theme.GoldBright : Theme.Text);
         }
     }
 
@@ -161,7 +178,7 @@ public sealed class StatusOverlay
 
         // Pomanders: a grid, count on top, name under it, empty ones dimmed.
         ImGui.Dummy(new Vector2(0, 2));
-        if (ImGui.BeginTable("##poms", Pomanders.Length, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX))
+        if (ImGui.BeginTable("##poms", 8, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX))
         {
             foreach (var (pom, text) in Pomanders)
             {

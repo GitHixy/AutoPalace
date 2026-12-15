@@ -64,6 +64,9 @@ public sealed unsafe partial class Runner
         {
             if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
             if (System.Numerics.Vector3.Distance(n.Position, player0.Position) > 40f) continue;
+            // Just interrupted or stunned: the cast lingers a moment but won't land (floor 27: an
+            // Interject on Dark Blizzard III, then Holmgang 0.6s later for nothing).
+            if (n.GameObjectId == lastControlledId && now - lastControl < TimeSpan.FromSeconds(2.5)) continue;
             lastEnemyCastId = n.CastActionId;
             lastEnemyCastSeen = now;
             if (lastEnemyCastName.Length == 0 || !lastEnemyCastName.Equals(ActionName(n.CastActionId)))

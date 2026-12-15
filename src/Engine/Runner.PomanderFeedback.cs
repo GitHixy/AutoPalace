@@ -19,6 +19,7 @@ public sealed partial class Runner
     {
         Plugin.ChatGui.LogMessage += OnPomanderLogMessage;
         Plugin.ChatGui.LogMessage += OnOvercapLogMessage;
+        Plugin.ChatGui.LogMessage += OnHoardLogMessage;
         Plugin.ToastGui.ErrorToast += OnPomanderErrorToast;
     }
 
@@ -26,6 +27,7 @@ public sealed partial class Runner
     {
         Plugin.ChatGui.LogMessage -= OnPomanderLogMessage;
         Plugin.ChatGui.LogMessage -= OnOvercapLogMessage;
+        Plugin.ChatGui.LogMessage -= OnHoardLogMessage;
         Plugin.ToastGui.ErrorToast -= OnPomanderErrorToast;
     }
 
