@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.9", "Floor 100 after an update",
+        [
+            new(NoteKind.Fixed, "An update landing right after the floor 100 (or 200) boss no longer reads the result screen as the clock running out: "
+                                + "with no enemy left standing it's the set cleared, and the run carries on to 101."),
+        ]),
         new("0.3.8", "The Godmother gets the buffs",
         [
             new(NoteKind.Fixed, "Floor 90's boss is fought with Steel and Strength again, even the last ones: keeping them cost an 89% hit from the Godmother."),

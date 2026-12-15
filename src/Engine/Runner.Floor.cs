@@ -110,8 +110,10 @@ public sealed unsafe partial class Runner
         Track(now);
 
         // Floors 100 and 200 end the duty with the result screen once the boss is down: that's the set
-        // cleared, not the clock running out.
-        if (!GameActions.IsDead && floor % 10 == 0 && bossDefeated && !deathRecorded
+        // cleared, not the clock running out. After a reload the kill isn't remembered (floor 100, attempt 24,
+        // RPR: the results were read as the clock and the run thrown away): no enemy left standing is a clear
+        // too, the clock running out leaves the boss alive.
+        if (!GameActions.IsDead && floor % 10 == 0 && (bossDefeated || NearestEnemy() == null) && !deathRecorded
             && Addons.TryGetReady(Addons.DeepDungeonResult, out var done))
         {
             if (!setCleared) OnSetCleared(floor);

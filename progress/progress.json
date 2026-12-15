@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-15T21:10:03+00:00",
+  "updated": "2026-12-15T21:41:35+00:00",
   "summary": {
-    "floorsPlayed": 1759,
-    "titleFloorsPlayed": 1722,
+    "floorsPlayed": 1769,
+    "titleFloorsPlayed": 1732,
     "deaths": 21,
     "deepestFloor": 150,
     "monstersKnown": 205,
@@ -20,7 +20,7 @@
   "titleRun": {
     "active": true,
     "attempt": 24,
-    "nextFloor": 91,
+    "nextFloor": 101,
     "bestFloor": 150,
     "goal": 200
   },
@@ -64,11 +64,11 @@
     {
       "job": "RPR",
       "role": "Melee",
-      "floors": 90,
-      "titleFloors": 90,
+      "floors": 100,
+      "titleFloors": 100,
       "deaths": 0,
-      "deepestFloor": 90,
-      "hoursPlayed": 2.9
+      "deepestFloor": 100,
+      "hoursPlayed": 3.3
     },
     {
       "job": "MCH",
@@ -183,12 +183,12 @@
     {
       "from": 91,
       "to": 100,
-      "plays": 74,
+      "plays": 84,
       "deaths": 7,
-      "timeouts": 1,
-      "avgSeconds": 186.8,
-      "avgLowestHp": 0.528,
-      "emergencyHp": 0.62,
+      "timeouts": 2,
+      "avgSeconds": 182.0,
+      "avgLowestHp": 0.545,
+      "emergencyHp": 0.61,
       "favouriteStyle": "Steady"
     },
     {
@@ -407,9 +407,9 @@
     },
     {
       "name": "Palace Iron Corse",
-      "encounters": 24,
+      "encounters": 27,
       "kills": 2,
-      "avgLowestHp": 0.565,
+      "avgLowestHp": 0.597,
       "deepestFloor": 97,
       "risky": true
     },
@@ -439,9 +439,9 @@
     },
     {
       "name": "Palace Gourmand",
-      "encounters": 21,
+      "encounters": 25,
       "kills": 1,
-      "avgLowestHp": 0.581,
+      "avgLowestHp": 0.6,
       "deepestFloor": 99,
       "risky": true
     },
@@ -463,9 +463,9 @@
     },
     {
       "name": "Palace Roselet",
-      "encounters": 33,
+      "encounters": 37,
       "kills": 1,
-      "avgLowestHp": 0.668,
+      "avgLowestHp": 0.682,
       "deepestFloor": 95,
       "risky": true
     },
@@ -487,9 +487,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 106,
+      "encounters": 108,
       "kills": 1,
-      "avgLowestHp": 0.739,
+      "avgLowestHp": 0.741,
       "deepestFloor": 148,
       "risky": true
     },
@@ -654,14 +654,6 @@
       "risky": false
     },
     {
-      "name": "Dark Dragon",
-      "encounters": 27,
-      "kills": 0,
-      "avgLowestHp": 0.558,
-      "deepestFloor": 99,
-      "risky": false
-    },
-    {
       "name": "Frenzied Freebooter",
       "encounters": 2,
       "kills": 0,
@@ -670,19 +662,19 @@
       "risky": false
     },
     {
-      "name": "Palace Corse",
-      "encounters": 27,
-      "kills": 0,
-      "avgLowestHp": 0.565,
-      "deepestFloor": 98,
-      "risky": false
-    },
-    {
       "name": "Edda Blackbosom",
       "encounters": 13,
       "kills": 0,
       "avgLowestHp": 0.567,
       "deepestFloor": 50,
+      "risky": false
+    },
+    {
+      "name": "Dark Dragon",
+      "encounters": 31,
+      "kills": 0,
+      "avgLowestHp": 0.57,
+      "deepestFloor": 99,
       "risky": false
     },
     {
@@ -699,6 +691,14 @@
       "kills": 0,
       "avgLowestHp": 0.575,
       "deepestFloor": 70,
+      "risky": false
+    },
+    {
+      "name": "Palace Corse",
+      "encounters": 31,
+      "kills": 0,
+      "avgLowestHp": 0.58,
+      "deepestFloor": 98,
       "risky": false
     },
     {
@@ -757,7 +757,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 248,
+      "seen": 254,
       "worst": 0.69,
       "average": 0.018
     },
@@ -798,6 +798,12 @@
       "average": 0.115
     },
     {
+      "name": "Catapult",
+      "seen": 76,
+      "worst": 0.32,
+      "average": 0.033
+    },
+    {
       "name": "Rhino Attack",
       "seen": 100,
       "worst": 0.293,
@@ -817,9 +823,9 @@
     },
     {
       "name": "Abyss",
-      "seen": 56,
+      "seen": 68,
       "worst": 0.275,
-      "average": 0.037
+      "average": 0.039
     },
     {
       "name": "Labored Leap",
@@ -862,12 +868,6 @@
       "seen": 290,
       "worst": 0.234,
       "average": 0.009
-    },
-    {
-      "name": "Sap",
-      "seen": 116,
-      "worst": 0.227,
-      "average": 0.011
     }
   ],
   "improvements": [
