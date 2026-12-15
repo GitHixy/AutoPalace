@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-15T02:36:32+00:00",
+  "updated": "2026-12-15T04:45:26+00:00",
   "summary": {
-    "floorsPlayed": 1368,
-    "titleFloorsPlayed": 1331,
+    "floorsPlayed": 1398,
+    "titleFloorsPlayed": 1361,
     "deaths": 19,
-    "deepestFloor": 100,
-    "monstersKnown": 140,
-    "riskyMonsters": 20,
-    "attacksMeasured": 96,
+    "deepestFloor": 131,
+    "monstersKnown": 178,
+    "riskyMonsters": 21,
+    "attacksMeasured": 100,
     "jobs": [
       "DRG",
       "MCH",
@@ -16,10 +16,10 @@
     ]
   },
   "titleRun": {
-    "active": false,
+    "active": true,
     "attempt": 21,
-    "nextFloor": 1,
-    "bestFloor": 100,
+    "nextFloor": 131,
+    "bestFloor": 131,
     "goal": 200
   },
   "jobs": [
@@ -44,11 +44,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 100,
-      "titleFloors": 100,
+      "floors": 130,
+      "titleFloors": 130,
       "deaths": 0,
-      "deepestFloor": 100,
-      "hoursPlayed": 3.9
+      "deepestFloor": 130,
+      "hoursPlayed": 5.7
     },
     {
       "job": "MCH",
@@ -170,6 +170,39 @@
       "avgLowestHp": 0.454,
       "emergencyHp": 0.64,
       "favouriteStyle": "Steady"
+    },
+    {
+      "from": 101,
+      "to": 110,
+      "plays": 10,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 196.7,
+      "avgLowestHp": 0.508,
+      "emergencyHp": 0.54,
+      "favouriteStyle": "Careful"
+    },
+    {
+      "from": 111,
+      "to": 120,
+      "plays": 10,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 178.8,
+      "avgLowestHp": 0.849,
+      "emergencyHp": 0.44,
+      "favouriteStyle": "Careful"
+    },
+    {
+      "from": 121,
+      "to": 130,
+      "plays": 10,
+      "deaths": 0,
+      "timeouts": 0,
+      "avgSeconds": 285.7,
+      "avgLowestHp": 0.705,
+      "emergencyHp": 0.44,
+      "favouriteStyle": "Careful"
     }
   ],
   "deaths": [
@@ -381,19 +414,19 @@
       "risky": true
     },
     {
-      "name": "Mimic",
-      "encounters": 82,
-      "kills": 1,
-      "avgLowestHp": 0.712,
-      "deepestFloor": 92,
-      "risky": true
-    },
-    {
       "name": "Palace Centaur",
       "encounters": 45,
       "kills": 1,
       "avgLowestHp": 0.713,
       "deepestFloor": 29,
+      "risky": true
+    },
+    {
+      "name": "Mimic",
+      "encounters": 85,
+      "kills": 1,
+      "avgLowestHp": 0.716,
+      "deepestFloor": 127,
       "risky": true
     },
     {
@@ -469,11 +502,35 @@
       "risky": true
     },
     {
+      "name": "Deep Palace Ladybug",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.352,
+      "deepestFloor": 109,
+      "risky": true
+    },
+    {
       "name": "Ishgardian Pikeman",
       "encounters": 1,
       "kills": 0,
       "avgLowestHp": 0.333,
       "deepestFloor": 24,
+      "risky": false
+    },
+    {
+      "name": "Deep Palace Dung Beetle",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.401,
+      "deepestFloor": 109,
+      "risky": false
+    },
+    {
+      "name": "Alfard",
+      "encounters": 1,
+      "kills": 0,
+      "avgLowestHp": 0.402,
+      "deepestFloor": 130,
       "risky": false
     },
     {
@@ -498,6 +555,14 @@
       "kills": 0,
       "avgLowestHp": 0.464,
       "deepestFloor": 30,
+      "risky": false
+    },
+    {
+      "name": "Deep Palace Squirrel",
+      "encounters": 3,
+      "kills": 0,
+      "avgLowestHp": 0.482,
+      "deepestFloor": 108,
       "risky": false
     },
     {
@@ -595,38 +660,6 @@
       "avgLowestHp": 0.557,
       "deepestFloor": 60,
       "risky": false
-    },
-    {
-      "name": "Frenzied Freebooter",
-      "encounters": 2,
-      "kills": 0,
-      "avgLowestHp": 0.564,
-      "deepestFloor": 28,
-      "risky": false
-    },
-    {
-      "name": "Nightmare Gourmand",
-      "encounters": 22,
-      "kills": 0,
-      "avgLowestHp": 0.577,
-      "deepestFloor": 39,
-      "risky": false
-    },
-    {
-      "name": "Palace Wivre",
-      "encounters": 92,
-      "kills": 0,
-      "avgLowestHp": 0.607,
-      "deepestFloor": 66,
-      "risky": false
-    },
-    {
-      "name": "Nightmare Haagenti",
-      "encounters": 26,
-      "kills": 0,
-      "avgLowestHp": 0.625,
-      "deepestFloor": 39,
-      "risky": false
     }
   ],
   "attacks": [
@@ -656,21 +689,27 @@
     },
     {
       "name": "Infatuation",
-      "seen": 181,
+      "seen": 184,
       "worst": 0.69,
       "average": 0.023
     },
     {
+      "name": "Rotten Stench",
+      "seen": 66,
+      "worst": 0.645,
+      "average": 0.061
+    },
+    {
       "name": "Brackish Drop",
-      "seen": 62,
+      "seen": 73,
       "worst": 0.551,
-      "average": 0.022
+      "average": 0.018
     },
     {
       "name": "Berserk",
-      "seen": 59,
+      "seen": 71,
       "worst": 0.468,
-      "average": 0.014
+      "average": 0.013
     },
     {
       "name": "Shadow Flare",
@@ -680,33 +719,27 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 20,
+      "seen": 27,
       "worst": 0.345,
-      "average": 0.141
+      "average": 0.124
     },
     {
       "name": "Stone Gaze",
-      "seen": 118,
+      "seen": 125,
       "worst": 0.293,
-      "average": 0.006
+      "average": 0.005
     },
     {
       "name": "Rhino Attack",
-      "seen": 49,
+      "seen": 67,
       "worst": 0.283,
-      "average": 0.039
+      "average": 0.052
     },
     {
       "name": "Blizzard",
-      "seen": 677,
+      "seen": 690,
       "worst": 0.28,
       "average": 0.049
-    },
-    {
-      "name": "Rotten Stench",
-      "seen": 45,
-      "worst": 0.275,
-      "average": 0.026
     },
     {
       "name": "Water",
@@ -716,9 +749,9 @@
     },
     {
       "name": "Stone",
-      "seen": 257,
+      "seen": 378,
       "worst": 0.253,
-      "average": 0.051
+      "average": 0.043
     },
     {
       "name": "In Health",
@@ -770,7 +803,7 @@
     },
     {
       "name": "Hex Eye",
-      "seen": 70,
+      "seen": 72,
       "worst": 0.211,
       "average": 0.016
     },
@@ -782,6 +815,16 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-15",
+      "title": "Through floor 130 on the same run",
+      "body": "Floors 101-130 cleared on the Warrior's title run, still without a KO. Past floor 100 the last Steel and Strength are now kept for the boss, after Alfard on 130 was fought without them."
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Hornets and Final Sting",
+      "body": "Floors 107-109 each ended at exactly 1 HP: Deep Palace Hornets' Final Sting takes 99% of max HP with no cast bar. Hits like that, with no cast to see, are now logged with who was around."
+    },
     {
       "date": "2026-12-15",
       "title": "Lonely Explorer: floor 100 solo, no KO",

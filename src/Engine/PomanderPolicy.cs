@@ -120,7 +120,10 @@ public static class PomanderPolicy
             // Close to a boss the last Steel/Strength belong to it: floor 98 (attempt 2) spent the
             // last Steel on a monster and Nybeth was fought without one.
             // Before the wall (81+) only from a stack of two or more: the last one is for 81-99.
-            bool Plenty(Pomander x) => Spare(x) && (p.Floor >= 81 || p.Count(x) >= 2);
+            // Floors 121-130 (attempt 21, WAR): the last Steel and Strength went on 124-125 for a dangerous
+            // monster and Alfard was fought without either, down to 40%. The last one is the boss's, except
+            // on the wall (81-99) where every floor is worth it.
+            bool Plenty(Pomander x) => Spare(x) && (p.Floor is >= 81 and <= 99 || p.Count(x) >= 2);
             if (Plenty(Pomander.Steel))
                 return (Pomander.Steel, "Dangerous monster nearby");
             if (Plenty(Pomander.Strength))

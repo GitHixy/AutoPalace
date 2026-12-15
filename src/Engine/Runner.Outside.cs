@@ -296,7 +296,21 @@ public sealed unsafe partial class Runner
         // Carrying on with the title run: the hall's Entry Point goes straight to the next set,
         // no trip to the captain. Two failed tries and it's the Exit after all.
         var continuing = Run is { Kind: RunKind.Title } && Config.TitleRun.Active && !stopWhenOutside
-                         && !(Config.StopAfterSet && SessionSets > 0) && entryTries < 2;
+                         && !(Config.StopAfterSet && SessionSets > 0) && entryTries < 4;
+        // The "Deep Dungeon" window already open on a title run: proceed, whatever the tries say. After a reload
+        // at 130 (attempt 21) it stayed open while we walked for the Exit, frozen by the window.
+        if (Run is { Kind: RunKind.Title } && Config.TitleRun.Active && !stopWhenOutside
+            && Addons.TryGetReady(Addons.DeepDungeonMenu, out var openMenu))
+        {
+            Navmesh.Stop();
+            if (ActionReady(1.2))
+            {
+                Note("Entry Point window open: proceed to the next floor");
+                Addons.Callback(openMenu, false, 0);
+            }
+            return true;
+        }
+
         var entry = continuing ? GameActions.NearestNamed("Entry Point") : null;
         if (entry != null && UpdateEntryPoint(now, entry))
             return true;

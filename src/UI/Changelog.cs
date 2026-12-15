@@ -28,6 +28,26 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.2.0", "Past floor 100: Lonely Explorer on a Warrior",
+        [
+            new(NoteKind.Added, "A bestiary from day one: every Palace monster's aggro, danger and moves from NecroLens and "
+                                + "OfDungeonsDeep, so dangerous monsters and big hits are respected before the first death."),
+            new(NoteKind.Added, "Interrupts and stuns for every role: Interject and Low Blow for tanks, Leg Sweep for melee, Head Graze "
+                                + "for physical ranged."),
+            new(NoteKind.Added, "Paths go around sleeping monsters' aggro ranges (sight cones and proximity) instead of waking them."),
+            new(NoteKind.Added, "Sustaining Potions used generously: on the pull against dangerous monsters, whenever the regen wears off "
+                                + "with several enemies on us, and almost on cooldown during bosses."),
+            new(NoteKind.Added, "Gold and silver coffers near a lit Cairn of Passage are opened on the way out."),
+            new(NoteKind.Added, "The Expedition Bishop appraises the Accursed Hoard sacks between runs."),
+            new(NoteKind.Added, "Overlay: job and level, potions found and drunk, Accursed Hoard pieces and all sixteen pomanders."),
+            new(NoteKind.Improved, "Full pomander stacks for the wall: a fourth pomander in a coffer means using one of ours and taking it."),
+            new(NoteKind.Improved, "Lust stays up to five stacks on a boss when HP allows; Intuition when the game says the hoard is here; "
+                                   + "no second Witching on a pack already transformed; past floor 100 the last Steel and Strength wait for the boss."),
+            new(NoteKind.Improved, "Cold Feet on floor 50 is handled by turning away."),
+            new(NoteKind.Fixed, "The Giddy Bomb is no longer pushed into the Godmother while something is casting Self-destruct."),
+            new(NoteKind.Fixed, "Floor 100's result screen counts as a cleared set, not a timeout that ended the title run."),
+            new(NoteKind.Fixed, "An Entry Point window left open after a reload no longer freezes the run in the hall."),
+        ]),
         new("0.1.0", "Welcome to AutoPalace",
         [
             new(NoteKind.Added, "Press Start and AutoPalace runs the Palace of the Dead solo: teleport to Quarrymill, the captain's "

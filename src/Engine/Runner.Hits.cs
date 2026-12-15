@@ -18,6 +18,7 @@ public sealed unsafe partial class Runner
     private readonly Dictionary<ulong, (uint Action, string Name)> castsSeen = [];
     private readonly List<(string Name, float HpBefore, DateTime At)> pendingHits = [];
     private DateTime lastHitScan = DateTime.MinValue;
+    private float lastScanHp = -1f;
 
     private void MeasureHits(DateTime now)
     {
@@ -26,6 +27,7 @@ public sealed unsafe partial class Runner
         var player = GameActions.Player;
         if (player == null || player.MaxHp == 0) return;
         var hp = GameActions.HpRatio;
+        NoteSuddenDrop(hp);
 
         // Hits waiting to be measured: the damage lands within about a second of the cast ending.
         for (var i = pendingHits.Count - 1; i >= 0; i--)
@@ -56,6 +58,23 @@ public sealed unsafe partial class Runner
             pendingHits.Add((castsSeen[id].Name, hp, now));
             castsSeen.Remove(id);
         }
+    }
+
+    /// <summary>
+    /// Half our HP or more gone between two scans (0.1 s) with no cast to blame: an instant move such as
+    /// Final Sting. Logged with who was around, so the next fix knows what to look for.
+    /// </summary>
+    private void NoteSuddenDrop(float hp)
+    {
+        var before = lastScanHp;
+        lastScanHp = GameActions.IsDead ? 0f : hp;
+        if (before < 0 || before - lastScanHp < 0.5f || !GameActions.InCombat) return;
+        var player = GameActions.Player!;
+        var near = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && Vector3.Distance(n.Position, player.Position) < 30f)
+            .Select(n => $"{n.Name.TextValue}{(n.IsDead ? " (dead)" : string.Empty)} {n.CurrentHp * 100 / Math.Max(1u, n.MaxHp)}%")
+            .ToList();
+        Note($"Floor {floor}: lost {(before - lastScanHp) * 100:F0}% HP in one go with no cast seen (near: {(near.Count > 0 ? string.Join(", ", near) : "nobody")}).");
     }
 
     /// <summary>Learned hits from any enemy: top up before one that would leave us under 20%.</summary>
