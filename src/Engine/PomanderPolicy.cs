@@ -107,9 +107,12 @@ public static class PomanderPolicy
         {
             if (cfg.PomanderRaisingOnBoss && c.Kind == RunKind.Title && Fresh(Pomander.Raising) && !c.RaisingArmed)
                 return (Pomander.Raising, "Boss ahead: a second life");
-            if (cfg.PomanderBuffsOnBoss && Fresh(Pomander.Steel))
+            // Bosses 10-90 go down without them; there the last one stays in the bag for 100 and beyond
+            // (attempt 23, DNC: Steel and Strength on every boss and almost every floor from 58 to 100).
+            bool ForBoss(Pomander x) => Fresh(x) && (c.Kind != RunKind.Title || p.Floor >= 100 || p.Count(x) >= 2);
+            if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Steel))
                 return (Pomander.Steel, "Boss ahead");
-            if (cfg.PomanderBuffsOnBoss && Fresh(Pomander.Strength))
+            if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Strength))
                 return (Pomander.Strength, "Boss ahead");
             return null;
         }
@@ -123,7 +126,9 @@ public static class PomanderPolicy
             // Floors 121-130 (attempt 21, WAR): the last Steel and Strength went on 124-125 for a dangerous
             // monster and Alfard was fought without either, down to 40%. The last one is the boss's, except
             // on the wall (81-99) where every floor is worth it.
-            bool Plenty(Pomander x) => Spare(x) && (p.Floor is >= 81 and <= 99 || p.Count(x) >= 2);
+            // Below 100 the monsters are handled without them: only a full stack (3) is spent, so a coffer's
+            // one isn't wasted; the rest go to 101-200 (they carry over in the save).
+            bool Plenty(Pomander x) => Spare(x) && (p.Floor < 100 ? p.Count(x) >= 3 : p.Count(x) >= 2);
             if (Plenty(Pomander.Steel))
                 return (Pomander.Steel, "Dangerous monster nearby");
             if (Plenty(Pomander.Strength))

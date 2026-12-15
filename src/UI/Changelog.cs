@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.7", "Steel and Strength kept for the deep floors",
+        [
+            new(NoteKind.Improved, "Below floor 100, Steel and Strength go on a dangerous monster only from a full stack of three, and on bosses 10-90 only when "
+                                + "it isn't the last one. The rest carry over to floors 101-200, where they matter. Emergencies at low HP still use Steel."),
+        ]),
         new("0.3.6", "Hornets first",
         [
             new(NoteKind.Fixed, "A Deep Palace Hornet in the fight is now the target until it dies: its Final Sting has no cast bar and took 99% of a Dancer's HP on floor 109."),

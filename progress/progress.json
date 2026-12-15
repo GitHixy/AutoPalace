@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-15T18:20:05+00:00",
+  "updated": "2026-12-15T18:23:03+00:00",
   "summary": {
-    "floorsPlayed": 1673,
-    "titleFloorsPlayed": 1636,
+    "floorsPlayed": 1676,
+    "titleFloorsPlayed": 1639,
     "deaths": 21,
     "deepestFloor": 150,
     "monstersKnown": 205,
@@ -73,10 +73,10 @@
     {
       "job": "RPR",
       "role": "Melee",
-      "floors": 4,
-      "titleFloors": 4,
+      "floors": 7,
+      "titleFloors": 7,
       "deaths": 0,
-      "deepestFloor": 4,
+      "deepestFloor": 7,
       "hoursPlayed": 0.1
     }
   ],
@@ -84,10 +84,10 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 257,
+      "plays": 260,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 102.8,
+      "avgSeconds": 102.3,
       "avgLowestHp": 0.827,
       "emergencyHp": 0.42,
       "favouriteStyle": "Steady"
@@ -527,7 +527,7 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 68,
+      "encounters": 69,
       "kills": 1,
       "avgLowestHp": 0.909,
       "deepestFloor": 9,
@@ -799,9 +799,9 @@
     },
     {
       "name": "Rhino Attack",
-      "seen": 97,
+      "seen": 98,
       "worst": 0.293,
-      "average": 0.061
+      "average": 0.06
     },
     {
       "name": "Stone Gaze",
@@ -871,6 +871,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-15",
+      "title": "Pomanders saved for the deep floors",
+      "body": "The Dancer's run spent Steel and Strength on every boss and nearly every floor from 58 to 100. Now floors 1-99 only use them from a full stack, and the rest carry over to 101-200."
+    },
     {
       "date": "2026-12-15",
       "title": "Hornets die first, at range",
