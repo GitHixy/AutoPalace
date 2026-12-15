@@ -94,7 +94,7 @@ public sealed unsafe partial class Runner
         dodgeHeld = false;
         dodgeCaster = 0;
         Navmesh.Stop();
-        if (!Halted && !chaseHeld && !dragHeld) Vbm.Set("AIConfig", "ForbidMovement", "false");
+        if (!Halted && !chaseHeld && !dragHeld && !hornetHeld) Vbm.Set("AIConfig", "ForbidMovement", "false");
     }
 
     /// <summary>
@@ -140,7 +140,7 @@ public sealed unsafe partial class Runner
     {
         var player = GameActions.Player;
         if (player == null || GameActions.IsDead || Snap.IsBossFloor || !GameActions.InCombat
-            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld)
+            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld || hornetHeld)
         { EndDrag(); return; }
 
         if (dragHeld)
@@ -211,6 +211,6 @@ public sealed unsafe partial class Runner
         if (!dragHeld) return;
         dragHeld = false;
         Navmesh.Stop();
-        if (!Halted && !chaseHeld && !dodgeHeld) Vbm.Set("AIConfig", "ForbidMovement", "false");
+        if (!Halted && !chaseHeld && !dodgeHeld && !hornetHeld) Vbm.Set("AIConfig", "ForbidMovement", "false");
     }
 }

@@ -93,6 +93,7 @@ public sealed unsafe partial class Runner
         // Stopping the cast first: an interrupt or stun spares the invulnerability.
         ControlCasts(now);
         DodgeDirectional(now);
+        KeepFromHornets(now);
         DragFromPack(now);
         LastStand(now);
         UseBloodbath(now);

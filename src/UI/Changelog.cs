@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.6", "Hornets first",
+        [
+            new(NoteKind.Fixed, "A Deep Palace Hornet in the fight is now the target until it dies: its Final Sting has no cast bar and took 99% of a Dancer's HP on floor 109."),
+            new(NoteKind.Improved, "Ranged jobs, casters and healers keep out of a hornet's reach while they shoot it down (the move can be outranged)."),
+        ]),
         new("0.3.5", "No limited jobs",
         [
             new(NoteKind.Fixed, "Start now refuses limited jobs (Blue Mage, Beastmaster), which the Palace of the Dead turns away, instead of trying anyway."),
