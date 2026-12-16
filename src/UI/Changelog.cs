@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.22", "Rage for packs when Witching is gone",
+        [
+            new(NoteKind.Improved, "Past floor 100, a pack on us with no Witching left gets a Pomander of Rage while HP is still above half: "
+                                   + "floor 138 took two packs after both Witchings went on 136-137, with three Rage never used. "
+                                   + "One Rage stays for 187-189."),
+            new(NoteKind.Added, "When an emergency potion can't be drunk, the log now says why (none left, Item Penalty, the game refused it)."),
+        ]),
         new("0.3.21", "Earlier potions past floor 100",
         [
             new(NoteKind.Improved, "Past floor 100 the emergency Sustaining Potion goes in under 50% HP in a fight, not 30%: "

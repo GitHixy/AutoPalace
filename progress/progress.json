@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-16T13:35:53+00:00",
+  "updated": "2026-12-16T13:55:16+00:00",
   "summary": {
-    "floorsPlayed": 2124,
-    "titleFloorsPlayed": 2087,
-    "deaths": 24,
+    "floorsPlayed": 2130,
+    "titleFloorsPlayed": 2093,
+    "deaths": 25,
     "deepestFloor": 150,
     "monstersKnown": 207,
-    "riskyMonsters": 24,
-    "attacksMeasured": 125,
+    "riskyMonsters": 25,
+    "attacksMeasured": 126,
     "jobs": [
       "BRD",
       "DNC",
@@ -20,9 +20,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 27,
-    "nextFloor": 131,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -57,11 +57,11 @@
     {
       "job": "VPR",
       "role": "Melee",
-      "floors": 239,
-      "titleFloors": 239,
-      "deaths": 1,
-      "deepestFloor": 132,
-      "hoursPlayed": 8.7
+      "floors": 245,
+      "titleFloors": 245,
+      "deaths": 2,
+      "deepestFloor": 138,
+      "hoursPlayed": 9.0
     },
     {
       "job": "RPR",
@@ -247,12 +247,12 @@
     {
       "from": 131,
       "to": 140,
-      "plays": 22,
-      "deaths": 0,
+      "plays": 28,
+      "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 246.8,
-      "avgLowestHp": 0.705,
-      "emergencyHp": 0.46,
+      "avgSeconds": 233.7,
+      "avgLowestHp": 0.662,
+      "emergencyHp": 0.54,
       "favouriteStyle": "Careful"
     },
     {
@@ -268,6 +268,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-16",
+      "floor": 138,
+      "kind": "title",
+      "job": "VPR",
+      "killedBy": "Deep Palace Monk"
+    },
     {
       "date": "2026-12-16",
       "floor": 108,
@@ -527,6 +534,14 @@
       "risky": true
     },
     {
+      "name": "Deep Palace Monk",
+      "encounters": 8,
+      "kills": 1,
+      "avgLowestHp": 0.695,
+      "deepestFloor": 139,
+      "risky": true
+    },
+    {
       "name": "Palace Roselet",
       "encounters": 49,
       "kills": 1,
@@ -560,9 +575,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 131,
+      "encounters": 132,
       "kills": 1,
-      "avgLowestHp": 0.76,
+      "avgLowestHp": 0.758,
       "deepestFloor": 148,
       "risky": true
     },
@@ -749,14 +764,6 @@
       "avgLowestHp": 0.61,
       "deepestFloor": 108,
       "risky": false
-    },
-    {
-      "name": "Palace Corse",
-      "encounters": 42,
-      "kills": 0,
-      "avgLowestHp": 0.617,
-      "deepestFloor": 98,
-      "risky": false
     }
   ],
   "attacks": [
@@ -804,7 +811,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 300,
+      "seen": 301,
       "worst": 0.69,
       "average": 0.017
     },
@@ -864,7 +871,7 @@
     },
     {
       "name": "Heartburn",
-      "seen": 145,
+      "seen": 155,
       "worst": 0.298,
       "average": 0.008
     },
@@ -894,15 +901,15 @@
     },
     {
       "name": "Stone",
-      "seen": 1056,
+      "seen": 1080,
       "worst": 0.271,
       "average": 0.045
     },
     {
       "name": "Water",
-      "seen": 712,
+      "seen": 744,
       "worst": 0.262,
-      "average": 0.047
+      "average": 0.048
     },
     {
       "name": "Rear",
@@ -912,6 +919,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Rage for packs when Witching is gone",
+      "body": "The Viper's record run ended on floor 138: both Witchings had gone on the floors before, two packs came on one floor, and three Pomanders of Rage were still in the bag. Past floor 100, a pack with no Witching left now gets Rage while there's HP to spend."
+    },
     {
       "date": "2026-12-16",
       "title": "Earlier potions past floor 100",

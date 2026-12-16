@@ -443,6 +443,7 @@ public sealed unsafe partial class Runner
     }
 
     private DateTime lastPotion = DateTime.MinValue;
+    private DateTime lastPotionRefusal = DateTime.MinValue;
 
     /// <summary>
     /// VBM drinks potions in fights, but the floor-80 boss still took us to 10%. Under 30% in a fight,
@@ -465,9 +466,22 @@ public sealed unsafe partial class Runner
     private bool TryPotion(DateTime now, string why)
     {
         if (now - lastPotion < TimeSpan.FromSeconds(3)) return false;
-        if (GameActions.ItemCount(Ids.SustainingPotion) <= 0 || GameActions.ItemsBlocked) return false;
-        if (!GameActions.FreeToUseItem()) return false;
-        if (!GameActions.UseItem(Ids.SustainingPotion)) return false;
+        // Floors 131 and 138 (attempt 27): dead after 40s+ under 30% with no potion and no word why.
+        string? refused = GameActions.ItemCount(Ids.SustainingPotion) <= 0 ? "none left"
+            : GameActions.ItemsBlocked ? "items blocked (Item Penalty)"
+            : !GameActions.FreeToUseItem() ? null   // busy for a moment: tried again next frame
+            : !GameActions.UseItem(Ids.SustainingPotion) ? $"the game refused it (recast status {GameActions.ItemStatus(Ids.SustainingPotion)})"
+            : string.Empty;
+        if (refused == null) return false;
+        if (refused.Length > 0)
+        {
+            if (now - lastPotionRefusal > TimeSpan.FromSeconds(10))
+            {
+                lastPotionRefusal = now;
+                Plugin.Log.Info("Floor {Floor}: no Sustaining Potion at HP {Hp:P0} ({Why}): {Reason}", floor, GameActions.HpRatio, why, refused);
+            }
+            return false;
+        }
         lastPotion = now;
         Note($"Floor {floor}: Sustaining Potion at HP {GameActions.HpRatio:P0} ({why}).");
         return true;

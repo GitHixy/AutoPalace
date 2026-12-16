@@ -69,6 +69,15 @@ public static class PomanderPolicy
         if (cfg.PomanderEmergency && c.InCombat && c.Aggro >= 3 && !p.IsBossFloor && WitchingReady())
             return (Pomander.Witching, $"{c.Aggro} enemies on us");
 
+        // No Witching left for this pack past floor 100: Rage (the manticore kills most things in a couple of hits)
+        // while there's still HP to spend, since transformed we can't heal or drink. Floor 138 (attempt 27, VPR):
+        // both Witchings gone on 136-137, two packs on one floor, dead with three Rage in the bag. One Rage is
+        // kept for 187-189 until the set before them.
+        if (cfg.PomanderEmergency && c.InCombat && c.Kind == RunKind.Title && p.Floor > 100 && !p.IsBossFloor
+            && !WitchingReady() && (c.Aggro >= 3 || (c.Aggro >= 2 && c.HpRatio < 0.75f)) && c.HpRatio >= 0.5f
+            && Fresh(Pomander.Rage) && (p.Count(Pomander.Rage) >= 2 || p.Floor >= 181))
+            return (Pomander.Rage, $"{c.Aggro} enemies on us and no Witching: Rage");
+
         // ------------------------------------------------------------ emergencies
         if (cfg.PomanderEmergency && c.InCombat && c.HpRatio < c.Plan.EmergencyHp)
         {
