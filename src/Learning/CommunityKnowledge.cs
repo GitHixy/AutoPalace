@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+
+namespace AutoPalace.Learning;
+
+/// <summary>
+/// What every AutoPalace installation learned, summed up by the plugin site (api/autopalace/knowledge):
+/// casts that hurt, monsters that kill, how each play style fares per role and set, how long each set takes.
+/// Downloaded at start and every few hours, kept in community.json for offline starts.
+///
+/// Never trusted over what this installation saw itself: the site only publishes what several different
+/// installations agree on (one vote per installation, the median of the votes), and here it only ever adds
+/// caution (a cast that hurts, a monster to respect) or fills in where the local brain has nothing yet.
+/// </summary>
+public static class CommunityKnowledge
+{
+    private const string Endpoint = "https://githixypluginffxiv.vercel.app/api/autopalace/knowledge";
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    private static readonly TimeSpan Every = TimeSpan.FromHours(4);
+
+    public sealed class Hit
+    {
+        public double Share { get; set; }
+        public int Installs { get; set; }
+    }
+
+    public sealed class Mob
+    {
+        public int Installs { get; set; }
+        public int KilledInstalls { get; set; }
+        public int Deaths { get; set; }
+        public double MinHp { get; set; } = 1;
+        public List<string> Roles { get; set; } = [];
+    }
+
+    public sealed class ArmVote
+    {
+        public string Role { get; set; } = string.Empty;
+        public int Bracket { get; set; }
+        public string Arm { get; set; } = string.Empty;
+        public int Installs { get; set; }
+        public int N { get; set; }
+        public int Deaths { get; set; }
+        public double Seconds { get; set; }
+        public double MinHp { get; set; } = 1;
+    }
+
+    public sealed class Pace
+    {
+        public int Installs { get; set; }
+        public double FloorSeconds { get; set; }
+        public double BossSeconds { get; set; }
+    }
+
+    public sealed class Data
+    {
+        public DateTime Updated { get; set; }
+        public Dictionary<string, Hit> Hits { get; set; } = new();
+        public Dictionary<string, Mob> Mobs { get; set; } = new();
+        public List<ArmVote> Arms { get; set; } = [];
+        public Dictionary<string, Pace> Pace { get; set; } = new();
+    }
+
+    private static Data data = new();
+    private static string? path;
+    private static Timer? timer;
+
+    public static DateTime Updated => data.Updated;
+    public static string Summary => data.Updated == default
+        ? "Not downloaded yet."
+        : $"{data.Hits.Count} casts, {data.Mobs.Count} monsters, {data.Arms.Count} styles, {data.Pace.Count} sets (as of {data.Updated.ToLocalTime():g}).";
+
+    public static void Start(string directory)
+    {
+        path = Path.Combine(directory, "community.json");
+        try
+        {
+            if (File.Exists(path)) data = JsonConvert.DeserializeObject<Data>(File.ReadAllText(path)) ?? new Data();
+        }
+        catch
+        {
+            data = new Data();
+        }
+        timer = new Timer(_ => _ = Refresh(), null, TimeSpan.FromSeconds(20), Every);
+    }
+
+    public static void Stop() => timer?.Dispose();
+
+    private static async Task Refresh()
+    {
+        try
+        {
+            var json = await Http.GetStringAsync(Endpoint);
+            var fresh = JsonConvert.DeserializeObject<Data>(json);
+            if (fresh == null) return;
+            data = fresh;
+            if (path != null) File.WriteAllText(path, json);
+            Plugin.Log.Info("Shared knowledge: {Summary}", Summary);
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Debug("Shared knowledge not downloaded: {Error}", ex.Message);
+        }
+    }
+
+    /// <summary>Share of max HP the other installations saw this cast take (median of their worst), 0 if unknown.</summary>
+    public static double ExpectedHit(string castName)
+        => !string.IsNullOrEmpty(castName) && data.Hits.TryGetValue(castName, out var h) && h.Installs >= 3 ? Math.Clamp(h.Share, 0, 1) : 0;
+
+    /// <summary>A monster at least two other installations died with, or that leaves most of them under 40% HP.</summary>
+    public static bool IsDangerous(uint baseId)
+        => data.Mobs.TryGetValue(baseId.ToString(), out var m) && (m.KilledInstalls >= 2 || (m.Installs >= 3 && m.MinHp < 0.4));
+
+    /// <summary>
+    /// The other installations' record with a play style in a set, as brain stats. Weighed like at most ten
+    /// floors of our own, however many they played: enough to start from, never enough to outvote us.
+    /// </summary>
+    public static ArmStats? ArmPrior(string role, int bracket, string arm)
+    {
+        ArmVote? vote = null;
+        foreach (var a in data.Arms)
+            if (a.Bracket == bracket && a.Arm == arm && a.Role == role && a.Installs >= 3) { vote = a; break; }
+        if (vote == null || vote.N <= 0) return null;
+        var n = Math.Min(vote.N, 10);
+        var deathRate = (double)vote.Deaths / vote.N;
+        var alive = 1 - 0.6 * (1 - Math.Clamp(vote.MinHp, 0, 1)) - 0.3 * Math.Clamp(vote.Seconds / 300.0, 0, 1);
+        var mean = deathRate * -1 + (1 - deathRate) * alive;
+        return new ArmStats
+        {
+            N = n,
+            Deaths = deathRate * n,
+            SumReward = mean * n,
+            SumSq = (mean * mean + 0.05) * n,
+            SumSeconds = vote.Seconds * n,
+            SumMinHp = vote.MinHp * n,
+        };
+    }
+
+    /// <summary>How long a floor and the boss of this set (bracket 0 = floors 1-10) take on a good title run, if known.</summary>
+    public static (double Floor, double Boss)? SetPace(int bracket)
+        => data.Pace.TryGetValue(bracket.ToString(), out var p) && p.Installs >= 3 && p.FloorSeconds > 0
+            ? (p.FloorSeconds, p.BossSeconds)
+            : null;
+}

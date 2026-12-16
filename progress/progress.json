@@ -1,14 +1,15 @@
 {
-  "updated": "2026-12-16T01:09:59+00:00",
+  "updated": "2026-12-16T01:21:35+00:00",
   "summary": {
-    "floorsPlayed": 1789,
-    "titleFloorsPlayed": 1752,
+    "floorsPlayed": 1795,
+    "titleFloorsPlayed": 1758,
     "deaths": 22,
     "deepestFloor": 150,
     "monstersKnown": 206,
     "riskyMonsters": 23,
     "attacksMeasured": 119,
     "jobs": [
+      "BRD",
       "DNC",
       "DRG",
       "MCH",
@@ -18,8 +19,8 @@
     ]
   },
   "titleRun": {
-    "active": false,
-    "attempt": 24,
+    "active": true,
+    "attempt": 25,
     "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
@@ -78,17 +79,26 @@
       "deaths": 1,
       "deepestFloor": 64,
       "hoursPlayed": 2.1
+    },
+    {
+      "job": "BRD",
+      "role": "Ranged",
+      "floors": 6,
+      "titleFloors": 6,
+      "deaths": 0,
+      "deepestFloor": 6,
+      "hoursPlayed": 0.1
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 263,
+      "plays": 269,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 102.0,
-      "avgLowestHp": 0.828,
+      "avgSeconds": 101.3,
+      "avgLowestHp": 0.829,
       "emergencyHp": 0.41,
       "favouriteStyle": "Steady"
     },
@@ -542,23 +552,23 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 72,
+      "encounters": 73,
       "kills": 1,
-      "avgLowestHp": 0.911,
+      "avgLowestHp": 0.912,
       "deepestFloor": 9,
       "risky": true
     },
     {
       "name": "Palace Ziz",
-      "encounters": 47,
+      "encounters": 48,
       "kills": 1,
-      "avgLowestHp": 0.923,
+      "avgLowestHp": 0.925,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 45,
+      "encounters": 46,
       "kills": 1,
       "avgLowestHp": 0.957,
       "deepestFloor": 3,
@@ -793,6 +803,12 @@
       "average": 0.013
     },
     {
+      "name": "Rhino Attack",
+      "seen": 109,
+      "worst": 0.358,
+      "average": 0.071
+    },
+    {
       "name": "Shadow Flare",
       "seen": 21,
       "worst": 0.349,
@@ -803,12 +819,6 @@
       "seen": 40,
       "worst": 0.345,
       "average": 0.11
-    },
-    {
-      "name": "Rhino Attack",
-      "seen": 108,
-      "worst": 0.324,
-      "average": 0.068
     },
     {
       "name": "Catapult",
@@ -878,6 +888,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Every installation teaches the others",
+      "body": "Casts that hurt, monsters that kill, the play styles that work and the pace of each set are now shared between installations. Only what several of them agree on counts, and each installation's own experience always comes first."
+    },
     {
       "date": "2026-12-16",
       "title": "Hornets, Lust and Rotten Stench",

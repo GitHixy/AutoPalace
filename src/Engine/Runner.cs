@@ -69,6 +69,7 @@ public sealed partial class Runner : IDisposable
         this.plugin = plugin;
         var dir = Plugin.PluginInterface.ConfigDirectory.FullName;
         Brain = new Brain(dir);
+        CommunityKnowledge.Start(dir);
         Learning.Bestiary.Load(dir);
         Telemetry = new Telemetry(dir);
         if (!Guid.TryParse(Config.InstallId, out _))
@@ -85,6 +86,7 @@ public sealed partial class Runner : IDisposable
     {
         UnhookPomanderFeedback();
         Community.Dispose();
+        CommunityKnowledge.Stop();
         if (Running)
         {
             // An update reloads the plugin: carry on afterwards instead of waiting for Start.

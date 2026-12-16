@@ -850,7 +850,11 @@ public sealed unsafe partial class Runner
             // Past 100 the boss takes far longer (Tisiphone, attempt 22: 54 minutes for 141-149 left two for
             // her and the set ran out): a tighter pace on the floors.
             var budget = TimeSpan.FromMinutes((index + 1) * (floor > 100 ? 4.6 : 5.4));
-            if (SetTime > budget)
+            // The other installations' pace for this set: if the floors left plus the boss, at their usual
+            // speed, don't fit in what's left of the hour (2 minutes spare), we're behind whatever the budget says.
+            var projectedLate = CommunityKnowledge.SetPace((floor - 1) / 10) is { } pace
+                                && SetTime + TimeSpan.FromSeconds((9 - index) * pace.Floor + pace.Boss) > TimeSpan.FromMinutes(58);
+            if (SetTime > budget || projectedLate)
             {
                 behindSchedule = true;
                 Plan = MakePlan(Plan!.Arm, caution, Plan.Why);

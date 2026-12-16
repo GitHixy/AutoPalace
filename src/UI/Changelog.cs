@@ -28,6 +28,15 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.14", "Learning from everyone",
+        [
+            new(NoteKind.Added, "Shared knowledge: every few hours the plugin downloads what all installations learned (casts that hurt, monsters that kill, "
+                                + "which play style works per role and set, how long each set takes) and uses it where its own brain knows little."),
+            new(NoteKind.Added, "Against made-up data, only what several different installations agree on is shared (one vote per installation), "
+                                + "and it only adds caution or fills gaps: what this installation learned itself always comes first."),
+            new(NoteKind.Improved, "Behind schedule also when the other installations' pace says the rest of the set won't fit in the hour."),
+            new(NoteKind.Improved, "Floor reports now include the play style, the monsters fought and the hits measured (still anonymous)."),
+        ]),
         new("0.3.13", "Lust on the deep bosses",
         [
             new(NoteKind.Improved, "From floor 101 every boss gets a Lust, even the last one in the bag: those fights are long, and the clock is the enemy."),

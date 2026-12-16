@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Every installation teaches the others",
+    "body": "Casts that hurt, monsters that kill, the play styles that work and the pace of each set are now shared between installations. Only what several of them agree on counts, and each installation's own experience always comes first."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Hornets, Lust and Rotten Stench",
     "body": "The Reaper fell on floor 120: Lust dropped after two seconds (its own Death's Design was counted as stacks), two Final Stings landed and Rotten Stench wasn't dodged while chasing a hornet. All three are fixed."
   },

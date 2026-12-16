@@ -38,6 +38,13 @@ public sealed unsafe partial class Runner
             var drop = GameActions.IsDead ? before : before - hp;
             // Dodged or harmless counts too (0): otherwise only the hits that landed would be remembered.
             Brain.LearnHit(name, Math.Max(0f, drop));
+            // Shared with the other installations (the site sums up everyone's worst).
+            if (record != null)
+            {
+                var note = record.Hits.Find(h => h.Name == name);
+                if (note == null && record.Hits.Count < 20) record.Hits.Add(note = new Learning.HitNote { Name = name });
+                if (note != null) note.Share = Math.Max(note.Share, Math.Clamp(drop, 0f, 1f));
+            }
         }
 
         if (!GameActions.InCombat && castsSeen.Count == 0) return;

@@ -27,6 +27,15 @@ public sealed class FloorRecord
 
     /// <summary>The set's timer ran out: not a death, nobody to blame, but the floor went nowhere.</summary>
     public bool TimedOut { get; set; }
+
+    /// <summary>Enemy casts measured on this floor: the worst share of max HP each one took (0 = dodged).</summary>
+    public List<HitNote> Hits { get; set; } = [];
+}
+
+public sealed class HitNote
+{
+    public string Name { get; set; } = string.Empty;
+    public float Share { get; set; }
 }
 
 /// <summary>

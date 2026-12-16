@@ -273,6 +273,16 @@ public sealed class Brain
             pooled.SumSeconds += s.SumSeconds;
             pooled.SumMinHp += s.SumMinHp;
         }
+        // Still little of our own: what the other installations saw with this style here fills the gap.
+        if (pooled.N < 3 && CommunityKnowledge.ArmPrior(role, bracket, arm) is { } prior)
+        {
+            pooled.N += prior.N;
+            pooled.Deaths += prior.Deaths;
+            pooled.SumReward += prior.SumReward;
+            pooled.SumSq += prior.SumSq;
+            pooled.SumSeconds += prior.SumSeconds;
+            pooled.SumMinHp += prior.SumMinHp;
+        }
         return pooled;
     }
 
@@ -356,11 +366,11 @@ public sealed class Brain
 
     /// <summary>Share of max HP a cast is expected to take, 0 when it has never hurt.</summary>
     public double ExpectedHit(string castName)
-        => Data.Hits.TryGetValue(castName, out var h) ? h.Expect : 0;
+        => Math.Max(Data.Hits.TryGetValue(castName, out var h) ? h.Expect : 0, CommunityKnowledge.ExpectedHit(castName));
 
     public MobStats? Mob(uint baseId) => Data.Mobs.GetValueOrDefault(baseId);
 
-    public bool IsDangerous(uint baseId) => Data.Mobs.TryGetValue(baseId, out var m) && m.IsDangerous;
+    public bool IsDangerous(uint baseId) => (Data.Mobs.TryGetValue(baseId, out var m) && m.IsDangerous) || CommunityKnowledge.IsDangerous(baseId);
 
     public void Reset()
     {

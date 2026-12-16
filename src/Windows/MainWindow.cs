@@ -633,6 +633,7 @@ public sealed class MainWindow : Window
         sb.AppendLine($"Job {GameActions.JobAbbreviation} ({GameActions.Role}) · territory {GameActions.Territory}");
         sb.AppendLine($"Running {Runner.Running} · {Runner.Phase} · {Runner.Step}");
         sb.AppendLine($"Floor {Runner.Snap.Floor} · passage {Runner.Snap.PassageProgress} · aetherpool +{Config.AetherpoolArm}/+{Config.AetherpoolArmor}");
+        sb.AppendLine($"Shared knowledge: {Learning.CommunityKnowledge.Summary}");
         sb.AppendLine($"Title: active {Config.TitleRun.Active}, next {Config.TitleRun.NextFloor}, best {Config.TitleRun.BestFloor}, attempts {Config.TitleRun.Attempts}");
         foreach (var d in Runner.Deps.All) sb.AppendLine($"{d.Name}: {d.State} {d.LoadedAs} {d.Version}");
         foreach (var c in Runner.Deps.ActiveConflicts) sb.AppendLine($"Conflict loaded: {c.Name}");
