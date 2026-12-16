@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Tanks and melee pull from range and back off",
+    "body": "Monsters with others asleep next to them are pulled with the job's ranged attack, then the character backs off along its own trail and lets the monster come, instead of walking back into the pack."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Resolution on 91-99",
     "body": "The community report shows 91-100 as the deadliest set by far (ranged die on 1 floor in 10 there, to Knights, Corses and Gourmands). Every monster on 91-99 is undead, which Resolution one-shots: it's now used there on packs or when a fight goes badly, keeping one for Nybeth."
   },

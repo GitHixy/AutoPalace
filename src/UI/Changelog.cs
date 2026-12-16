@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.39", "Pull from range and back off", [
+            new(NoteKind.Improved, "Tanks and melee pull a monster out of its group with their ranged attack (Lightning Shot, Shield Lob...) instead of "
+                                + "walking up to it, then back off along the way they came and let it come. Monk, with none, leaves packed coffers as before."),
+            new(NoteKind.Fixed, "Pulling away from sleeping monsters: it starts only once ours is on us, and at the spot it waits for the monster "
+                                + "instead of walking straight back next to the sleepers."),
+        ]),
         new("0.3.38", "Resolution on 91-99", [
             new(NoteKind.Improved, "Floors 91-99, the deadliest set in the community data: with two or more on us, or one that has us under 60%, "
                                 + "Pomander of Resolution (everything there is undead and dies in a hit or two, Maygi). One is kept for Nybeth unless HP is critical."),

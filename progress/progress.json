@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T23:53:30+00:00",
+  "updated": "2026-12-16T23:53:44+00:00",
   "summary": {
     "floorsPlayed": 2355,
     "titleFloorsPlayed": 2318,
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Tanks and melee pull from range and back off",
+      "body": "Monsters with others asleep next to them are pulled with the job's ranged attack, then the character backs off along its own trail and lets the monster come, instead of walking back into the pack."
+    },
     {
       "date": "2026-12-17",
       "title": "Resolution on 91-99",
