@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-16T17:05:41+00:00",
+  "updated": "2026-12-16T17:31:26+00:00",
   "summary": {
-    "floorsPlayed": 2215,
-    "titleFloorsPlayed": 2178,
-    "deaths": 25,
+    "floorsPlayed": 2225,
+    "titleFloorsPlayed": 2188,
+    "deaths": 26,
     "deepestFloor": 150,
     "monstersKnown": 208,
-    "riskyMonsters": 25,
+    "riskyMonsters": 26,
     "attacksMeasured": 126,
     "jobs": [
       "BRD",
@@ -21,9 +21,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 28,
-    "nextFloor": 81,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -94,11 +94,11 @@
     {
       "job": "SAM",
       "role": "Melee",
-      "floors": 85,
-      "titleFloors": 85,
-      "deaths": 0,
-      "deepestFloor": 85,
-      "hoursPlayed": 3.0
+      "floors": 95,
+      "titleFloors": 95,
+      "deaths": 1,
+      "deepestFloor": 95,
+      "hoursPlayed": 3.4
     },
     {
       "job": "MCH",
@@ -202,22 +202,22 @@
     {
       "from": 81,
       "to": 90,
-      "plays": 164,
+      "plays": 169,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.2,
-      "avgLowestHp": 0.685,
-      "emergencyHp": 0.62,
+      "avgSeconds": 139.4,
+      "avgLowestHp": 0.686,
+      "emergencyHp": 0.61,
       "favouriteStyle": "Steady"
     },
     {
       "from": 91,
       "to": 100,
-      "plays": 110,
-      "deaths": 8,
+      "plays": 115,
+      "deaths": 9,
       "timeouts": 2,
-      "avgSeconds": 180.2,
-      "avgLowestHp": 0.567,
+      "avgSeconds": 178.9,
+      "avgLowestHp": 0.568,
       "emergencyHp": 0.65,
       "favouriteStyle": "Steady"
     },
@@ -278,6 +278,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-16",
+      "floor": 95,
+      "kind": "title",
+      "job": "SAM",
+      "killedBy": "Palace Corse"
+    },
     {
       "date": "2026-12-16",
       "floor": 138,
@@ -445,13 +452,6 @@
       "kind": "title",
       "job": "PLD",
       "killedBy": "The Godmother"
-    },
-    {
-      "date": "2026-12-11",
-      "floor": 1,
-      "kind": "practice",
-      "job": "PLD",
-      "killedBy": "Palace Ziz"
     }
   ],
   "monsters": [
@@ -465,17 +465,17 @@
     },
     {
       "name": "Palace Iron Corse",
-      "encounters": 36,
+      "encounters": 37,
       "kills": 2,
-      "avgLowestHp": 0.602,
+      "avgLowestHp": 0.589,
       "deepestFloor": 97,
       "risky": true
     },
     {
       "name": "The Godmother",
-      "encounters": 12,
+      "encounters": 13,
       "kills": 1,
-      "avgLowestHp": 0.397,
+      "avgLowestHp": 0.432,
       "deepestFloor": 90,
       "risky": true
     },
@@ -512,6 +512,14 @@
       "risky": true
     },
     {
+      "name": "Palace Corse",
+      "encounters": 43,
+      "kills": 1,
+      "avgLowestHp": 0.605,
+      "deepestFloor": 98,
+      "risky": true
+    },
+    {
       "name": "Palace Gourmand",
       "encounters": 32,
       "kills": 1,
@@ -521,9 +529,9 @@
     },
     {
       "name": "Palace Knight",
-      "encounters": 42,
+      "encounters": 43,
       "kills": 1,
-      "avgLowestHp": 0.653,
+      "avgLowestHp": 0.64,
       "deepestFloor": 99,
       "risky": true
     },
@@ -553,9 +561,9 @@
     },
     {
       "name": "Palace Roselet",
-      "encounters": 49,
+      "encounters": 53,
       "kills": 1,
-      "avgLowestHp": 0.719,
+      "avgLowestHp": 0.723,
       "deepestFloor": 95,
       "risky": true
     },
@@ -585,9 +593,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 142,
+      "encounters": 144,
       "kills": 1,
-      "avgLowestHp": 0.761,
+      "avgLowestHp": 0.762,
       "deepestFloor": 148,
       "risky": true
     },
@@ -601,9 +609,9 @@
     },
     {
       "name": "Palace Eruca",
-      "encounters": 43,
+      "encounters": 46,
       "kills": 1,
-      "avgLowestHp": 0.802,
+      "avgLowestHp": 0.801,
       "deepestFloor": 89,
       "risky": true
     },
@@ -752,42 +760,34 @@
       "risky": false
     },
     {
+      "name": "Dark Dragon",
+      "encounters": 44,
+      "kills": 0,
+      "avgLowestHp": 0.591,
+      "deepestFloor": 99,
+      "risky": false
+    },
+    {
       "name": "Ixtab",
       "encounters": 17,
       "kills": 0,
       "avgLowestHp": 0.598,
       "deepestFloor": 40,
       "risky": false
-    },
-    {
-      "name": "Dark Dragon",
-      "encounters": 43,
-      "kills": 0,
-      "avgLowestHp": 0.603,
-      "deepestFloor": 99,
-      "risky": false
-    },
-    {
-      "name": "Deep Palace Squirrel",
-      "encounters": 20,
-      "kills": 0,
-      "avgLowestHp": 0.61,
-      "deepestFloor": 108,
-      "risky": false
     }
   ],
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 40,
+      "seen": 41,
       "worst": 0.99,
-      "average": 0.134
+      "average": 0.131
     },
     {
       "name": "Massive Burst",
-      "seen": 23,
+      "seen": 24,
       "worst": 0.99,
-      "average": 0.34
+      "average": 0.326
     },
     {
       "name": "Charybdis",
@@ -797,15 +797,15 @@
     },
     {
       "name": "Self-destruct",
-      "seen": 403,
+      "seen": 419,
       "worst": 0.959,
-      "average": 0.115
+      "average": 0.111
     },
     {
       "name": "Burst",
-      "seen": 55,
+      "seen": 57,
       "worst": 0.8,
-      "average": 0.044
+      "average": 0.042
     },
     {
       "name": "Ripper Claw",
@@ -821,7 +821,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 323,
+      "seen": 327,
       "worst": 0.69,
       "average": 0.017
     },
@@ -845,7 +845,7 @@
     },
     {
       "name": "Shriek",
-      "seen": 195,
+      "seen": 204,
       "worst": 0.392,
       "average": 0.008
     },
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "0.3.28: Item Penalty floors heal to full first",
+      "body": "Floor 95 (attempt 28, SAM): Item Penalty blocked every potion, it walked on at partial HP and a watchdog dragged it into a Palace Knight's room. Now it rests to 85-95% before each pull when items are blocked, and the watchdog stays quiet while it rests."
+    },
     {
       "date": "2026-12-16",
       "title": "Pulling away for real",

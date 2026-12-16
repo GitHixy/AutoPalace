@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.28", "Item Penalty floors: heal to full first", [
+            new(NoteKind.Fixed, "With no potions allowed (Item Penalty) past floor 50, it rests to 85-95% HP before each pull instead of 60-75%."),
+            new(NoteKind.Fixed, "While resting, the stuck-target watchdog no longer walks it off toward a far monster."),
+        ]),
         new("0.3.27", "Pulling away for real",
         [
             new(NoteKind.Fixed, "Pulling a fight away from sleeping monsters now tries five directions and up to 24 yards, until the spot "

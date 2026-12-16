@@ -368,6 +368,7 @@ public sealed unsafe partial class Runner
             SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: healing up (HP {GameActions.HpRatio:P0})");
             watchSince = DateTime.MinValue;
             areaSince = DateTime.MinValue;
+            combatWatchSince = DateTime.MinValue;
             return true;
         }
 
@@ -420,8 +421,10 @@ public sealed unsafe partial class Runner
         SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: recovering ({why})");
         watchSince = DateTime.MinValue;
         // Standing still on purpose isn't being stuck (floor 107: the wait ended and the area watchdog,
-        // still counting from before it, walked us off at once).
+        // still counting from before it, walked us off at once; floor 95, attempt 28, SAM: the target watchdog did
+        // the same and walked us 21y into a Palace Knight's room).
         areaSince = DateTime.MinValue;
+        combatWatchSince = DateTime.MinValue;
         return true;
     }
 
@@ -447,6 +450,9 @@ public sealed unsafe partial class Runner
     private float RecoverGoalHp(DateTime now)
     {
         if (now - raisedAt < TimeSpan.FromSeconds(90)) return 0.9f;
+        // Item Penalty: no potion and no pomander can save the next fight (floor 95, attempt 28, SAM), so it
+        // starts from full.
+        if (GameActions.ItemsBlocked && floor > 50) return holdingForRecovery ? 0.95f : 0.85f;
         return holdingForRecovery ? Math.Min(RecoverBelowHp() + 0.25f, 0.95f) : RecoverBelowHp();
     }
 
