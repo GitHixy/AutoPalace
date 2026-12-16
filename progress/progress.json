@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T22:09:58+00:00",
+  "updated": "2026-12-16T22:24:15+00:00",
   "summary": {
-    "floorsPlayed": 2322,
-    "titleFloorsPlayed": 2285,
+    "floorsPlayed": 2326,
+    "titleFloorsPlayed": 2289,
     "deaths": 26,
     "deepestFloor": 150,
     "monstersKnown": 209,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 29,
-    "nextFloor": 91,
+    "nextFloor": 101,
     "bestFloor": 150,
     "goal": 200
   },
@@ -67,11 +67,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 161,
-      "titleFloors": 161,
+      "floors": 165,
+      "titleFloors": 165,
       "deaths": 1,
-      "deepestFloor": 98,
-      "hoursPlayed": 5.2
+      "deepestFloor": 102,
+      "hoursPlayed": 5.3
     },
     {
       "job": "RPR",
@@ -213,22 +213,22 @@
     {
       "from": 91,
       "to": 100,
-      "plays": 123,
+      "plays": 125,
       "deaths": 9,
       "timeouts": 2,
-      "avgSeconds": 176.4,
-      "avgLowestHp": 0.584,
-      "emergencyHp": 0.65,
+      "avgSeconds": 175.4,
+      "avgLowestHp": 0.59,
+      "emergencyHp": 0.64,
       "favouriteStyle": "Steady"
     },
     {
       "from": 101,
       "to": 110,
-      "plays": 57,
+      "plays": 59,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 173.4,
-      "avgLowestHp": 0.527,
+      "avgSeconds": 172.6,
+      "avgLowestHp": 0.537,
       "emergencyHp": 0.65,
       "favouriteStyle": "Careful"
     },
@@ -521,9 +521,9 @@
     },
     {
       "name": "Palace Gourmand",
-      "encounters": 33,
+      "encounters": 34,
       "kills": 1,
-      "avgLowestHp": 0.633,
+      "avgLowestHp": 0.641,
       "deepestFloor": 99,
       "risky": true
     },
@@ -869,9 +869,9 @@
     },
     {
       "name": "Catapult",
-      "seen": 89,
+      "seen": 98,
       "worst": 0.32,
-      "average": 0.032
+      "average": 0.031
     },
     {
       "name": "Mysterious Light",
@@ -905,9 +905,9 @@
     },
     {
       "name": "Abyss",
-      "seen": 85,
+      "seen": 95,
       "worst": 0.275,
-      "average": 0.044
+      "average": 0.048
     },
     {
       "name": "Labored Leap",
@@ -917,7 +917,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1106,
+      "seen": 1119,
       "worst": 0.271,
       "average": 0.045
     },
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Transformed: no coffers, no waiting",
+      "body": "Under a Rage the bot still headed for coffers it can't open while transformed, and once stood waiting for HP with the Rage running. Coffers are now off until the transformation ends, and the recovery wait is skipped while transformed."
+    },
     {
       "date": "2026-12-16",
       "title": "Fights drawn to clear ground",

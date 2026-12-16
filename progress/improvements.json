@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Transformed: no coffers, no waiting",
+    "body": "Under a Rage the bot still headed for coffers it can't open while transformed, and once stood waiting for HP with the Rage running. Coffers are now off until the transformation ends, and the recovery wait is skipped while transformed."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Fights drawn to clear ground",
     "body": "Rooms with many monsters were still risky. Fights next to sleepers are now pulled back along the way we came (known clear ground), crowded rooms get one pull at a time, and ranged jobs and healers pull a monster with neighbours from range instead of walking up to it."
   },

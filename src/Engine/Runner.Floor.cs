@@ -351,7 +351,9 @@ public sealed unsafe partial class Runner
     /// </summary>
     private bool HoldForRecovery(DateTime now)
     {
-        if (GameActions.InCombat || GameActions.IsDead)
+        // Transformed (Rage, Lust, Resolution) the clock is the transformation's: one-shot the next monster instead of
+        // standing there while it runs out (floor 103, attempt 29: six seconds of a Rage spent waiting for HP).
+        if (GameActions.InCombat || GameActions.IsDead || GameActions.HasStatus(Ids.Transfigured))
         {
             ReleaseRecoveryHold();
             return false;
@@ -1027,6 +1029,8 @@ public sealed unsafe partial class Runner
             PinOnCairn(false);
             EndCairnCoffer();
             EndLure();
+            // Transformed mid-fight: no coffers for VBM until it wears off (PackedCoffer puts them back).
+            if (GameActions.HasStatus(Ids.Transfigured)) BlockChests(true);
             FightBack();
             UpdateCombatStuck(now);
             return;

@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.35", "Transformed: no coffers, no waiting", [
+            new(NoteKind.Fixed, "Under Rage, Lust or Resolution coffers can't be opened: VBM is told to leave them until the transformation wears off."),
+            new(NoteKind.Fixed, "No HP recovery wait while transformed: the transformation's minute goes on the monsters, not on standing still."),
+        ]),
         new("0.3.34", "Fights drawn to clear ground", [
             new(NoteKind.Improved, "A fight that starts next to sleeping monsters is pulled back the way we came: ground walked a moment ago, "
                                 + "reachable and clear of monsters, instead of a guessed spot that could be in the next room (up to 5 times a floor)."),

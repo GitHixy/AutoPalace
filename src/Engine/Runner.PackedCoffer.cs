@@ -59,6 +59,13 @@ public sealed partial class Runner
             EndLure();
             BlockChests(false);
         }
+        // Transformed, coffers can't be opened (user report: walking to them under Rage): VBM is told to leave them.
+        if (GameActions.HasStatus(Ids.Transfigured))
+        {
+            EndLure();
+            BlockChests(true);
+            return false;
+        }
         // The Cairn's coffer walk has its own way there (and skips guarded coffers): not both at once.
         if (player == null || Snap.IsBossFloor || GameActions.HasStatus(Ids.Transfigured) || GameActions.InCombat || cairnCoffer != 0)
         {
