@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.37", "Target priority from the handbook", [
+            new(NoteKind.Improved, "Every job, two or more monsters on us: the target is chosen by danger instead of VBM's closest-first. First the timed "
+                                + "killers near their mark (blow-ups, enrages, draw-ins), then monsters that heal the others (Wamoura), then what hurt us "
+                                + "before or the bestiary flags, then the one closest to dying. Witched monsters and Ice Spikes come last."),
+            new(NoteKind.Improved, "A new pick needs a clear lead over the current target, so it doesn't flip back and forth."),
+        ]),
         new("0.3.36", "Slimes and Bombs: killed in time", [
             new(NoteKind.Fixed, "Slimes and Bombs that blow themselves up on a timer are the target from the moment they join, for every job, "
                                 + "and the target stays on them. Still healthy 10s before the mark: Witching (a frog can't blow itself up), or Rage."),

@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-17",
+    "title": "Target priority from the handbook",
+    "body": "VBM always hits the closest monster. With two or more on us AutoPalace now picks the target itself, for every job: timed killers near their mark, healers of other monsters, known dangerous ones, then the one closest to dying, with a margin so the target doesn't flip."
+  },
+  {
     "date": "2026-12-16",
     "title": "Slimes and Bombs: killed in time",
     "body": "Attempt 29 (MCH) died on floor 115 to a Slime's explosion 37 seconds into a fight with three monsters: it wasn't the target and stepping away couldn't outrun a blast that reaches about 60y. Timed blow-ups are now the target from the start, and Witching or Rage goes in if one is still healthy 10 seconds before the mark."
