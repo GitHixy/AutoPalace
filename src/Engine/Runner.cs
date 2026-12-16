@@ -304,7 +304,7 @@ public sealed partial class Runner : IDisposable
             Say("Everything AutoPalace needs is ready.");
         }
 
-        foreach (var c in Deps.ActiveConflicts.Where(c => c.Level != Ipc.ConflictLevel.Info))
+        foreach (var c in Deps.ActiveConflicts.Where(c => c.Blocking || c.Level == Ipc.ConflictLevel.Warn))
             Note($"Heads-up: {c.Name} is loaded. {c.Why}");
 
         announcedOnce = true;

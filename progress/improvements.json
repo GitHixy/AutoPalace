@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Quieter about idle plugins",
+    "body": "An idle AutoDuty no longer gets a warning in chat at every start; it's only mentioned while it's actually running a duty."
+  },
+  {
+    "date": "2026-12-16",
     "title": "A setup guide before the first run",
     "body": "AutoPalace now walks new players through the plugins it needs and the ones that would fight it, refuses to start while RotationSolver or a running AutoDuty is in the way, and blinks when a newer version is out. Casters also stopped kiting hornets for the whole fight: they step out only around each Final Sting."
   },

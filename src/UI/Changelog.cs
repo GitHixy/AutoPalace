@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.17", "Quieter about idle plugins",
+        [
+            new(NoteKind.Fixed, "AutoDuty no longer gets a heads-up in chat at every start while it's idle: only while it's running a duty."),
+        ]),
         new("0.3.16", "A setup guide, and update warnings",
         [
             new(NoteKind.Added, "A short setup guide before the first run, and again whenever Start finds a problem: the plugins "

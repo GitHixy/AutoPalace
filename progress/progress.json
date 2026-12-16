@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T01:53:11+00:00",
+  "updated": "2026-12-16T03:22:09+00:00",
   "summary": {
-    "floorsPlayed": 1811,
-    "titleFloorsPlayed": 1774,
+    "floorsPlayed": 1848,
+    "titleFloorsPlayed": 1811,
     "deaths": 22,
     "deepestFloor": 150,
     "monstersKnown": 206,
@@ -21,7 +21,7 @@
   "titleRun": {
     "active": true,
     "attempt": 25,
-    "nextFloor": 21,
+    "nextFloor": 51,
     "bestFloor": 150,
     "goal": 200
   },
@@ -83,11 +83,11 @@
     {
       "job": "BRD",
       "role": "Ranged",
-      "floors": 22,
-      "titleFloors": 22,
+      "floors": 59,
+      "titleFloors": 59,
       "deaths": 0,
-      "deepestFloor": 22,
-      "hoursPlayed": 0.6
+      "deepestFloor": 59,
+      "hoursPlayed": 2.0
     }
   ],
   "sets": [
@@ -116,45 +116,45 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 197,
+      "plays": 205,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 161.1,
-      "avgLowestHp": 0.555,
-      "emergencyHp": 0.46,
+      "avgSeconds": 160.4,
+      "avgLowestHp": 0.561,
+      "emergencyHp": 0.45,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 169,
+      "plays": 179,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 178.9,
-      "avgLowestHp": 0.617,
-      "emergencyHp": 0.46,
+      "avgSeconds": 177.8,
+      "avgLowestHp": 0.622,
+      "emergencyHp": 0.45,
       "favouriteStyle": "Careful"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 159,
+      "plays": 169,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 159.2,
-      "avgLowestHp": 0.643,
+      "avgSeconds": 157.6,
+      "avgLowestHp": 0.651,
       "emergencyHp": 0.3,
       "favouriteStyle": "Careful"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 160,
+      "plays": 169,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 126.7,
-      "avgLowestHp": 0.702,
-      "emergencyHp": 0.35,
+      "avgSeconds": 125.8,
+      "avgLowestHp": 0.707,
+      "emergencyHp": 0.34,
       "favouriteStyle": "Hunter"
     },
     {
@@ -480,9 +480,9 @@
     },
     {
       "name": "Palace Marolith",
-      "encounters": 45,
+      "encounters": 47,
       "kills": 1,
-      "avgLowestHp": 0.667,
+      "avgLowestHp": 0.665,
       "deepestFloor": 29,
       "risky": true
     },
@@ -504,25 +504,25 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 63,
+      "encounters": 67,
       "kills": 1,
-      "avgLowestHp": 0.73,
+      "avgLowestHp": 0.738,
       "deepestFloor": 35,
       "risky": true
     },
     {
       "name": "Mimic",
-      "encounters": 108,
+      "encounters": 113,
       "kills": 1,
-      "avgLowestHp": 0.741,
+      "avgLowestHp": 0.748,
       "deepestFloor": 148,
       "risky": true
     },
     {
       "name": "Palace Centaur",
-      "encounters": 54,
+      "encounters": 56,
       "kills": 1,
-      "avgLowestHp": 0.743,
+      "avgLowestHp": 0.749,
       "deepestFloor": 29,
       "risky": true
     },
@@ -679,27 +679,11 @@
       "risky": false
     },
     {
-      "name": "Ixtab",
-      "encounters": 13,
-      "kills": 0,
-      "avgLowestHp": 0.557,
-      "deepestFloor": 40,
-      "risky": false
-    },
-    {
       "name": "Frenzied Freebooter",
       "encounters": 2,
       "kills": 0,
       "avgLowestHp": 0.564,
       "deepestFloor": 28,
-      "risky": false
-    },
-    {
-      "name": "Edda Blackbosom",
-      "encounters": 13,
-      "kills": 0,
-      "avgLowestHp": 0.567,
-      "deepestFloor": 50,
       "risky": false
     },
     {
@@ -727,11 +711,27 @@
       "risky": false
     },
     {
+      "name": "Ixtab",
+      "encounters": 14,
+      "kills": 0,
+      "avgLowestHp": 0.578,
+      "deepestFloor": 40,
+      "risky": false
+    },
+    {
       "name": "Palace Corse",
       "encounters": 31,
       "kills": 0,
       "avgLowestHp": 0.58,
       "deepestFloor": 98,
+      "risky": false
+    },
+    {
+      "name": "Edda Blackbosom",
+      "encounters": 14,
+      "kills": 0,
+      "avgLowestHp": 0.586,
+      "deepestFloor": 50,
       "risky": false
     }
   ],
@@ -768,9 +768,9 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 64,
+      "seen": 68,
       "worst": 0.732,
-      "average": 0.025
+      "average": 0.023
     },
     {
       "name": "Rotten Stench",
@@ -780,15 +780,15 @@
     },
     {
       "name": "Infatuation",
-      "seen": 254,
+      "seen": 265,
       "worst": 0.69,
       "average": 0.018
     },
     {
       "name": "Entropic Flame",
-      "seen": 49,
+      "seen": 51,
       "worst": 0.68,
-      "average": 0.026
+      "average": 0.025
     },
     {
       "name": "Brackish Drop",
@@ -798,9 +798,9 @@
     },
     {
       "name": "Berserk",
-      "seen": 94,
+      "seen": 99,
       "worst": 0.468,
-      "average": 0.013
+      "average": 0.012
     },
     {
       "name": "Rhino Attack",
@@ -810,9 +810,9 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 21,
+      "seen": 22,
       "worst": 0.349,
-      "average": 0.147
+      "average": 0.148
     },
     {
       "name": "Leafstorm",
@@ -827,16 +827,22 @@
       "average": 0.033
     },
     {
+      "name": "Mysterious Light",
+      "seen": 85,
+      "worst": 0.317,
+      "average": 0.009
+    },
+    {
       "name": "Stone Gaze",
-      "seen": 155,
+      "seen": 161,
       "worst": 0.293,
-      "average": 0.004
+      "average": 0.005
     },
     {
       "name": "Blizzard",
-      "seen": 964,
+      "seen": 1024,
       "worst": 0.28,
-      "average": 0.044
+      "average": 0.045
     },
     {
       "name": "Abyss",
@@ -852,15 +858,15 @@
     },
     {
       "name": "Stone",
-      "seen": 923,
+      "seen": 944,
       "worst": 0.271,
       "average": 0.044
     },
     {
       "name": "Water",
-      "seen": 604,
+      "seen": 648,
       "worst": 0.262,
-      "average": 0.047
+      "average": 0.048
     },
     {
       "name": "Void Fire IV",
@@ -870,24 +876,23 @@
     },
     {
       "name": "In Health",
-      "seen": 114,
+      "seen": 120,
       "worst": 0.246,
-      "average": 0.029
+      "average": 0.028
     },
     {
       "name": "Terror Eye",
-      "seen": 56,
+      "seen": 62,
       "worst": 0.241,
-      "average": 0.009
-    },
-    {
-      "name": "Maelstrom",
-      "seen": 290,
-      "worst": 0.234,
-      "average": 0.009
+      "average": 0.008
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Quieter about idle plugins",
+      "body": "An idle AutoDuty no longer gets a warning in chat at every start; it's only mentioned while it's actually running a duty."
+    },
     {
       "date": "2026-12-16",
       "title": "A setup guide before the first run",
