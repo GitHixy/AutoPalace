@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T01:24:00+00:00",
+  "updated": "2026-12-16T01:53:11+00:00",
   "summary": {
-    "floorsPlayed": 1796,
-    "titleFloorsPlayed": 1759,
+    "floorsPlayed": 1811,
+    "titleFloorsPlayed": 1774,
     "deaths": 22,
     "deepestFloor": 150,
     "monstersKnown": 206,
@@ -21,7 +21,7 @@
   "titleRun": {
     "active": true,
     "attempt": 25,
-    "nextFloor": 1,
+    "nextFloor": 21,
     "bestFloor": 150,
     "goal": 200
   },
@@ -83,44 +83,44 @@
     {
       "job": "BRD",
       "role": "Ranged",
-      "floors": 7,
-      "titleFloors": 7,
+      "floors": 22,
+      "titleFloors": 22,
       "deaths": 0,
-      "deepestFloor": 7,
-      "hoursPlayed": 0.2
+      "deepestFloor": 22,
+      "hoursPlayed": 0.6
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 270,
+      "plays": 273,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 101.3,
-      "avgLowestHp": 0.829,
-      "emergencyHp": 0.41,
+      "avgSeconds": 101.0,
+      "avgLowestHp": 0.828,
+      "emergencyHp": 0.4,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 210,
+      "plays": 220,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 109.2,
-      "avgLowestHp": 0.695,
-      "emergencyHp": 0.33,
+      "avgSeconds": 109.8,
+      "avgLowestHp": 0.702,
+      "emergencyHp": 0.32,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 195,
+      "plays": 197,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 161.4,
-      "avgLowestHp": 0.554,
+      "avgSeconds": 161.1,
+      "avgLowestHp": 0.555,
       "emergencyHp": 0.46,
       "favouriteStyle": "Hunter"
     },
@@ -552,9 +552,9 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 74,
+      "encounters": 76,
       "kills": 1,
-      "avgLowestHp": 0.913,
+      "avgLowestHp": 0.915,
       "deepestFloor": 9,
       "risky": true
     },
@@ -616,9 +616,9 @@
     },
     {
       "name": "Spurge",
-      "encounters": 19,
+      "encounters": 20,
       "kills": 0,
-      "avgLowestHp": 0.459,
+      "avgLowestHp": 0.462,
       "deepestFloor": 20,
       "risky": false
     },
@@ -774,9 +774,9 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 103,
+      "seen": 106,
       "worst": 0.707,
-      "average": 0.057
+      "average": 0.055
     },
     {
       "name": "Infatuation",
@@ -792,9 +792,9 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 109,
+      "seen": 116,
       "worst": 0.551,
-      "average": 0.014
+      "average": 0.013
     },
     {
       "name": "Berserk",
@@ -804,9 +804,9 @@
     },
     {
       "name": "Rhino Attack",
-      "seen": 111,
+      "seen": 113,
       "worst": 0.358,
-      "average": 0.074
+      "average": 0.075
     },
     {
       "name": "Shadow Flare",
@@ -816,9 +816,9 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 40,
+      "seen": 42,
       "worst": 0.345,
-      "average": 0.11
+      "average": 0.105
     },
     {
       "name": "Catapult",
@@ -828,9 +828,9 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 145,
+      "seen": 155,
       "worst": 0.293,
-      "average": 0.005
+      "average": 0.004
     },
     {
       "name": "Blizzard",
@@ -846,9 +846,9 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 29,
+      "seen": 32,
       "worst": 0.271,
-      "average": 0.009
+      "average": 0.008
     },
     {
       "name": "Stone",
@@ -888,6 +888,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "A setup guide before the first run",
+      "body": "AutoPalace now walks new players through the plugins it needs and the ones that would fight it, refuses to start while RotationSolver or a running AutoDuty is in the way, and blinks when a newer version is out. Casters also stopped kiting hornets for the whole fight: they step out only around each Final Sting."
+    },
     {
       "date": "2026-12-16",
       "title": "Every installation teaches the others",

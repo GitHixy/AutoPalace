@@ -131,6 +131,9 @@ public sealed class Configuration
     /// <summary>Have the Expedition Bishop appraise the Accursed Hoard's trimmed sacks at Quarrymill between runs.</summary>
     public bool OpenSacks { get; set; } = true;
 
+    /// <summary>The setup guide was walked through once: Start no longer opens it while nothing is wrong.</summary>
+    public bool SetupDone { get; set; }
+
     /// <summary>Set when the plugin unloads mid-run (an update): the new copy starts itself again.</summary>
     public bool ResumeAfterReload { get; set; }
 

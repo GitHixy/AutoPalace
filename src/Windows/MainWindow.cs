@@ -37,6 +37,13 @@ public sealed class MainWindow : Window
     /// <summary>Start, after the one-time agreement about save slots.</summary>
     public void RequestStart()
     {
+        // The guide first: before the very first run, and whenever a plugin is missing or in the way.
+        Runner.Deps.Refresh(force: true);
+        if (!Config.SetupDone || !Runner.Deps.ReadyToStart)
+        {
+            plugin.SetupWindow.IsOpen = true;
+            return;
+        }
         if (!Config.SlotsConfirmed)
         {
             IsOpen = true;
@@ -90,6 +97,7 @@ public sealed class MainWindow : Window
     private void DrawRun()
     {
         var running = Runner.Running;
+        Theme.UpdateBanner(plugin.Updates.NewerVersion);
 
         if (confirmSlots && !Config.SlotsConfirmed)
         {
@@ -278,10 +286,14 @@ public sealed class MainWindow : Window
             }
             ImGui.SameLine();
             if (Theme.GhostButton("Details")) showPluginDetails = true;
+            ImGui.SameLine();
+            if (Theme.GhostButton("Setup guide")) plugin.SetupWindow.IsOpen = true;
             return;
         }
 
         Theme.SectionHeader("Plugins it drives", FontAwesomeIcon.Plug);
+        ImGui.SameLine();
+        if (Theme.GhostButton("Setup guide")) plugin.SetupWindow.IsOpen = true;
         if (deps.RequiredOk)
         {
             ImGui.SameLine();

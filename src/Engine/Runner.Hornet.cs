@@ -11,9 +11,9 @@ namespace AutoPalace.Engine;
 
 /// <summary>
 /// Hornets' Final Sting: no cast bar, most of our HP (99% on a Dancer, floor 109, attempt 23). The bestiary:
-/// it can be outranged, and it comes every 22 seconds. So a hornet in the fight is the target until it's dead;
-/// jobs that can fight from range stay out of its reach the whole time, tanks and melee step out of it around
-/// each 22-second mark and come back to hit. The community report found Palace Hornets (floors 6-9) killing
+/// it can be outranged, and it comes every 22 seconds. So a hornet in the fight is the target until it's dead,
+/// and every job steps out of its reach around each 22-second mark and comes back to fight (casters kiting
+/// the whole time made every hornet fight crawl). The community report found Palace Hornets (floors 6-9) killing
 /// tanks of three different installations.
 ///
 /// The Palace Centaur (floors 26-29, four installations dead): Berserk is +50% physical damage for 20 seconds.
@@ -71,10 +71,10 @@ public sealed partial class Runner
             }
             if (hornetsAnnounced.Add(hornet.GameObjectId))
                 Note($"Floor {floor}: {hornet.Name.TextValue} in the fight (Final Sting every {StingEvery:0}s): killing it first, "
-                     + (ranged ? "from out of its reach." : "stepping out around each sting."));
-            // Ranged: always out of reach. Tanks and melee: from 3s before each 22s mark to 2s after.
+                     + "stepping out around each sting.");
+            // Every job: out of reach from 3s before each 22s mark to 2s after, fighting normally in between.
             var into = (now - hornetSince[hornet.GameObjectId]).TotalSeconds % StingEvery;
-            keepAway = ranged || into >= StingEvery - 3 || into <= 2;
+            keepAway = into >= StingEvery - 3 || into <= 2;
         }
         else
         {

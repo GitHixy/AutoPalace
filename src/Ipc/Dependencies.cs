@@ -36,10 +36,27 @@ public sealed class Dependency(string name, string[] internalNames, bool require
     public bool Ok => State == DependencyState.Ready;
 }
 
-/// <summary>A plugin that does some of AutoPalace's job too and would fight it.</summary>
-public sealed record Conflict(string Name, string[] InternalNames, string Why, bool AllTogether = false)
+/// <summary>How much a loaded plugin gets in the way.</summary>
+public enum ConflictLevel
+{
+    /// <summary>Fights AutoPalace for the character: Start is refused while it's on (or, with a check, running).</summary>
+    Block,
+
+    /// <summary>Can fight it depending on its settings: said once, the run still starts.</summary>
+    Warn,
+
+    /// <summary>Usually fine: only listed in the setup guide.</summary>
+    Info,
+}
+
+/// <summary>A plugin that does some of AutoPalace's job too and could fight it.</summary>
+/// <param name="Busy">For a blocking plugin that is harmless while idle: true while it's actually doing something.</param>
+public sealed record Conflict(string Name, string[] InternalNames, string Why, ConflictLevel Level, bool AllTogether = false, Func<bool>? Busy = null)
 {
     public bool Loaded { get; internal set; }
+
+    /// <summary>Loaded, and in the way enough to refuse Start.</summary>
+    public bool Blocking => Loaded && Level == ConflictLevel.Block && (Busy == null || Busy());
 }
 
 /// <summary>Checks which plugins AutoPalace drives are installed, loaded and answering, and which would get in its way.</summary>
@@ -51,13 +68,26 @@ public sealed class Dependencies
 
     public IReadOnlyList<Conflict> Conflicts { get; } =
     [
-        new("RotationSolver Reborn", ["RotationSolver"], "Casts its own rotation on top of VBM's: turn its auto mode off, or disable it while AutoPalace runs."),
-        new("Wrath Combo", ["WrathCombo", "XIVSlothCombo"], "Its auto-rotation would fight VBM's. Turn Auto-Rotation off while AutoPalace runs."),
-        new("AutoDuty", ["AutoDuty"], "Drives VBM and movement too: don't run both at once."),
-        new("VBM + BossModReborn", ["BossMod", "BossModReborn"], "Both are loaded: BossModReborn takes over the shared BossMod IPC, so AutoPalace drives BossModReborn and VBM sits idle. Disable one of the two to avoid double inputs.", AllTogether: true),
-        new("Pandora's Box", ["PandorasBox"], "Its auto-open coffer and auto-interact features fight VBM's Deep Dungeon module. Turn them off."),
-        new("YesAlready", ["YesAlready"], "May answer the captain's prompts before AutoPalace does. Usually harmless; disable it if entering misbehaves."),
+        new("RotationSolver Reborn", ["RotationSolver"], "Casts its own rotation on top of VBM's: two rotations press buttons at once, and it targets and moves on its own. Disable it while AutoPalace runs.", ConflictLevel.Block),
+        new("AutoDuty", ["AutoDuty"], "Fine while idle. While it's running a duty it drives VBM and walks the character too, so the two fight over every step: stop it before starting.", ConflictLevel.Block, Busy: AutoDutyBusy),
+        new("VBM + BossModReborn", ["BossMod", "BossModReborn"], "Both are loaded: BossModReborn takes over the shared BossMod IPC, so AutoPalace drives BossModReborn while VBM still dodges and fights on its own: double inputs. Disable one of the two.", ConflictLevel.Block, AllTogether: true),
+        new("Wrath Combo", ["WrathCombo", "XIVSlothCombo"], "Its combos are fine. Its Auto-Rotation would press buttons on top of VBM's: keep Auto-Rotation off while AutoPalace runs.", ConflictLevel.Warn),
+        new("Pandora's Box", ["PandorasBox"], "Usually fine. If coffers or doors start acting strange, turn off its auto-open coffer and auto-interact features.", ConflictLevel.Info),
+        new("YesAlready", ["YesAlready"], "Usually fine: it may answer the captain's prompts first, which AutoPalace copes with.", ConflictLevel.Info),
     ];
+
+    /// <summary>AutoDuty answers whether it's stopped; when it can't be asked, it's taken as idle.</summary>
+    private static bool AutoDutyBusy()
+    {
+        try
+        {
+            return !Plugin.PluginInterface.GetIpcSubscriber<bool>("AutoDuty.IsStopped").InvokeFunc();
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     private DateTime lastCheck = DateTime.MinValue;
 
@@ -79,6 +109,11 @@ public sealed class Dependencies
     public IEnumerable<Dependency> Missing => All.Where(d => d.Required && !d.Ok);
 
     public IEnumerable<Conflict> ActiveConflicts => Conflicts.Where(c => c.Loaded);
+
+    public IEnumerable<Conflict> BlockingConflicts => Conflicts.Where(c => c.Blocking);
+
+    /// <summary>Nothing missing and nothing in the way: Start can go.</summary>
+    public bool ReadyToStart => RequiredOk && !BlockingConflicts.Any();
 
     /// <summary>One line naming what's missing, for chat and errors.</summary>
     public string MissingSummary => string.Join(", ", Missing.Select(d => d.State == DependencyState.NotResponding ? $"{d.Name} (loaded but not answering: disable and re-enable it in /xlplugins)" : d.Name));
@@ -118,7 +153,7 @@ public sealed class Dependencies
     }
 
     private string Signature()
-        => string.Join(";", All.Select(d => $"{d.Name}={d.State}")) + "|" + string.Join(";", Conflicts.Where(c => c.Loaded).Select(c => c.Name));
+        => string.Join(";", All.Select(d => $"{d.Name}={d.State}")) + "|" + string.Join(";", Conflicts.Where(c => c.Loaded).Select(c => $"{c.Name}{(c.Blocking ? "!" : "")}"));
 
     /// <summary>Opens Dalamud's plugin installer, searching for the plugin.</summary>
     public static void OpenInstaller(string search)

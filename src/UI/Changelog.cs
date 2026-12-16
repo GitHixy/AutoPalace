@@ -28,6 +28,16 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.16", "A setup guide, and update warnings",
+        [
+            new(NoteKind.Added, "A short setup guide before the first run, and again whenever Start finds a problem: the plugins "
+                                + "it needs, the ones that would fight it and why, and a tip to keep a Dalamud collection for AutoPalace."),
+            new(NoteKind.Improved, "Start now waits while RotationSolver is on, AutoDuty is running a duty, or VBM and BossModReborn "
+                                   + "are both loaded. Pandora's Box and YesAlready can stay on."),
+            new(NoteKind.Added, "When a newer version is out, the window, the overlay and the guide blink until you update."),
+            new(NoteKind.Improved, "Casters and healers no longer back away from hornets for the whole fight: like everyone, "
+                                   + "they step out only around each Final Sting."),
+        ]),
         new("0.3.15", "Early hornets and centaurs",
         [
             new(NoteKind.Fixed, "Hornets' Final Sting comes every 22 seconds: tanks and melee now step out of its reach around each one and come back to hit "

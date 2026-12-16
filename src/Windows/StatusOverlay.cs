@@ -60,6 +60,7 @@ public sealed class StatusOverlay
         if (ImGui.Begin("AutoPalace status###AutoPalaceOverlayV4", flags))
         {
             Header(runner);
+            Theme.UpdateBanner(plugin.Updates.NewerVersion, compact: true);
             if (runner.Snap.InPalace) Now(runner);
             else Line(runner.Step, Theme.Text);
             Learning(runner);

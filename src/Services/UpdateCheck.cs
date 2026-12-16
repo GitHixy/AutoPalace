@@ -9,7 +9,7 @@ namespace AutoPalace.Services;
 
 /// <summary>
 /// Tells the player when the custom repository has a newer AutoPalace than the one running: a bot that
-/// plays the title run should never fight with last week's fixes. Checked after login and every six hours;
+/// plays the title run should never fight with last week's fixes. Checked after login and every two hours;
 /// one chat line and a toast per new version, nothing is downloaded.
 /// </summary>
 public sealed class UpdateCheck : IDisposable
@@ -35,7 +35,7 @@ public sealed class UpdateCheck : IDisposable
                 while (!Plugin.ClientState.IsLoggedIn && !token.IsCancellationRequested)
                     await Task.Delay(TimeSpan.FromSeconds(10), token);
                 await CheckOnce(http, token);
-                await Task.Delay(TimeSpan.FromHours(6), token);
+                await Task.Delay(TimeSpan.FromHours(2), token);
             }
         }
         catch (OperationCanceledException) { }

@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "A setup guide before the first run",
+    "body": "AutoPalace now walks new players through the plugins it needs and the ones that would fight it, refuses to start while RotationSolver or a running AutoDuty is in the way, and blinks when a newer version is out. Casters also stopped kiting hornets for the whole fight: they step out only around each Final Sting."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Every installation teaches the others",
     "body": "Casts that hurt, monsters that kill, the play styles that work and the pace of each set are now shared between installations. Only what several of them agree on counts, and each installation's own experience always comes first."
   },

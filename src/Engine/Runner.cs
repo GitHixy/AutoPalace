@@ -108,6 +108,8 @@ public sealed partial class Runner : IDisposable
             issues.Add(d.State == DependencyState.NotResponding
                 ? $"{d.Name} is loaded but isn't answering (still starting, or a version AutoPalace doesn't know)."
                 : $"{d.Name} isn't installed or is disabled.");
+        foreach (var c in Deps.BlockingConflicts)
+            issues.Add($"{c.Name} is in the way: {c.Why}");
         if (!Plugin.ClientState.IsLoggedIn || GameActions.Player == null)
             issues.Add("Log in first.");
         else if (!GameActions.IsCombatJob)
@@ -302,7 +304,7 @@ public sealed partial class Runner : IDisposable
             Say("Everything AutoPalace needs is ready.");
         }
 
-        foreach (var c in Deps.ActiveConflicts)
+        foreach (var c in Deps.ActiveConflicts.Where(c => c.Level != Ipc.ConflictLevel.Info))
             Note($"Heads-up: {c.Name} is loaded. {c.Why}");
 
         announcedOnce = true;
