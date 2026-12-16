@@ -112,6 +112,25 @@ public static unsafe class GameActions
     /// Not mid-cast and not in an action's animation lock: a pomander used now isn't silently dropped.
     /// </summary>
     /// <summary>True when the player has a status whose English name contains one of <paramref name="words"/>.</summary>
+    /// <summary>
+    /// Seconds left on a buff, found by id or by its exact English name (0 when not on us). Exact, not "contains":
+    /// a Viper's Honed Steel isn't the Pomander of Steel.
+    /// </summary>
+    public static float BuffLeft(uint id, string exactName)
+    {
+        var p = Player;
+        if (p == null) return 0;
+        var english = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English);
+        var left = 0f;
+        foreach (var s in p.StatusList)
+        {
+            if (s.StatusId == 0) continue;
+            if (s.StatusId == id || string.Equals(english.GetRowOrDefault(s.StatusId)?.Name.ExtractText(), exactName, StringComparison.OrdinalIgnoreCase))
+                left = Math.Max(left, s.RemainingTime > 0 ? s.RemainingTime : 3600);
+        }
+        return left;
+    }
+
     public static bool HasStatusNamed(params string[] words)
     {
         var p = Player;

@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.24", "No Steel on top of Steel",
+        [
+            new(NoteKind.Fixed, "Steel and Strength are no longer used while the last one still has more than two minutes left, "
+                                + "on bosses and against dangerous monsters: a new one threw the rest away."),
+            new(NoteKind.Fixed, "A Viper's Honed Steel no longer counts as the Pomander of Steel."),
+        ]),
         new("0.3.23", "Shared hits, set by set",
         [
             new(NoteKind.Improved, "What other installations measured for each enemy cast now comes per set of ten floors: one name covers "
