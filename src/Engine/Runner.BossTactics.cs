@@ -222,7 +222,11 @@ public sealed unsafe partial class Runner
         }
         else if (Named("Godfather"))
         {
-            // Not at the pull: it cleaves at once (Maygi). Left to the burst windows for now.
+            // Not at the pull: it cleaves at once (Maygi). Its three Saps in a row (the Remedy Bomb cycle) are the
+            // window: Lust then, healthy.
+            if (boss.IsCasting && ActionName(boss.CastActionId).Equals("Sap", StringComparison.OrdinalIgnoreCase)
+                && GameActions.HpRatio >= 0.6f && Has(Pomander.Lust))
+                pick = (Pomander.Lust, "Saps in a row: the Lust window");
         }
         else if ((Snap.Count(Pomander.Lust) >= 2 || floor > 100) && Has(Pomander.Lust))
         {

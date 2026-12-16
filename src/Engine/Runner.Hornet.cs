@@ -54,7 +54,9 @@ public sealed partial class Runner
 
         var ranged = player.ClassJob.Value.Role is 3 or 4;
         var centaur = ranged ? BerserkCentaur(player) : null;
-        if (hornets.Count == 0 && centaur == null) { EndHornet(); return; }
+        // Slimes and Bombs blowing themselves up on a timer (Maygi): out of reach around the mark.
+        var sacrifice = hornets.Count == 0 ? DueSacrifice(now, player) : null;
+        if (hornets.Count == 0 && centaur == null && sacrifice == null) { EndHornet(); return; }
 
         IBattleNpc threat;
         bool keepAway;
@@ -76,6 +78,11 @@ public sealed partial class Runner
             var into = (now - hornetSince[hornet.GameObjectId]).TotalSeconds % StingEvery;
             keepAway = into >= StingEvery - 3 || into <= 2;
         }
+        else if (sacrifice != null)
+        {
+            threat = sacrifice;
+            keepAway = true;
+        }
         else
         {
             threat = centaur!;
@@ -87,11 +94,13 @@ public sealed partial class Runner
         var to = player.Position - threat.Position;
         to.Y = 0;
         var dist = to.Length();
-        var reach = threat.HitboxRadius + 7f;
+        // A blow-up reaches further than a sting ("kills anybody within a large radius").
+        var big = threat == sacrifice;
+        var reach = threat.HitboxRadius + (big ? 13f : 7f);
         if (dist >= reach)
         {
             // Out of reach: stay put and shoot. Ranged too far for the rotation: let VBM close in a bit.
-            if (ranged && dist > threat.HitboxRadius + 22f) { EndHornet(); return; }
+            if (ranged && !big && dist > threat.HitboxRadius + 22f) { EndHornet(); return; }
             if (hornetHeld && Navmesh.Busy) Navmesh.Stop();
             HoldHornet();
             return;
@@ -101,13 +110,14 @@ public sealed partial class Runner
         if (now - lastHornetMove < TimeSpan.FromSeconds(0.4)) return;
         lastHornetMove = now;
         var dir = dist > 0.5f ? to / dist : new Vector3(MathF.Sin(player.Rotation), 0, MathF.Cos(player.Rotation));
-        var goal = threat.Position + dir * (threat.HitboxRadius + 12f);
+        var away = threat.HitboxRadius + (big ? 17f : 12f);
+        var goal = threat.Position + dir * away;
         // Straight back into a sleeping pack: try sideways.
         var zones = SleepingZones(player.Position, goal);
         if (zones.Any(z => InZone(z, goal)))
         {
             var side = new Vector3(-dir.Z, 0, dir.X);
-            goal = threat.Position + Vector3.Normalize(dir + side) * (threat.HitboxRadius + 12f);
+            goal = threat.Position + Vector3.Normalize(dir + side) * away;
         }
         BossMoveTo(goal, 1.5f);
     }

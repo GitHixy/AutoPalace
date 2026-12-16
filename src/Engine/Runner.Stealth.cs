@@ -45,7 +45,8 @@ public sealed unsafe partial class Runner
             want = Plugin.ObjectTable.OfType<IBattleNpc>().Any(n =>
                 GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.TargetObjectId != player.GameObjectId
                 && Vector3.Distance(n.Position, player.Position) < 14f + n.HitboxRadius
-                && SoundAggro.Any(s => floor >= s.From && floor <= s.To && n.Name.TextValue.Contains(s.Name, StringComparison.OrdinalIgnoreCase)));
+                && (SoundAggro.Any(s => floor >= s.From && floor <= s.To && n.Name.TextValue.Contains(s.Name, StringComparison.OrdinalIgnoreCase))
+                    || Learning.Bestiary.Get(n.NameId, floor)?.Aggro == "Sound"));
         }
         SetWalking(want);
     }

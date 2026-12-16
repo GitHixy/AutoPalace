@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T18:29:56+00:00",
+  "updated": "2026-12-16T18:37:59+00:00",
   "summary": {
     "floorsPlayed": 2225,
     "titleFloorsPlayed": 2188,
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "The rest of Maygi's handbook",
+      "body": "Checked every monster and boss tip of the 1-200 handbook against the code. New: stepping out before Slimes and Bombs blow up, Arm's Length before the Wisent's draw-in, holding off Imps' Ice Spikes, Lust in the Godfather's Sap window, Serenity on Gloom past 170 and Flights kept for 187-189 and 197-199."
+    },
     {
       "date": "2026-12-16",
       "title": "Lessons from Maygi's handbook",

@@ -114,7 +114,9 @@ public static class PomanderPolicy
         // and Purity only went in on the next floor.
         if (cfg.PomanderPurity && (GameActions.HasStatus(Ids.Pox) || GameActions.HasStatusNamed("Pox")) && Has(Pomander.Purity))
             return (Pomander.Purity, "Pox");
-        if (cfg.PomanderSerenity && !c.InCombat && GameActions.HasAnyStatus(Ids.BadEnchantments) && Fresh(Pomander.Serenity))
+        // Gloom past 170 too (Maygi: double-autoattack monsters under Gloom are the scary part of 171-189).
+        if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity)
+            && (GameActions.HasAnyStatus(Ids.BadEnchantments) || (p.Floor > 170 && GameActions.HasStatusNamed("Gloom"))))
             return (Pomander.Serenity, "Bad floor enchantment");
 
         // 191-199 (Maygi): Resolution kills most in ~3 hits; a group on us is what it's for.
@@ -199,7 +201,12 @@ public static class PomanderPolicy
                 if (p.Floor < 81 && p.Floor % 10 is >= 1 and <= 7 && p.Count(Pomander.Intuition) >= 2 && Fresh(Pomander.Intuition))
                     return (Pomander.Intuition, "Look for the Accursed Hoard (a spare Intuition)");
                 // Fewer monsters on the next floor is always welcome when every death is final.
-                if (p.Floor % 10 != 9 && p.Count(Pomander.Flight) >= 1 && Fresh(Pomander.Flight) && (deep || p.Count(Pomander.Flight) >= 2))
+                // But 187-189 have next to nothing soloable and 197-199 little more (Maygi: a Flight active on each):
+                // from 171 they're kept for the floors before those.
+                var flightFloor = p.Floor is 186 or 187 or 188 or 196 or 197 or 198;
+                var keepFlight = p.Floor >= 171 && !flightFloor;
+                if (p.Floor % 10 != 9 && p.Count(Pomander.Flight) >= 1 && Fresh(Pomander.Flight) && !keepFlight
+                    && (deep || p.Count(Pomander.Flight) >= 2))
                     return (Pomander.Flight, "Fewer monsters on the next floor");
             }
             else

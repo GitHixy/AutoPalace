@@ -94,6 +94,8 @@ public sealed unsafe partial class Runner
         ControlCasts(now);
         DodgeDirectional(now);
         KeepFromHornets(now);
+        KnockbackGuard(now);
+        HoldOffIceSpikes(now);
         BraceForBerserk(now);
         TankMitigation(now);
         DragFromPack(now);

@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.30", "The rest of Maygi's handbook", [
+            new(NoteKind.Added, "Slimes and Bombs that blow themselves up on a timer: it steps out of reach just before the mark if they're still alive."),
+            new(NoteKind.Added, "The Wisent's draw-in at 30 seconds (171-180): Arm's Length or Surecast just before it."),
+            new(NoteKind.Added, "Imps' Ice Spikes (151-160): physical jobs hit something else or hold off until they wear off."),
+            new(NoteKind.Improved, "The Godfather (190): Lust in its row of Saps, never at the pull."),
+            new(NoteKind.Improved, "Serenity also lifts Gloom past floor 170; from 171 Flights are kept for 186-188 and 196-198."),
+            new(NoteKind.Improved, "Walks past sound-aggro monsters the bestiary knows, not only the ones in its own list."),
+        ]),
         new("0.3.29", "Lessons from Maygi's handbook", [
             new(NoteKind.Fixed, "No-items floors: it now tries a Pomander of Serenity, instead of leaving every pomander alone."),
             new(NoteKind.Fixed, "No Rage on floors with knockback disabled, where it does nothing."),

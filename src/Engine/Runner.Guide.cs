@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using AutoPalace.Game;
+using AutoPalace.Learning;
+using Dalamud.Game.ClientState.Objects.Types;
+using FFXIVClientStructs.FFXIV.Client.Game;
+
+namespace AutoPalace.Engine;
+
+/// <summary>
+/// Monster tricks from Maygi's PotD handbook that the bestiary (OfDungeonsDeep) writes down but nothing used:
+/// - Timed blow-ups: the Slimes (11-20, 111-120) and Bombs (81-90) self-destruct a fixed time into the fight
+///   ("used 37 seconds after pull"), killing whatever is close. Still alive near the mark: step out of reach.
+/// - Draw-ins on a timer that knockback immunity stops: the Wisent (171-180) at 30 seconds. Arm's Length or
+///   Surecast just before.
+/// - The Imps' Ice Spikes (151-160): every autoattack or weaponskill on it hits us back hard. Hold off while it lasts.
+/// </summary>
+public sealed unsafe partial class Runner
+{
+    /// <summary>When each monster joined the fight: the timed moves count from there.</summary>
+    private readonly Dictionary<ulong, DateTime> fightSince = [];
+    private readonly HashSet<ulong> sacrificeAnnounced = [];
+    private DateTime lastKnockbackGuard = DateTime.MinValue;
+
+    private static bool Sacrificial(BeastAbility a)
+        => a.AfterPullSeconds > 0 && a.Note.Contains("sacrific", StringComparison.OrdinalIgnoreCase);
+
+    private static bool StoppedByKnockbackImmunity(BeastAbility a)
+        => a.AfterPullSeconds > 0 && a.Note.Contains("knockback immunity", StringComparison.OrdinalIgnoreCase)
+                                  && !a.Note.Contains("does not work", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Monsters in the fight with us, their join time noted.</summary>
+    private List<IBattleNpc> TrackFightTimes(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
+    {
+        var list = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && InFight(n)
+                        && Vector3.Distance(n.Position, player.Position) < 40f)
+            .ToList();
+        if (fightSince.Count > 300) fightSince.Clear();
+        foreach (var n in list)
+            fightSince.TryAdd(n.GameObjectId, now);
+        return list;
+    }
+
+    private double SecondsInFight(IBattleNpc n, DateTime now)
+        => fightSince.TryGetValue(n.GameObjectId, out var t) ? (now - t).TotalSeconds : 0;
+
+    /// <summary>A monster about to blow itself up (4s before its mark to 3s after), not about to die anyway.</summary>
+    private IBattleNpc? DueSacrifice(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
+    {
+        foreach (var n in TrackFightTimes(now, player))
+        {
+            if (n.MaxHp > 0 && (float)n.CurrentHp / n.MaxHp < 0.12f) continue;
+            var beast = Bestiary.Get(n.NameId, floor);
+            var blow = beast?.Abilities.FirstOrDefault(Sacrificial);
+            if (blow == null) continue;
+            var into = SecondsInFight(n, now);
+            if (into < blow.AfterPullSeconds - 4 || into > blow.AfterPullSeconds + 3) continue;
+            if (sacrificeAnnounced.Add(n.GameObjectId))
+                Note($"Floor {floor}: {n.Name.TextValue} blows itself up {blow.AfterPullSeconds}s into the fight, stepping out of reach.");
+            return n;
+        }
+        return null;
+    }
+
+    /// <summary>Arm's Length or Surecast just before a timed draw-in they stop (the Wisent's, 30s in).</summary>
+    private void KnockbackGuard(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || GameActions.IsDead || !GameActions.InCombat || Snap.IsBossFloor
+            || GameActions.HasStatus(Ids.Transfigured) || GameActions.HasStatus(Ids.KnockbackPenalty)
+            || now - lastKnockbackGuard < TimeSpan.FromSeconds(1)) return;
+        foreach (var n in TrackFightTimes(now, player))
+        {
+            var pull = Bestiary.Get(n.NameId, floor)?.Abilities.FirstOrDefault(StoppedByKnockbackImmunity);
+            if (pull == null) continue;
+            var into = SecondsInFight(n, now);
+            if (into < pull.AfterPullSeconds - 3 || into > pull.AfterPullSeconds + 0.5) continue;
+            var am = ActionManager.Instance();
+            if (am == null) return;
+            foreach (var id in new uint[] { 7548, 7559 }) // Arm's Length, Surecast
+            {
+                if (am->GetActionStatus(ActionType.Action, id, player.GameObjectId) != 0) continue;
+                lastKnockbackGuard = now;
+                if (am->UseAction(ActionType.Action, id, player.GameObjectId))
+                    Note($"Floor {floor}: {n.Name.TextValue}'s {ActionName(pull.ActionId)} is due, {(id == 7548 ? "Arm's Length" : "Surecast")} up.");
+                return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ Ice Spikes
+
+    private bool iceSpikesHeld;
+    private static readonly Dictionary<uint, bool> iceSpikeIds = [];
+
+    private static bool IsIceSpikes(uint statusId)
+    {
+        if (iceSpikeIds.TryGetValue(statusId, out var yes)) return yes;
+        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English)
+            .GetRowOrDefault(statusId)?.Name.ExtractText() ?? string.Empty;
+        yes = name.Contains("Ice Spikes", StringComparison.OrdinalIgnoreCase);
+        iceSpikeIds[statusId] = yes;
+        return yes;
+    }
+
+    private static bool HasIceSpikes(IBattleNpc n) => n.StatusList.Any(st => st.StatusId != 0 && IsIceSpikes(st.StatusId));
+
+    /// <summary>Spells don't set the spikes off: casters and healers keep casting.</summary>
+    private static bool PhysicalAttacker(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
+        => player.ClassJob.Value.Abbreviation.ExtractText() is not ("BLM" or "THM" or "SMN" or "ACN" or "RDM" or "PCT"
+            or "BLU" or "WHM" or "CNJ" or "SCH" or "SGE" or "AST");
+
+    /// <summary>
+    /// The Imp's Ice Spikes (Maygi: "click off the mob for the duration"): another monster to hit if there is one,
+    /// otherwise no target and VBM held until it wears off. Not when our HP needs VBM's healing more.
+    /// </summary>
+    private void HoldOffIceSpikes(DateTime now)
+    {
+        var player = GameActions.Player;
+        if (player == null || GameActions.IsDead || !GameActions.InCombat || Snap.IsBossFloor || floor < 151
+            || GameActions.HpRatio < 0.4f || !PhysicalAttacker(player))
+        { EndIceSpikes(); return; }
+
+        var fight = TrackFightTimes(now, player);
+        var spiked = fight.Where(HasIceSpikes).ToList();
+        if (spiked.Count == 0) { EndIceSpikes(); return; }
+
+        var other = fight.FirstOrDefault(n => !HasIceSpikes(n) && n.IsTargetable);
+        if (other != null)
+        {
+            EndIceSpikes();
+            if (Plugin.TargetManager.Target is IBattleNpc t && HasIceSpikes(t))
+                Plugin.TargetManager.Target = other;
+            return;
+        }
+        if (!iceSpikesHeld)
+        {
+            iceSpikesHeld = true;
+            Halt("ice spikes", true);
+            Note($"Floor {floor}: {spiked[0].Name.TextValue} put up Ice Spikes, holding off until they're gone.");
+        }
+        if (Plugin.TargetManager.Target != null) ClearTarget();
+    }
+
+    private void EndIceSpikes()
+    {
+        if (!iceSpikesHeld) return;
+        iceSpikesHeld = false;
+        Halt("ice spikes", false);
+    }
+}
