@@ -136,9 +136,23 @@ public sealed unsafe partial class Runner
     /// In a fight next to monsters that are still asleep: walk away from them, our monster follows, and
     /// the fight goes on out of their reach instead of turning into four at once.
     /// </summary>
+    /// <summary>Where we walked out of combat on this floor, a crumb every 4y: ground we know is clear and reachable.</summary>
+    private readonly System.Collections.Generic.List<Vector3> trail = [];
+    private int trailFloor;
+
+    private void RecordTrail(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
+    {
+        if (trailFloor != floor) { trailFloor = floor; trail.Clear(); }
+        if (GameActions.InCombat || GameActions.IsDead) return;
+        if (trail.Count > 0 && Vector3.Distance(trail[^1], player.Position) < 4f) return;
+        trail.Add(player.Position);
+        if (trail.Count > 120) trail.RemoveAt(0);
+    }
+
     private void DragFromPack(DateTime now)
     {
         var player = GameActions.Player;
+        if (player != null) RecordTrail(player);
         if (player == null || GameActions.IsDead || Snap.IsBossFloor || !GameActions.InCombat
             || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld || hornetHeld)
         { EndDrag(); return; }
@@ -162,7 +176,7 @@ public sealed unsafe partial class Runner
         // Floor 148 (attempt 22): fifteen drags, VBM heading back toward the same pack each time, the set ran
         // out. Three a floor, none once we're behind schedule.
         if (dragFloor != floor) { dragFloor = floor; dragsThisFloor = 0; }
-        if (behindSchedule || dragsThisFloor >= 3) return;
+        if (behindSchedule || dragsThisFloor >= 5) return;
 
         var engagedList = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => GameActions.IsEnemy(n) && !n.IsDead
@@ -200,8 +214,19 @@ public sealed unsafe partial class Runner
             return d.Length() > n.HitboxRadius + AggroReach + 6f;
         });
 
+        // First choice: back along the way we came (user: "draw them toward ground clear of monsters"). We walked
+        // there out of combat, so it's reachable and woke nobody; the most recent crumb that's clear of every sleeper.
         Vector3? goal = null;
-        foreach (var length in new[] { 12f, 18f, 24f })
+        for (var i = trail.Count - 1; i >= 0 && goal == null; i--)
+        {
+            var crumb = trail[i];
+            var d = Vector3.Distance(crumb, player.Position);
+            if (d < 8f || d > 35f) continue;
+            if (!ClearOfSleepers(crumb)) continue;
+            if (SleepingZones(player.Position, crumb).Any(z => InZone(z, crumb))) continue;
+            goal = crumb;
+        }
+        foreach (var length in goal == null ? new[] { 12f, 18f, 24f } : [])
         {
             foreach (var degrees in new[] { 0f, 35f, -35f, 70f, -70f })
             {
@@ -237,7 +262,28 @@ public sealed unsafe partial class Runner
             return;
         }
         dragsThisFloor++;
-        Note($"Floor {floor}: fighting next to {near.Count} sleeping {(near.Count == 1 ? "monster" : "monsters")} ({string.Join(", ", near.Select(n => n.Name.TextValue).Distinct())}), pulling ours {Vector3.Distance(player.Position, onMesh):F0}y away from them.");
+        LastDragFromTrail = trail.Contains(onMesh);
+        Note($"Floor {floor}: fighting next to {near.Count} sleeping {(near.Count == 1 ? "monster" : "monsters")} ({string.Join(", ", near.Select(n => n.Name.TextValue).Distinct())}), pulling ours {Vector3.Distance(player.Position, onMesh):F0}y away from them{(LastDragFromTrail ? ", back the way we came" : "")}.");
+    }
+
+    private bool LastDragFromTrail;
+
+    // ------------------------------------------------------------------ one at a time in a crowd
+
+    private DateTime lastCrowdCheck = DateTime.MinValue;
+
+    /// <summary>
+    /// Three or more asleep within 25y: one monster at a time, whatever the plan says. With two allowed, VBM picks a
+    /// second one out of the same room mid-fight (its sleeping neighbours count as targets while we're under the cap).
+    /// </summary>
+    private void LimitPullsInCrowds(DateTime now)
+    {
+        if (now - lastCrowdCheck < TimeSpan.FromSeconds(0.5) || Plan == null || Snap.IsBossFloor) return;
+        lastCrowdCheck = now;
+        var player = GameActions.Player;
+        if (player == null) return;
+        var crowded = Plan.MaxPull != 0 && SleepersAround(player.Position, 25f).Count >= 3;
+        Vbm.Set("AutoDDConfig", "MaxPull", (crowded ? 0 : Plan.MaxPull).ToString());
     }
 
     private void EndDrag()

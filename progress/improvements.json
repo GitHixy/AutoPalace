@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Fights drawn to clear ground",
+    "body": "Rooms with many monsters were still risky. Fights next to sleepers are now pulled back along the way we came (known clear ground), crowded rooms get one pull at a time, and ranged jobs and healers pull a monster with neighbours from range instead of walking up to it."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Pulling out of a pack, unstuck",
     "body": "The first version picked a pulling spot in a straight line and stood halted behind a wall for 37 seconds. Now it walks toward the monster along the real path and pulls once it's in reach and clear of the others; the walk to a coffer by the Cairn also skips guarded coffers."
   },

@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.34", "Fights drawn to clear ground", [
+            new(NoteKind.Improved, "A fight that starts next to sleeping monsters is pulled back the way we came: ground walked a moment ago, "
+                                + "reachable and clear of monsters, instead of a guessed spot that could be in the next room (up to 5 times a floor)."),
+            new(NoteKind.Improved, "Three or more monsters asleep within 25y: one pull at a time. With two allowed, VBM could pick a second one "
+                                + "out of the same room mid-fight."),
+            new(NoteKind.Added, "Ranged jobs and healers pull any monster with others asleep next to it from range, clear of the others, "
+                                + "instead of walking up to it."),
+        ]),
         new("0.3.33", "Pulling out of a pack, unstuck", [
             new(NoteKind.Fixed, "Pulling one monster out of a coffer's pack no longer stands still behind a wall: it walks toward the monster along "
                                 + "the real path and pulls as soon as it's in reach and clear of the others, or leaves the coffer after 5s without getting closer."),

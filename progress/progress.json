@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-16T21:40:03+00:00",
+  "updated": "2026-12-16T22:09:58+00:00",
   "summary": {
-    "floorsPlayed": 2309,
-    "titleFloorsPlayed": 2272,
+    "floorsPlayed": 2322,
+    "titleFloorsPlayed": 2285,
     "deaths": 26,
     "deepestFloor": 150,
-    "monstersKnown": 208,
+    "monstersKnown": 209,
     "riskyMonsters": 26,
     "attacksMeasured": 126,
     "jobs": [
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 29,
-    "nextFloor": 81,
+    "nextFloor": 91,
     "bestFloor": 150,
     "goal": 200
   },
@@ -67,11 +67,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 148,
-      "titleFloors": 148,
+      "floors": 161,
+      "titleFloors": 161,
       "deaths": 1,
-      "deepestFloor": 85,
-      "hoursPlayed": 4.7
+      "deepestFloor": 98,
+      "hoursPlayed": 5.2
     },
     {
       "job": "RPR",
@@ -202,22 +202,22 @@
     {
       "from": 81,
       "to": 90,
-      "plays": 174,
+      "plays": 179,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 138.6,
-      "avgLowestHp": 0.692,
-      "emergencyHp": 0.61,
+      "avgSeconds": 137.6,
+      "avgLowestHp": 0.696,
+      "emergencyHp": 0.6,
       "favouriteStyle": "Steady"
     },
     {
       "from": 91,
       "to": 100,
-      "plays": 115,
+      "plays": 123,
       "deaths": 9,
       "timeouts": 2,
-      "avgSeconds": 178.9,
-      "avgLowestHp": 0.568,
+      "avgSeconds": 176.4,
+      "avgLowestHp": 0.584,
       "emergencyHp": 0.65,
       "favouriteStyle": "Steady"
     },
@@ -465,9 +465,9 @@
     },
     {
       "name": "Palace Iron Corse",
-      "encounters": 37,
+      "encounters": 39,
       "kills": 2,
-      "avgLowestHp": 0.589,
+      "avgLowestHp": 0.592,
       "deepestFloor": 97,
       "risky": true
     },
@@ -513,25 +513,25 @@
     },
     {
       "name": "Palace Corse",
-      "encounters": 43,
+      "encounters": 47,
       "kills": 1,
-      "avgLowestHp": 0.605,
+      "avgLowestHp": 0.627,
       "deepestFloor": 98,
       "risky": true
     },
     {
       "name": "Palace Gourmand",
-      "encounters": 32,
+      "encounters": 33,
       "kills": 1,
-      "avgLowestHp": 0.624,
+      "avgLowestHp": 0.633,
       "deepestFloor": 99,
       "risky": true
     },
     {
       "name": "Palace Knight",
-      "encounters": 43,
+      "encounters": 45,
       "kills": 1,
-      "avgLowestHp": 0.64,
+      "avgLowestHp": 0.653,
       "deepestFloor": 99,
       "risky": true
     },
@@ -561,9 +561,9 @@
     },
     {
       "name": "Palace Roselet",
-      "encounters": 53,
+      "encounters": 56,
       "kills": 1,
-      "avgLowestHp": 0.723,
+      "avgLowestHp": 0.734,
       "deepestFloor": 95,
       "risky": true
     },
@@ -585,9 +585,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 147,
+      "encounters": 149,
       "kills": 1,
-      "avgLowestHp": 0.765,
+      "avgLowestHp": 0.768,
       "deepestFloor": 148,
       "risky": true
     },
@@ -601,9 +601,9 @@
     },
     {
       "name": "Palace Eruca",
-      "encounters": 46,
+      "encounters": 48,
       "kills": 1,
-      "avgLowestHp": 0.801,
+      "avgLowestHp": 0.798,
       "deepestFloor": 89,
       "risky": true
     },
@@ -760,34 +760,34 @@
       "risky": false
     },
     {
-      "name": "Dark Dragon",
-      "encounters": 44,
-      "kills": 0,
-      "avgLowestHp": 0.591,
-      "deepestFloor": 99,
-      "risky": false
-    },
-    {
       "name": "Ixtab",
       "encounters": 18,
       "kills": 0,
       "avgLowestHp": 0.604,
       "deepestFloor": 40,
       "risky": false
+    },
+    {
+      "name": "Deep Palace Squirrel",
+      "encounters": 20,
+      "kills": 0,
+      "avgLowestHp": 0.61,
+      "deepestFloor": 108,
+      "risky": false
     }
   ],
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 41,
+      "seen": 43,
       "worst": 0.99,
-      "average": 0.131
+      "average": 0.13
     },
     {
       "name": "Massive Burst",
-      "seen": 24,
+      "seen": 25,
       "worst": 0.99,
-      "average": 0.326
+      "average": 0.313
     },
     {
       "name": "Charybdis",
@@ -797,15 +797,15 @@
     },
     {
       "name": "Self-destruct",
-      "seen": 419,
+      "seen": 443,
       "worst": 0.959,
-      "average": 0.111
+      "average": 0.106
     },
     {
       "name": "Burst",
-      "seen": 57,
+      "seen": 61,
       "worst": 0.8,
-      "average": 0.042
+      "average": 0.04
     },
     {
       "name": "Ripper Claw",
@@ -821,7 +821,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 340,
+      "seen": 341,
       "worst": 0.69,
       "average": 0.017
     },
@@ -845,7 +845,7 @@
     },
     {
       "name": "Shriek",
-      "seen": 208,
+      "seen": 213,
       "worst": 0.392,
       "average": 0.007
     },
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Fights drawn to clear ground",
+      "body": "Rooms with many monsters were still risky. Fights next to sleepers are now pulled back along the way we came (known clear ground), crowded rooms get one pull at a time, and ranged jobs and healers pull a monster with neighbours from range instead of walking up to it."
+    },
     {
       "date": "2026-12-16",
       "title": "Pulling out of a pack, unstuck",

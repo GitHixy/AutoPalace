@@ -100,6 +100,7 @@ public sealed unsafe partial class Runner
         BraceForBerserk(now);
         TankMitigation(now);
         DragFromPack(now);
+        LimitPullsInCrowds(now);
         LastStand(now);
         UseBloodbath(now);
         UseRangedKit(now);

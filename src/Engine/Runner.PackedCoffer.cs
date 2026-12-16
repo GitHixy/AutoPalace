@@ -3,18 +3,20 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AutoPalace.Game;
-using AutoPalace.Ipc;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
 
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// A coffer in a room full of sleeping monsters (user idea): VBM walks straight in for it and wakes the lot.
-/// Three or more asleep around the nearest coffer, and:
-/// - ranged jobs and healers pull them out one at a time: a spot about 20y from the nearest one, clear of the
-///   others' reach, the target set on it, VBM's movement held until it comes over; the fight happens out there;
-/// - tanks and melee have no ranged pull the game takes reliably (Runner.CombatStuck): that coffer is left.
+/// Pulling one monster out of a group instead of walking in (user ideas):
+/// - A coffer with three or more monsters asleep around it: VBM walks straight in for it and wakes the lot.
+///   Ranged jobs and healers pull them out one at a time; tanks and melee (no ranged pull the game takes
+///   reliably, Runner.CombatStuck) leave that coffer.
+/// - Any monster VBM is about to pull with others asleep next to it: ranged jobs and healers pull it from out
+///   of the others' reach instead of walking up to it.
+/// The pull: walk toward the monster along the real path (round walls and traps) until it's in reach and we're
+/// clear of the others, then VBM opens on it with its feet held; the fight comes to us.
 /// </summary>
 public sealed partial class Runner
 {
@@ -23,22 +25,29 @@ public sealed partial class Runner
     private const float LureDistance = 20f;
 
     private readonly HashSet<ulong> packedCoffersLeft = [];
+    /// <summary>Monsters a pull from range didn't work on: VBM goes for them its own way.</summary>
+    private readonly HashSet<ulong> lureFailed = [];
     private bool chestsBlocked;
     private ulong lureTarget;
+    private DateTime lureSince = DateTime.MinValue;
+    private DateTime lureAtSpotSince = DateTime.MinValue;
     private DateTime lureTick = DateTime.MinValue;
     private DateTime lureProgressAt = DateTime.MinValue;
     private DateTime lureWalkAt = DateTime.MinValue;
     private float lureBest = float.MaxValue;
-    private DateTime lureSince = DateTime.MinValue;
-    private DateTime lureAtSpotSince = DateTime.MinValue;
     private bool lureHeld;
     private int lureFloor;
+
+    private enum LureState { Busy, Failed }
 
     private static bool IsCoffer(IGameObject o)
         => o.IsTargetable && (o.ObjectKind == ObjectKind.Treasure
                               || o.ObjectKind == ObjectKind.EventObj && o.BaseId is Ids.SilverCoffer or Ids.GoldCoffer);
 
-    /// <summary>Out of combat on an ordinary floor: true while pulling a monster out of a coffer's room.</summary>
+    private static bool CanPullFromRange(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
+        => player.ClassJob.Value.Role is 3 or 4;
+
+    /// <summary>Out of combat on an ordinary floor: true while pulling a monster out of a group.</summary>
     private bool PackedCoffer(DateTime now)
     {
         var player = GameActions.Player;
@@ -46,47 +55,75 @@ public sealed partial class Runner
         {
             lureFloor = floor;
             packedCoffersLeft.Clear();
+            lureFailed.Clear();
             EndLure();
             BlockChests(false);
         }
         // The Cairn's coffer walk has its own way there (and skips guarded coffers): not both at once.
-        if (player == null || Snap.IsBossFloor || behindSchedule || !(Plan?.OpenChests ?? false)
-            || GameActions.HasStatus(Ids.Transfigured) || GameActions.InCombat || cairnCoffer != 0)
+        if (player == null || Snap.IsBossFloor || GameActions.HasStatus(Ids.Transfigured) || GameActions.InCombat || cairnCoffer != 0)
         {
             EndLure();
             return false;
         }
+        var canLure = CanPullFromRange(player) && Vbm.HasFocusPreset;
 
-        var coffer = Plugin.ObjectTable
-            .Where(o => IsCoffer(o) && Vector3.Distance(o.Position, player.Position) < 40f)
-            .OrderBy(o => Vector3.Distance(o.Position, player.Position))
-            .FirstOrDefault();
-        if (coffer == null) { EndLure(); BlockChests(false); return false; }
-
-        var guards = SleepersAround(coffer.Position, GuardRadius);
-        if (guards.Count < PackSize)
+        // ------------------------------------------------ a coffer guarded by a pack
+        var coffer = (Plan?.OpenChests ?? false) && !behindSchedule
+            ? Plugin.ObjectTable
+                .Where(o => IsCoffer(o) && Vector3.Distance(o.Position, player.Position) < 40f)
+                .OrderBy(o => Vector3.Distance(o.Position, player.Position))
+                .FirstOrDefault()
+            : null;
+        if (coffer != null)
         {
-            EndLure();
-            BlockChests(packedCoffersLeft.Contains(coffer.GameObjectId));
-            return false;
+            var guards = SleepersAround(coffer.Position, GuardRadius);
+            if (guards.Count >= PackSize)
+            {
+                if (!canLure || packedCoffersLeft.Contains(coffer.GameObjectId))
+                {
+                    if (packedCoffersLeft.Add(coffer.GameObjectId))
+                        Note($"Floor {floor}: a coffer with {guards.Count} monsters asleep around it, leaving it.");
+                    BlockChests(true);
+                }
+                else
+                {
+                    // Keep VBM away from the coffer while we pull: it would walk straight in.
+                    BlockChests(true);
+                    var guard = guards.FirstOrDefault(n => n.GameObjectId == lureTarget)
+                                ?? guards.OrderBy(n => Vector3.Distance(n.Position, player.Position)).First();
+                    if (Lure(now, player, guard, $"{guards.Count} monsters asleep around a coffer") == LureState.Busy) return true;
+                    packedCoffersLeft.Add(coffer.GameObjectId);
+                    Note($"Floor {floor}: leaving that coffer.");
+                    return false;
+                }
+            }
+            else BlockChests(packedCoffersLeft.Contains(coffer.GameObjectId));
+        }
+        else BlockChests(false);
+
+        // ------------------------------------------------ the monster VBM is about to pull, with company
+        // Only while VBM is out pulling (once the Cairn is open it heads there and pulls nothing).
+        if (canLure && !Snap.PassageActive && Plugin.TargetManager.Target is IBattleNpc next && GameActions.IsEnemy(next) && !next.IsDead
+            && next.IsTargetable && !InFight(next) && !lureFailed.Contains(next.GameObjectId)
+            && Vector3.Distance(next.Position, player.Position) < 45f)
+        {
+            var company = SleepersAround(next.Position, next.HitboxRadius + AggroReach + 4f)
+                .Count(n => n.GameObjectId != next.GameObjectId);
+            if (company > 0)
+            {
+                if (Lure(now, player, next, $"{company} more asleep next to it") == LureState.Busy) return true;
+                lureFailed.Add(next.GameObjectId);
+                return false;
+            }
         }
 
-        // Tanks and melee, or a pack we couldn't pull from: leave the coffer.
-        var canLure = player.ClassJob.Value.Role is 3 or 4 && Vbm.HasFocusPreset;
-        if (!canLure || packedCoffersLeft.Contains(coffer.GameObjectId))
-        {
-            if (packedCoffersLeft.Add(coffer.GameObjectId))
-                Note($"Floor {floor}: a coffer with {guards.Count} monsters asleep around it, leaving it.");
-            EndLure();
-            BlockChests(true);
-            return false;
-        }
+        EndLure();
+        return false;
+    }
 
-        // Keep VBM away from the coffer while we pull: it would walk straight in.
-        BlockChests(true);
-        // The one we're after stays the one (walking round, another may get closer for a moment).
-        var guard = guards.FirstOrDefault(n => n.GameObjectId == lureTarget)
-                    ?? guards.OrderBy(n => Vector3.Distance(n.Position, player.Position)).First();
+    /// <summary>One monster out of its group: walk until it's in reach and the others aren't, then pull it.</summary>
+    private LureState Lure(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc guard, string why)
+    {
         // Time spent recovering HP in between doesn't count against the pull.
         if (lureTick != DateTime.MinValue && now - lureTick > TimeSpan.FromSeconds(2))
         {
@@ -101,10 +138,10 @@ public sealed partial class Runner
             lureAtSpotSince = DateTime.MinValue;
             lureBest = float.MaxValue;
             lureProgressAt = now;
-            Note($"Floor {floor}: {guards.Count} monsters asleep around a coffer, pulling {guard.Name.TextValue} out on its own first.");
+            Note($"Floor {floor}: {guard.Name.TextValue} ({why}): pulling it out on its own from range.");
         }
 
-        SetStep(Phase.Exploring, $"Floor {floor}: pulling {guard.Name.TextValue} out of the pack");
+        SetStep(Phase.Exploring, $"Floor {floor}: pulling {guard.Name.TextValue} out of the group");
         watchSince = DateTime.MinValue;
         areaSince = DateTime.MinValue;
 
@@ -115,28 +152,18 @@ public sealed partial class Runner
         if (lureAtSpotSince == DateTime.MinValue && (reachToGuard > LureDistance + 2f || !clearHere))
         {
             if (!clearHere && reachToGuard <= LureDistance + 2f)
-            {
-                packedCoffersLeft.Add(coffer.GameObjectId);
-                Note($"Floor {floor}: no spot to pull {guard.Name.TextValue} from without waking the others, leaving the coffer.");
-                EndLure();
-                return false;
-            }
+                return Fail($"no spot to pull {guard.Name.TextValue} from without waking the others");
             // Walk toward it along the real path (round walls and traps) until it's in reach.
             if (reachToGuard < lureBest - 1f) { lureBest = reachToGuard; lureProgressAt = now; }
             if (now - lureProgressAt > TimeSpan.FromSeconds(5) || now - lureSince > TimeSpan.FromSeconds(30))
-            {
-                packedCoffersLeft.Add(coffer.GameObjectId);
-                Note($"Floor {floor}: no way to get {guard.Name.TextValue} in reach, leaving the coffer.");
-                EndLure();
-                return false;
-            }
+                return Fail($"no way to get {guard.Name.TextValue} in reach");
             Halt("lure", true);
             if (!Navmesh.Busy && safeTask == null && safeWaitFor == null && now - lureWalkAt > TimeSpan.FromSeconds(1))
             {
                 lureWalkAt = now;
-                SafeMoveTo(guard.Position, "the pack's nearest monster", now, optional: true);
+                SafeMoveTo(guard.Position, "the monster to pull", now, optional: true);
             }
-            return true;
+            return LureState.Busy;
         }
 
         // In reach: stop, VBM back on with its feet held and a target that sticks; its rotation opens on the monster.
@@ -156,15 +183,17 @@ public sealed partial class Runner
         }
         if (Plugin.TargetManager.Target?.GameObjectId != guard.GameObjectId)
             Plugin.TargetManager.Target = guard;
-        // Nothing landed in 8s (no line of sight from here): leave the coffer.
+        // Nothing landed in 8s (no line of sight from here).
         if (now - lureAtSpotSince > TimeSpan.FromSeconds(8))
+            return Fail($"{guard.Name.TextValue} couldn't be hit from out here");
+        return LureState.Busy;
+
+        LureState Fail(string what)
         {
-            packedCoffersLeft.Add(coffer.GameObjectId);
-            Note($"Floor {floor}: {guard.Name.TextValue} couldn't be hit from out here, leaving the coffer.");
+            Note($"Floor {floor}: {what}.");
             EndLure();
-            return false;
+            return LureState.Failed;
         }
-        return true;
     }
 
     private List<IBattleNpc> SleepersAround(Vector3 at, float radius)
