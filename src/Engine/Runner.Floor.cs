@@ -94,6 +94,7 @@ public sealed unsafe partial class Runner
         ControlCasts(now);
         DodgeDirectional(now);
         KeepFromHornets(now);
+        FocusOneTarget(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);
@@ -526,6 +527,7 @@ public sealed unsafe partial class Runner
     {
         if (!holdingForRecovery) return;
         holdingForRecovery = false;
+        focusPreset = false;
         Halt("recovery", false);
     }
 
@@ -610,7 +612,7 @@ public sealed unsafe partial class Runner
         {
             Vbm.Set("AIConfig", "ForbidMovement", "false");
             Vbm.EnableAi(true);
-            if (!Vbm.ActivatePreset(Config.VbmPreset))
+            if (!Vbm.ActivatePreset(WantedPreset))
                 Vbm.EnsurePreset(Config.VbmPreset);
             lastAiCheck = DateTime.MinValue;
         }
@@ -794,6 +796,7 @@ public sealed unsafe partial class Runner
         EndBackOff();
         PinOnCairn(false);
         holdingForRecovery = false;
+        focusPreset = false;
         halts.Clear();
         Vbm.Set("AIConfig", "ForbidMovement", "false", force: true);
     }
@@ -842,7 +845,7 @@ public sealed unsafe partial class Runner
         if (Halted) return;
         if (!Vbm.AiEnabled)
             Vbm.EnableAi(true);
-        if (Vbm.ActivePreset != Config.VbmPreset && !Vbm.ActivatePreset(Config.VbmPreset))
+        if (Vbm.ActivePreset != WantedPreset && !Vbm.ActivatePreset(WantedPreset))
             Vbm.EnsurePreset(Config.VbmPreset);
     }
 

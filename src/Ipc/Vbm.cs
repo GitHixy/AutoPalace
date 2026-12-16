@@ -252,6 +252,7 @@ public sealed class Vbm
 
             var preset = new JsonObject { ["Name"] = name, ["Modules"] = modules };
             var created = presetsCreate.InvokeFunc(preset.ToJsonString(), true);
+            CreateFocusPreset(name, modules);
             var activated = ActivatePreset(name);
             Plugin.Log.Info("{Backend} preset {Name}: created={Created} active={Active} ({Count} modules)", BackendName, name, created, activated, modules.Count);
             LastError = activated ? null : $"{BackendName} refused to activate the preset";
@@ -264,6 +265,36 @@ public sealed class Vbm
             return false;
         }
     }
+
+    /// <summary>The same preset with a target that sticks: <see cref="CreateFocusPreset"/>.</summary>
+    public static string FocusName(string name) => name + " Focus";
+
+    /// <summary>
+    /// VBM's targeting always picks the closest enemy (its current target only breaks ties within 3y). A ranged job
+    /// kiting two monsters flips between them as they swap places, and the kiting zone with it: running back and
+    /// forth (user report). The Focus copy only picks a target when there's none; the runner keeps it valid.
+    /// </summary>
+    private void CreateFocusPreset(string name, JsonObject modules)
+    {
+        try
+        {
+            var copy = (JsonObject)modules.DeepClone();
+            const string auto = "BossMod.Autorotation.MiscAI.AutoTarget";
+            if (copy[auto] is not JsonArray tracks) return;
+            for (var i = tracks.Count - 1; i >= 0; i--)
+                if (tracks[i]?["Track"]?.GetValue<string>() == "Retarget") tracks.RemoveAt(i);
+            tracks.Add(new JsonObject { ["Track"] = "Retarget", ["Option"] = "NoTarget" });
+            var focus = new JsonObject { ["Name"] = FocusName(name), ["Modules"] = copy };
+            presetsCreate.InvokeFunc(focus.ToJsonString(), true);
+            HasFocusPreset = true;
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Debug(ex, "No focus preset");
+        }
+    }
+
+    public bool HasFocusPreset { get; private set; }
 
     public bool ActivatePreset(string name)
     {

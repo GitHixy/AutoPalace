@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.31", "Ranged: one target at a time", [
+            new(NoteKind.Fixed, "Ranged jobs and healers with two or more monsters on them no longer flip between targets and run back and forth: "
+                                + "VBM picked the closest one every frame and kited away from whichever it was. Now the target sticks until it's dead, "
+                                + "the one with the least HP first."),
+        ]),
         new("0.3.30", "The rest of Maygi's handbook", [
             new(NoteKind.Added, "Slimes and Bombs that blow themselves up on a timer: it steps out of reach just before the mark if they're still alive."),
             new(NoteKind.Added, "The Wisent's draw-in at 30 seconds (171-180): Arm's Length or Surecast just before it."),

@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Ranged: one target at a time",
+    "body": "With two or more monsters on a ranged job, VBM's targeting picked the closest one every frame and its kiting ran from whichever that was, so the character zigzagged. A second preset now keeps the target until it dies, and AutoPalace picks the one with the least HP left."
+  },
+  {
+    "date": "2026-12-16",
     "title": "The rest of Maygi's handbook",
     "body": "Checked every monster and boss tip of the 1-200 handbook against the code. New: stepping out before Slimes and Bombs blow up, Arm's Length before the Wisent's draw-in, holding off Imps' Ice Spikes, Lust in the Godfather's Sap window, Serenity on Gloom past 170 and Flights kept for 187-189 and 197-199."
   },
