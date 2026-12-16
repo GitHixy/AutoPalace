@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Resolution on 91-99",
+    "body": "The community report shows 91-100 as the deadliest set by far (ranged die on 1 floor in 10 there, to Knights, Corses and Gourmands). Every monster on 91-99 is undead, which Resolution one-shots: it's now used there on packs or when a fight goes badly, keeping one for Nybeth."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Target priority from the handbook",
     "body": "VBM always hits the closest monster. With two or more on us AutoPalace now picks the target itself, for every job: timed killers near their mark, healers of other monsters, known dangerous ones, then the one closest to dying, with a margin so the target doesn't flip."
   },

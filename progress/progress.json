@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T23:00:19+00:00",
+  "updated": "2026-12-16T23:17:55+00:00",
   "summary": {
     "floorsPlayed": 2339,
     "titleFloorsPlayed": 2302,
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Resolution on 91-99",
+      "body": "The community report shows 91-100 as the deadliest set by far (ranged die on 1 floor in 10 there, to Knights, Corses and Gourmands). Every monster on 91-99 is undead, which Resolution one-shots: it's now used there on packs or when a fight goes badly, keeping one for Nybeth."
+    },
     {
       "date": "2026-12-17",
       "title": "Target priority from the handbook",

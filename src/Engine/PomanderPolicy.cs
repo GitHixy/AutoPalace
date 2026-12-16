@@ -119,6 +119,15 @@ public static class PomanderPolicy
             && (GameActions.HasAnyStatus(Ids.BadEnchantments) || (p.Floor > 170 && GameActions.HasStatusNamed("Gloom"))))
             return (Pomander.Serenity, "Bad floor enchantment");
 
+        // 91-99 (Maygi: "consider Resolution from 97-99, all mobs are undead and you can one shot any of them, except
+        // dragons"). The community report's deadliest set: ranged die on 10% of its floors, to Knights, Corses, Iron
+        // Corses and Gourmands. Two or more on us, or one that has us under 60%: Resolution. One is kept for Nybeth
+        // (Maygi's solo plan uses one there), unless the HP says this fight is the one that matters.
+        if (c.InCombat && c.Kind == RunKind.Title && p.Floor is >= 91 and <= 99 && Fresh(Pomander.Resolution)
+            && c.HpRatio >= 0.35f && (c.Aggro >= 2 || (c.Aggro >= 1 && c.HpRatio < 0.6f))
+            && (p.Count(Pomander.Resolution) >= 2 || c.HpRatio < c.Plan.EmergencyHp))
+            return (Pomander.Resolution, $"{c.Aggro} on us on 91-99 (undead): Resolution");
+
         // 191-199 (Maygi): Resolution kills most in ~3 hits; a group on us is what it's for.
         if (c.InCombat && c.Kind == RunKind.Title && p.Floor >= 191 && !p.IsBossFloor && c.Aggro >= 2 && Fresh(Pomander.Resolution))
             return (Pomander.Resolution, $"{c.Aggro} enemies on 191+: Resolution");

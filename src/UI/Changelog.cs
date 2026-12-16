@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.38", "Resolution on 91-99", [
+            new(NoteKind.Improved, "Floors 91-99, the deadliest set in the community data: with two or more on us, or one that has us under 60%, "
+                                + "Pomander of Resolution (everything there is undead and dies in a hit or two, Maygi). One is kept for Nybeth unless HP is critical."),
+        ]),
         new("0.3.37", "Target priority from the handbook", [
             new(NoteKind.Improved, "Every job, two or more monsters on us: the target is chosen by danger instead of VBM's closest-first. First the timed "
                                 + "killers near their mark (blow-ups, enrages, draw-ins), then monsters that heal the others (Wamoura), then what hurt us "
