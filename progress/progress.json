@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T20:58:16+00:00",
+  "updated": "2026-12-16T21:40:03+00:00",
   "summary": {
-    "floorsPlayed": 2290,
-    "titleFloorsPlayed": 2253,
+    "floorsPlayed": 2309,
+    "titleFloorsPlayed": 2272,
     "deaths": 26,
     "deepestFloor": 150,
     "monstersKnown": 208,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 29,
-    "nextFloor": 61,
+    "nextFloor": 81,
     "bestFloor": 150,
     "goal": 200
   },
@@ -67,11 +67,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 129,
-      "titleFloors": 129,
+      "floors": 148,
+      "titleFloors": 148,
       "deaths": 1,
-      "deepestFloor": 65,
-      "hoursPlayed": 4.1
+      "deepestFloor": 85,
+      "hoursPlayed": 4.7
     },
     {
       "job": "RPR",
@@ -180,33 +180,33 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 199,
+      "plays": 203,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 128.9,
-      "avgLowestHp": 0.721,
+      "avgSeconds": 128.6,
+      "avgLowestHp": 0.724,
       "emergencyHp": 0.34,
       "favouriteStyle": "Steady"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 185,
+      "plays": 195,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 133.5,
-      "avgLowestHp": 0.736,
-      "emergencyHp": 0.42,
+      "avgSeconds": 132.7,
+      "avgLowestHp": 0.74,
+      "emergencyHp": 0.41,
       "favouriteStyle": "Careful"
     },
     {
       "from": 81,
       "to": 90,
-      "plays": 169,
+      "plays": 174,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.4,
-      "avgLowestHp": 0.686,
+      "avgSeconds": 138.6,
+      "avgLowestHp": 0.692,
       "emergencyHp": 0.61,
       "favouriteStyle": "Steady"
     },
@@ -537,9 +537,9 @@
     },
     {
       "name": "Gudanna",
-      "encounters": 16,
+      "encounters": 17,
       "kills": 1,
-      "avgLowestHp": 0.668,
+      "avgLowestHp": 0.658,
       "deepestFloor": 80,
       "risky": true
     },
@@ -585,7 +585,7 @@
     },
     {
       "name": "Mimic",
-      "encounters": 146,
+      "encounters": 147,
       "kills": 1,
       "avgLowestHp": 0.765,
       "deepestFloor": 148,
@@ -600,14 +600,6 @@
       "risky": true
     },
     {
-      "name": "Palace Bandersnatch",
-      "encounters": 70,
-      "kills": 1,
-      "avgLowestHp": 0.798,
-      "deepestFloor": 75,
-      "risky": true
-    },
-    {
       "name": "Palace Eruca",
       "encounters": 46,
       "kills": 1,
@@ -616,10 +608,18 @@
       "risky": true
     },
     {
-      "name": "Palace Blade",
-      "encounters": 41,
+      "name": "Palace Bandersnatch",
+      "encounters": 74,
       "kills": 1,
-      "avgLowestHp": 0.859,
+      "avgLowestHp": 0.806,
+      "deepestFloor": 75,
+      "risky": true
+    },
+    {
+      "name": "Palace Blade",
+      "encounters": 42,
+      "kills": 1,
+      "avgLowestHp": 0.862,
       "deepestFloor": 66,
       "risky": true
     },
@@ -791,9 +791,9 @@
     },
     {
       "name": "Charybdis",
-      "seen": 85,
+      "seen": 89,
       "worst": 0.973,
-      "average": 0.034
+      "average": 0.032
     },
     {
       "name": "Self-destruct",
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Pulling out of a pack, unstuck",
+      "body": "The first version picked a pulling spot in a straight line and stood halted behind a wall for 37 seconds. Now it walks toward the monster along the real path and pulls once it's in reach and clear of the others; the walk to a coffer by the Cairn also skips guarded coffers."
+    },
     {
       "date": "2026-12-16",
       "title": "Coffers in a room full of monsters",

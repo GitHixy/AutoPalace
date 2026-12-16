@@ -25,7 +25,10 @@ public sealed partial class Runner
     private readonly HashSet<ulong> packedCoffersLeft = [];
     private bool chestsBlocked;
     private ulong lureTarget;
-    private Vector3 lureSpot;
+    private DateTime lureTick = DateTime.MinValue;
+    private DateTime lureProgressAt = DateTime.MinValue;
+    private DateTime lureWalkAt = DateTime.MinValue;
+    private float lureBest = float.MaxValue;
     private DateTime lureSince = DateTime.MinValue;
     private DateTime lureAtSpotSince = DateTime.MinValue;
     private bool lureHeld;
@@ -46,8 +49,9 @@ public sealed partial class Runner
             EndLure();
             BlockChests(false);
         }
+        // The Cairn's coffer walk has its own way there (and skips guarded coffers): not both at once.
         if (player == null || Snap.IsBossFloor || behindSchedule || !(Plan?.OpenChests ?? false)
-            || GameActions.HasStatus(Ids.Transfigured) || GameActions.InCombat)
+            || GameActions.HasStatus(Ids.Transfigured) || GameActions.InCombat || cairnCoffer != 0)
         {
             EndLure();
             return false;
@@ -80,48 +84,69 @@ public sealed partial class Runner
 
         // Keep VBM away from the coffer while we pull: it would walk straight in.
         BlockChests(true);
-        var guard = guards.OrderBy(n => Vector3.Distance(n.Position, player.Position)).First();
+        // The one we're after stays the one (walking round, another may get closer for a moment).
+        var guard = guards.FirstOrDefault(n => n.GameObjectId == lureTarget)
+                    ?? guards.OrderBy(n => Vector3.Distance(n.Position, player.Position)).First();
+        // Time spent recovering HP in between doesn't count against the pull.
+        if (lureTick != DateTime.MinValue && now - lureTick > TimeSpan.FromSeconds(2))
+        {
+            lureSince += now - lureTick;
+            lureProgressAt = now;
+        }
+        lureTick = now;
         if (lureTarget != guard.GameObjectId)
         {
             lureTarget = guard.GameObjectId;
             lureSince = now;
             lureAtSpotSince = DateTime.MinValue;
-            if (LureSpot(player.Position, guard, guards) is not { } spot)
-            {
-                packedCoffersLeft.Add(coffer.GameObjectId);
-                Note($"Floor {floor}: {guards.Count} monsters asleep around a coffer and no clear spot to pull one from, leaving it.");
-                EndLure();
-                return false;
-            }
-            lureSpot = spot;
+            lureBest = float.MaxValue;
+            lureProgressAt = now;
             Note($"Floor {floor}: {guards.Count} monsters asleep around a coffer, pulling {guard.Name.TextValue} out on its own first.");
-        }
-
-        // Too long on one: something's in the way (a wall, no line of sight). Leave the coffer.
-        if (now - lureSince > TimeSpan.FromSeconds(25))
-        {
-            packedCoffersLeft.Add(coffer.GameObjectId);
-            Note($"Floor {floor}: couldn't pull {guard.Name.TextValue} out, leaving the coffer.");
-            EndLure();
-            return false;
         }
 
         SetStep(Phase.Exploring, $"Floor {floor}: pulling {guard.Name.TextValue} out of the pack");
         watchSince = DateTime.MinValue;
         areaSince = DateTime.MinValue;
 
-        if (Vector3.Distance(player.Position, lureSpot) > 2.5f)
+        // Close enough to hit it, and clear of the others' reach: pull from right here. Floor 86 (attempt 29): a spot
+        // worked out 20y away in a straight line sat behind a wall, and we stood there halted for 37s.
+        var reachToGuard = Vector3.Distance(player.Position, guard.Position) - guard.HitboxRadius;
+        var clearHere = !SleepersAround(player.Position, AggroReach + 3f).Any(n => n.GameObjectId != guard.GameObjectId);
+        if (lureAtSpotSince == DateTime.MinValue && (reachToGuard > LureDistance + 2f || !clearHere))
         {
-            // Walking there: VBM off, vnavmesh round traps and sleepers.
+            if (!clearHere && reachToGuard <= LureDistance + 2f)
+            {
+                packedCoffersLeft.Add(coffer.GameObjectId);
+                Note($"Floor {floor}: no spot to pull {guard.Name.TextValue} from without waking the others, leaving the coffer.");
+                EndLure();
+                return false;
+            }
+            // Walk toward it along the real path (round walls and traps) until it's in reach.
+            if (reachToGuard < lureBest - 1f) { lureBest = reachToGuard; lureProgressAt = now; }
+            if (now - lureProgressAt > TimeSpan.FromSeconds(5) || now - lureSince > TimeSpan.FromSeconds(30))
+            {
+                packedCoffersLeft.Add(coffer.GameObjectId);
+                Note($"Floor {floor}: no way to get {guard.Name.TextValue} in reach, leaving the coffer.");
+                EndLure();
+                return false;
+            }
             Halt("lure", true);
-            if (!Navmesh.Busy && safeTask == null && ActionReady(1.5))
-                SafeMoveTo(lureSpot, "the pulling spot", now, optional: true);
+            if (!Navmesh.Busy && safeTask == null && safeWaitFor == null && now - lureWalkAt > TimeSpan.FromSeconds(1))
+            {
+                lureWalkAt = now;
+                SafeMoveTo(guard.Position, "the pack's nearest monster", now, optional: true);
+            }
             return true;
         }
 
-        // There: VBM back on with its feet held and a target that sticks; its rotation opens on the monster.
-        if (lureAtSpotSince == DateTime.MinValue) lureAtSpotSince = now;
-        if (Navmesh.Busy) Navmesh.Stop();
+        // In reach: stop, VBM back on with its feet held and a target that sticks; its rotation opens on the monster.
+        if (lureAtSpotSince == DateTime.MinValue)
+        {
+            lureAtSpotSince = now;
+            Navmesh.Stop();
+            safeTask = null;
+            bestPath = null;
+        }
         Halt("lure", false);
         if (!lureHeld)
         {
@@ -131,11 +156,11 @@ public sealed partial class Runner
         }
         if (Plugin.TargetManager.Target?.GameObjectId != guard.GameObjectId)
             Plugin.TargetManager.Target = guard;
-        // Nothing landed in 10s at the spot (out of sight from here): leave the coffer.
-        if (now - lureAtSpotSince > TimeSpan.FromSeconds(10))
+        // Nothing landed in 8s (no line of sight from here): leave the coffer.
+        if (now - lureAtSpotSince > TimeSpan.FromSeconds(8))
         {
             packedCoffersLeft.Add(coffer.GameObjectId);
-            Note($"Floor {floor}: {guard.Name.TextValue} couldn't be hit from outside the pack, leaving the coffer.");
+            Note($"Floor {floor}: {guard.Name.TextValue} couldn't be hit from out here, leaving the coffer.");
             EndLure();
             return false;
         }
@@ -147,31 +172,6 @@ public sealed partial class Runner
             .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && n.CurrentHp > 0 && !InFight(n)
                         && Vector3.Distance(n.Position, at) < radius + n.HitboxRadius)
             .ToList();
-
-    /// <summary>About 20y from the guard, on our side of it, clear of every other sleeper's reach, on the mesh.</summary>
-    private Vector3? LureSpot(Vector3 from, IBattleNpc guard, List<IBattleNpc> guards)
-    {
-        var to = from - guard.Position;
-        to.Y = 0;
-        if (to.LengthSquared() < 0.01f) return null;
-        to = Vector3.Normalize(to);
-        var others = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(n => n.GameObjectId != guard.GameObjectId && GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable
-                        && n.CurrentHp > 0 && !InFight(n) && Vector3.Distance(n.Position, guard.Position) < 50f)
-            .ToList();
-        foreach (var length in new[] { LureDistance, LureDistance - 3f, LureDistance + 3f })
-            foreach (var degrees in new[] { 0f, 25f, -25f, 50f, -50f })
-            {
-                var rad = degrees * MathF.PI / 180f;
-                var dir = new Vector3(to.X * MathF.Cos(rad) - to.Z * MathF.Sin(rad), 0, to.X * MathF.Sin(rad) + to.Z * MathF.Cos(rad));
-                var spot = guard.Position + dir * (guard.HitboxRadius + length);
-                spot.Y = from.Y;
-                if (others.Any(n => Vector3.Distance(spot, n.Position) < n.HitboxRadius + AggroReach + 4f)) continue;
-                if (!Navmesh.OnMesh(spot)) continue;
-                return spot;
-            }
-        return null;
-    }
 
     private void BlockChests(bool on)
     {
@@ -185,6 +185,7 @@ public sealed partial class Runner
     private void EndLure()
     {
         lureTarget = 0;
+        lureTick = DateTime.MinValue;
         lureAtSpotSince = DateTime.MinValue;
         Halt("lure", false);
         if (!lureHeld) return;

@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.33", "Pulling out of a pack, unstuck", [
+            new(NoteKind.Fixed, "Pulling one monster out of a coffer's pack no longer stands still behind a wall: it walks toward the monster along "
+                                + "the real path and pulls as soon as it's in reach and clear of the others, or leaves the coffer after 5s without getting closer."),
+            new(NoteKind.Fixed, "Time spent recovering HP doesn't count against the pull; the same monster stays the target until it's pulled."),
+            new(NoteKind.Fixed, "The coffer-by-the-Cairn walk skips coffers guarded by three or more sleeping monsters (floor 86: six on us at once)."),
+        ]),
         new("0.3.32", "Coffers in a room full of monsters", [
             new(NoteKind.Added, "Three or more monsters asleep around a coffer: ranged jobs and healers pull them out one at a time from about 20y away, "
                                 + "clear of the others' reach, instead of walking in and waking the whole room."),

@@ -71,6 +71,7 @@ public sealed partial class Runner
             coffer = Plugin.ObjectTable
                 .Where(o => (o.BaseId == Ids.GoldCoffer || o.BaseId == Ids.SilverCoffer) && o.IsTargetable
                             && !cairnCoffersTried.Contains(o.GameObjectId) && !packedCoffersLeft.Contains(o.GameObjectId)
+                            && SleepersAround(o.Position, GuardRadius).Count < PackSize
                             && GameActions.FlatDistance(o.Position, cairn.Position) <= CofferNearCairn
                             && GameActions.FlatDistance(o.Position, player.Position) <= 35f
                             // Not where it would wake someone.

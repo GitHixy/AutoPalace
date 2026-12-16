@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Pulling out of a pack, unstuck",
+    "body": "The first version picked a pulling spot in a straight line and stood halted behind a wall for 37 seconds. Now it walks toward the monster along the real path and pulls once it's in reach and clear of the others; the walk to a coffer by the Cairn also skips guarded coffers."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Coffers in a room full of monsters",
     "body": "VBM walked straight into a room for its coffer and woke every monster in it. With three or more asleep around a coffer, ranged jobs and healers now pull them out one at a time from a spot clear of the rest; tanks and melee leave that coffer."
   },
