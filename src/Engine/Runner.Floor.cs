@@ -383,13 +383,20 @@ public sealed unsafe partial class Runner
                 why = "a potion";
         }
 
-        // HP not coming back after 15s (a drain, a hidden penalty): waiting is pointless on this floor.
+        // HP not coming back after 15s (a hidden penalty), or going down after 6s (a drain: floor 65, attempt 28,
+        // SAM, 67% to 64% standing still under Item Penalty): waiting is pointless on this floor.
+        var waited = now - recoveryStart;
+        var falling = waited > TimeSpan.FromSeconds(6) && GameActions.HpRatio < recoveryStartHp - 0.02f;
         var notRising = holdingForRecovery && why != null && why.StartsWith("HP ")
-                        && now - recoveryStart > TimeSpan.FromSeconds(15) && GameActions.HpRatio <= recoveryStartHp + 0.01f;
+                        && (falling || (waited > TimeSpan.FromSeconds(15) && GameActions.HpRatio <= recoveryStartHp + 0.01f));
         if (notRising)
         {
             recoveryUseless = true;
-            Note($"Floor {floor}: HP isn't coming back while waiting ({GameActions.HpRatio:P0}), not waiting again on this floor.");
+            Note($"Floor {floor}: HP {(falling ? "is going down" : "isn't coming back")} while waiting ({GameActions.HpRatio:P0}), not waiting again on this floor.");
+            var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English);
+            var statuses = string.Join(", ", (GameActions.Player?.StatusList.Where(st => st.StatusId != 0)
+                .Select(st => $"{sheet.GetRowOrDefault(st.StatusId)?.Name.ExtractText()}#{st.StatusId}") ?? []));
+            Plugin.Log.Info("Floor {Floor}: statuses while HP wasn't coming back: {Statuses}", floor, statuses);
         }
         // Never more than 75s in a row: the floor timer matters too.
         if (why == null || notRising || (holdingForRecovery && now - recoveryStart > TimeSpan.FromSeconds(75)))

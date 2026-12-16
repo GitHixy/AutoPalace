@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T16:11:49+00:00",
+  "updated": "2026-12-16T16:19:29+00:00",
   "summary": {
-    "floorsPlayed": 2191,
-    "titleFloorsPlayed": 2154,
+    "floorsPlayed": 2195,
+    "titleFloorsPlayed": 2158,
     "deaths": 25,
     "deepestFloor": 150,
     "monstersKnown": 208,
@@ -92,6 +92,15 @@
       "hoursPlayed": 3.4
     },
     {
+      "job": "SAM",
+      "role": "Melee",
+      "floors": 65,
+      "titleFloors": 65,
+      "deaths": 0,
+      "deepestFloor": 65,
+      "hoursPlayed": 2.3
+    },
+    {
       "job": "MCH",
       "role": "Ranged",
       "floors": 64,
@@ -99,15 +108,6 @@
       "deaths": 1,
       "deepestFloor": 64,
       "hoursPlayed": 2.1
-    },
-    {
-      "job": "SAM",
-      "role": "Melee",
-      "floors": 61,
-      "titleFloors": 61,
-      "deaths": 0,
-      "deepestFloor": 61,
-      "hoursPlayed": 2.2
     }
   ],
   "sets": [
@@ -180,11 +180,11 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 185,
+      "plays": 189,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 130.4,
-      "avgLowestHp": 0.722,
+      "avgSeconds": 130.1,
+      "avgLowestHp": 0.719,
       "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
     },
@@ -577,9 +577,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 135,
+      "encounters": 137,
       "kills": 1,
-      "avgLowestHp": 0.758,
+      "avgLowestHp": 0.759,
       "deepestFloor": 148,
       "risky": true
     },
@@ -609,9 +609,9 @@
     },
     {
       "name": "Palace Blade",
-      "encounters": 38,
+      "encounters": 39,
       "kills": 1,
-      "avgLowestHp": 0.863,
+      "avgLowestHp": 0.853,
       "deepestFloor": 66,
       "risky": true
     },
@@ -821,7 +821,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 314,
+      "seen": 316,
       "worst": 0.69,
       "average": 0.017
     },
@@ -880,6 +880,12 @@
       "average": 0.008
     },
     {
+      "name": "Critical Bite",
+      "seen": 103,
+      "worst": 0.313,
+      "average": 0.006
+    },
+    {
       "name": "Heartburn",
       "seen": 163,
       "worst": 0.298,
@@ -920,15 +926,14 @@
       "seen": 781,
       "worst": 0.262,
       "average": 0.048
-    },
-    {
-      "name": "Rear",
-      "seen": 98,
-      "worst": 0.258,
-      "average": 0.014
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "No standing still while HP drains",
+      "body": "After a Mimic, the Samurai stood waiting for HP that kept draining away, with potions blocked by the floor's Item Penalty. Pox is now recognised in all its forms, and a wait that loses HP ends after a few seconds."
+    },
     {
       "date": "2026-12-16",
       "title": "Who's in control, at a glance",

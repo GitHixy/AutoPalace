@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "No standing still while HP drains",
+    "body": "After a Mimic, the Samurai stood waiting for HP that kept draining away, with potions blocked by the floor's Item Penalty. Pox is now recognised in all its forms, and a wait that loses HP ends after a few seconds."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Who's in control, at a glance",
     "body": "The overlay now shows badges for who is driving: VBM fighting, AutoPalace taking over for a moment and why, vnavmesh walking a planned route, a transformation, and a Raising ready."
   },

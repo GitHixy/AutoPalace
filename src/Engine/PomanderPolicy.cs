@@ -99,7 +99,9 @@ public static class PomanderPolicy
         }
 
         // ------------------------------------------------------------ cures
-        if (cfg.PomanderPurity && GameActions.HasStatus(Ids.Pox) && Has(Pomander.Purity))
+        // By name too: floor 65 (attempt 28, SAM) bled HP through a whole wait with a Pox the id didn't match,
+        // and Purity only went in on the next floor.
+        if (cfg.PomanderPurity && (GameActions.HasStatus(Ids.Pox) || GameActions.HasStatusNamed("Pox")) && Has(Pomander.Purity))
             return (Pomander.Purity, "Pox");
         if (cfg.PomanderSerenity && !c.InCombat && GameActions.HasAnyStatus(Ids.BadEnchantments) && Fresh(Pomander.Serenity))
             return (Pomander.Serenity, "Bad floor enchantment");

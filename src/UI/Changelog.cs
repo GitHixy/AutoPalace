@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.26", "No standing still while HP drains",
+        [
+            new(NoteKind.Fixed, "Pox is recognised by name too, so Purity goes in on the floor it's caught, not the next one."),
+            new(NoteKind.Fixed, "When HP goes down instead of up while waiting (a drain, Item Penalty blocking potions), it stops waiting "
+                                + "after 6 seconds instead of 15 and moves on, and logs the statuses that were on it."),
+        ]),
         new("0.3.25", "Who's in control, at a glance",
         [
             new(NoteKind.Added, "Badges in the overlay's header: VBM in control, VBM paused and what AutoPalace is doing instead "
