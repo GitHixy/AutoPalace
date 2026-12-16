@@ -24,8 +24,16 @@ public sealed unsafe partial class Runner
     private readonly HashSet<ulong> sacrificeAnnounced = [];
     private DateTime lastKnockbackGuard = DateTime.MinValue;
 
-    private static bool Sacrificial(BeastAbility a)
+    /// <summary>Blows itself up on a timer.</summary>
+    private static bool TimedBlowUp(BeastAbility a)
         => a.AfterPullSeconds > 0 && a.Note.Contains("sacrific", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A timed blow-up worth stepping out of. Not the instant ones (Slimes, Bombs): the Slime's reaches about 60y
+    /// (VBM's source), and floor 115 (attempt 29, MCH) stepped a few yards and died anyway. Those are killed in time.
+    /// </summary>
+    private static bool Sacrificial(BeastAbility a)
+        => TimedBlowUp(a) && !a.Note.Contains("instant", StringComparison.OrdinalIgnoreCase);
 
     private static bool StoppedByKnockbackImmunity(BeastAbility a)
         => a.AfterPullSeconds > 0 && a.Note.Contains("knockback immunity", StringComparison.OrdinalIgnoreCase)
@@ -89,6 +97,62 @@ public sealed unsafe partial class Runner
                 return;
             }
         }
+    }
+
+    // ------------------------------------------------------------------ kill it before it blows up
+
+    private bool focusForced;
+    private DateTime lastBlowUpCheck = DateTime.MinValue;
+    private readonly HashSet<ulong> blowUpAnnounced = [];
+
+    /// <summary>
+    /// Slimes and Bombs (Maygi: "will instantly explode ... if not killed in time"): the target from the moment they
+    /// join, held there (VBM would switch to the closest); still healthy 10s before the mark, Witching (a frog
+    /// can't use its skills), or Rage (one hit). Floor 115 (attempt 29, MCH): a Slime that wasn't the target went off.
+    /// </summary>
+    private void KillBlowUpsInTime(DateTime now)
+    {
+        if (now - lastBlowUpCheck < TimeSpan.FromSeconds(0.3)) return;
+        lastBlowUpCheck = now;
+        var player = GameActions.Player;
+        if (player == null || GameActions.IsDead || !GameActions.InCombat || Snap.IsBossFloor || GameActions.HasStatus(Ids.Transfigured))
+        { EndBlowUpFocus(); return; }
+
+        IBattleNpc? due = null;
+        BeastAbility? blow = null;
+        var left = double.MaxValue;
+        foreach (var n in TrackFightTimes(now, player))
+        {
+            if (n.StatusList.Any(st => Ids.Disabling.Contains(st.StatusId))) continue; // witched: no skills
+            var a = Bestiary.Get(n.NameId, floor)?.Abilities.FirstOrDefault(TimedBlowUp);
+            if (a == null) continue;
+            var l = a.AfterPullSeconds - SecondsInFight(n, now);
+            if (l < -3 || l >= left) continue;
+            due = n; blow = a; left = l;
+        }
+        if (due == null || blow == null) { EndBlowUpFocus(); return; }
+
+        if (!focusForced) { focusForced = true; SetFocus(true); }
+        if (Plugin.TargetManager.Target?.GameObjectId != due.GameObjectId)
+            Plugin.TargetManager.Target = due;
+        if (blowUpAnnounced.Add(due.GameObjectId))
+            Note($"Floor {floor}: {due.Name.TextValue} blows itself up {blow.AfterPullSeconds}s into the fight: killing it first.");
+
+        var hp = due.MaxHp > 0 ? (float)due.CurrentHp / due.MaxHp : 1f;
+        if (left > 10 || hp < 0.2f || !Config.AutoPomanders) return;
+        if (Snap.Count(Pomander.Witching) > 0 && !(Bestiary.Get(due.NameId, floor)?.WitchingImmune ?? false)
+            && UsePomanderTracked(Pomander.Witching, now))
+            Note($"Floor {floor}: {due.Name.TextValue} at {hp:P0} with {left:0}s to go: Witching, a frog can't blow itself up.");
+        else if (Snap.Count(Pomander.Rage) > 0 && !GameActions.HasStatus(Ids.KnockbackPenalty) && GameActions.HpRatio >= 0.3f
+                 && UsePomanderTracked(Pomander.Rage, now))
+            Note($"Floor {floor}: {due.Name.TextValue} at {hp:P0} with {left:0}s to go: Rage to finish it.");
+    }
+
+    private void EndBlowUpFocus()
+    {
+        if (!focusForced) return;
+        focusForced = false;
+        SetFocus(false);
     }
 
     // ------------------------------------------------------------------ Ice Spikes

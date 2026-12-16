@@ -27,7 +27,7 @@ public sealed partial class Runner
         if (now - lastFocusTick < TimeSpan.FromSeconds(0.25)) return;
         lastFocusTick = now;
         // Pulling one out of a coffer's pack: that holds the Focus preset itself.
-        if (lureHeld) return;
+        if (lureHeld || focusForced) return;
         var player = GameActions.Player;
         var on = player != null && !GameActions.IsDead && GameActions.InCombat && !Snap.IsBossFloor
                  && !GameActions.HasStatus(Ids.Transfigured) && player.ClassJob.Value.Role is 3 or 4 && Vbm.HasFocusPreset;

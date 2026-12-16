@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-16T22:24:15+00:00",
+  "updated": "2026-12-16T22:50:51+00:00",
   "summary": {
-    "floorsPlayed": 2326,
-    "titleFloorsPlayed": 2289,
-    "deaths": 26,
+    "floorsPlayed": 2339,
+    "titleFloorsPlayed": 2302,
+    "deaths": 27,
     "deepestFloor": 150,
     "monstersKnown": 209,
-    "riskyMonsters": 26,
+    "riskyMonsters": 27,
     "attacksMeasured": 126,
     "jobs": [
       "BRD",
@@ -21,9 +21,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 29,
-    "nextFloor": 101,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -67,11 +67,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 165,
-      "titleFloors": 165,
-      "deaths": 1,
-      "deepestFloor": 102,
-      "hoursPlayed": 5.3
+      "floors": 178,
+      "titleFloors": 178,
+      "deaths": 2,
+      "deepestFloor": 115,
+      "hoursPlayed": 5.7
     },
     {
       "job": "RPR",
@@ -224,23 +224,23 @@
     {
       "from": 101,
       "to": 110,
-      "plays": 59,
+      "plays": 67,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 172.6,
-      "avgLowestHp": 0.537,
-      "emergencyHp": 0.65,
+      "avgSeconds": 164.1,
+      "avgLowestHp": 0.57,
+      "emergencyHp": 0.64,
       "favouriteStyle": "Careful"
     },
     {
       "from": 111,
       "to": 120,
-      "plays": 40,
-      "deaths": 1,
+      "plays": 45,
+      "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 189.0,
-      "avgLowestHp": 0.723,
-      "emergencyHp": 0.53,
+      "avgSeconds": 183.1,
+      "avgLowestHp": 0.726,
+      "emergencyHp": 0.61,
       "favouriteStyle": "Hunter"
     },
     {
@@ -278,6 +278,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-16",
+      "floor": 115,
+      "kind": "title",
+      "job": "MCH",
+      "killedBy": "Deep Palace Slime"
+    },
     {
       "date": "2026-12-16",
       "floor": 95,
@@ -445,13 +452,6 @@
       "kind": "title",
       "job": "PLD",
       "killedBy": "Nybeth Obdilord"
-    },
-    {
-      "date": "2026-12-11",
-      "floor": 90,
-      "kind": "title",
-      "job": "PLD",
-      "killedBy": "The Godmother"
     }
   ],
   "monsters": [
@@ -496,22 +496,6 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Ladybug",
-      "encounters": 16,
-      "kills": 1,
-      "avgLowestHp": 0.554,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
-      "name": "Deep Palace Gaelicat",
-      "encounters": 10,
-      "kills": 1,
-      "avgLowestHp": 0.574,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
       "name": "Palace Corse",
       "encounters": 47,
       "kills": 1,
@@ -520,11 +504,27 @@
       "risky": true
     },
     {
+      "name": "Deep Palace Ladybug",
+      "encounters": 20,
+      "kills": 1,
+      "avgLowestHp": 0.627,
+      "deepestFloor": 109,
+      "risky": true
+    },
+    {
       "name": "Palace Gourmand",
       "encounters": 34,
       "kills": 1,
       "avgLowestHp": 0.641,
       "deepestFloor": 99,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Gaelicat",
+      "encounters": 13,
+      "kills": 1,
+      "avgLowestHp": 0.65,
+      "deepestFloor": 109,
       "risky": true
     },
     {
@@ -541,6 +541,14 @@
       "kills": 1,
       "avgLowestHp": 0.658,
       "deepestFloor": 80,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Slime",
+      "encounters": 6,
+      "kills": 1,
+      "avgLowestHp": 0.658,
+      "deepestFloor": 116,
       "risky": true
     },
     {
@@ -720,14 +728,6 @@
       "risky": false
     },
     {
-      "name": "Deep Palace Dung Beetle",
-      "encounters": 18,
-      "kills": 0,
-      "avgLowestHp": 0.526,
-      "deepestFloor": 109,
-      "risky": false
-    },
-    {
       "name": "Palace Deathgaze",
       "encounters": 19,
       "kills": 0,
@@ -752,6 +752,14 @@
       "risky": false
     },
     {
+      "name": "Deep Palace Dung Beetle",
+      "encounters": 21,
+      "kills": 0,
+      "avgLowestHp": 0.577,
+      "deepestFloor": 109,
+      "risky": false
+    },
+    {
       "name": "Roughspun Ruffian",
       "encounters": 1,
       "kills": 0,
@@ -765,14 +773,6 @@
       "kills": 0,
       "avgLowestHp": 0.604,
       "deepestFloor": 40,
-      "risky": false
-    },
-    {
-      "name": "Deep Palace Squirrel",
-      "encounters": 20,
-      "kills": 0,
-      "avgLowestHp": 0.61,
-      "deepestFloor": 108,
       "risky": false
     }
   ],
@@ -833,7 +833,7 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 165,
+      "seen": 167,
       "worst": 0.551,
       "average": 0.012
     },
@@ -845,15 +845,15 @@
     },
     {
       "name": "Shriek",
-      "seen": 213,
+      "seen": 216,
       "worst": 0.392,
       "average": 0.007
     },
     {
       "name": "Rhino Attack",
-      "seen": 139,
+      "seen": 142,
       "worst": 0.391,
-      "average": 0.075
+      "average": 0.074
     },
     {
       "name": "Leafstorm",
@@ -911,15 +911,15 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 37,
+      "seen": 38,
       "worst": 0.271,
-      "average": 0.01
+      "average": 0.009
     },
     {
       "name": "Stone",
-      "seen": 1119,
+      "seen": 1132,
       "worst": 0.271,
-      "average": 0.045
+      "average": 0.046
     },
     {
       "name": "Water",
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Slimes and Bombs: killed in time",
+      "body": "Attempt 29 (MCH) died on floor 115 to a Slime's explosion 37 seconds into a fight with three monsters: it wasn't the target and stepping away couldn't outrun a blast that reaches about 60y. Timed blow-ups are now the target from the start, and Witching or Rage goes in if one is still healthy 10 seconds before the mark."
+    },
     {
       "date": "2026-12-16",
       "title": "Transformed: no coffers, no waiting",

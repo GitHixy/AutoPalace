@@ -94,6 +94,7 @@ public sealed unsafe partial class Runner
         ControlCasts(now);
         DodgeDirectional(now);
         KeepFromHornets(now);
+        KillBlowUpsInTime(now);
         FocusOneTarget(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);

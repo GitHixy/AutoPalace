@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.36", "Slimes and Bombs: killed in time", [
+            new(NoteKind.Fixed, "Slimes and Bombs that blow themselves up on a timer are the target from the moment they join, for every job, "
+                                + "and the target stays on them. Still healthy 10s before the mark: Witching (a frog can't blow itself up), or Rage."),
+            new(NoteKind.Fixed, "No more stepping out of their blast: the Slime's reaches about 60y and floor 115 died stepping a few yards."),
+        ]),
         new("0.3.35", "Transformed: no coffers, no waiting", [
             new(NoteKind.Fixed, "Under Rage, Lust or Resolution coffers can't be opened: VBM is told to leave them until the transformation wears off."),
             new(NoteKind.Fixed, "No HP recovery wait while transformed: the transformation's minute goes on the monsters, not on standing still."),
