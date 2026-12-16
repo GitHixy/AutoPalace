@@ -345,6 +345,21 @@ public sealed class Vbm
         }
     }
 
+    /// <summary>Coffers on or off without touching the rest (a coffer guarded by a pack is left alone).</summary>
+    public void SetChests(bool on)
+    {
+        var chests = on ? "true" : "false";
+        if (Backend == BossModBackend.Reborn)
+        {
+            Set("AutoDDConfig", "AutoMoveTreasure", chests, optional: true);
+            Set("AutoDDConfig", "OpenChests", chests, optional: true);
+        }
+        else
+        {
+            Set("AutoDDConfig", "OpenTreasure", chests, optional: true);
+        }
+    }
+
     /// <summary>
     /// BossModReborn doesn't hand out its built-in presets over IPC: read them from the
     /// DefaultRotationPresets.json it ships with.

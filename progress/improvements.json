@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Coffers in a room full of monsters",
+    "body": "VBM walked straight into a room for its coffer and woke every monster in it. With three or more asleep around a coffer, ranged jobs and healers now pull them out one at a time from a spot clear of the rest; tanks and melee leave that coffer."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Ranged: one target at a time",
     "body": "With two or more monsters on a ranged job, VBM's targeting picked the closest one every frame and its kiting ran from whichever that was, so the character zigzagged. A second preset now keeps the target until it dies, and AutoPalace picks the one with the least HP left."
   },

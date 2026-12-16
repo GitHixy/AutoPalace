@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T20:00:56+00:00",
+  "updated": "2026-12-16T20:58:16+00:00",
   "summary": {
-    "floorsPlayed": 2261,
-    "titleFloorsPlayed": 2224,
+    "floorsPlayed": 2290,
+    "titleFloorsPlayed": 2253,
     "deaths": 26,
     "deepestFloor": 150,
     "monstersKnown": 208,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 29,
-    "nextFloor": 31,
+    "nextFloor": 61,
     "bestFloor": 150,
     "goal": 200
   },
@@ -65,6 +65,15 @@
       "hoursPlayed": 9.0
     },
     {
+      "job": "MCH",
+      "role": "Ranged",
+      "floors": 129,
+      "titleFloors": 129,
+      "deaths": 1,
+      "deepestFloor": 65,
+      "hoursPlayed": 4.1
+    },
+    {
       "job": "RPR",
       "role": "Melee",
       "floors": 120,
@@ -81,15 +90,6 @@
       "deaths": 1,
       "deepestFloor": 109,
       "hoursPlayed": 4.6
-    },
-    {
-      "job": "MCH",
-      "role": "Ranged",
-      "floors": 100,
-      "titleFloors": 100,
-      "deaths": 1,
-      "deepestFloor": 64,
-      "hoursPlayed": 3.2
     },
     {
       "job": "BRD",
@@ -147,45 +147,45 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 215,
+      "plays": 219,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 171.9,
-      "avgLowestHp": 0.647,
-      "emergencyHp": 0.42,
+      "avgSeconds": 171.6,
+      "avgLowestHp": 0.649,
+      "emergencyHp": 0.41,
       "favouriteStyle": "Careful"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 199,
+      "plays": 209,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 154.1,
-      "avgLowestHp": 0.658,
+      "avgSeconds": 152.3,
+      "avgLowestHp": 0.669,
       "emergencyHp": 0.3,
       "favouriteStyle": "Careful"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 200,
+      "plays": 210,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 126.3,
-      "avgLowestHp": 0.726,
-      "emergencyHp": 0.31,
+      "avgSeconds": 125.7,
+      "avgLowestHp": 0.733,
+      "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 194,
+      "plays": 199,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 129.7,
-      "avgLowestHp": 0.718,
-      "emergencyHp": 0.35,
+      "avgSeconds": 128.9,
+      "avgLowestHp": 0.721,
+      "emergencyHp": 0.34,
       "favouriteStyle": "Steady"
     },
     {
@@ -585,9 +585,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 144,
+      "encounters": 146,
       "kills": 1,
-      "avgLowestHp": 0.762,
+      "avgLowestHp": 0.765,
       "deepestFloor": 148,
       "risky": true
     },
@@ -617,9 +617,9 @@
     },
     {
       "name": "Palace Blade",
-      "encounters": 39,
+      "encounters": 41,
       "kills": 1,
-      "avgLowestHp": 0.853,
+      "avgLowestHp": 0.859,
       "deepestFloor": 66,
       "risky": true
     },
@@ -769,9 +769,9 @@
     },
     {
       "name": "Ixtab",
-      "encounters": 17,
+      "encounters": 18,
       "kills": 0,
-      "avgLowestHp": 0.598,
+      "avgLowestHp": 0.604,
       "deepestFloor": 40,
       "risky": false
     }
@@ -809,9 +809,9 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 70,
+      "seen": 73,
       "worst": 0.732,
-      "average": 0.023
+      "average": 0.022
     },
     {
       "name": "Rotten Stench",
@@ -821,15 +821,15 @@
     },
     {
       "name": "Infatuation",
-      "seen": 327,
+      "seen": 340,
       "worst": 0.69,
       "average": 0.017
     },
     {
       "name": "Entropic Flame",
-      "seen": 61,
+      "seen": 65,
       "worst": 0.68,
-      "average": 0.022
+      "average": 0.023
     },
     {
       "name": "Brackish Drop",
@@ -863,7 +863,7 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 25,
+      "seen": 26,
       "worst": 0.349,
       "average": 0.154
     },
@@ -875,13 +875,13 @@
     },
     {
       "name": "Mysterious Light",
-      "seen": 110,
+      "seen": 116,
       "worst": 0.317,
       "average": 0.008
     },
     {
       "name": "Critical Bite",
-      "seen": 103,
+      "seen": 105,
       "worst": 0.313,
       "average": 0.006
     },
@@ -899,7 +899,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1224,
+      "seen": 1263,
       "worst": 0.28,
       "average": 0.045
     },
@@ -917,18 +917,23 @@
     },
     {
       "name": "Stone",
-      "seen": 1103,
+      "seen": 1106,
       "worst": 0.271,
       "average": 0.045
     },
     {
       "name": "Water",
-      "seen": 781,
+      "seen": 810,
       "worst": 0.262,
       "average": 0.048
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Coffers in a room full of monsters",
+      "body": "VBM walked straight into a room for its coffer and woke every monster in it. With three or more asleep around a coffer, ranged jobs and healers now pull them out one at a time from a spot clear of the rest; tanks and melee leave that coffer."
+    },
     {
       "date": "2026-12-16",
       "title": "Ranged: one target at a time",

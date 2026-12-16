@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.32", "Coffers in a room full of monsters", [
+            new(NoteKind.Added, "Three or more monsters asleep around a coffer: ranged jobs and healers pull them out one at a time from about 20y away, "
+                                + "clear of the others' reach, instead of walking in and waking the whole room."),
+            new(NoteKind.Added, "Tanks and melee, which have no ranged pull the game takes reliably, leave such a coffer alone."),
+        ]),
         new("0.3.31", "Ranged: one target at a time", [
             new(NoteKind.Fixed, "Ranged jobs and healers with two or more monsters on them no longer flip between targets and run back and forth: "
                                 + "VBM picked the closest one every frame and kited away from whichever it was. Now the target sticks until it's dead, "

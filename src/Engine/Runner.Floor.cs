@@ -1025,6 +1025,7 @@ public sealed unsafe partial class Runner
             ReleaseRecoveryHold();
             PinOnCairn(false);
             EndCairnCoffer();
+            EndLure();
             FightBack();
             UpdateCombatStuck(now);
             return;
@@ -1035,6 +1036,7 @@ public sealed unsafe partial class Runner
         KeepPassageSafe(now);
         TrySprint(now);
         if (UpdateHoard(now)) return;
+        if (PackedCoffer(now)) return;
 
         if (Snap.PassageActive)
         {
