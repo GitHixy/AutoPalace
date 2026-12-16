@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T16:19:29+00:00",
+  "updated": "2026-12-16T17:05:41+00:00",
   "summary": {
-    "floorsPlayed": 2195,
-    "titleFloorsPlayed": 2158,
+    "floorsPlayed": 2215,
+    "titleFloorsPlayed": 2178,
     "deaths": 25,
     "deepestFloor": 150,
     "monstersKnown": 208,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 28,
-    "nextFloor": 61,
+    "nextFloor": 81,
     "bestFloor": 150,
     "goal": 200
   },
@@ -94,11 +94,11 @@
     {
       "job": "SAM",
       "role": "Melee",
-      "floors": 65,
-      "titleFloors": 65,
+      "floors": 85,
+      "titleFloors": 85,
       "deaths": 0,
-      "deepestFloor": 65,
-      "hoursPlayed": 2.3
+      "deepestFloor": 85,
+      "hoursPlayed": 3.0
     },
     {
       "job": "MCH",
@@ -180,33 +180,33 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 189,
+      "plays": 194,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 130.1,
-      "avgLowestHp": 0.719,
+      "avgSeconds": 129.7,
+      "avgLowestHp": 0.718,
       "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 175,
+      "plays": 185,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 133.7,
-      "avgLowestHp": 0.731,
-      "emergencyHp": 0.43,
-      "favouriteStyle": "Hunter"
+      "avgSeconds": 133.5,
+      "avgLowestHp": 0.736,
+      "emergencyHp": 0.42,
+      "favouriteStyle": "Careful"
     },
     {
       "from": 81,
       "to": 90,
-      "plays": 159,
+      "plays": 164,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.1,
-      "avgLowestHp": 0.682,
+      "avgSeconds": 139.2,
+      "avgLowestHp": 0.685,
       "emergencyHp": 0.62,
       "favouriteStyle": "Steady"
     },
@@ -529,9 +529,9 @@
     },
     {
       "name": "Gudanna",
-      "encounters": 15,
+      "encounters": 16,
       "kills": 1,
-      "avgLowestHp": 0.657,
+      "avgLowestHp": 0.668,
       "deepestFloor": 80,
       "risky": true
     },
@@ -576,14 +576,6 @@
       "risky": true
     },
     {
-      "name": "Mimic",
-      "encounters": 137,
-      "kills": 1,
-      "avgLowestHp": 0.759,
-      "deepestFloor": 148,
-      "risky": true
-    },
-    {
       "name": "Palace Centaur",
       "encounters": 65,
       "kills": 1,
@@ -592,10 +584,18 @@
       "risky": true
     },
     {
-      "name": "Palace Bandersnatch",
-      "encounters": 67,
+      "name": "Mimic",
+      "encounters": 142,
       "kills": 1,
-      "avgLowestHp": 0.792,
+      "avgLowestHp": 0.761,
+      "deepestFloor": 148,
+      "risky": true
+    },
+    {
+      "name": "Palace Bandersnatch",
+      "encounters": 70,
+      "kills": 1,
+      "avgLowestHp": 0.798,
       "deepestFloor": 75,
       "risky": true
     },
@@ -791,9 +791,9 @@
     },
     {
       "name": "Charybdis",
-      "seen": 81,
+      "seen": 85,
       "worst": 0.973,
-      "average": 0.035
+      "average": 0.034
     },
     {
       "name": "Self-destruct",
@@ -821,7 +821,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 316,
+      "seen": 323,
       "worst": 0.69,
       "average": 0.017
     },
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Pulling away for real",
+      "body": "Melee jobs said they were pulling a fight away from sleeping monsters but stayed where they were. Now several directions and distances are tried until the spot is clear of the sleepers' reach and walkable, and the fight really moves."
+    },
     {
       "date": "2026-12-16",
       "title": "No standing still while HP drains",

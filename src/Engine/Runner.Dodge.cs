@@ -179,7 +179,10 @@ public sealed unsafe partial class Runner
             .ToList();
         if (near.Count == 0) return;
 
-        // Away from all of them: the opposite of their average direction, 12y out (no path there: no drag).
+        // Away from all of them: the opposite of their average direction, then 35 and 70 degrees either side,
+        // far enough that the fight (our monster stops a few yards from us) ends up clear of every sleeper's reach.
+        // Melee saw "pulling ours away" and stayed put: one direction at 12y, no path there, and the note went
+        // out anyway.
         var away = Vector3.Zero;
         foreach (var n in near)
         {
@@ -188,22 +191,53 @@ public sealed unsafe partial class Runner
             if (d.LengthSquared() > 0.01f) away += Vector3.Normalize(d);
         }
         if (away.LengthSquared() < 0.01f) return;
-        var onMesh = player.Position + Vector3.Normalize(away) * 12f;
-        // Not into another sleeping monster's reach.
-        var zones = SleepingZones(player.Position, onMesh);
-        if (zones.Any(z => InZone(z, onMesh))) return;
+        away = Vector3.Normalize(away);
+
+        bool ClearOfSleepers(Vector3 spot) => near.All(n =>
+        {
+            var d = spot - n.Position;
+            d.Y = 0;
+            return d.Length() > n.HitboxRadius + AggroReach + 6f;
+        });
+
+        Vector3? goal = null;
+        foreach (var length in new[] { 12f, 18f, 24f })
+        {
+            foreach (var degrees in new[] { 0f, 35f, -35f, 70f, -70f })
+            {
+                var rad = degrees * MathF.PI / 180f;
+                var dir = new Vector3(away.X * MathF.Cos(rad) - away.Z * MathF.Sin(rad), 0, away.X * MathF.Sin(rad) + away.Z * MathF.Cos(rad));
+                var spot = player.Position + dir * length;
+                if (!ClearOfSleepers(spot)) continue;
+                // Not into another sleeping monster's reach.
+                if (SleepingZones(player.Position, spot).Any(z => InZone(z, spot))) continue;
+                if (!Navmesh.OnMesh(spot)) continue;
+                goal = spot;
+                break;
+            }
+            if (goal != null) break;
+        }
+        if (goal is not { } onMesh)
+        {
+            Plugin.Log.Debug("Floor {Floor}: no clear spot to pull away to from {Count} sleeping monster(s)", floor, near.Count);
+            lastDrag = now;
+            return;
+        }
 
         dragged = engagedList.Select(n => n.GameObjectId).ToList();
         if (dragFloor != floor) { dragFloor = floor; dragsThisFloor = 0; }
-        dragsThisFloor++;
         dragHeld = true;
         dragSince = now;
         lastDrag = now;
         dragGoal = onMesh;
         Vbm.Set("AIConfig", "ForbidMovement", "true");
-        Note($"Floor {floor}: fighting next to {near.Count} sleeping {(near.Count == 1 ? "monster" : "monsters")} ({string.Join(", ", near.Select(n => n.Name.TextValue).Distinct())}), pulling ours away from them.");
         if (!SafeMoveTo(onMesh, "away from the pack", now, optional: true))
+        {
             EndDrag();
+            return;
+        }
+        dragsThisFloor++;
+        Note($"Floor {floor}: fighting next to {near.Count} sleeping {(near.Count == 1 ? "monster" : "monsters")} ({string.Join(", ", near.Select(n => n.Name.TextValue).Distinct())}), pulling ours {Vector3.Distance(player.Position, onMesh):F0}y away from them.");
     }
 
     private void EndDrag()

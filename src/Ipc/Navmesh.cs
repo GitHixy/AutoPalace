@@ -19,6 +19,8 @@ public sealed class Navmesh
     private readonly ICallGateSubscriber<Vector3, Vector3, bool, Vector3, float, Task<List<Vector3>>> pathfindAvoid;
     private readonly ICallGateSubscriber<List<Vector3>, bool, object> pathMoveTo;
 
+    private readonly ICallGateSubscriber<Vector3, float, float, Vector3?> nearestPoint;
+
     public Navmesh()
     {
         var pi = Plugin.PluginInterface;
@@ -31,6 +33,7 @@ public sealed class Navmesh
         pathfind = pi.GetIpcSubscriber<Vector3, Vector3, bool, Task<List<Vector3>>>("vnavmesh.Nav.Pathfind");
         pathfindAvoid = pi.GetIpcSubscriber<Vector3, Vector3, bool, Vector3, float, Task<List<Vector3>>>("vnavmesh.Nav.PathfindAvoid");
         pathMoveTo = pi.GetIpcSubscriber<List<Vector3>, bool, object>("vnavmesh.Path.MoveTo");
+        nearestPoint = pi.GetIpcSubscriber<Vector3, float, float, Vector3?>("vnavmesh.Query.Mesh.NearestPoint");
     }
 
     public bool Available => Try(() => isReady.InvokeFunc(), false, quiet: true) || Try(() => { buildProgress.InvokeFunc(); return true; }, false, quiet: true);
@@ -59,6 +62,26 @@ public sealed class Navmesh
     {
         Plugin.Log.Debug("vnavmesh: following {Count} waypoints", waypoints.Count);
         return Try(() => { pathMoveTo.InvokeAction(waypoints, false); return true; }, false);
+    }
+
+    /// <summary>
+    /// The spot is walkable: the navmesh has a point within 1.5y of it (not inside a wall or over a drop).
+    /// Unknown (no answer from vnavmesh) counts as walkable, the walk itself will tell.
+    /// </summary>
+    public bool OnMesh(Vector3 spot)
+    {
+        try
+        {
+            var p = nearestPoint.InvokeFunc(spot, 1.5f, 3f);
+            if (p is not { } q) return false;
+            var d = q - spot;
+            d.Y = 0;
+            return d.Length() < 1.5f;
+        }
+        catch
+        {
+            return true;
+        }
     }
 
     public void Stop() => Try(() => { pathStop.InvokeAction(); return true; }, false);

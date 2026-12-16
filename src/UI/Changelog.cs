@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.27", "Pulling away for real",
+        [
+            new(NoteKind.Fixed, "Pulling a fight away from sleeping monsters now tries five directions and up to 24 yards, until the spot "
+                                + "is well clear of their reach and on walkable ground. Before, one direction at 12 yards often had no path, "
+                                + "and melee stayed in the fight's spot while the log said it was pulling away."),
+            new(NoteKind.Fixed, "The \"pulling ours away\" note only appears when the walk actually starts, with the distance."),
+        ]),
         new("0.3.26", "No standing still while HP drains",
         [
             new(NoteKind.Fixed, "Pox is recognised by name too, so Purity goes in on the floor it's caught, not the next one."),

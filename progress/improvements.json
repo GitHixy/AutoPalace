@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Pulling away for real",
+    "body": "Melee jobs said they were pulling a fight away from sleeping monsters but stayed where they were. Now several directions and distances are tried until the spot is clear of the sleepers' reach and walkable, and the fight really moves."
+  },
+  {
+    "date": "2026-12-16",
     "title": "No standing still while HP drains",
     "body": "After a Mimic, the Samurai stood waiting for HP that kept draining away, with potions blocked by the floor's Item Penalty. Pox is now recognised in all its forms, and a wait that loses HP ends after a few seconds."
   },
