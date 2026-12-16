@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Full health before the deep floors' pulls",
+    "body": "The Viper cleared floor 100 and fell on 108: it had left floor 107 at about 70% HP and two hits of nearly 40% each finished it. Past floor 100 it now waits until 85% before the next pull; out of combat HP comes back in seconds, so it costs almost nothing."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Back to strength before moving on",
     "body": "The Bard's run ended on floor 96: it walked to the Cairn at about 60% HP, a pack of five took the rest, and after the Pomander of Raising it walked straight on and died again. Now it waits for a quarter more HP once it stops to recover, and for 90% after a Raising."
   },

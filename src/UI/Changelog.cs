@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.19", "Full health before the deep floors' pulls",
+        [
+            new(NoteKind.Improved, "It stops to get HP back from 70% (60% for tanks and healers), and from 85% past floor 100 and on "
+                                   + "careful floors, where two hits can take 40% each (floor 108: Shriek and Rhino Attack). "
+                                   + "Out of combat HP comes back in seconds, so the climb barely slows."),
+            new(NoteKind.Fixed, "Waiting for HP no longer counts as being stuck: the end of a long wait used to send it walking off at once."),
+        ]),
         new("0.3.18", "Back to strength before moving on",
         [
             new(NoteKind.Improved, "Once it stops to get HP back, it waits for a quarter more than where it stopped instead of moving on "

@@ -365,6 +365,7 @@ public sealed unsafe partial class Runner
             }
             SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: healing up (HP {GameActions.HpRatio:P0})");
             watchSince = DateTime.MinValue;
+            areaSince = DateTime.MinValue;
             return true;
         }
 
@@ -409,15 +410,24 @@ public sealed unsafe partial class Runner
         }
         SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: recovering ({why})");
         watchSince = DateTime.MinValue;
+        // Standing still on purpose isn't being stuck (floor 107: the wait ended and the area watchdog,
+        // still counting from before it, walked us off at once).
+        areaSince = DateTime.MinValue;
         return true;
     }
 
     /// <summary>
-    /// Tanks and healers heal themselves through the next pull: waiting from 60% wastes time.
-    /// With a dangerous monster near, everyone waits from 60%.
+    /// Where waiting for HP starts. Tanks and healers heal themselves through the next pull, so a little lower.
+    /// Out of combat HP comes back fast (21% to 81% in 17s on floor 107), so waiting costs little. Past floor 100
+    /// and on careful floors, two hits can take 40% each (floor 108, attempt 27, VPR: Shriek 39% and Rhino Attack
+    /// 38% after the last floor had been left at about 70%): from 85% there.
     /// </summary>
     private float RecoverBelowHp()
-        => (GameActions.Role is "Tank" or "Healer") && Plan is not { Caution: true } ? 0.5f : 0.6f;
+    {
+        var deep = floor > 100 || Plan is { Caution: true };
+        var sturdy = GameActions.Role is "Tank" or "Healer";
+        return deep ? (sturdy ? 0.75f : 0.85f) : (sturdy ? 0.6f : 0.7f);
+    }
 
     /// <summary>
     /// Waiting starts under <see cref="RecoverBelowHp"/>, but once standing still it goes on to a quarter more:
