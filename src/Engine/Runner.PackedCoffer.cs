@@ -11,10 +11,10 @@ namespace AutoPalace.Engine;
 /// <summary>
 /// Pulling one monster out of a group instead of walking in (user ideas):
 /// - A coffer with three or more monsters asleep around it: VBM walks straight in for it and wakes the lot.
-///   Ranged jobs and healers pull them out one at a time; tanks and melee (no ranged pull the game takes
-///   reliably, Runner.CombatStuck) leave that coffer.
-/// - Any monster VBM is about to pull with others asleep next to it: ranged jobs and healers pull it from out
-///   of the others' reach instead of walking up to it.
+///   Ranged jobs and healers pull them out one at a time; tanks and melee shoot their ranged attack
+///   (Monk, with none, leaves that coffer) and back off along the way they came.
+/// - Any monster VBM is about to pull with others asleep next to it: pulled from out of the others' reach
+///   instead of walking up to it.
 /// The pull: walk toward the monster along the real path (round walls and traps) until it's in reach and we're
 /// clear of the others, then VBM opens on it with its feet held; the fight comes to us.
 /// </summary>
@@ -36,6 +36,12 @@ public sealed partial class Runner
     private DateTime lureWalkAt = DateTime.MinValue;
     private float lureBest = float.MaxValue;
     private bool lureHeld;
+    /// <summary>Tank and melee: shots of the job's ranged attack at the monster being pulled.</summary>
+    private int lureShots;
+    private DateTime lureShotAt = DateTime.MinValue;
+    /// <summary>The monster a tank or melee just shot at from range: Runner.Dodge backs off so it comes to us.</summary>
+    private ulong pulledOut;
+    private DateTime pulledOutAt = DateTime.MinValue;
     private int lureFloor;
 
     private enum LureState { Busy, Failed }
@@ -72,7 +78,8 @@ public sealed partial class Runner
             EndLure();
             return false;
         }
-        var canLure = CanPullFromRange(player) && Vbm.HasFocusPreset;
+        // Tanks and melee too, with their ranged attack (user, GNB: "pull them with the ranged skill and back off").
+        var canLure = (CanPullFromRange(player) || GameActions.HasRangedPull) && Vbm.HasFocusPreset;
 
         // ------------------------------------------------ a coffer guarded by a pack
         var coffer = (Plan?.OpenChests ?? false) && !behindSchedule
@@ -145,6 +152,8 @@ public sealed partial class Runner
             lureAtSpotSince = DateTime.MinValue;
             lureBest = float.MaxValue;
             lureProgressAt = now;
+            lureShots = 0;
+            lureShotAt = DateTime.MinValue;
             Note($"Floor {floor}: {guard.Name.TextValue} ({why}): pulling it out on its own from range.");
         }
 
@@ -154,11 +163,13 @@ public sealed partial class Runner
 
         // Close enough to hit it, and clear of the others' reach: pull from right here. Floor 86 (attempt 29): a spot
         // worked out 20y away in a straight line sat behind a wall, and we stood there halted for 37s.
+        var shooter = !CanPullFromRange(player);
+        var pullReach = shooter ? GameActions.RangedPullReach - 1f : LureDistance + 2f;
         var reachToGuard = Vector3.Distance(player.Position, guard.Position) - guard.HitboxRadius;
         var clearHere = !SleepersAround(player.Position, AggroReach + 3f).Any(n => n.GameObjectId != guard.GameObjectId);
-        if (lureAtSpotSince == DateTime.MinValue && (reachToGuard > LureDistance + 2f || !clearHere))
+        if (lureAtSpotSince == DateTime.MinValue && (reachToGuard > pullReach || !clearHere))
         {
-            if (!clearHere && reachToGuard <= LureDistance + 2f)
+            if (!clearHere && reachToGuard <= pullReach)
                 return Fail($"no spot to pull {guard.Name.TextValue} from without waking the others");
             // Walk toward it along the real path (round walls and traps) until it's in reach.
             if (reachToGuard < lureBest - 1f) { lureBest = reachToGuard; lureProgressAt = now; }
@@ -180,6 +191,25 @@ public sealed partial class Runner
             Navmesh.Stop();
             safeTask = null;
             bestPath = null;
+        }
+        if (Plugin.TargetManager.Target?.GameObjectId != guard.GameObjectId)
+            Plugin.TargetManager.Target = guard;
+        if (shooter)
+        {
+            // Tank or melee: VBM stays quiet (its action hook keeps ours out, floors 63-68) and we shoot the job's
+            // ranged attack ourselves. Once it lands the monster is in the fight and Runner.Dodge backs us off.
+            Halt("lure", true);
+            if (now - lureAtSpotSince > TimeSpan.FromSeconds(0.5) && now - lureShotAt > TimeSpan.FromSeconds(1.5))
+            {
+                if (lureShots >= 3)
+                    return Fail($"the ranged attack wouldn't land on {guard.Name.TextValue}");
+                lureShotAt = now;
+                lureShots++;
+                var shot = GameActions.RangedPull(guard, out var status);
+                Plugin.Log.Debug("Floor {Floor}: ranged pull on {Name} at {Dist:F0} y: {Result}, status {Status} ({Job})",
+                    floor, guard.Name.TextValue, reachToGuard, shot ? "sent" : "refused", status, GameActions.JobAbbreviation);
+            }
+            return LureState.Busy;
         }
         Halt("lure", false);
         if (!lureHeld)
@@ -220,6 +250,13 @@ public sealed partial class Runner
 
     private void EndLure()
     {
+        // The shot landed (we're in the fight now): back off and let it come.
+        if (lureTarget != 0 && lureShots > 0 && GameActions.InCombat)
+        {
+            pulledOut = lureTarget;
+            pulledOutAt = DateTime.Now;
+        }
+        lureShots = 0;
         lureTarget = 0;
         lureTick = DateTime.MinValue;
         lureAtSpotSince = DateTime.MinValue;

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T23:17:55+00:00",
+  "updated": "2026-12-16T23:53:30+00:00",
   "summary": {
-    "floorsPlayed": 2339,
-    "titleFloorsPlayed": 2302,
+    "floorsPlayed": 2355,
+    "titleFloorsPlayed": 2318,
     "deaths": 27,
     "deepestFloor": 150,
     "monstersKnown": 209,
@@ -12,6 +12,7 @@
       "BRD",
       "DNC",
       "DRG",
+      "GNB",
       "MCH",
       "PLD",
       "RPR",
@@ -21,9 +22,9 @@
     ]
   },
   "titleRun": {
-    "active": false,
-    "attempt": 29,
-    "nextFloor": 1,
+    "active": true,
+    "attempt": 30,
+    "nextFloor": 11,
     "bestFloor": 150,
     "goal": 200
   },
@@ -108,30 +109,39 @@
       "deaths": 1,
       "deepestFloor": 95,
       "hoursPlayed": 3.4
+    },
+    {
+      "job": "GNB",
+      "role": "Tank",
+      "floors": 16,
+      "titleFloors": 16,
+      "deaths": 0,
+      "deepestFloor": 16,
+      "hoursPlayed": 0.4
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 312,
+      "plays": 322,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 98.8,
-      "avgLowestHp": 0.832,
-      "emergencyHp": 0.36,
+      "avgSeconds": 98.7,
+      "avgLowestHp": 0.835,
+      "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 260,
+      "plays": 266,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 108.8,
-      "avgLowestHp": 0.718,
+      "avgSeconds": 108.5,
+      "avgLowestHp": 0.722,
       "emergencyHp": 0.3,
-      "favouriteStyle": "Steady"
+      "favouriteStyle": "Hunter"
     },
     {
       "from": 21,
@@ -633,23 +643,23 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 88,
+      "encounters": 90,
       "kills": 1,
-      "avgLowestHp": 0.918,
+      "avgLowestHp": 0.919,
       "deepestFloor": 9,
       "risky": true
     },
     {
       "name": "Palace Ziz",
-      "encounters": 53,
+      "encounters": 55,
       "kills": 1,
-      "avgLowestHp": 0.929,
+      "avgLowestHp": 0.93,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 54,
+      "encounters": 56,
       "kills": 1,
       "avgLowestHp": 0.961,
       "deepestFloor": 3,
@@ -728,19 +738,19 @@
       "risky": false
     },
     {
-      "name": "Palace Deathgaze",
-      "encounters": 19,
-      "kills": 0,
-      "avgLowestHp": 0.55,
-      "deepestFloor": 10,
-      "risky": false
-    },
-    {
       "name": "Frenzied Freebooter",
       "encounters": 2,
       "kills": 0,
       "avgLowestHp": 0.564,
       "deepestFloor": 28,
+      "risky": false
+    },
+    {
+      "name": "Palace Deathgaze",
+      "encounters": 20,
+      "kills": 0,
+      "avgLowestHp": 0.566,
+      "deepestFloor": 10,
       "risky": false
     },
     {
@@ -833,7 +843,7 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 167,
+      "seen": 169,
       "worst": 0.551,
       "average": 0.012
     },
@@ -845,15 +855,15 @@
     },
     {
       "name": "Shriek",
-      "seen": 216,
+      "seen": 221,
       "worst": 0.392,
       "average": 0.007
     },
     {
       "name": "Rhino Attack",
-      "seen": 142,
+      "seen": 147,
       "worst": 0.391,
-      "average": 0.074
+      "average": 0.072
     },
     {
       "name": "Leafstorm",
@@ -893,7 +903,7 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 199,
+      "seen": 200,
       "worst": 0.293,
       "average": 0.005
     },
@@ -911,7 +921,7 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 38,
+      "seen": 39,
       "worst": 0.271,
       "average": 0.009
     },

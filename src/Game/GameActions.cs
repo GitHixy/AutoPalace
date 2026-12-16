@@ -228,6 +228,11 @@ public static unsafe class GameActions
     /// behind "Not yet ready" (floor 61: queued at 26 y, never landed), so the range is checked here:
     /// every one of these reaches 20 y to the target's edge (Harpe 25).
     /// </summary>
+    /// <summary>The job has a ranged attack this character has unlocked (Monk has none).</summary>
+    public static bool HasRangedPull => Player != null && RangedPulls.TryGetValue(JobAbbreviation, out var id) && Unlocked(id);
+
+    public static float RangedPullReach => RangedPulls.TryGetValue(JobAbbreviation, out var id) && id == 24386 ? 25f : 20f;
+
     public static bool CanRangedPull(IGameObject target)
     {
         var player = Player;

@@ -121,6 +121,15 @@ public sealed unsafe partial class Runner
             return false;
         }
 
+        // Backing off on purpose (Runner.Dodge): waiting for the monster to come isn't being stuck. Floors 14-18
+        // (attempt 30, GNB): right after each pull-away it walked us straight back next to the sleepers.
+        if (dragHeld)
+        {
+            combatWatchSince = now;
+            combatWatchPos = player.Position;
+            return false;
+        }
+
         if (inCombat && NoProgress(now, player)) return true;
 
         if (combatWatchSince == DateTime.MinValue || Vector3.Distance(player.Position, combatWatchPos) > 1.5f)

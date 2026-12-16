@@ -159,8 +159,11 @@ public sealed unsafe partial class Runner
 
         if (dragHeld)
         {
-            // Walked far enough, or long enough: fight here.
-            if (Vector3.Distance(player.Position, dragGoal) < 2.5f || now - dragSince > TimeSpan.FromSeconds(8))
+            // There, and the monsters have come to us (user: back off and let them come, don't walk back), or long enough.
+            var arrived = Vector3.Distance(player.Position, dragGoal) < 2.5f;
+            var cameOver = dragged.All(id => Plugin.ObjectTable.SearchById(id) is not IBattleNpc m || m.IsDead
+                                             || Vector3.Distance(m.Position, player.Position) < m.HitboxRadius + 5f);
+            if (arrived && cameOver || now - dragSince > TimeSpan.FromSeconds(12))
             {
                 // Floor 138 (attempt 22): a Troubador stayed put and cast, VBM walked back, eight drags. A monster
                 // that didn't come along won't next time either.
@@ -172,6 +175,7 @@ public sealed unsafe partial class Runner
             }
             return;
         }
+        if (BackOffAfterPull(now, player)) return;
         if (now - lastDrag < TimeSpan.FromSeconds(15)) return;
         // Floor 148 (attempt 22): fifteen drags, VBM heading back toward the same pack each time, the set ran
         // out. Three a floor, none once we're behind schedule.
@@ -184,6 +188,9 @@ public sealed unsafe partial class Runner
                         && Vector3.Distance(n.Position, player.Position) < 30f)
             .ToList();
         if (engagedList.Count is 0 or > 2 || engagedList.Any(n => wontFollow.Contains(n.GameObjectId))) return;
+        // Only once they're on us: a monster that stays back casting (Toads, Nankas, Uragnites, floors 14-18,
+        // attempt 30, GNB) doesn't follow, and the stuck watchdog then walked us straight back next to the sleepers.
+        if (engagedList.Any(n => Vector3.Distance(n.Position, player.Position) > n.HitboxRadius + 5f)) return;
 
         // Sleeping monsters whose reach we're at the edge of (3y to spare).
         var near = Plugin.ObjectTable.OfType<IBattleNpc>()
@@ -267,6 +274,56 @@ public sealed unsafe partial class Runner
     }
 
     private bool LastDragFromTrail;
+
+    /// <summary>
+    /// A tank or melee just shot a monster out of its group (Runner.PackedCoffer): back off further along the way
+    /// we came and let it walk over to us, away from its neighbours.
+    /// </summary>
+    private bool BackOffAfterPull(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
+    {
+        if (pulledOut == 0) return false;
+        var id = pulledOut;
+        pulledOut = 0;
+        if (DateTime.Now - pulledOutAt > TimeSpan.FromSeconds(4)
+            || Plugin.ObjectTable.SearchById(id) is not IBattleNpc mob || mob.IsDead) return false;
+        var from = mob.Position;
+        var here = Vector3.Distance(player.Position, from);
+        bool Clear(Vector3 spot) => SleepersAround(spot, AggroReach + 6f).Count == 0
+                                    && !SleepingZones(player.Position, spot).Any(z => InZone(z, spot));
+        Vector3? goal = null;
+        for (var i = trail.Count - 1; i >= 0 && goal == null; i--)
+        {
+            var crumb = trail[i];
+            var d = Vector3.Distance(crumb, player.Position);
+            if (d < 6f || d > 18f || Vector3.Distance(crumb, from) < here + 4f || !Clear(crumb)) continue;
+            goal = crumb;
+        }
+        if (goal == null)
+        {
+            var away = player.Position - from;
+            away.Y = 0;
+            if (away.LengthSquared() > 0.01f)
+            {
+                var spot = player.Position + Vector3.Normalize(away) * 10f;
+                if (Navmesh.OnMesh(spot) && Clear(spot)) goal = spot;
+            }
+        }
+        if (goal is not { } g) return false;
+
+        dragged = [id];
+        dragHeld = true;
+        dragSince = now;
+        lastDrag = now;
+        dragGoal = g;
+        Vbm.Set("AIConfig", "ForbidMovement", "true");
+        if (!SafeMoveTo(g, "back from the pulled monster", now, optional: true))
+        {
+            EndDrag();
+            return false;
+        }
+        Note($"Floor {floor}: {mob.Name.TextValue} pulled from range, backing off {Vector3.Distance(player.Position, g):F0}y and letting it come.");
+        return true;
+    }
 
     // ------------------------------------------------------------------ one at a time in a crowd
 
