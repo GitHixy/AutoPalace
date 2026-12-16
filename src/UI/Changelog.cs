@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.21", "Earlier potions past floor 100",
+        [
+            new(NoteKind.Improved, "Past floor 100 the emergency Sustaining Potion goes in under 50% HP in a fight, not 30%: "
+                                   + "hits of 20-40% took it from above 30% to dead before the potion was ever reached (floor 131)."),
+        ]),
         new("0.3.20", "Tanks mitigate before the hit",
         [
             new(NoteKind.Added, "Tanks put up their short cooldown (Raw Intuition, Sheltron, Dark Mind, Camouflage) before a hit known to "

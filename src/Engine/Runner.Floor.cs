@@ -450,8 +450,10 @@ public sealed unsafe partial class Runner
     /// </summary>
     private void LastDitchPotion(DateTime now)
     {
-        // Boss fights hit harder and in bursts: from 45% there, not 30%.
-        var below = Snap.IsBossFloor ? 0.45f : 0.3f;
+        // Boss fights hit harder and in bursts: from 45% there, not 30%. Past floor 100 one or two hits take
+        // 20-40% each (floor 131, attempt 27, VPR: an Ahriman's Heartburn 30% and Stone 20%, dead from
+        // above 30% with no potion drunk): from 50% there.
+        var below = floor > 100 ? 0.5f : Snap.IsBossFloor ? 0.45f : 0.3f;
         if (!GameActions.InCombat || GameActions.IsDead || GameActions.HpRatio >= below) return;
         TryPotion(now, Snap.IsBossFloor ? "boss fight" : "last ditch, in a fight");
     }

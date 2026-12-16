@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Earlier potions past floor 100",
+    "body": "The Viper set a new record past floor 130, but an Ahriman on floor 131 took it from above 30% HP to dead in two hits, before the emergency potion was reached; a Pomander of Raising saved the run. Past floor 100 the emergency potion now goes in under 50%."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Tanks mitigate before the hit",
     "body": "A player noticed their Warrior hardly ever used Raw Intuition: VBM only reaches for it under 80% HP, at its lowest priority. AutoPalace now puts the tanks' cooldowns up itself, before hits it knows are big, against packs past floor 50, and whenever HP drops under 80% in a fight."
   },
