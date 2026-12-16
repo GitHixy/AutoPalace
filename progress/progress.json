@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T01:21:35+00:00",
+  "updated": "2026-12-16T01:24:00+00:00",
   "summary": {
-    "floorsPlayed": 1795,
-    "titleFloorsPlayed": 1758,
+    "floorsPlayed": 1796,
+    "titleFloorsPlayed": 1759,
     "deaths": 22,
     "deepestFloor": 150,
     "monstersKnown": 206,
@@ -83,18 +83,18 @@
     {
       "job": "BRD",
       "role": "Ranged",
-      "floors": 6,
-      "titleFloors": 6,
+      "floors": 7,
+      "titleFloors": 7,
       "deaths": 0,
-      "deepestFloor": 6,
-      "hoursPlayed": 0.1
+      "deepestFloor": 7,
+      "hoursPlayed": 0.2
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 269,
+      "plays": 270,
       "deaths": 3,
       "timeouts": 0,
       "avgSeconds": 101.3,
@@ -552,9 +552,9 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 73,
+      "encounters": 74,
       "kills": 1,
-      "avgLowestHp": 0.912,
+      "avgLowestHp": 0.913,
       "deepestFloor": 9,
       "risky": true
     },
@@ -804,9 +804,9 @@
     },
     {
       "name": "Rhino Attack",
-      "seen": 109,
+      "seen": 111,
       "worst": 0.358,
-      "average": 0.071
+      "average": 0.074
     },
     {
       "name": "Shadow Flare",

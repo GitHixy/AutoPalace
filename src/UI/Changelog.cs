@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.15", "Early hornets and centaurs",
+        [
+            new(NoteKind.Fixed, "Hornets' Final Sting comes every 22 seconds: tanks and melee now step out of its reach around each one and come back to hit "
+                                + "(Palace Hornets on floors 6-9 had killed tanks of three installations)."),
+            new(NoteKind.Fixed, "Palace Centaur (floors 26-29, four installations): its pointblank AoE is dodged, and while it's berserk ranged jobs keep away, "
+                                + "tanks use Rampart, melee Feint, and anyone under two thirds of their HP drinks."),
+        ]),
         new("0.3.14", "Learning from everyone",
         [
             new(NoteKind.Added, "Shared knowledge: every few hours the plugin downloads what all installations learned (casts that hurt, monsters that kill, "

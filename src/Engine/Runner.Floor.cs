@@ -94,6 +94,7 @@ public sealed unsafe partial class Runner
         ControlCasts(now);
         DodgeDirectional(now);
         KeepFromHornets(now);
+        BraceForBerserk(now);
         DragFromPack(now);
         LastStand(now);
         UseBloodbath(now);
@@ -196,6 +197,8 @@ public sealed unsafe partial class Runner
         engagedIds.Clear();
         openedWithPotion.Clear();
         witchedIds.Clear();
+        hornetSince.Clear();
+        berserkAnnounced.Clear();
         floorStartDone = bossBuffsDone = dangerBuffsDone = false;
         bossBuffSince = DateTime.MinValue;
         bossEngaged = bossDefeated = false;

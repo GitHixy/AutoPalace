@@ -29,7 +29,9 @@ public sealed class BeastAbility
     public bool Gaze => Warning.Equals("gaze", StringComparison.OrdinalIgnoreCase);
     /// <summary>An AoE around the caster to get out of ("get away", "get OUT", Tremblor after the draw-in).</summary>
     public bool GetOut => Warning.Equals("pointblank", StringComparison.OrdinalIgnoreCase)
-                          || (Warning.Equals("explosion", StringComparison.OrdinalIgnoreCase) && Note.Contains("pointblank", StringComparison.OrdinalIgnoreCase));
+                          || (Warning.Equals("explosion", StringComparison.OrdinalIgnoreCase) && Note.Contains("pointblank", StringComparison.OrdinalIgnoreCase))
+                          // No warning tag, only the note: the Palace Centaur's "telegraphed pointblank AoE" (floors 26-29).
+                          || (Warning.Length == 0 && Note.Contains("pointblank", StringComparison.OrdinalIgnoreCase));
     /// <summary>A donut: the safe spot is right next to the caster.</summary>
     public bool GetIn => Warning.Equals("donut", StringComparison.OrdinalIgnoreCase);
     /// <summary>"huge" or "large" in the note: a wider escape.</summary>
