@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-16T03:22:09+00:00",
+  "updated": "2026-12-16T04:47:28+00:00",
   "summary": {
-    "floorsPlayed": 1848,
-    "titleFloorsPlayed": 1811,
-    "deaths": 22,
+    "floorsPlayed": 1886,
+    "titleFloorsPlayed": 1849,
+    "deaths": 23,
     "deepestFloor": 150,
     "monstersKnown": 206,
-    "riskyMonsters": 23,
-    "attacksMeasured": 119,
+    "riskyMonsters": 24,
+    "attacksMeasured": 122,
     "jobs": [
       "BRD",
       "DNC",
@@ -15,13 +15,14 @@
       "MCH",
       "PLD",
       "RPR",
+      "VPR",
       "WAR"
     ]
   },
   "titleRun": {
     "active": true,
-    "attempt": 25,
-    "nextFloor": 51,
+    "attempt": 26,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -72,6 +73,15 @@
       "hoursPlayed": 4.6
     },
     {
+      "job": "BRD",
+      "role": "Ranged",
+      "floors": 96,
+      "titleFloors": 96,
+      "deaths": 1,
+      "deepestFloor": 96,
+      "hoursPlayed": 3.4
+    },
+    {
       "job": "MCH",
       "role": "Ranged",
       "floors": 64,
@@ -81,20 +91,20 @@
       "hoursPlayed": 2.1
     },
     {
-      "job": "BRD",
-      "role": "Ranged",
-      "floors": 59,
-      "titleFloors": 59,
+      "job": "VPR",
+      "role": "Melee",
+      "floors": 1,
+      "titleFloors": 1,
       "deaths": 0,
-      "deepestFloor": 59,
-      "hoursPlayed": 2.0
+      "deepestFloor": 1,
+      "hoursPlayed": 0.0
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 273,
+      "plays": 274,
       "deaths": 3,
       "timeouts": 0,
       "avgSeconds": 101.0,
@@ -149,56 +159,56 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 169,
+      "plays": 170,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 125.8,
-      "avgLowestHp": 0.707,
+      "avgSeconds": 126.0,
+      "avgLowestHp": 0.708,
       "emergencyHp": 0.34,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 154,
+      "plays": 164,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 135.1,
-      "avgLowestHp": 0.713,
-      "emergencyHp": 0.39,
+      "avgSeconds": 133.6,
+      "avgLowestHp": 0.72,
+      "emergencyHp": 0.38,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 145,
+      "plays": 155,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 138.2,
-      "avgLowestHp": 0.716,
-      "emergencyHp": 0.46,
+      "avgSeconds": 137.7,
+      "avgLowestHp": 0.721,
+      "emergencyHp": 0.45,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 81,
       "to": 90,
-      "plays": 129,
+      "plays": 139,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 142.7,
-      "avgLowestHp": 0.65,
-      "emergencyHp": 0.65,
+      "avgSeconds": 142.0,
+      "avgLowestHp": 0.661,
+      "emergencyHp": 0.64,
       "favouriteStyle": "Steady"
     },
     {
       "from": 91,
       "to": 100,
-      "plays": 84,
-      "deaths": 7,
+      "plays": 90,
+      "deaths": 8,
       "timeouts": 2,
-      "avgSeconds": 182.0,
-      "avgLowestHp": 0.545,
-      "emergencyHp": 0.61,
+      "avgSeconds": 182.3,
+      "avgLowestHp": 0.544,
+      "emergencyHp": 0.65,
       "favouriteStyle": "Steady"
     },
     {
@@ -258,6 +268,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-16",
+      "floor": 96,
+      "kind": "title",
+      "job": "BRD",
+      "killedBy": "Palace Knight"
+    },
     {
       "date": "2026-12-16",
       "floor": 120,
@@ -424,18 +441,10 @@
     },
     {
       "name": "Palace Iron Corse",
-      "encounters": 27,
+      "encounters": 30,
       "kills": 2,
-      "avgLowestHp": 0.597,
+      "avgLowestHp": 0.586,
       "deepestFloor": 97,
-      "risky": true
-    },
-    {
-      "name": "The Godmother",
-      "encounters": 9,
-      "kills": 1,
-      "avgLowestHp": 0.284,
-      "deepestFloor": 90,
       "risky": true
     },
     {
@@ -444,6 +453,14 @@
       "kills": 1,
       "avgLowestHp": 0.285,
       "deepestFloor": 120,
+      "risky": true
+    },
+    {
+      "name": "The Godmother",
+      "encounters": 10,
+      "kills": 1,
+      "avgLowestHp": 0.338,
+      "deepestFloor": 90,
       "risky": true
     },
     {
@@ -464,17 +481,25 @@
     },
     {
       "name": "Palace Gourmand",
-      "encounters": 25,
+      "encounters": 26,
       "kills": 1,
-      "avgLowestHp": 0.6,
+      "avgLowestHp": 0.597,
+      "deepestFloor": 99,
+      "risky": true
+    },
+    {
+      "name": "Palace Knight",
+      "encounters": 34,
+      "kills": 1,
+      "avgLowestHp": 0.619,
       "deepestFloor": 99,
       "risky": true
     },
     {
       "name": "Gudanna",
-      "encounters": 12,
+      "encounters": 13,
       "kills": 1,
-      "avgLowestHp": 0.632,
+      "avgLowestHp": 0.629,
       "deepestFloor": 80,
       "risky": true
     },
@@ -488,9 +513,9 @@
     },
     {
       "name": "Palace Roselet",
-      "encounters": 37,
+      "encounters": 42,
       "kills": 1,
-      "avgLowestHp": 0.682,
+      "avgLowestHp": 0.697,
       "deepestFloor": 95,
       "risky": true
     },
@@ -511,14 +536,6 @@
       "risky": true
     },
     {
-      "name": "Mimic",
-      "encounters": 113,
-      "kills": 1,
-      "avgLowestHp": 0.748,
-      "deepestFloor": 148,
-      "risky": true
-    },
-    {
       "name": "Palace Centaur",
       "encounters": 56,
       "kills": 1,
@@ -527,26 +544,34 @@
       "risky": true
     },
     {
-      "name": "Palace Bandersnatch",
-      "encounters": 55,
+      "name": "Mimic",
+      "encounters": 117,
       "kills": 1,
-      "avgLowestHp": 0.769,
+      "avgLowestHp": 0.753,
+      "deepestFloor": 148,
+      "risky": true
+    },
+    {
+      "name": "Palace Bandersnatch",
+      "encounters": 60,
+      "kills": 1,
+      "avgLowestHp": 0.778,
       "deepestFloor": 75,
       "risky": true
     },
     {
       "name": "Palace Eruca",
-      "encounters": 34,
+      "encounters": 38,
       "kills": 1,
-      "avgLowestHp": 0.769,
+      "avgLowestHp": 0.784,
       "deepestFloor": 89,
       "risky": true
     },
     {
       "name": "Palace Blade",
-      "encounters": 30,
+      "encounters": 33,
       "kills": 1,
-      "avgLowestHp": 0.85,
+      "avgLowestHp": 0.861,
       "deepestFloor": 66,
       "risky": true
     },
@@ -671,11 +696,11 @@
       "risky": false
     },
     {
-      "name": "The Black Rider",
-      "encounters": 12,
+      "name": "Dark Dragon",
+      "encounters": 33,
       "kills": 0,
-      "avgLowestHp": 0.554,
-      "deepestFloor": 60,
+      "avgLowestHp": 0.553,
+      "deepestFloor": 99,
       "risky": false
     },
     {
@@ -687,14 +712,6 @@
       "risky": false
     },
     {
-      "name": "Dark Dragon",
-      "encounters": 31,
-      "kills": 0,
-      "avgLowestHp": 0.57,
-      "deepestFloor": 99,
-      "risky": false
-    },
-    {
       "name": "Deep Palace Knight",
       "encounters": 4,
       "kills": 0,
@@ -703,11 +720,11 @@
       "risky": false
     },
     {
-      "name": "Yaquaru",
-      "encounters": 11,
+      "name": "Palace Corse",
+      "encounters": 33,
       "kills": 0,
-      "avgLowestHp": 0.575,
-      "deepestFloor": 70,
+      "avgLowestHp": 0.576,
+      "deepestFloor": 98,
       "risky": false
     },
     {
@@ -719,11 +736,11 @@
       "risky": false
     },
     {
-      "name": "Palace Corse",
-      "encounters": 31,
+      "name": "The Black Rider",
+      "encounters": 13,
       "kills": 0,
       "avgLowestHp": 0.58,
-      "deepestFloor": 98,
+      "deepestFloor": 60,
       "risky": false
     },
     {
@@ -738,31 +755,31 @@
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 33,
+      "seen": 35,
       "worst": 0.99,
-      "average": 0.146
+      "average": 0.138
     },
     {
       "name": "Massive Burst",
-      "seen": 20,
+      "seen": 21,
       "worst": 0.99,
-      "average": 0.38
+      "average": 0.362
     },
     {
       "name": "Charybdis",
-      "seen": 68,
+      "seen": 73,
       "worst": 0.973,
-      "average": 0.042
+      "average": 0.039
     },
     {
       "name": "Self-destruct",
-      "seen": 344,
+      "seen": 368,
       "worst": 0.959,
-      "average": 0.126
+      "average": 0.118
     },
     {
       "name": "Burst",
-      "seen": 47,
+      "seen": 51,
       "worst": 0.8,
       "average": 0.046
     },
@@ -780,9 +797,9 @@
     },
     {
       "name": "Infatuation",
-      "seen": 265,
+      "seen": 273,
       "worst": 0.69,
-      "average": 0.018
+      "average": 0.017
     },
     {
       "name": "Entropic Flame",
@@ -888,6 +905,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Back to strength before moving on",
+      "body": "The Bard's run ended on floor 96: it walked to the Cairn at about 60% HP, a pack of five took the rest, and after the Pomander of Raising it walked straight on and died again. Now it waits for a quarter more HP once it stops to recover, and for 90% after a Raising."
+    },
     {
       "date": "2026-12-16",
       "title": "Quieter about idle plugins",

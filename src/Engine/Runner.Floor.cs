@@ -132,6 +132,7 @@ public sealed unsafe partial class Runner
         {
             Note("Back on our feet (Pomander of Raising).");
             raisingArmed = false;
+            raisedAt = now;
             deadSince = DateTime.MinValue;
         }
 
@@ -333,6 +334,8 @@ public sealed unsafe partial class Runner
     // Floor 53 (attempt 7): Item Penalty and HP falling out of combat; "done waiting" was followed by
     // a new wait in the same tick, over and over. Once waiting has got nothing back, not again this floor.
     private bool recoveryUseless;
+    /// <summary>When a Raising last brought us back: the next walk waits for HP first.</summary>
+    private DateTime raisedAt = DateTime.MinValue;
     private DateTime selfHealAt = DateTime.MinValue;
 
     /// <summary>
@@ -368,7 +371,7 @@ public sealed unsafe partial class Runner
         string? why = null;
         if (GameActions.ShortDebuff(60) is { } d)
             why = $"{d.Name} ({d.Left:F0}s)";
-        else if (GameActions.HpRatio < RecoverBelowHp())
+        else if (GameActions.HpRatio < RecoverGoalHp(now))
         {
             if (!GameActions.NoNaturalRegen && !recoveryUseless)
                 why = $"HP {GameActions.HpRatio:P0}";
@@ -415,6 +418,18 @@ public sealed unsafe partial class Runner
     /// </summary>
     private float RecoverBelowHp()
         => (GameActions.Role is "Tank" or "Healer") && Plan is not { Caution: true } ? 0.5f : 0.6f;
+
+    /// <summary>
+    /// Waiting starts under <see cref="RecoverBelowHp"/>, but once standing still it goes on to a quarter more:
+    /// stopping the moment 60% came back sent the next pull in at 60% (floor 96, attempt 25, BRD: walked to the
+    /// Cairn at about 60% with no Witching left, a pack of five took the rest). Right after a Raising, 90% before
+    /// the next step (the same floor: raised, walked straight through a sleeping monster and died again).
+    /// </summary>
+    private float RecoverGoalHp(DateTime now)
+    {
+        if (now - raisedAt < TimeSpan.FromSeconds(90)) return 0.9f;
+        return holdingForRecovery ? Math.Min(RecoverBelowHp() + 0.25f, 0.95f) : RecoverBelowHp();
+    }
 
     private DateTime lastPotion = DateTime.MinValue;
 

@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.18", "Back to strength before moving on",
+        [
+            new(NoteKind.Improved, "Once it stops to get HP back, it waits for a quarter more than where it stopped instead of moving on "
+                                   + "the moment 60% returns (floor 96: walked to the Cairn at 60% and a pack finished it)."),
+            new(NoteKind.Improved, "After a Pomander of Raising, it waits for 90% HP before the next step instead of walking straight on."),
+        ]),
         new("0.3.17", "Quieter about idle plugins",
         [
             new(NoteKind.Fixed, "AutoDuty no longer gets a heads-up in chat at every start while it's idle: only while it's running a duty."),

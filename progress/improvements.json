@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Back to strength before moving on",
+    "body": "The Bard's run ended on floor 96: it walked to the Cairn at about 60% HP, a pack of five took the rest, and after the Pomander of Raising it walked straight on and died again. Now it waits for a quarter more HP once it stops to recover, and for 90% after a Raising."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Quieter about idle plugins",
     "body": "An idle AutoDuty no longer gets a warning in chat at every start; it's only mentioned while it's actually running a duty."
   },
