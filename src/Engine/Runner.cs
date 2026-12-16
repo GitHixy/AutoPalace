@@ -132,7 +132,7 @@ public sealed partial class Runner : IDisposable
         if (fromFile)
             try { System.IO.File.Delete(flag); } catch { /* next load would just resume again */ }
         Note("Picking the run back up after the plugin reloaded.");
-        Start();
+        Start(resuming: true);
     }
 
     /// <summary>A different job while the title run is still in its first set: nothing to lose.</summary>
@@ -155,7 +155,8 @@ public sealed partial class Runner : IDisposable
     }
 
     /// <param name="jobSwitchConfirmed">The player agreed to lose the other job's title run (see <see cref="JobSwitchQuestion"/>).</param>
-    public bool Start(bool jobSwitchConfirmed = false)
+    /// <param name="resuming">Started by itself after a reload: on the wrong job, it changes back to the title run's gear set first.</param>
+    public bool Start(bool jobSwitchConfirmed = false, bool resuming = false)
     {
         if (Running) return true;
         var issues = Preflight();
@@ -163,6 +164,16 @@ public sealed partial class Runner : IDisposable
         var t = Config.TitleRun;
         if (issues.Count == 0 && JobSwitchQuestion() is { } question)
         {
+            // Picking the run back up on the wrong job (floor 100, attempt 24: a wrong reset had already
+            // changed to BRD): the title run's job is the one to go back to, not a question for the player.
+            if (resuming && !jobSwitchConfirmed && GearsetFor(t.JobId) is var set and >= 0)
+            {
+                startAfterJob = t.JobId;
+                startAfterJobUntil = DateTime.UtcNow.AddSeconds(20);
+                Note($"Picking the run back up: changing back to {JobName(t.JobId)} (gear set {set + 1}).");
+                EquipGearset(set);
+                return true;
+            }
             if (!jobSwitchConfirmed)
                 issues.Add(question + " Confirm it in the AutoPalace window.");
             else

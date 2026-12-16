@@ -143,9 +143,25 @@ public sealed partial class Runner
         Say("Closing cancelled.");
     }
 
+    private uint startAfterJob;
+    private DateTime startAfterJobUntil;
+
     /// <summary>Every frame, running or not.</summary>
     public void TickClosing()
     {
+        if (startAfterJob != 0 && !Running)
+        {
+            if (GameActions.JobId == startAfterJob && GameActions.Ready && !GameActions.Occupied)
+            {
+                startAfterJob = 0;
+                Start(resuming: true);
+            }
+            else if (DateTime.UtcNow > startAfterJobUntil)
+            {
+                startAfterJob = 0;
+                Say($"Couldn't change back to {JobName(Config.TitleRun.JobId)}: change job and press Start.", error: true);
+            }
+        }
         if (ClosingAt == DateTime.MinValue || DateTime.UtcNow < ClosingAt) return;
         ClosingAt = DateTime.MinValue;
         Plugin.Log.Info("Closing the game after the lost title run");

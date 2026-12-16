@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.10", "Back on the right job",
+        [
+            new(NoteKind.Improved, "Picking a run back up after an update on a different job than the title run's now changes back to that job's gear set and carries on, instead of stopping to ask."),
+        ]),
         new("0.3.9", "Floor 100 after an update",
         [
             new(NoteKind.Fixed, "An update landing right after the floor 100 (or 200) boss no longer reads the result screen as the clock running out: "
