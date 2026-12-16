@@ -45,11 +45,18 @@ public static class PomanderPolicy
         var p = c.Palace;
         var cfg = c.Config;
         if (!cfg.AutoPomanders) return null;
-        if (GameActions.HasStatus(Ids.ItemPenalty)) return null;
         if (GameActions.HasStatus(Ids.Transfigured)) return null;
 
         bool Has(Pomander x) => p.Count(x) > 0;
         bool Fresh(Pomander x) => Has(x) && !c.UsedThisFloor.Contains(x);
+        // No items: Serenity is the one answer (Maygi: "use on any no items floors where you can't sustain
+        // without potions"). Floor 95 (attempt 28, SAM) went through the whole floor with no potion and died.
+        // If the game refuses it too, the refusal cap leaves it for the floor.
+        if (GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked)
+            return cfg.PomanderSerenity && !c.InCombat && p.Floor > 30 && Fresh(Pomander.Serenity)
+                ? (Pomander.Serenity, "No items on this floor") : null;
+        // Rage does nothing with knockback disabled (Maygi).
+        var rageWorks = !GameActions.HasStatus(Ids.KnockbackPenalty);
         // Steel and Strength last minutes and carry over floors: a new one while the last still has more than two
         // minutes left only throws the rest away (seen on a boss with five minutes of Steel left).
         bool Lasts(Pomander x) => x switch
@@ -83,12 +90,16 @@ public static class PomanderPolicy
         // kept for 187-189 until the set before them.
         if (cfg.PomanderEmergency && c.InCombat && c.Kind == RunKind.Title && p.Floor > 100 && !p.IsBossFloor
             && !WitchingReady() && (c.Aggro >= 3 || (c.Aggro >= 2 && c.HpRatio < 0.75f)) && c.HpRatio >= 0.5f
-            && Fresh(Pomander.Rage) && (p.Count(Pomander.Rage) >= 2 || p.Floor >= 181))
+            && rageWorks && Fresh(Pomander.Rage) && (p.Count(Pomander.Rage) >= 2 || p.Floor >= 181))
             return (Pomander.Rage, $"{c.Aggro} enemies on us and no Witching: Rage");
 
         // ------------------------------------------------------------ emergencies
         if (cfg.PomanderEmergency && c.InCombat && c.HpRatio < c.Plan.EmergencyHp)
         {
+            // A second life first, even mid-fight (Maygi: "pop a raising as soon as you can to try to save the
+            // run"). Out of combat it goes on anyway; this covers a KO that used it with another in the bag.
+            if (c.Kind == RunKind.Title && !c.RaisingArmed && Has(Pomander.Raising))
+                return (Pomander.Raising, $"HP {c.HpRatio:P0}: a second life now");
             // Witching does nothing to a boss (floor 80: not even taken).
             if (c.Aggro >= 2 && WitchingReady() && !p.IsBossFloor)
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
@@ -181,7 +192,7 @@ public static class PomanderPolicy
                 if (mid && p.Count(Pomander.Sight) >= (deep || keepNone ? 1 : 2) && Fresh(Pomander.Sight) && !c.UsedThisFloor.Contains(Pomander.Safety))
                     return (Pomander.Sight, deep ? "Deep floor: show the traps" : "Show the traps (a spare Sight)");
                 // 187-189 (Maygi): Rage one-shots everything; the leftover carries to the next floor.
-                if (p.Floor is >= 187 and <= 189 && Fresh(Pomander.Rage))
+                if (p.Floor is >= 187 and <= 189 && rageWorks && Fresh(Pomander.Rage))
                     return (Pomander.Rage, "187-189: Rage through the floor");
                 // The hoard: a spare Intuition at the start of an ordinary floor (one kept for a floor
                 // the game says has one). Not at the wall, not on the last floors of a set.

@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Lessons from Maygi's handbook",
+    "body": "Read the 1-200 solo handbook against the code: no-items floors now try Serenity instead of blocking every pomander, Rage is skipped where knockback is disabled (it does nothing there), and a Raising in the bag goes on mid-fight when HP gets critical."
+  },
+  {
+    "date": "2026-12-16",
     "title": "0.3.28: Item Penalty floors heal to full first",
     "body": "Floor 95 (attempt 28, SAM): Item Penalty blocked every potion, it walked on at partial HP and a watchdog dragged it into a Palace Knight's room. Now it rests to 85-95% before each pull when items are blocked, and the watchdog stays quiet while it rests."
   },

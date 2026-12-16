@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.29", "Lessons from Maygi's handbook", [
+            new(NoteKind.Fixed, "No-items floors: it now tries a Pomander of Serenity, instead of leaving every pomander alone."),
+            new(NoteKind.Fixed, "No Rage on floors with knockback disabled, where it does nothing."),
+            new(NoteKind.Added, "Title run: a Raising in the bag goes on mid-fight when HP gets critical and none is armed."),
+        ]),
         new("0.3.28", "Item Penalty floors: heal to full first", [
             new(NoteKind.Fixed, "With no potions allowed (Item Penalty) past floor 50, it rests to 85-95% HP before each pull instead of 60-75%."),
             new(NoteKind.Fixed, "While resting, the stuck-target watchdog no longer walks it off toward a far monster."),

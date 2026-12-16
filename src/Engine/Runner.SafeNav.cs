@@ -98,7 +98,8 @@ public sealed unsafe partial class Runner
         if (pomanderFailures.GetValueOrDefault(p) >= cap) return false;
         // "The items in your bag have temporarily transformed into worthless stone" (floor 29,
         // 13:47): no pomander works until it wears off. The policy checked it, SafeNav didn't.
-        if (GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked) return false;
+        // Serenity is let through to try: it's what lifts the penalty (Maygi).
+        if (p != Pomander.Serenity && (GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked)) return false;
         // Mid-cast or animation-locked, the game drops the request without a word: try next tick.
         if (!GameActions.FreeToUseItem()) return false;
         // Suspected: the game also drops pomanders used on the move (floor 29: two Safeties
