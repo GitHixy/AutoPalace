@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.23", "Shared hits, set by set",
+        [
+            new(NoteKind.Improved, "What other installations measured for each enemy cast now comes per set of ten floors: one name covers "
+                                   + "weak and strong monsters alike, and a single figure over every floor hid how hard the deep ones hit "
+                                   + "(Rhino Attack: 6% on floors 1-10, 12% typical and up to 88% on 101-110)."),
+        ]),
         new("0.3.22", "Rage for packs when Witching is gone",
         [
             new(NoteKind.Improved, "Past floor 100, a pack on us with no Witching left gets a Pomander of Rage while HP is still above half: "

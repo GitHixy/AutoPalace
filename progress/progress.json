@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T13:55:16+00:00",
+  "updated": "2026-12-16T14:34:32+00:00",
   "summary": {
-    "floorsPlayed": 2130,
-    "titleFloorsPlayed": 2093,
+    "floorsPlayed": 2151,
+    "titleFloorsPlayed": 2114,
     "deaths": 25,
     "deepestFloor": 150,
     "monstersKnown": 207,
@@ -15,14 +15,15 @@
       "MCH",
       "PLD",
       "RPR",
+      "SAM",
       "VPR",
       "WAR"
     ]
   },
   "titleRun": {
-    "active": false,
-    "attempt": 27,
-    "nextFloor": 1,
+    "active": true,
+    "attempt": 28,
+    "nextFloor": 21,
     "bestFloor": 150,
     "goal": 200
   },
@@ -98,39 +99,48 @@
       "deaths": 1,
       "deepestFloor": 64,
       "hoursPlayed": 2.1
+    },
+    {
+      "job": "SAM",
+      "role": "Melee",
+      "floors": 21,
+      "titleFloors": 21,
+      "deaths": 0,
+      "deepestFloor": 21,
+      "hoursPlayed": 0.6
     }
   ],
   "sets": [
     {
       "from": 1,
       "to": 10,
-      "plays": 292,
+      "plays": 302,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 100.1,
-      "avgLowestHp": 0.831,
-      "emergencyHp": 0.38,
+      "avgSeconds": 99.7,
+      "avgLowestHp": 0.83,
+      "emergencyHp": 0.37,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 240,
+      "plays": 250,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 109.2,
-      "avgLowestHp": 0.712,
+      "avgSeconds": 109.3,
+      "avgLowestHp": 0.713,
       "emergencyHp": 0.3,
       "favouriteStyle": "Steady"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 225,
+      "plays": 226,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 159.1,
-      "avgLowestHp": 0.57,
+      "avgSeconds": 158.9,
+      "avgLowestHp": 0.571,
       "emergencyHp": 0.43,
       "favouriteStyle": "Hunter"
     },
@@ -607,25 +617,25 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 81,
+      "encounters": 85,
       "kills": 1,
-      "avgLowestHp": 0.915,
+      "avgLowestHp": 0.916,
       "deepestFloor": 9,
       "risky": true
     },
     {
       "name": "Palace Ziz",
-      "encounters": 51,
+      "encounters": 52,
       "kills": 1,
-      "avgLowestHp": 0.928,
+      "avgLowestHp": 0.927,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 50,
+      "encounters": 52,
       "kills": 1,
-      "avgLowestHp": 0.959,
+      "avgLowestHp": 0.96,
       "deepestFloor": 3,
       "risky": true
     },
@@ -679,9 +689,9 @@
     },
     {
       "name": "Spurge",
-      "encounters": 21,
+      "encounters": 22,
       "kills": 0,
-      "avgLowestHp": 0.471,
+      "avgLowestHp": 0.477,
       "deepestFloor": 20,
       "risky": false
     },
@@ -711,9 +721,9 @@
     },
     {
       "name": "Palace Deathgaze",
-      "encounters": 17,
+      "encounters": 18,
       "kills": 0,
-      "avgLowestHp": 0.532,
+      "avgLowestHp": 0.538,
       "deepestFloor": 10,
       "risky": false
     },
@@ -805,9 +815,9 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 121,
+      "seen": 126,
       "worst": 0.707,
-      "average": 0.048
+      "average": 0.049
     },
     {
       "name": "Infatuation",
@@ -823,7 +833,7 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 158,
+      "seen": 161,
       "worst": 0.551,
       "average": 0.012
     },
@@ -835,21 +845,21 @@
     },
     {
       "name": "Shriek",
-      "seen": 193,
+      "seen": 195,
       "worst": 0.392,
       "average": 0.008
     },
     {
       "name": "Rhino Attack",
-      "seen": 133,
+      "seen": 138,
       "worst": 0.391,
-      "average": 0.078
+      "average": 0.075
     },
     {
       "name": "Leafstorm",
-      "seen": 47,
+      "seen": 49,
       "worst": 0.355,
-      "average": 0.109
+      "average": 0.113
     },
     {
       "name": "Shadow Flare",
@@ -877,9 +887,9 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 182,
+      "seen": 188,
       "worst": 0.293,
-      "average": 0.006
+      "average": 0.005
     },
     {
       "name": "Blizzard",
@@ -895,7 +905,7 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 36,
+      "seen": 37,
       "worst": 0.271,
       "average": 0.01
     },
@@ -919,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Shared hits, set by set",
+      "body": "The damage other installations measured for each enemy attack is now shared per set of ten floors. The same attack name hits far harder deep down, and one figure for every floor hid that from players reaching those floors for the first time."
+    },
     {
       "date": "2026-12-16",
       "title": "Rage for packs when Witching is gone",

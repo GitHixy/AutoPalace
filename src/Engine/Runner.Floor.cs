@@ -158,6 +158,7 @@ public sealed unsafe partial class Runner
 
     private void OnNewFloor(int newFloor, DateTime now)
     {
+        CommunityKnowledge.SetFloor(newFloor);
         var previous = floor;
         if (previous > 0)
             FinishFloor(died: false);

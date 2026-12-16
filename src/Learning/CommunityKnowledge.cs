@@ -61,6 +61,8 @@ public static class CommunityKnowledge
     {
         public DateTime Updated { get; set; }
         public Dictionary<string, Hit> Hits { get; set; } = new();
+        /// <summary>The same per set of ten floors (bracket), from 0.3.23: one name covers weak and strong monsters alike.</summary>
+        public Dictionary<string, Dictionary<string, Hit>> SetHits { get; set; } = new();
         public Dictionary<string, Mob> Mobs { get; set; } = new();
         public List<ArmVote> Arms { get; set; } = [];
         public Dictionary<string, Pace> Pace { get; set; } = new();
@@ -73,7 +75,7 @@ public static class CommunityKnowledge
     public static DateTime Updated => data.Updated;
     public static string Summary => data.Updated == default
         ? "Not downloaded yet."
-        : $"{data.Hits.Count} casts, {data.Mobs.Count} monsters, {data.Arms.Count} styles, {data.Pace.Count} sets (as of {data.Updated.ToLocalTime():g}).";
+        : $"{data.Hits.Count} casts ({data.SetHits.Count} sets), {data.Mobs.Count} monsters, {data.Arms.Count} styles, {data.Pace.Count} sets (as of {data.Updated.ToLocalTime():g}).";
 
     public static void Start(string directory)
     {
@@ -108,9 +110,23 @@ public static class CommunityKnowledge
         }
     }
 
-    /// <summary>Share of max HP the other installations saw this cast take (median of their worst), 0 if unknown.</summary>
+    /// <summary>The set (bracket) the player is on, so a cast's figure is the one measured on these floors.</summary>
+    public static int Bracket { get; private set; } = -1;
+
+    public static void SetFloor(int floor) => Bracket = floor > 0 ? (floor - 1) / 10 : -1;
+
+    /// <summary>
+    /// Share of max HP the other installations saw this cast take (median of their worst) on this set of floors,
+    /// or over all floors when this set has too few reports; 0 if unknown.
+    /// </summary>
     public static double ExpectedHit(string castName)
-        => !string.IsNullOrEmpty(castName) && data.Hits.TryGetValue(castName, out var h) && h.Installs >= 3 ? Math.Clamp(h.Share, 0, 1) : 0;
+    {
+        if (string.IsNullOrEmpty(castName)) return 0;
+        if (Bracket >= 0 && data.SetHits.TryGetValue(Bracket.ToString(), out var set)
+            && set.TryGetValue(castName, out var s) && s.Installs >= 3)
+            return Math.Clamp(s.Share, 0, 1);
+        return data.Hits.TryGetValue(castName, out var h) && h.Installs >= 3 ? Math.Clamp(h.Share, 0, 1) : 0;
+    }
 
     /// <summary>A monster at least two other installations died with, or that leaves most of them under 40% HP.</summary>
     public static bool IsDangerous(uint baseId)
