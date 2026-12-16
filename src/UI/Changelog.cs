@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.13", "Lust on the deep bosses",
+        [
+            new(NoteKind.Improved, "From floor 101 every boss gets a Lust, even the last one in the bag: those fights are long, and the clock is the enemy."),
+        ]),
         new("0.3.12", "Kirtimukha's hornets",
         [
             new(NoteKind.Fixed, "Lust on a boss now counts only its own Vulnerability Up stacks: a Reaper's Death's Design read as \"10 stacks\" and dropped Lust two seconds in."),

@@ -224,9 +224,10 @@ public sealed unsafe partial class Runner
         {
             // Not at the pull: it cleaves at once (Maygi). Left to the burst windows for now.
         }
-        else if (Snap.Count(Pomander.Lust) >= 2 && Has(Pomander.Lust))
+        else if ((Snap.Count(Pomander.Lust) >= 2 || floor > 100) && Has(Pomander.Lust))
         {
-            pick = (Pomander.Lust, "A spare Lust on the boss");
+            // Past 100 the bosses are long (Tisiphone ran the clock out on attempt 22): even the last one.
+            pick = (Pomander.Lust, floor > 100 ? "Lust on the boss" : "A spare Lust on the boss");
         }
 
         if (pick is not { } x) return;
