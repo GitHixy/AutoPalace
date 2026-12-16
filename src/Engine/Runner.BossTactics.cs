@@ -144,11 +144,16 @@ public sealed unsafe partial class Runner
     private void LeaveTransformation(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
         if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
+        // Only Void Fire II's Vulnerability Up counts: floor 120 (attempt 24, RPR) read the Reaper's own Death's
+        // Design as "10 stacks" and dropped Lust two seconds in, with both hornets still up.
         var stacks = boss.StatusList
-            .Where(st => st.SourceId == player.EntityId)
+            .Where(st => st.SourceId == player.EntityId && IsVulnerabilityUp(st.StatusId))
             .Select(st => (int)st.Param)
             .DefaultIfEmpty(0).Max();
         var low = GameActions.HpRatio < 0.4f;
+        // Hornets up (Spurge, Kirtimukha): Lust is what kills them before Final Sting, it stays until they're down.
+        var hornets = Plugin.ObjectTable.OfType<IBattleNpc>().Any(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && IsHornet(n));
+        if (hornets && !low) return;
         // Not in danger: all five stacks (+50%). Hurting: three will do.
         var wanted = GameActions.HpRatio >= 0.6f ? 5 : 3;
         if (stacks < wanted && !low) return;
@@ -157,6 +162,17 @@ public sealed unsafe partial class Runner
             Note(low
                 ? $"Floor {floor}: HP {GameActions.HpRatio:P0} while transformed, back to normal form to heal."
                 : $"Floor {floor}: {stacks} stacks on {boss.Name.TextValue}, back to normal form so we can heal.");
+    }
+
+    private static readonly System.Collections.Generic.Dictionary<uint, bool> vulnerabilityIds = [];
+
+    private static bool IsVulnerabilityUp(uint statusId)
+    {
+        if (vulnerabilityIds.TryGetValue(statusId, out var yes)) return yes;
+        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>().GetRowOrDefault(statusId)?.Name.ExtractText() ?? string.Empty;
+        yes = name.Contains("Vulnerability Up", StringComparison.OrdinalIgnoreCase);
+        vulnerabilityIds[statusId] = yes;
+        return yes;
     }
 
     private DateTime lastBossPom = DateTime.MinValue;

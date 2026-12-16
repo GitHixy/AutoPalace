@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.12", "Kirtimukha's hornets",
+        [
+            new(NoteKind.Fixed, "Lust on a boss now counts only its own Vulnerability Up stacks: a Reaper's Death's Design read as \"10 stacks\" and dropped Lust two seconds in."),
+            new(NoteKind.Fixed, "On Spurge and Kirtimukha, Lust stays up until the hornets are dead (unless HP drops under 40%)."),
+            new(NoteKind.Fixed, "Tanks and melee chasing an add step away for any cast from the boss itself: Rotten Stench went undodged on floor 120."),
+        ]),
         new("0.3.11", "Records on Discord",
         [
             new(NoteKind.Added, "Stopping a run (Stop, or one set at a time) tells the site, so a new best floor reached without a KO is announced on the records channel too."),

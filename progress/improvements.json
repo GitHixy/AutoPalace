@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-16",
+    "title": "Hornets, Lust and Rotten Stench",
+    "body": "The Reaper fell on floor 120: Lust dropped after two seconds (its own Death's Design was counted as stacks), two Final Stings landed and Rotten Stench wasn't dodged while chasing a hornet. All three are fixed."
+  },
+  {
     "date": "2026-12-15",
     "title": "Pomanders saved for the deep floors",
     "body": "The Dancer's run spent Steel and Strength on every boss and nearly every floor from 58 to 100. Now floors 1-99 only use them from a full stack, and the rest carry over to 101-200."

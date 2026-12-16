@@ -134,9 +134,12 @@ public sealed unsafe partial class Runner
 
         // Floor 140 (attempt 21, WAR): held on a Follower, Entropic Flame (a 3s line VBM would have
         // dodged) took 68%. A cast we know hits hard gives VBM its feet back until it's over.
+        // Floor 120 (attempt 24, RPR): on a hornet, Kirtimukha's Rotten Stench (a line that one-shots DPS without
+        // Steel) wasn't known as heavy and wasn't dodged. Any cast from the boss itself counts too.
         var heavy = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n =>
             GameActions.IsEnemy(n) && !n.IsDead && n.IsCasting && n.CastActionId != 0
-            && (Brain.ExpectedHit(ActionName(n.CastActionId)) >= 0.4 || Learning.Bestiary.ExpectedShare(n.CastActionId) >= 0.4));
+            && (n.GameObjectId == bossActorId
+                || Brain.ExpectedHit(ActionName(n.CastActionId)) >= 0.4 || Learning.Bestiary.ExpectedShare(n.CastActionId) >= 0.4));
         if (heavy != null)
         {
             if (chaseHeld)

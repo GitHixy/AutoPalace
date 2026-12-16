@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-16T01:01:00+00:00",
+  "updated": "2026-12-16T01:09:15+00:00",
   "summary": {
-    "floorsPlayed": 1786,
-    "titleFloorsPlayed": 1749,
-    "deaths": 21,
+    "floorsPlayed": 1789,
+    "titleFloorsPlayed": 1752,
+    "deaths": 22,
     "deepestFloor": 150,
-    "monstersKnown": 205,
-    "riskyMonsters": 22,
+    "monstersKnown": 206,
+    "riskyMonsters": 23,
     "attacksMeasured": 119,
     "jobs": [
       "DNC",
@@ -18,9 +18,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 24,
-    "nextFloor": 111,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -55,11 +55,11 @@
     {
       "job": "RPR",
       "role": "Melee",
-      "floors": 117,
-      "titleFloors": 117,
-      "deaths": 0,
-      "deepestFloor": 117,
-      "hoursPlayed": 4.1
+      "floors": 120,
+      "titleFloors": 120,
+      "deaths": 1,
+      "deepestFloor": 120,
+      "hoursPlayed": 4.2
     },
     {
       "job": "DNC",
@@ -205,12 +205,12 @@
     {
       "from": 111,
       "to": 120,
-      "plays": 27,
-      "deaths": 0,
+      "plays": 30,
+      "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 193.0,
-      "avgLowestHp": 0.746,
-      "emergencyHp": 0.46,
+      "avgSeconds": 188.8,
+      "avgLowestHp": 0.731,
+      "emergencyHp": 0.54,
       "favouriteStyle": "Hunter"
     },
     {
@@ -248,6 +248,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-16",
+      "floor": 120,
+      "kind": "title",
+      "job": "RPR",
+      "killedBy": "Kirtimukha"
+    },
     {
       "date": "2026-12-15",
       "floor": 109,
@@ -419,6 +426,14 @@
       "kills": 1,
       "avgLowestHp": 0.284,
       "deepestFloor": 90,
+      "risky": true
+    },
+    {
+      "name": "Kirtimukha",
+      "encounters": 1,
+      "kills": 1,
+      "avgLowestHp": 0.285,
+      "deepestFloor": 120,
       "risky": true
     },
     {
@@ -708,14 +723,6 @@
       "avgLowestHp": 0.58,
       "deepestFloor": 98,
       "risky": false
-    },
-    {
-      "name": "Deep Palace Dung Beetle",
-      "encounters": 13,
-      "kills": 0,
-      "avgLowestHp": 0.601,
-      "deepestFloor": 109,
-      "risky": false
     }
   ],
   "attacks": [
@@ -756,6 +763,12 @@
       "average": 0.025
     },
     {
+      "name": "Rotten Stench",
+      "seen": 103,
+      "worst": 0.707,
+      "average": 0.057
+    },
+    {
       "name": "Infatuation",
       "seen": 254,
       "worst": 0.69,
@@ -766,12 +779,6 @@
       "seen": 49,
       "worst": 0.68,
       "average": 0.026
-    },
-    {
-      "name": "Rotten Stench",
-      "seen": 98,
-      "worst": 0.645,
-      "average": 0.045
     },
     {
       "name": "Brackish Drop",
@@ -793,9 +800,9 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 38,
+      "seen": 40,
       "worst": 0.345,
-      "average": 0.115
+      "average": 0.11
     },
     {
       "name": "Rhino Attack",
@@ -871,6 +878,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Hornets, Lust and Rotten Stench",
+      "body": "The Reaper fell on floor 120: Lust dropped after two seconds (its own Death's Design was counted as stacks), two Final Stings landed and Rotten Stench wasn't dodged while chasing a hornet. All three are fixed."
+    },
     {
       "date": "2026-12-15",
       "title": "Pomanders saved for the deep floors",
