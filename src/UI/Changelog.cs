@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.11", "Records on Discord",
+        [
+            new(NoteKind.Added, "Stopping a run (Stop, or one set at a time) tells the site, so a new best floor reached without a KO is announced on the records channel too."),
+        ]),
         new("0.3.10", "Back on the right job",
         [
             new(NoteKind.Improved, "Picking a run back up after an update on a different job than the title run's now changes back to that job's gear set and carries on, instead of stopping to ask."),

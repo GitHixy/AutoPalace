@@ -38,6 +38,38 @@ public sealed class CommunityReporter : IDisposable
 
     public string LastResult { get; private set; } = "Nothing sent yet.";
 
+    /// <summary>A run that stopped without a KO, to tell the site once its floors are in (job, kind).</summary>
+    private (string Job, string Kind)? stopPending;
+    private DateTime lastStopFloor = DateTime.MinValue;
+
+    /// <summary>
+    /// The run stopped with no KO (Stop pressed, one set at a time): the site announces its last floor if it's
+    /// a record nobody announced yet. Once per floor reached: pressing Stop twice on the same floor sends one.
+    /// </summary>
+    public void RunStopped(string job, string kind)
+    {
+        if (!enabled() || string.IsNullOrEmpty(job)) return;
+        var newest = NewestFloorTime();
+        if (newest == DateTime.MinValue || newest == lastStopFloor) return;
+        lastStopFloor = newest;
+        stopPending = (job, kind);
+        nextAttempt = DateTime.UtcNow.AddSeconds(5);
+    }
+
+    private DateTime NewestFloorTime()
+    {
+        try
+        {
+            if (!File.Exists(historyPath)) return DateTime.MinValue;
+            var line = File.ReadLines(historyPath).LastOrDefault(l => !string.IsNullOrWhiteSpace(l));
+            return line == null ? DateTime.MinValue : JsonConvert.DeserializeObject<FloorRecord>(line)?.Time ?? DateTime.MinValue;
+        }
+        catch
+        {
+            return DateTime.MinValue;
+        }
+    }
+
     public CommunityReporter(string directory, string installId, Func<bool> enabled)
     {
         historyPath = Path.Combine(directory, "runs.jsonl");
@@ -71,7 +103,15 @@ public sealed class CommunityReporter : IDisposable
     {
         var sentUpTo = ReadMark();
         var pending = Unsent(sentUpTo);
-        if (pending.Count == 0) return Idle;
+        if (pending.Count == 0)
+        {
+            if (stopPending is not { } stop) return Idle;
+            // Floors first, then the stop: the site reads the run from the floors it already has.
+            var stopBody = JsonConvert.SerializeObject(new { installId, version, floors = Array.Empty<object>(), stop = new { stop.Job, stop.Kind } });
+            using var stopRes = await Http.PostAsync(Endpoint, new StringContent(stopBody, Encoding.UTF8, "application/json"));
+            if (stopRes.IsSuccessStatusCode || (int)stopRes.StatusCode == 400) stopPending = null;
+            return stopPending == null ? Idle : Refused;
+        }
 
         var batch = pending.Take(Batch).ToList();
         var body = JsonConvert.SerializeObject(new { installId, version, floors = batch });
@@ -87,7 +127,7 @@ public sealed class CommunityReporter : IDisposable
         WriteMark(batch[^1].Time);
         LastResult = $"Sent {batch.Count} floor{(batch.Count == 1 ? "" : "s")} at {DateTime.Now:HH:mm}.";
         Plugin.Log.Debug("Community stats: sent {Count} floors, {Left} left", batch.Count, pending.Count - batch.Count);
-        return pending.Count > Batch ? Backlog : Idle;
+        return pending.Count > Batch ? Backlog : stopPending != null ? TimeSpan.FromSeconds(10) : Idle;
     }
 
     private List<FloorRecord> Unsent(DateTime after)

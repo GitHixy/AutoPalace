@@ -230,6 +230,13 @@ public sealed partial class Runner : IDisposable
             Phase = Phase.Idle;
         Step = $"Stopped: {why}";
         if (!quiet) Say($"Stopped: {why}.");
+
+        // Stopped by the player or after a set, not lost and not an update: the site may have a record to announce.
+        if (why is not ("plugin unloading" or "campaign complete") && !why.StartsWith("title run lost", StringComparison.Ordinal))
+        {
+            var kind = Run?.Kind ?? (Config.TitleRun.Active ? RunKind.Title : RunKind.Practice);
+            Community.RunStopped(GameActions.JobAbbreviation, kind == RunKind.Title ? "title" : "practice");
+        }
     }
 
     public void Toggle()

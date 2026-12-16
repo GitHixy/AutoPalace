@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-16T00:04:42+00:00",
+  "updated": "2026-12-16T01:01:00+00:00",
   "summary": {
-    "floorsPlayed": 1769,
-    "titleFloorsPlayed": 1732,
+    "floorsPlayed": 1786,
+    "titleFloorsPlayed": 1749,
     "deaths": 21,
     "deepestFloor": 150,
     "monstersKnown": 205,
     "riskyMonsters": 22,
-    "attacksMeasured": 117,
+    "attacksMeasured": 119,
     "jobs": [
       "DNC",
       "DRG",
@@ -20,7 +20,7 @@
   "titleRun": {
     "active": true,
     "attempt": 24,
-    "nextFloor": 101,
+    "nextFloor": 111,
     "bestFloor": 150,
     "goal": 200
   },
@@ -53,6 +53,15 @@
       "hoursPlayed": 13.8
     },
     {
+      "job": "RPR",
+      "role": "Melee",
+      "floors": 117,
+      "titleFloors": 117,
+      "deaths": 0,
+      "deepestFloor": 117,
+      "hoursPlayed": 4.1
+    },
+    {
       "job": "DNC",
       "role": "Ranged",
       "floors": 109,
@@ -60,15 +69,6 @@
       "deaths": 1,
       "deepestFloor": 109,
       "hoursPlayed": 4.6
-    },
-    {
-      "job": "RPR",
-      "role": "Melee",
-      "floors": 100,
-      "titleFloors": 100,
-      "deaths": 0,
-      "deepestFloor": 100,
-      "hoursPlayed": 3.3
     },
     {
       "job": "MCH",
@@ -194,24 +194,24 @@
     {
       "from": 101,
       "to": 110,
-      "plays": 29,
+      "plays": 39,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 189.2,
-      "avgLowestHp": 0.548,
+      "avgSeconds": 185.6,
+      "avgLowestHp": 0.508,
       "emergencyHp": 0.65,
-      "favouriteStyle": "Steady"
+      "favouriteStyle": "Careful"
     },
     {
       "from": 111,
       "to": 120,
-      "plays": 20,
+      "plays": 27,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 202.6,
-      "avgLowestHp": 0.783,
-      "emergencyHp": 0.47,
-      "favouriteStyle": "Careful"
+      "avgSeconds": 193.0,
+      "avgLowestHp": 0.746,
+      "emergencyHp": 0.46,
+      "favouriteStyle": "Hunter"
     },
     {
       "from": 121,
@@ -431,9 +431,9 @@
     },
     {
       "name": "Deep Palace Ladybug",
-      "encounters": 7,
+      "encounters": 11,
       "kills": 1,
-      "avgLowestHp": 0.525,
+      "avgLowestHp": 0.56,
       "deepestFloor": 109,
       "risky": true
     },
@@ -630,6 +630,14 @@
       "risky": false
     },
     {
+      "name": "Deep Palace Squirrel",
+      "encounters": 13,
+      "kills": 0,
+      "avgLowestHp": 0.548,
+      "deepestFloor": 108,
+      "risky": false
+    },
+    {
       "name": "Alfard",
       "encounters": 2,
       "kills": 0,
@@ -702,19 +710,11 @@
       "risky": false
     },
     {
-      "name": "Deep Palace Squirrel",
-      "encounters": 9,
+      "name": "Deep Palace Dung Beetle",
+      "encounters": 13,
       "kills": 0,
-      "avgLowestHp": 0.589,
-      "deepestFloor": 108,
-      "risky": false
-    },
-    {
-      "name": "Lava Bomb",
-      "encounters": 9,
-      "kills": 0,
-      "avgLowestHp": 0.611,
-      "deepestFloor": 90,
+      "avgLowestHp": 0.601,
+      "deepestFloor": 109,
       "risky": false
     }
   ],
@@ -775,7 +775,7 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 106,
+      "seen": 109,
       "worst": 0.551,
       "average": 0.014
     },
@@ -798,16 +798,16 @@
       "average": 0.115
     },
     {
+      "name": "Rhino Attack",
+      "seen": 108,
+      "worst": 0.324,
+      "average": 0.068
+    },
+    {
       "name": "Catapult",
       "seen": 76,
       "worst": 0.32,
       "average": 0.033
-    },
-    {
-      "name": "Rhino Attack",
-      "seen": 100,
-      "worst": 0.293,
-      "average": 0.059
     },
     {
       "name": "Stone Gaze",
@@ -829,15 +829,15 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 27,
+      "seen": 29,
       "worst": 0.271,
-      "average": 0.01
+      "average": 0.009
     },
     {
       "name": "Stone",
-      "seen": 844,
+      "seen": 923,
       "worst": 0.271,
-      "average": 0.043
+      "average": 0.044
     },
     {
       "name": "Water",
