@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Tanks mitigate before the hit",
+    "body": "A player noticed their Warrior hardly ever used Raw Intuition: VBM only reaches for it under 80% HP, at its lowest priority. AutoPalace now puts the tanks' cooldowns up itself, before hits it knows are big, against packs past floor 50, and whenever HP drops under 80% in a fight."
+  },
+  {
+    "date": "2026-12-16",
     "title": "Full health before the deep floors' pulls",
     "body": "The Viper cleared floor 100 and fell on 108: it had left floor 107 at about 70% HP and two hits of nearly 40% each finished it. Past floor 100 it now waits until 85% before the next pull; out of combat HP comes back in seconds, so it costs almost nothing."
   },

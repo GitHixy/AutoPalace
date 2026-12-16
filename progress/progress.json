@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T08:29:17+00:00",
+  "updated": "2026-12-16T08:54:42+00:00",
   "summary": {
-    "floorsPlayed": 1993,
-    "titleFloorsPlayed": 1956,
+    "floorsPlayed": 2008,
+    "titleFloorsPlayed": 1971,
     "deaths": 24,
     "deepestFloor": 150,
     "monstersKnown": 207,
@@ -22,7 +22,7 @@
   "titleRun": {
     "active": true,
     "attempt": 27,
-    "nextFloor": 1,
+    "nextFloor": 11,
     "bestFloor": 150,
     "goal": 200
   },
@@ -55,6 +55,15 @@
       "hoursPlayed": 13.8
     },
     {
+      "job": "VPR",
+      "role": "Melee",
+      "floors": 123,
+      "titleFloors": 123,
+      "deaths": 1,
+      "deepestFloor": 108,
+      "hoursPlayed": 4.1
+    },
+    {
       "job": "RPR",
       "role": "Melee",
       "floors": 120,
@@ -71,15 +80,6 @@
       "deaths": 1,
       "deepestFloor": 109,
       "hoursPlayed": 4.6
-    },
-    {
-      "job": "VPR",
-      "role": "Melee",
-      "floors": 108,
-      "titleFloors": 108,
-      "deaths": 1,
-      "deepestFloor": 108,
-      "hoursPlayed": 3.7
     },
     {
       "job": "BRD",
@@ -104,23 +104,23 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 283,
+      "plays": 292,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 100.2,
-      "avgLowestHp": 0.83,
-      "emergencyHp": 0.39,
+      "avgSeconds": 100.1,
+      "avgLowestHp": 0.831,
+      "emergencyHp": 0.38,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 230,
+      "plays": 236,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 110.2,
-      "avgLowestHp": 0.707,
-      "emergencyHp": 0.31,
+      "avgSeconds": 110.1,
+      "avgLowestHp": 0.709,
+      "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
     {
@@ -592,25 +592,25 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 79,
+      "encounters": 81,
       "kills": 1,
-      "avgLowestHp": 0.916,
+      "avgLowestHp": 0.915,
       "deepestFloor": 9,
       "risky": true
     },
     {
       "name": "Palace Ziz",
-      "encounters": 49,
+      "encounters": 51,
       "kills": 1,
-      "avgLowestHp": 0.926,
+      "avgLowestHp": 0.928,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 48,
+      "encounters": 50,
       "kills": 1,
-      "avgLowestHp": 0.957,
+      "avgLowestHp": 0.959,
       "deepestFloor": 3,
       "risky": true
     },
@@ -816,7 +816,7 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 120,
+      "seen": 122,
       "worst": 0.551,
       "average": 0.013
     },
@@ -828,15 +828,15 @@
     },
     {
       "name": "Shriek",
-      "seen": 180,
+      "seen": 181,
       "worst": 0.392,
       "average": 0.008
     },
     {
       "name": "Rhino Attack",
-      "seen": 121,
+      "seen": 127,
       "worst": 0.383,
-      "average": 0.076
+      "average": 0.073
     },
     {
       "name": "Shadow Flare",
@@ -864,9 +864,9 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 164,
+      "seen": 170,
       "worst": 0.293,
-      "average": 0.005
+      "average": 0.006
     },
     {
       "name": "Blizzard",
@@ -882,7 +882,7 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 32,
+      "seen": 33,
       "worst": 0.271,
       "average": 0.008
     },
@@ -912,6 +912,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Tanks mitigate before the hit",
+      "body": "A player noticed their Warrior hardly ever used Raw Intuition: VBM only reaches for it under 80% HP, at its lowest priority. AutoPalace now puts the tanks' cooldowns up itself, before hits it knows are big, against packs past floor 50, and whenever HP drops under 80% in a fight."
+    },
     {
       "date": "2026-12-16",
       "title": "Full health before the deep floors' pulls",

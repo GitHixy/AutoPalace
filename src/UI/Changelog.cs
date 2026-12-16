@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.20", "Tanks mitigate before the hit",
+        [
+            new(NoteKind.Added, "Tanks put up their short cooldown (Raw Intuition, Sheltron, Dark Mind, Camouflage) before a hit known to "
+                                + "take 25% or more, and Rampart or the job's big one (Vengeance, Sentinel, Shadow Wall, Nebula) from 40%."),
+            new(NoteKind.Added, "With three or more on them past floor 50, tanks keep the short cooldown rolling, and add a big one under 70% HP."),
+            new(NoteKind.Fixed, "A Warrior in a fight under 80% HP now always gets Raw Intuition when it's ready: VBM only fit it in "
+                                + "when the rotation left a gap. It's learned at level 56, so the first 50 floors or so don't have it."),
+        ]),
         new("0.3.19", "Full health before the deep floors' pulls",
         [
             new(NoteKind.Improved, "It stops to get HP back from 70% (60% for tanks and healers), and from 85% past floor 100 and on "
