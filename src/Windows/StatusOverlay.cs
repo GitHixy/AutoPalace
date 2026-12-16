@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -132,6 +133,8 @@ public sealed class StatusOverlay
         ImGui.SameLine();
         Theme.Badge(badge, color, filled: true);
 
+        Badges(runner);
+
         // Aetherpool, right under the title: what the gear is worth down here (99 is the cap).
         if (runner.Snap.InPalace)
         {
@@ -153,6 +156,50 @@ public sealed class StatusOverlay
             Pair("Potions", $"+{t.PotionsFound} found · -{t.PotionsUsed} drunk ({(net >= 0 ? "+" : "")}{net}) · {bag} in bag",
                 net >= 0 ? Theme.Good : Theme.Warn);
             Pair("Accursed Hoard", $"{t.HoardFound} this run", t.HoardFound > 0 ? Theme.GoldBright : Theme.Text);
+        }
+    }
+
+    /// <summary>Who's in charge right now: VBM fighting, AutoPalace holding it for something, vnavmesh walking.</summary>
+    private static void Badges(Runner runner)
+    {
+        var list = new List<(string Label, Vector4 Color, bool Filled, string Tip)>();
+        var halts = runner.HaltReasons;
+        if (halts.Count > 0)
+        {
+            list.Add(("VBM paused", Theme.Warn, false, "AutoPalace has switched VBM's AI off for a moment."));
+            list.Add(($"AutoPalace: {string.Join(", ", halts)}", Theme.Gold, true, "What AutoPalace is doing itself while VBM is paused."));
+        }
+        else if (runner.VbmAiOn)
+        {
+            list.Add(("VBM in control", Theme.Good, false, "VBM fights, dodges and explores the floor."));
+            if (runner.MovementHold is { } hold)
+                list.Add(($"AutoPalace: {hold}", Theme.Gold, true, "VBM still fights, but AutoPalace decides where the character stands."));
+        }
+        else
+        {
+            list.Add(("VBM off", Theme.Bad, false, "VBM's AI isn't running."));
+        }
+        if (runner.Navmesh.Busy)
+            list.Add(("vnavmesh walking", Theme.Crystal, false, "vnavmesh is walking a route AutoPalace planned (around traps and sleeping monsters)."));
+        if (runner.Transformed)
+            list.Add(("Transformed", Theme.Warn, false, "A transformation pomander is active: no healing or potions until it ends."));
+        if (runner.RaisingReady)
+            list.Add(("Raising ready", Theme.Good, false, "A Pomander of Raising is armed: one KO gets us back up."));
+
+        var avail = W;
+        var first = true;
+        foreach (var (label, color, filled, tip) in list)
+        {
+            var width = ImGui.CalcTextSize(label).X + 14;
+            if (!first)
+            {
+                if (avail - width - 6 > 0) ImGui.SameLine(0, 6);
+                else avail = W;
+            }
+            Theme.Badge(label, color, filled);
+            if (ImGui.IsItemHovered()) Theme.Tooltip(tip);
+            avail -= width + 6;
+            first = false;
         }
     }
 

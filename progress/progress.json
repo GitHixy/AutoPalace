@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T16:07:55+00:00",
+  "updated": "2026-12-16T16:11:49+00:00",
   "summary": {
-    "floorsPlayed": 2189,
-    "titleFloorsPlayed": 2152,
+    "floorsPlayed": 2191,
+    "titleFloorsPlayed": 2154,
     "deaths": 25,
     "deepestFloor": 150,
     "monstersKnown": 208,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 28,
-    "nextFloor": 51,
+    "nextFloor": 61,
     "bestFloor": 150,
     "goal": 200
   },
@@ -103,11 +103,11 @@
     {
       "job": "SAM",
       "role": "Melee",
-      "floors": 59,
-      "titleFloors": 59,
+      "floors": 61,
+      "titleFloors": 61,
       "deaths": 0,
-      "deepestFloor": 59,
-      "hoursPlayed": 2.1
+      "deepestFloor": 61,
+      "hoursPlayed": 2.2
     }
   ],
   "sets": [
@@ -169,23 +169,23 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 199,
+      "plays": 200,
       "deaths": 0,
       "timeouts": 0,
       "avgSeconds": 126.3,
-      "avgLowestHp": 0.725,
+      "avgLowestHp": 0.726,
       "emergencyHp": 0.31,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 184,
+      "plays": 185,
       "deaths": 1,
       "timeouts": 0,
       "avgSeconds": 130.4,
-      "avgLowestHp": 0.723,
-      "emergencyHp": 0.36,
+      "avgLowestHp": 0.722,
+      "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
     },
     {
@@ -929,6 +929,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-16",
+      "title": "Who's in control, at a glance",
+      "body": "The overlay now shows badges for who is driving: VBM fighting, AutoPalace taking over for a moment and why, vnavmesh walking a planned route, a transformation, and a Raising ready."
+    },
     {
       "date": "2026-12-16",
       "title": "No Steel on top of Steel",

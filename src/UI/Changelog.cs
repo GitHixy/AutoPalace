@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.25", "Who's in control, at a glance",
+        [
+            new(NoteKind.Added, "Badges in the overlay's header: VBM in control, VBM paused and what AutoPalace is doing instead "
+                                + "(recovering, turning from a gaze, on the Cairn...), AutoPalace placing the character while VBM fights "
+                                + "(dodging, Final Sting), vnavmesh walking, transformed, Raising ready. Hover one for what it means."),
+        ]),
         new("0.3.24", "No Steel on top of Steel",
         [
             new(NoteKind.Fixed, "Steel and Strength are no longer used while the last one still has more than two minutes left, "
