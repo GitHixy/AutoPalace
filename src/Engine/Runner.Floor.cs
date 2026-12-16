@@ -419,7 +419,7 @@ public sealed unsafe partial class Runner
     /// <summary>
     /// Where waiting for HP starts. Tanks and healers heal themselves through the next pull, so a little lower.
     /// Out of combat HP comes back fast (21% to 81% in 17s on floor 107), so waiting costs little. Past floor 100
-    /// and on careful floors, two hits can take 40% each (floor 108, attempt 27, VPR: Shriek 39% and Rhino Attack
+    /// and on careful floors, two hits can take 40% each (floor 108, attempt 26, VPR: Shriek 39% and Rhino Attack
     /// 38% after the last floor had been left at about 70%): from 85% there.
     /// </summary>
     private float RecoverBelowHp()
