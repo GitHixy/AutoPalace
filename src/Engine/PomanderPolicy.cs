@@ -117,7 +117,11 @@ public static class PomanderPolicy
         if (cfg.PomanderPurity && (GameActions.HasStatus(Ids.Pox) || GameActions.HasStatusNamed("Pox")) && Has(Pomander.Purity))
             return (Pomander.Purity, "Pox");
         // Gloom past 170 too (Maygi: double-autoattack monsters under Gloom are the scary part of 171-189).
-        // The last Serenity is kept for a no-items floor (user: the Sustaining Potions are what carries us there).
+        // The last Serenity is kept for a no-items floor (user: the Sustaining Potions are what carries us there),
+        // except against Amnesia (user: always): no abilities, and VBM's openers stall on it (floor 86, MCH: pre-pull
+        // Reassemble refused over and over, nothing attacked).
+        if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && GameActions.HasStatus(Ids.Amnesia))
+            return (Pomander.Serenity, "Amnesia: no abilities");
         if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && p.Count(Pomander.Serenity) >= 2
             && (GameActions.HasAnyStatus(Ids.BadEnchantments) || (p.Floor > 170 && GameActions.HasStatusNamed("Gloom"))))
             return (Pomander.Serenity, "Bad floor enchantment");

@@ -363,7 +363,8 @@ public sealed unsafe partial class Runner
     /// </summary>
     private void LimitPullsInCrowds(DateTime now)
     {
-        if (now - lastCrowdCheck < TimeSpan.FromSeconds(0.5) || Plan == null || Snap.IsBossFloor) return;
+        // Under Rage the pull limit is RageFreely's.
+        if (now - lastCrowdCheck < TimeSpan.FromSeconds(0.5) || Plan == null || Snap.IsBossFloor || ragePullApplied) return;
         lastCrowdCheck = now;
         var player = GameActions.Player;
         if (player == null) return;

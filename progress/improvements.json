@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Rage runs free",
+    "body": "No walking round monsters under Rage, Amnesia always cleansed with Serenity, and 3:00 on a floor now sends us to the Cairn."
+  },
+  {
+    "date": "2026-12-18",
     "title": "VBM only",
     "body": "BossModReborn removed its rotations, so it's no longer supported: AutoPalace asks for VBM and won't start with BossModReborn loaded."
   },

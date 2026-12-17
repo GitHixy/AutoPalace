@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T23:20:29+00:00",
+  "updated": "2026-12-17T23:36:35+00:00",
   "summary": {
-    "floorsPlayed": 2557,
-    "titleFloorsPlayed": 2520,
+    "floorsPlayed": 2561,
+    "titleFloorsPlayed": 2524,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -50,11 +50,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 297,
-      "titleFloors": 297,
+      "floors": 301,
+      "titleFloors": 301,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 9.5
+      "hoursPlayed": 9.8
     },
     {
       "job": "WAR",
@@ -234,11 +234,11 @@
     {
       "from": 101,
       "to": 110,
-      "plays": 70,
+      "plays": 74,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 162.3,
-      "avgLowestHp": 0.575,
+      "avgSeconds": 167.1,
+      "avgLowestHp": 0.577,
       "emergencyHp": 0.64,
       "favouriteStyle": "Careful"
     },
@@ -515,17 +515,9 @@
     },
     {
       "name": "Deep Palace Ladybug",
-      "encounters": 20,
+      "encounters": 22,
       "kills": 1,
-      "avgLowestHp": 0.627,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
-      "name": "Deep Palace Gaelicat",
-      "encounters": 13,
-      "kills": 1,
-      "avgLowestHp": 0.65,
+      "avgLowestHp": 0.652,
       "deepestFloor": 109,
       "risky": true
     },
@@ -551,6 +543,14 @@
       "kills": 1,
       "avgLowestHp": 0.658,
       "deepestFloor": 116,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Gaelicat",
+      "encounters": 14,
+      "kills": 1,
+      "avgLowestHp": 0.662,
+      "deepestFloor": 109,
       "risky": true
     },
     {
@@ -762,19 +762,19 @@
       "risky": false
     },
     {
-      "name": "Deep Palace Dung Beetle",
-      "encounters": 21,
-      "kills": 0,
-      "avgLowestHp": 0.577,
-      "deepestFloor": 109,
-      "risky": false
-    },
-    {
       "name": "Roughspun Ruffian",
       "encounters": 1,
       "kills": 0,
       "avgLowestHp": 0.587,
       "deepestFloor": 25,
+      "risky": false
+    },
+    {
+      "name": "Deep Palace Dung Beetle",
+      "encounters": 23,
+      "kills": 0,
+      "avgLowestHp": 0.603,
+      "deepestFloor": 109,
       "risky": false
     },
     {
@@ -873,15 +873,15 @@
     },
     {
       "name": "Shriek",
-      "seen": 240,
+      "seen": 248,
       "worst": 0.392,
       "average": 0.006
     },
     {
       "name": "Rhino Attack",
-      "seen": 151,
+      "seen": 154,
       "worst": 0.391,
-      "average": 0.075
+      "average": 0.076
     },
     {
       "name": "Labored Leap",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Rage runs free",
+      "body": "No walking round monsters under Rage, Amnesia always cleansed with Serenity, and 3:00 on a floor now sends us to the Cairn."
+    },
     {
       "date": "2026-12-18",
       "title": "VBM only",

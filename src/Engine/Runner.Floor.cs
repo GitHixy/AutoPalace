@@ -31,9 +31,9 @@ public sealed unsafe partial class Runner
     private bool setCleared;
     private bool caution;
     private bool behindSchedule;
-    /// <summary>3:30 on this floor (user: "time to move on to the next floor"): straight for the Cairn, no coffers.</summary>
+    /// <summary>3:00 on this floor (user: "time to move on to the next floor"; 3:30 at first): straight for the Cairn, no coffers.</summary>
     private bool floorOverdue;
-    private static readonly TimeSpan FloorLimit = TimeSpan.FromSeconds(210);
+    private static readonly TimeSpan FloorLimit = TimeSpan.FromSeconds(180);
     private DateTime outOfCombatSince = DateTime.MinValue;
 
     /// <summary>A Raising the game took and no KO has used yet. Lasts across floors.</summary>
@@ -110,6 +110,7 @@ public sealed unsafe partial class Runner
         KillBlowUpsInTime(now);
         FocusOneTarget(now);
         WatchWitchedFight(now);
+        RageFreely();
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);

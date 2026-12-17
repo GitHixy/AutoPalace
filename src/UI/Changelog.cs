@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.64", "Rage runs free", [
+            new(NoteKind.Improved, "Under Rage (the manticore) nothing is walked round: no detours past sleeping monsters, no sneaking past "
+                + "sound aggro, and VBM pulls whatever it meets."),
+            new(NoteKind.Improved, "Amnesia (no abilities) is always cleansed with Serenity, even the last one: VBM's openers stall on it."),
+            new(NoteKind.Changed, "The floor time limit before heading straight for the Cairn is now 3:00 (it was 3:30)."),
+        ]),
         new("0.3.63", "VBM only", [
             new(NoteKind.Changed, "BossModReborn is no longer supported: its December 13 update removed its rotations, so with it AutoPalace "
                 + "moved but never attacked (thanks for the report). It's now a blocking conflict: disable or uninstall it and use VBM "

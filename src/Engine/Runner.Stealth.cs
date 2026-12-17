@@ -40,7 +40,7 @@ public sealed unsafe partial class Runner
         lastSneakCheck = now;
         var player = GameActions.Player;
         var want = false;
-        if (player != null && !GameActions.InCombat && floor > 0 && !Snap.IsBossFloor)
+        if (player != null && !GameActions.InCombat && floor > 0 && !Snap.IsBossFloor && !Raging)
         {
             // Not the one we're going for (user: if we're attacking it, walking there slowly makes no sense).
             var going = Plugin.TargetManager.Target?.GameObjectId ?? 0;
