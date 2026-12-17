@@ -34,7 +34,7 @@ public sealed partial class Runner
         if (now - lastFocusTick < TimeSpan.FromSeconds(0.25)) return;
         lastFocusTick = now;
         // Pulling one out of a group, or a blow-up to kill: those hold the Focus preset themselves.
-        if (lureHeld || focusForced) return;
+        if (lureHeld || focusForced || addFocusHeld) return;
         var player = GameActions.Player;
         var on = player != null && !GameActions.IsDead && GameActions.InCombat && !Snap.IsBossFloor
                  && !GameActions.HasStatus(Ids.Transfigured) && Vbm.HasFocusPreset;

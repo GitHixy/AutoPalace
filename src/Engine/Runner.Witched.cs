@@ -37,31 +37,51 @@ public sealed partial class Runner
                 .ToList();
             on = onUs.Count > 0 && onUs.All(n => n.StatusList.Any(st => Ids.Disabling.Contains(st.StatusId)));
         }
-        if (on == witchedFight) return;
-        witchedFight = on;
-        if (on)
+        if (on != witchedFight)
         {
-            Plugin.Log.Info("Floor {Floor}: everything on us is witched: no pull-away{St}", floor,
-                SingleTargetWhenWitched.ContainsKey(GameActions.JobAbbreviation) ? ", single target" : "");
-            EndDrag();
-            if (SingleTargetWhenWitched.TryGetValue(GameActions.JobAbbreviation, out var module))
+            witchedFight = on;
+            if (on)
             {
-                var ok = false;
-                foreach (var preset in new[] { Config.VbmPreset, Ipc.Vbm.FocusName(Config.VbmPreset) })
-                    ok |= Vbm.SetTransient(preset, module, "AOE", "ST");
-                witchedStModule = ok ? module : null;
-                if (!ok) Plugin.Log.Debug("Floor {Floor}: VBM wouldn't take single target for {Module}", floor, module);
+                Plugin.Log.Info("Floor {Floor}: everything on us is witched: no pull-away", floor);
+                EndDrag();
             }
         }
-        else EndWitchedFight();
+        // Single target for a job with little AoE: on witched monsters, and on a boss's adds one at a time (user, floor
+        // 100 MCH: "it has next to no AoE, the adds one at a time").
+        SingleTarget(witchedFight || (addFocusHeld && Snap.IsBossFloor && GameActions.InCombat));
+    }
+
+    private void SingleTarget(bool want)
+    {
+        if (want == (witchedStModule != null)) return;
+        if (!want)
+        {
+            ClearSingleTarget();
+            return;
+        }
+        if (!SingleTargetWhenWitched.TryGetValue(GameActions.JobAbbreviation, out var module)) return;
+        var ok = false;
+        foreach (var preset in new[] { Config.VbmPreset, Ipc.Vbm.FocusName(Config.VbmPreset) })
+            ok |= Vbm.SetTransient(preset, module, "AOE", "ST");
+        if (ok)
+        {
+            witchedStModule = module;
+            Plugin.Log.Info("Floor {Floor}: single target for {Job}", floor, GameActions.JobAbbreviation);
+        }
+        else Plugin.Log.Debug("Floor {Floor}: VBM wouldn't take single target for {Module}", floor, module);
+    }
+
+    private void ClearSingleTarget()
+    {
+        if (witchedStModule == null) return;
+        foreach (var preset in new[] { Config.VbmPreset, Ipc.Vbm.FocusName(Config.VbmPreset) })
+            Vbm.ClearTransient(preset, witchedStModule, "AOE");
+        witchedStModule = null;
     }
 
     private void EndWitchedFight()
     {
         witchedFight = false;
-        if (witchedStModule == null) return;
-        foreach (var preset in new[] { Config.VbmPreset, Ipc.Vbm.FocusName(Config.VbmPreset) })
-            Vbm.ClearTransient(preset, witchedStModule, "AOE");
-        witchedStModule = null;
+        ClearSingleTarget();
     }
 }

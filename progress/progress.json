@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T23:03:01+00:00",
+  "updated": "2026-12-17T23:14:55+00:00",
   "summary": {
-    "floorsPlayed": 2551,
-    "titleFloorsPlayed": 2514,
+    "floorsPlayed": 2555,
+    "titleFloorsPlayed": 2518,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 91,
+    "nextFloor": 101,
     "bestFloor": 150,
     "goal": 200
   },
@@ -48,6 +48,15 @@
       "hoursPlayed": 20.9
     },
     {
+      "job": "MCH",
+      "role": "Ranged",
+      "floors": 295,
+      "titleFloors": 295,
+      "deaths": 3,
+      "deepestFloor": 115,
+      "hoursPlayed": 9.4
+    },
+    {
       "job": "WAR",
       "role": "Tank",
       "floors": 292,
@@ -55,15 +64,6 @@
       "deaths": 1,
       "deepestFloor": 150,
       "hoursPlayed": 13.8
-    },
-    {
-      "job": "MCH",
-      "role": "Ranged",
-      "floors": 291,
-      "titleFloors": 291,
-      "deaths": 3,
-      "deepestFloor": 115,
-      "hoursPlayed": 9.2
     },
     {
       "job": "VPR",
@@ -223,21 +223,21 @@
     {
       "from": 91,
       "to": 100,
-      "plays": 142,
+      "plays": 145,
       "deaths": 10,
       "timeouts": 2,
-      "avgSeconds": 179.5,
-      "avgLowestHp": 0.6,
-      "emergencyHp": 0.65,
+      "avgSeconds": 181.4,
+      "avgLowestHp": 0.602,
+      "emergencyHp": 0.64,
       "favouriteStyle": "Steady"
     },
     {
       "from": 101,
       "to": 110,
-      "plays": 67,
+      "plays": 68,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 164.1,
+      "avgSeconds": 162.6,
       "avgLowestHp": 0.57,
       "emergencyHp": 0.64,
       "favouriteStyle": "Careful"
@@ -467,9 +467,9 @@
   "monsters": [
     {
       "name": "Nybeth Obdilord",
-      "encounters": 6,
+      "encounters": 7,
       "kills": 3,
-      "avgLowestHp": 0.208,
+      "avgLowestHp": 0.243,
       "deepestFloor": 100,
       "risky": true
     },
@@ -530,19 +530,19 @@
       "risky": true
     },
     {
-      "name": "Palace Corse",
-      "encounters": 53,
-      "kills": 1,
-      "avgLowestHp": 0.655,
-      "deepestFloor": 98,
-      "risky": true
-    },
-    {
       "name": "Gudanna",
       "encounters": 19,
       "kills": 1,
       "avgLowestHp": 0.657,
       "deepestFloor": 80,
+      "risky": true
+    },
+    {
+      "name": "Palace Corse",
+      "encounters": 54,
+      "kills": 1,
+      "avgLowestHp": 0.658,
+      "deepestFloor": 98,
       "risky": true
     },
     {
@@ -555,17 +555,17 @@
     },
     {
       "name": "Palace Gourmand",
-      "encounters": 39,
+      "encounters": 41,
       "kills": 1,
-      "avgLowestHp": 0.659,
+      "avgLowestHp": 0.668,
       "deepestFloor": 99,
       "risky": true
     },
     {
       "name": "Palace Knight",
-      "encounters": 52,
+      "encounters": 53,
       "kills": 1,
-      "avgLowestHp": 0.667,
+      "avgLowestHp": 0.672,
       "deepestFloor": 99,
       "risky": true
     },
@@ -675,25 +675,25 @@
     },
     {
       "name": "Iron Corse",
-      "encounters": 6,
+      "encounters": 7,
       "kills": 0,
-      "avgLowestHp": 0.257,
+      "avgLowestHp": 0.285,
       "deepestFloor": 100,
       "risky": true
     },
     {
       "name": "Bicephalic Corse",
-      "encounters": 6,
+      "encounters": 7,
       "kills": 0,
-      "avgLowestHp": 0.26,
+      "avgLowestHp": 0.287,
       "deepestFloor": 100,
       "risky": true
     },
     {
       "name": "Giant Corse",
-      "encounters": 6,
+      "encounters": 7,
       "kills": 0,
-      "avgLowestHp": 0.355,
+      "avgLowestHp": 0.369,
       "deepestFloor": 100,
       "risky": true
     },
@@ -855,7 +855,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1184,
+      "seen": 1187,
       "worst": 0.5,
       "average": 0.045
     },
@@ -867,9 +867,9 @@
     },
     {
       "name": "Butterfly Float",
-      "seen": 126,
+      "seen": 136,
       "worst": 0.426,
-      "average": 0.042
+      "average": 0.044
     },
     {
       "name": "Shriek",
@@ -897,7 +897,7 @@
     },
     {
       "name": "Catapult",
-      "seen": 161,
+      "seen": 172,
       "worst": 0.32,
       "average": 0.03
     },
@@ -933,12 +933,17 @@
     },
     {
       "name": "Abyss",
-      "seen": 128,
+      "seen": 138,
       "worst": 0.275,
       "average": 0.044
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Nybeth, one add at a time",
+      "body": "A Resolution for every Corse wave and the Lust at the pull on floor 100, boss adds kept as the target until dead (single target for Machinist), and an open Cairn is taken at once after 3:30 on a floor."
+    },
     {
       "date": "2026-12-18",
       "title": "Frogs, potions and the clock",

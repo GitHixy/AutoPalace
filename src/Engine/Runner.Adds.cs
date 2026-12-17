@@ -17,6 +17,18 @@ public sealed unsafe partial class Runner
     private static readonly string[] PriorityAdds = ["Remedy Bomb", "Giddy Bomb", "Lava Bomb", "Grey Bomb", "Greybomb", "Bomb"];
 
     private readonly HashSet<ulong> addsAnnounced = [];
+    /// <summary>The add we're killing: kept until it dies.</summary>
+    private ulong heldAddId;
+    /// <summary>The Focus preset held for the adds (VBM's own targeting swaps back to whatever is closest).</summary>
+    private bool addFocusHeld;
+
+    private void HoldAddFocus(bool on)
+    {
+        if (!on) heldAddId = 0;
+        if (addFocusHeld == on) return;
+        addFocusHeld = on;
+        if (!focusForced) SetFocus(on);
+    }
     private DateTime lastAddFocus = DateTime.MinValue;
     private string lastBossName = string.Empty;
 
@@ -92,14 +104,21 @@ public sealed unsafe partial class Runner
             return;
         }
         var bossId = boss?.GameObjectId ?? 0;
-        var add = near
+        var ranked = near
             .Select(n => (Npc: n, Rank: AddRankFor(n, bossName, bossId)))
             .Where(x => x.Rank >= 0)
             .OrderBy(x => x.Rank)
             .ThenBy(x => x.Npc.CurrentHp)
-            .Select(x => x.Npc)
-            .FirstOrDefault();
-        if (add == null) { EndAddChase(); return; }
+            .ToList();
+        var add = ranked.Select(x => x.Npc).FirstOrDefault();
+        if (add == null) { EndAddChase(); HoldAddFocus(false); return; }
+        // One at a time (user, floor 100 MCH: "every so often it changed target"): the add we're on stays the
+        // target until it dies, unless a more urgent kind turns up (a bomb, a hornet: ranks under 30). Ordinary
+        // adds swap between "on us" (30) and "near" (31) as their aggro moves; that's no reason to switch.
+        var current = ranked.FirstOrDefault(x => x.Npc.GameObjectId == heldAddId);
+        if (current.Npc != null && ranked[0].Rank >= Math.Min(current.Rank, 30)) add = current.Npc;
+        heldAddId = add.GameObjectId;
+        HoldAddFocus(true);
 
         if (Plugin.TargetManager.Target?.GameObjectId != add.GameObjectId)
             Plugin.TargetManager.Target = add;

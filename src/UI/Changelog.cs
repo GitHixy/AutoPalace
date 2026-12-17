@@ -28,6 +28,15 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.62", "Nybeth, one add at a time", [
+            new(NoteKind.Fixed, "Nybeth (100): every Resolution in the bag can be used, one a wave (a once-a-floor rule kept two of three "
+                + "in the bag, and the third wave got nothing). The Lust goes in at the pull for its stacks on Nybeth when "
+                + "Resolutions are there for the waves, on a wave only when there are none."),
+            new(NoteKind.Fixed, "Boss adds: the add we're on stays the target until it dies (VBM's own targeting kept swapping between "
+                + "them), and a Machinist hits them single target, one at a time."),
+            new(NoteKind.Improved, "3:30 on a floor and the Cairn open: straight there at once, no coffer on the way; still closed, "
+                + "only what opens it."),
+        ]),
         new("0.3.61", "Frogs, potions and the clock", [
             new(NoteKind.Improved, "Everything on us witched: no pull-away or backing off (nothing to run from), and a Machinist fights "
                 + "single target, one at a time (Bard and Dancer keep their AoE)."),

@@ -238,6 +238,7 @@ public sealed unsafe partial class Runner
         Halt("manual boss", false); // never carry the player's fight into the next floor
         manualBossHanded = false;
         bossActorId = 0;
+        HoldAddFocus(false);
         bossBaseId = 0;
         noBossSince = DateTime.MinValue;
         caution = behindSchedule = floorOverdue = false;
@@ -1009,7 +1010,9 @@ public sealed unsafe partial class Runner
             floorOverdue = true;
             Plan = MakePlan(Plan!.Arm, caution, Plan.Why);
             ApplyPlan();
-            Note($"Floor {floor}: {FloorLimit:m\\:ss} on this floor, straight for the Cairn.");
+            Note(Snap.PassageActive
+                ? $"Floor {floor}: {FloorLimit:m\\:ss} on this floor and the Cairn is open: straight there."
+                : $"Floor {floor}: {FloorLimit:m\\:ss} on this floor, the Cairn still closed: only what opens it, then straight there.");
         }
 
         if (!GameActions.InCombat)
@@ -1147,7 +1150,9 @@ public sealed unsafe partial class Runner
             var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
             if (cairn != null)
             {
-                if (!DeepTitleFloor && CairnCoffer(now, cairn)) return;
+                // Past 100, or 3:30 on this floor: no detour for a coffer.
+                var rush = DeepTitleFloor || floorOverdue;
+                if (!rush && CairnCoffer(now, cairn)) return;
                 var d = GameActions.FlatDistance(cairn.Position, GameActions.Player!.Position);
                 if (d < 2.2f)
                 {
@@ -1175,9 +1180,10 @@ public sealed unsafe partial class Runner
                 // (not moving for 6s) or is taking far too long.
                 var vbmStalled = watchSince != DateTime.MinValue && now - watchSince > TimeSpan.FromSeconds(6);
                 var tooLong = now - passageWaitSince > TimeSpan.FromSeconds(45);
-                // Past 100 we don't wait for VBM to wander over: we walk as soon as the Cairn opens.
-                var waitFirst = DeepTitleFloor ? TimeSpan.FromSeconds(2) : TimeSpan.FromSeconds(20);
-                if (now - passageWaitSince > waitFirst && (vbmStalled || tooLong || DeepTitleFloor)
+                // Past 100, or 3:30 on this floor (user: "Cairn open: straight to the next floor"), we don't wait for
+                // VBM to wander over: we walk as soon as the Cairn opens. Closed, Passage mode kills what opens it.
+                var waitFirst = rush ? TimeSpan.FromSeconds(2) : TimeSpan.FromSeconds(20);
+                if (now - passageWaitSince > waitFirst && (vbmStalled || tooLong || rush)
                     && now - onCairnAt > TimeSpan.FromSeconds(10) && now >= selfWalkBlockedUntil
                     && !GameActions.BetweenAreas && !Navmesh.Busy && !SafeNavBusy && ActionReady(3))
                 {
@@ -1350,6 +1356,7 @@ public sealed unsafe partial class Runner
         }
         EndBombPush(); // never leave VBM held once the fight is over
         EndAddChase();
+        HoldAddFocus(false);
 
         // Out of combat isn't enough: right after a Pomander of Raising we're out of combat too, with
         // the boss very much alive (floor 90, attempt 1). The boss itself must be dead or gone.

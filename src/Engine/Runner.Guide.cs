@@ -152,7 +152,7 @@ public sealed unsafe partial class Runner
     {
         if (!focusForced) return;
         focusForced = false;
-        SetFocus(false);
+        if (!addFocusHeld) SetFocus(false);
     }
 
     // ------------------------------------------------------------------ Ice Spikes

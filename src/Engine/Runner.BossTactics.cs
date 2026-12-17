@@ -200,11 +200,18 @@ public sealed unsafe partial class Runner
             // Adds come back unless Resolution's Heavenly Judge hits their corpses.
             var corpses = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => n.IsDead && n.Name.TextValue.Contains("Corse", StringComparison.OrdinalIgnoreCase)
                                                                              && Vector3.Distance(n.Position, player.Position) < 30f);
-            // Guides (moegamer solo guide): three Resolution for 100, one per wave (~90/70/30%): Heavenly
-            // Judge kills the wave and, again on the corpses, keeps it down. Lust only when none are left.
-            if (adds >= 2 && Has(Pomander.Resolution)) pick = (Pomander.Resolution, $"{adds} Corses up: Resolution on the wave");
-            else if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up: Lust on the wave and the boss");
-            else if (adds == 0 && corpses >= 2 && Has(Pomander.Resolution)) pick = (Pomander.Resolution, $"Resolution on {corpses} Corse corpses so they stay down");
+            // Guides (moegamer: three Resolution for 100, one per wave at ~90/63/39%; Icy Veins solo MCH: Lust early
+            // for the vulnerability stacks on Nybeth). Heavenly Judge kills the wave and, again on the corpses, keeps
+            // it down. Every Resolution in the bag can go (one a wave): the "once a floor" rule kept two of three in
+            // the bag on floor 100 (attempt 32), the second wave got the Lust and the third nothing.
+            var resolutions = Snap.Count(Pomander.Resolution);
+            if (adds >= 2 && resolutions > 0) pick = (Pomander.Resolution, $"{adds} Corses up: Resolution on the wave");
+            else if (adds == 0 && corpses >= 2 && resolutions >= 2) pick = (Pomander.Resolution, $"Resolution on {corpses} Corse corpses so they stay down");
+            // The Lust at the pull, while there's nothing else (user: "the Lust looked wasted" on the second wave): its
+            // stacks are on Nybeth for the burn, and the Resolutions take the waves.
+            else if (adds == 0 && corpses == 0 && hp > 0.9f && resolutions > 0 && Has(Pomander.Lust))
+                pick = (Pomander.Lust, "Lust at the pull: the stacks on Nybeth, Resolution for the waves");
+            else if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up and no Resolution: Lust on the wave");
         }
         else if (Named("Gudanna") || Named("Dendainsonne"))
         {
