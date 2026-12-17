@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.40", "Pulling away actually walks", [
+            new(NoteKind.Fixed, "Pulling away from sleeping monsters stood still: the walk was dropped as soon as the fight started. It now walks "
+                                + "there and waits for the monster to come, as long as it keeps coming."),
+            new(NoteKind.Fixed, "In a fight it no longer walks over to a monster still asleep (VBM picking one after a kill): the ones awake first."),
+        ]),
         new("0.3.39", "Pull from range and back off", [
             new(NoteKind.Improved, "Tanks and melee pull a monster out of its group with their ranged attack (Lightning Shot, Shield Lob...) instead of "
                                 + "walking up to it, then back off along the way they came and let it come. Monk, with none, leaves packed coffers as before."),

@@ -1024,7 +1024,8 @@ public sealed unsafe partial class Runner
 
         if (inCombat)
         {
-            if (Navmesh.Busy && !lookingAway && combatWalkUntil == DateTime.MinValue) Navmesh.Stop();
+            // Not the pull-away's own walk (Runner.Dodge): stopped here every tick, it stood still (user, GNB floor 21).
+            if (Navmesh.Busy && !lookingAway && !dragHeld && combatWalkUntil == DateTime.MinValue) Navmesh.Stop();
             watchSince = DateTime.MinValue;
             ReleaseRecoveryHold();
             PinOnCairn(false);

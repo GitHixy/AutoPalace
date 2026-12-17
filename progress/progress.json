@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-16T23:53:44+00:00",
+  "updated": "2026-12-17T00:04:49+00:00",
   "summary": {
-    "floorsPlayed": 2355,
-    "titleFloorsPlayed": 2318,
+    "floorsPlayed": 2360,
+    "titleFloorsPlayed": 2323,
     "deaths": 27,
     "deepestFloor": 150,
     "monstersKnown": 209,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 30,
-    "nextFloor": 11,
+    "nextFloor": 21,
     "bestFloor": 150,
     "goal": 200
   },
@@ -113,11 +113,11 @@
     {
       "job": "GNB",
       "role": "Tank",
-      "floors": 16,
-      "titleFloors": 16,
+      "floors": 21,
+      "titleFloors": 21,
       "deaths": 0,
-      "deepestFloor": 16,
-      "hoursPlayed": 0.4
+      "deepestFloor": 21,
+      "hoursPlayed": 0.6
     }
   ],
   "sets": [
@@ -135,18 +135,18 @@
     {
       "from": 11,
       "to": 20,
-      "plays": 266,
+      "plays": 270,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 108.5,
-      "avgLowestHp": 0.722,
+      "avgSeconds": 109.0,
+      "avgLowestHp": 0.724,
       "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 245,
+      "plays": 246,
       "deaths": 2,
       "timeouts": 0,
       "avgSeconds": 157.2,
@@ -715,9 +715,9 @@
     },
     {
       "name": "Spurge",
-      "encounters": 23,
+      "encounters": 24,
       "kills": 0,
-      "avgLowestHp": 0.486,
+      "avgLowestHp": 0.501,
       "deepestFloor": 20,
       "risky": false
     },
@@ -825,9 +825,9 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 131,
+      "seen": 137,
       "worst": 0.707,
-      "average": 0.047
+      "average": 0.045
     },
     {
       "name": "Infatuation",
@@ -843,7 +843,7 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 169,
+      "seen": 170,
       "worst": 0.551,
       "average": 0.012
     },
@@ -867,9 +867,9 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 51,
+      "seen": 53,
       "worst": 0.355,
-      "average": 0.117
+      "average": 0.116
     },
     {
       "name": "Shadow Flare",
@@ -903,7 +903,7 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 200,
+      "seen": 201,
       "worst": 0.293,
       "average": 0.005
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Pulling away actually walks",
+      "body": "The walk away from sleeping monsters was cancelled the moment combat started, so the character stood still. It now walks to clear ground and waits for the monster, and never heads for a sleeping one mid-fight."
+    },
     {
       "date": "2026-12-17",
       "title": "Tanks and melee pull from range and back off",

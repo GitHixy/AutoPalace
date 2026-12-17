@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Pulling away actually walks",
+    "body": "The walk away from sleeping monsters was cancelled the moment combat started, so the character stood still. It now walks to clear ground and waits for the monster, and never heads for a sleeping one mid-fight."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Tanks and melee pull from range and back off",
     "body": "Monsters with others asleep next to them are pulled with the job's ranged attack, then the character backs off along its own trail and lets the monster come, instead of walking back into the pack."
   },

@@ -123,6 +123,8 @@ public sealed unsafe partial class Runner
     // ------------------------------------------------------------------ fight away from the pack
 
     private bool dragHeld;
+    private float dragGap = float.MaxValue;
+    private DateTime dragCloserAt = DateTime.MinValue;
     private DateTime dragSince = DateTime.MinValue;
     private DateTime lastDrag = DateTime.MinValue;
     private Vector3 dragGoal;
@@ -160,11 +162,18 @@ public sealed unsafe partial class Runner
         if (dragHeld)
         {
             // There, and the monsters have come to us (user: back off and let them come, don't walk back), or long enough.
-            var arrived = Vector3.Distance(player.Position, dragGoal) < 2.5f;
-            var cameOver = dragged.All(id => Plugin.ObjectTable.SearchById(id) is not IBattleNpc m || m.IsDead
-                                             || Vector3.Distance(m.Position, player.Position) < m.HitboxRadius + 5f);
-            if (arrived && cameOver || now - dragSince > TimeSpan.FromSeconds(12))
+            // User (GNB): after the shot it ran straight at the monster. Held until it reaches us, however long it walks,
+            // as long as it keeps coming; only one that stopped coming (a caster) is gone after.
+            var gap = dragged.Select(id => Plugin.ObjectTable.SearchById(id) is IBattleNpc m && !m.IsDead
+                    ? Vector3.Distance(m.Position, player.Position) - m.HitboxRadius : 0f)
+                .DefaultIfEmpty(0f).Max();
+            if (gap < dragGap - 0.5f) { dragGap = gap; dragCloserAt = now; }
+            var cameOver = gap < 5f;
+            var stoppedComing = now - dragCloserAt > TimeSpan.FromSeconds(4) && now - dragSince > TimeSpan.FromSeconds(6);
+            if (cameOver || stoppedComing || now - dragSince > TimeSpan.FromSeconds(25))
             {
+                Plugin.Log.Debug("Floor {Floor}: pull-away over ({Why}), monster {Gap:F0} y off, {Left:F0} y from the spot",
+                    floor, cameOver ? "it came" : stoppedComing ? "it stopped coming" : "time", gap, Vector3.Distance(player.Position, dragGoal));
                 // Floor 138 (attempt 22): a Troubador stayed put and cast, VBM walked back, eight drags. A monster
                 // that didn't come along won't next time either.
                 foreach (var id in dragged)
@@ -260,10 +269,12 @@ public sealed unsafe partial class Runner
         if (dragFloor != floor) { dragFloor = floor; dragsThisFloor = 0; }
         dragHeld = true;
         dragSince = now;
+        dragGap = float.MaxValue;
+        dragCloserAt = now;
         lastDrag = now;
         dragGoal = onMesh;
         Vbm.Set("AIConfig", "ForbidMovement", "true");
-        if (!SafeMoveTo(onMesh, "away from the pack", now, optional: true))
+        if (!DragWalk(onMesh))
         {
             EndDrag();
             return;
@@ -274,6 +285,18 @@ public sealed unsafe partial class Runner
     }
 
     private bool LastDragFromTrail;
+
+    /// <summary>
+    /// The walk itself. Not SafeMoveTo: its path planning is dropped the moment we're in combat (Runner.SafeNav), so
+    /// every pull-away stood still (user, GNB floors 21-22). A trail crumb was walked already; the spots are clear of
+    /// every sleeper's reach.
+    /// </summary>
+    private bool DragWalk(Vector3 goal)
+    {
+        safeTask = null;
+        bestPath = null;
+        return Navmesh.MoveTo(goal);
+    }
 
     /// <summary>
     /// A tank or melee just shot a monster out of its group (Runner.PackedCoffer): back off further along the way
@@ -313,10 +336,12 @@ public sealed unsafe partial class Runner
         dragged = [id];
         dragHeld = true;
         dragSince = now;
+        dragGap = float.MaxValue;
+        dragCloserAt = now;
         lastDrag = now;
         dragGoal = g;
         Vbm.Set("AIConfig", "ForbidMovement", "true");
-        if (!SafeMoveTo(g, "back from the pulled monster", now, optional: true))
+        if (!DragWalk(g))
         {
             EndDrag();
             return false;

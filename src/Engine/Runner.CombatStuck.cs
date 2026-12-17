@@ -144,6 +144,22 @@ public sealed unsafe partial class Runner
 
         // Only when the target is out of reach: standing still next to it is just fighting.
         if (Plugin.TargetManager.Target is not IBattleNpc target || target.IsDead || !GameActions.IsEnemy(target)) return false;
+        // In a fight, never walk over to one still asleep (floor 21, attempt 30, GNB: Puk dead, VBM picked the sleeping
+        // Adamantoise 27y off and we walked into its group with a Dullahan still on us): the ones awake first.
+        if (inCombat && !InFight(target))
+        {
+            var awake = Plugin.ObjectTable.OfType<IBattleNpc>()
+                .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && InFight(n))
+                .OrderBy(n => Vector3.Distance(n.Position, player.Position))
+                .FirstOrDefault();
+            if (awake != null)
+            {
+                Plugin.TargetManager.Target = awake;
+                combatWatchSince = now;
+                combatWatchPos = player.Position;
+                return false;
+            }
+        }
         var melee = GameActions.Role is "Tank" or "Melee";
         var reach = target.HitboxRadius + player.HitboxRadius + (!inCombat ? 6f : melee ? 3.5f : 24f);
         var dist = Vector3.Distance(player.Position, target.Position);
