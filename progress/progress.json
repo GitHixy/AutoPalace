@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T20:43:51+00:00",
+  "updated": "2026-12-17T20:49:57+00:00",
   "summary": {
-    "floorsPlayed": 2489,
-    "titleFloorsPlayed": 2452,
+    "floorsPlayed": 2490,
+    "titleFloorsPlayed": 2453,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -68,8 +68,8 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 229,
-      "titleFloors": 229,
+      "floors": 230,
+      "titleFloors": 230,
       "deaths": 3,
       "deepestFloor": 115,
       "hoursPlayed": 7.2
@@ -157,7 +157,7 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 230,
+      "plays": 231,
       "deaths": 2,
       "timeouts": 0,
       "avgSeconds": 173.0,
@@ -855,7 +855,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1172,
+      "seen": 1174,
       "worst": 0.5,
       "average": 0.045
     },
@@ -915,7 +915,7 @@
     },
     {
       "name": "Heartburn",
-      "seen": 178,
+      "seen": 180,
       "worst": 0.298,
       "average": 0.008
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "The target stays put, killers first",
+      "body": "The held target no longer jumps between monsters, and monsters that blow up, heal others or can knock you out are killed first and kept as the target until they die."
+    },
     {
       "date": "2026-12-17",
       "title": "More to see on the overlay, no warm-up sets",

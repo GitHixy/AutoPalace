@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.53", "The target stays put, killers first", [
+            new(NoteKind.Fixed, "With two or more on us the target still jumped between them every other shot. AutoPalace now keeps its own pick "
+                + "and puts it back whenever something else moves the target."),
+            new(NoteKind.Improved, "Monsters that blow up, heal the others or can knock us out are picked first and stay the target until they're dead."),
+        ]),
         new("0.3.52", "More to see on the overlay, no warm-up sets", [
             new(NoteKind.Added, "New overlay badges: the target held with two or more on us, a dangerous monster close by, Steel and Strength "
                 + "with their time left, the Cairn open, times stuck on this floor, and rooms revealed (the floor map for the community atlas). "

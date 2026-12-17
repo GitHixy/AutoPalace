@@ -63,22 +63,43 @@ public sealed partial class Runner
         if (fight.Count == 0) return;
         var scored = fight.Select(n => (Npc: n, Score: TargetScore(n, player!, now))).OrderByDescending(x => x.Score).ToList();
         var best = scored[0];
-        var current = Plugin.TargetManager.Target as IBattleNpc;
-        var currentValid = current != null && !current.IsDead && current.CurrentHp > 0 && GameActions.IsEnemy(current) && InFight(current);
-        if (currentValid)
+        // Our pick, not whatever the target is now: something in VBM kept moving the target between two monsters
+        // (floors 22 and 33, MCH: every other shot on the other one). The pick holds and is put back.
+        var held = scored.FirstOrDefault(x => x.Npc.GameObjectId == focusPick);
+        if (held.Npc != null && held.Npc.GameObjectId != best.Npc.GameObjectId)
         {
-            if (current!.GameObjectId == best.Npc.GameObjectId) return;
-            var currentScore = scored.FirstOrDefault(x => x.Npc.GameObjectId == current.GameObjectId).Score;
-            // Hornets and blow-ups are set elsewhere; anything else needs a clear lead to take over.
-            if (scored.Any(x => x.Npc.GameObjectId == current.GameObjectId) && best.Score < currentScore + 15) return;
+            // One that blows up or can KO us stays the target until it's dead (user); anything else needs a clear lead.
+            var keep = MustDie(held.Npc) ? !MustDie(best.Npc) || best.Score < held.Score + 15 : best.Score < held.Score + 15;
+            if (keep) best = held;
         }
-        Plugin.TargetManager.Target = best.Npc;
+        if (Plugin.TargetManager.Target?.GameObjectId != best.Npc.GameObjectId)
+        {
+            if (focusPick == best.Npc.GameObjectId && now - lastRetargetNote > TimeSpan.FromSeconds(5))
+            {
+                lastRetargetNote = now;
+                Plugin.Log.Debug("Floor {Floor}: target moved to {Other} by someone else, back on {Name}", floor,
+                    Plugin.TargetManager.Target?.Name.TextValue ?? "nothing", best.Npc.Name.TextValue);
+            }
+            Plugin.TargetManager.Target = best.Npc;
+        }
         if (focusPick != best.Npc.GameObjectId)
         {
             focusPick = best.Npc.GameObjectId;
             Plugin.Log.Debug("Floor {Floor}: {Count} on us, target {Name} ({Score:F0}; {Others})", floor, fight.Count, best.Npc.Name.TextValue,
-                best.Score, string.Join(", ", scored.Skip(1).Select(x => $"{x.Npc.Name.TextValue} {x.Score:F0}")));
+                best.Score, string.Join(", ", scored.Where(x => x.Npc.GameObjectId != best.Npc.GameObjectId).Select(x => $"{x.Npc.Name.TextValue} {x.Score:F0}")));
         }
+    }
+
+    private DateTime lastRetargetNote = DateTime.MinValue;
+
+    /// <summary>A monster that must die before anything else: it blows up, heals the others, or can knock us out.</summary>
+    private bool MustDie(IBattleNpc n)
+    {
+        if (n.StatusList.Any(st => Ids.Disabling.Contains(st.StatusId))) return false;
+        if (IsHornet(n) || Brain.IsDangerous(n.BaseId)) return true;
+        var beast = Bestiary.Get(n.NameId, floor);
+        return beast != null && (beast.Dangerous || beast.Abilities.Any(a => a.AfterPullSeconds > 0
+            || a.Note.Contains("heals another", StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>How urgently this monster should die.</summary>
@@ -102,6 +123,7 @@ public sealed partial class Runner
             if (beast.Dangerous) s += 10;
         }
         if (Brain.IsDangerous(n.BaseId)) s += 25;
+        if (MustDie(n)) s += 40;   // blow-ups, healers, KO hitters first (user)
 
         var hp = n.MaxHp > 0 ? (float)n.CurrentHp / n.MaxHp : 1f;
         s += 30 * (1 - hp);
