@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Pulls past trap spots",
+    "body": "The pull from range no longer stands still when every path to the monster crosses a possible trap: it walks up to the first one. Pulling away keeps going until it's clear of the sleeping monsters."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Pulling away actually walks",
     "body": "The walk away from sleeping monsters was cancelled the moment combat started, so the character stood still. It now walks to clear ground and waits for the monster, and never heads for a sleeping one mid-fight."
   },

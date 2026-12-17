@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T00:04:49+00:00",
+  "updated": "2026-12-17T01:05:25+00:00",
   "summary": {
-    "floorsPlayed": 2360,
-    "titleFloorsPlayed": 2323,
+    "floorsPlayed": 2378,
+    "titleFloorsPlayed": 2341,
     "deaths": 27,
     "deepestFloor": 150,
     "monstersKnown": 209,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 30,
-    "nextFloor": 21,
+    "nextFloor": 41,
     "bestFloor": 150,
     "goal": 200
   },
@@ -113,11 +113,11 @@
     {
       "job": "GNB",
       "role": "Tank",
-      "floors": 21,
-      "titleFloors": 21,
+      "floors": 39,
+      "titleFloors": 39,
       "deaths": 0,
-      "deepestFloor": 21,
-      "hoursPlayed": 0.6
+      "deepestFloor": 40,
+      "hoursPlayed": 1.6
     }
   ],
   "sets": [
@@ -146,23 +146,23 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 246,
+      "plays": 254,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 157.2,
-      "avgLowestHp": 0.581,
-      "emergencyHp": 0.41,
+      "avgSeconds": 157.7,
+      "avgLowestHp": 0.589,
+      "emergencyHp": 0.4,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 219,
+      "plays": 229,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 171.6,
-      "avgLowestHp": 0.649,
-      "emergencyHp": 0.41,
+      "avgSeconds": 172.7,
+      "avgLowestHp": 0.654,
+      "emergencyHp": 0.4,
       "favouriteStyle": "Careful"
     },
     {
@@ -562,19 +562,19 @@
       "risky": true
     },
     {
-      "name": "Palace Marolith",
-      "encounters": 57,
-      "kills": 1,
-      "avgLowestHp": 0.689,
-      "deepestFloor": 29,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Monk",
       "encounters": 8,
       "kills": 1,
       "avgLowestHp": 0.695,
       "deepestFloor": 139,
+      "risky": true
+    },
+    {
+      "name": "Palace Marolith",
+      "encounters": 59,
+      "kills": 1,
+      "avgLowestHp": 0.697,
+      "deepestFloor": 29,
       "risky": true
     },
     {
@@ -587,17 +587,17 @@
     },
     {
       "name": "Nightmare Catoblepas",
-      "encounters": 40,
+      "encounters": 41,
       "kills": 1,
-      "avgLowestHp": 0.744,
+      "avgLowestHp": 0.738,
       "deepestFloor": 37,
       "risky": true
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 83,
+      "encounters": 87,
       "kills": 1,
-      "avgLowestHp": 0.758,
+      "avgLowestHp": 0.766,
       "deepestFloor": 35,
       "risky": true
     },
@@ -611,9 +611,9 @@
     },
     {
       "name": "Palace Centaur",
-      "encounters": 69,
+      "encounters": 72,
       "kills": 1,
-      "avgLowestHp": 0.769,
+      "avgLowestHp": 0.775,
       "deepestFloor": 29,
       "risky": true
     },
@@ -778,11 +778,11 @@
       "risky": false
     },
     {
-      "name": "Ixtab",
-      "encounters": 18,
+      "name": "Deep Palace Gourmand",
+      "encounters": 6,
       "kills": 0,
-      "avgLowestHp": 0.604,
-      "deepestFloor": 40,
+      "avgLowestHp": 0.611,
+      "deepestFloor": 134,
       "risky": false
     }
   ],
@@ -819,7 +819,7 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 73,
+      "seen": 74,
       "worst": 0.732,
       "average": 0.022
     },
@@ -837,9 +837,9 @@
     },
     {
       "name": "Entropic Flame",
-      "seen": 65,
+      "seen": 71,
       "worst": 0.68,
-      "average": 0.023
+      "average": 0.021
     },
     {
       "name": "Brackish Drop",
@@ -848,8 +848,14 @@
       "average": 0.012
     },
     {
+      "name": "Stone",
+      "seen": 1172,
+      "worst": 0.5,
+      "average": 0.045
+    },
+    {
       "name": "Berserk",
-      "seen": 135,
+      "seen": 142,
       "worst": 0.468,
       "average": 0.01
     },
@@ -873,9 +879,9 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 26,
+      "seen": 29,
       "worst": 0.349,
-      "average": 0.154
+      "average": 0.147
     },
     {
       "name": "Catapult",
@@ -897,21 +903,21 @@
     },
     {
       "name": "Heartburn",
-      "seen": 170,
+      "seen": 178,
       "worst": 0.298,
       "average": 0.008
     },
     {
       "name": "Stone Gaze",
-      "seen": 201,
+      "seen": 203,
       "worst": 0.293,
       "average": 0.005
     },
     {
       "name": "Blizzard",
-      "seen": 1263,
+      "seen": 1315,
       "worst": 0.28,
-      "average": 0.045
+      "average": 0.043
     },
     {
       "name": "Abyss",
@@ -926,19 +932,18 @@
       "average": 0.009
     },
     {
-      "name": "Stone",
-      "seen": 1132,
-      "worst": 0.271,
-      "average": 0.046
-    },
-    {
       "name": "Water",
-      "seen": 810,
+      "seen": 834,
       "worst": 0.262,
-      "average": 0.048
+      "average": 0.047
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Pulls past trap spots",
+      "body": "The pull from range no longer stands still when every path to the monster crosses a possible trap: it walks up to the first one. Pulling away keeps going until it's clear of the sleeping monsters."
+    },
     {
       "date": "2026-12-17",
       "title": "Pulling away actually walks",

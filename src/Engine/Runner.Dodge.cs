@@ -168,7 +168,10 @@ public sealed unsafe partial class Runner
                     ? Vector3.Distance(m.Position, player.Position) - m.HitboxRadius : 0f)
                 .DefaultIfEmpty(0f).Max();
             if (gap < dragGap - 0.5f) { dragGap = gap; dragCloserAt = now; }
-            var cameOver = gap < 5f;
+            // Floors 35-39: it caught up 10-19y short of the spot, and we stopped there, still near the sleepers. It's
+            // following: keep going until we're clear of them (or there).
+            var arrived = Vector3.Distance(player.Position, dragGoal) < 2.5f;
+            var cameOver = gap < 5f && (arrived || SleepersAround(player.Position, AggroReach + 4f).Count == 0);
             var stoppedComing = now - dragCloserAt > TimeSpan.FromSeconds(4) && now - dragSince > TimeSpan.FromSeconds(6);
             if (cameOver || stoppedComing || now - dragSince > TimeSpan.FromSeconds(25))
             {

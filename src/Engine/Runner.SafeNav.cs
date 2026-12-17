@@ -223,6 +223,36 @@ public sealed unsafe partial class Runner
     }
 
     /// <summary>Spots the path passes too close to. Spots right at the goal (a Cairn, a coffer) don't count.</summary>
+    /// <summary>
+    /// The part of a path before its first possible trap: the waypoints up to there, and the point just short of it.
+    /// For walks that only need to get closer (the pull from range), not all the way.
+    /// </summary>
+    private List<Vector3> PathUpToTraps(Vector3 from, IReadOnlyList<Vector3> path)
+    {
+        var spots = TrapSpots();
+        var safe = new List<Vector3>();
+        var prev = from;
+        foreach (var wp in path)
+        {
+            var seg = wp - prev;
+            var len = seg.Length();
+            // Walk the segment a yard at a time; stop 2y before the first spot within reach of a trap.
+            for (var t = 1f; t <= len; t += 1f)
+            {
+                var p = prev + seg * (t / len);
+                if (spots.Any(s => Vector2.Distance(new Vector2(s.X, s.Z), new Vector2(p.X, p.Z)) < TrapClearance + 0.5f))
+                {
+                    var back = MathF.Max(0f, t - 2f);
+                    if (back > 0.5f) safe.Add(prev + seg * (back / len));
+                    return safe;
+                }
+            }
+            safe.Add(wp);
+            prev = wp;
+        }
+        return safe;
+    }
+
     private List<Vector3> TrapsOnPath(Vector3 from, IReadOnlyList<Vector3> path, Vector3 goal)
     {
         var hits = new List<Vector3>();

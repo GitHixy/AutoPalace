@@ -176,6 +176,21 @@ public sealed partial class Runner
             if (now - lureProgressAt > TimeSpan.FromSeconds(5) || now - lureSince > TimeSpan.FromSeconds(30))
                 return Fail($"no way to get {guard.Name.TextValue} in reach");
             Halt("lure", true);
+            // Floors 35-38 (attempt 30, GNB): every path to the monster crossed a possible trap, the optional walk gave
+            // up, and we re-planned 44 times in 9s standing still. We only need to get closer: the path up to the trap.
+            if (safeOptionalFailed && bestPath is { Count: > 0 } && !Navmesh.Busy)
+            {
+                safeOptionalFailed = false;
+                var part = PathUpToTraps(player.Position, bestPath);
+                bestPath = null;
+                if (part.Count > 0 && Vector3.Distance(part[^1], player.Position) > 2f)
+                {
+                    Plugin.Log.Debug("Floor {Floor}: lure walk up to the first possible trap ({Count} waypoints)", floor, part.Count);
+                    Navmesh.Follow(part);
+                    lureWalkAt = now;
+                    return LureState.Busy;
+                }
+            }
             if (!Navmesh.Busy && safeTask == null && safeWaitFor == null && now - lureWalkAt > TimeSpan.FromSeconds(1))
             {
                 lureWalkAt = now;
