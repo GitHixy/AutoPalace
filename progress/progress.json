@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T22:41:58+00:00",
+  "updated": "2026-12-17T23:03:01+00:00",
   "summary": {
-    "floorsPlayed": 2544,
-    "titleFloorsPlayed": 2507,
+    "floorsPlayed": 2551,
+    "titleFloorsPlayed": 2514,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -59,11 +59,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 284,
-      "titleFloors": 284,
+      "floors": 291,
+      "titleFloors": 291,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 8.9
+      "hoursPlayed": 9.2
     },
     {
       "job": "VPR",
@@ -223,11 +223,11 @@
     {
       "from": 91,
       "to": 100,
-      "plays": 135,
+      "plays": 142,
       "deaths": 10,
       "timeouts": 2,
-      "avgSeconds": 180.8,
-      "avgLowestHp": 0.589,
+      "avgSeconds": 179.5,
+      "avgLowestHp": 0.6,
       "emergencyHp": 0.65,
       "favouriteStyle": "Steady"
     },
@@ -475,9 +475,9 @@
     },
     {
       "name": "Palace Iron Corse",
-      "encounters": 42,
+      "encounters": 45,
       "kills": 2,
-      "avgLowestHp": 0.614,
+      "avgLowestHp": 0.631,
       "deepestFloor": 97,
       "risky": true
     },
@@ -522,14 +522,6 @@
       "risky": true
     },
     {
-      "name": "Palace Corse",
-      "encounters": 50,
-      "kills": 1,
-      "avgLowestHp": 0.642,
-      "deepestFloor": 98,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Gaelicat",
       "encounters": 13,
       "kills": 1,
@@ -538,11 +530,11 @@
       "risky": true
     },
     {
-      "name": "Palace Gourmand",
-      "encounters": 38,
+      "name": "Palace Corse",
+      "encounters": 53,
       "kills": 1,
-      "avgLowestHp": 0.654,
-      "deepestFloor": 99,
+      "avgLowestHp": 0.655,
+      "deepestFloor": 98,
       "risky": true
     },
     {
@@ -554,19 +546,27 @@
       "risky": true
     },
     {
-      "name": "Palace Knight",
-      "encounters": 50,
-      "kills": 1,
-      "avgLowestHp": 0.658,
-      "deepestFloor": 99,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Slime",
       "encounters": 6,
       "kills": 1,
       "avgLowestHp": 0.658,
       "deepestFloor": 116,
+      "risky": true
+    },
+    {
+      "name": "Palace Gourmand",
+      "encounters": 39,
+      "kills": 1,
+      "avgLowestHp": 0.659,
+      "deepestFloor": 99,
+      "risky": true
+    },
+    {
+      "name": "Palace Knight",
+      "encounters": 52,
+      "kills": 1,
+      "avgLowestHp": 0.667,
+      "deepestFloor": 99,
       "risky": true
     },
     {
@@ -587,9 +587,9 @@
     },
     {
       "name": "Palace Roselet",
-      "encounters": 59,
+      "encounters": 64,
       "kills": 1,
-      "avgLowestHp": 0.73,
+      "avgLowestHp": 0.741,
       "deepestFloor": 95,
       "risky": true
     },
@@ -611,9 +611,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 159,
+      "encounters": 161,
       "kills": 1,
-      "avgLowestHp": 0.778,
+      "avgLowestHp": 0.78,
       "deepestFloor": 148,
       "risky": true
     },
@@ -831,7 +831,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 377,
+      "seen": 378,
       "worst": 0.69,
       "average": 0.016
     },
@@ -873,9 +873,9 @@
     },
     {
       "name": "Shriek",
-      "seen": 235,
+      "seen": 240,
       "worst": 0.392,
-      "average": 0.007
+      "average": 0.006
     },
     {
       "name": "Rhino Attack",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Frogs, potions and the clock",
+      "body": "No running from witched monsters (Machinist single target on them), the last Serenity kept for no-items floors, and 3:30 on a floor sends us straight to the Cairn."
+    },
     {
       "date": "2026-12-17",
       "title": "A Raising remembered",

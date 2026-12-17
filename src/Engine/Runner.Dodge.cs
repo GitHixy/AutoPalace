@@ -156,7 +156,7 @@ public sealed unsafe partial class Runner
         var player = GameActions.Player;
         if (player != null) RecordTrail(player);
         if (player == null || GameActions.IsDead || Snap.IsBossFloor || !GameActions.InCombat
-            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld || hornetHeld)
+            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld || hornetHeld || witchedFight)
         { EndDrag(); return; }
 
         if (dragHeld)

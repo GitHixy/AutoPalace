@@ -31,6 +31,9 @@ public sealed unsafe partial class Runner
     private bool setCleared;
     private bool caution;
     private bool behindSchedule;
+    /// <summary>3:30 on this floor (user: "time to move on to the next floor"): straight for the Cairn, no coffers.</summary>
+    private bool floorOverdue;
+    private static readonly TimeSpan FloorLimit = TimeSpan.FromSeconds(210);
     private DateTime outOfCombatSince = DateTime.MinValue;
 
     /// <summary>A Raising the game took and no KO has used yet. Lasts across floors.</summary>
@@ -106,6 +109,7 @@ public sealed unsafe partial class Runner
         KeepFromHornets(now);
         KillBlowUpsInTime(now);
         FocusOneTarget(now);
+        WatchWitchedFight(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);
@@ -236,7 +240,7 @@ public sealed unsafe partial class Runner
         bossActorId = 0;
         bossBaseId = 0;
         noBossSince = DateTime.MinValue;
-        caution = behindSchedule = false;
+        caution = behindSchedule = floorOverdue = false;
         deathRecorded = false;
         stuckCount = 0;
         watchSince = DateTime.MinValue;
@@ -339,6 +343,12 @@ public sealed unsafe partial class Runner
             clear = atCap ? ClearMode.Passage : ClearMode.Leveling;
             if (!why.Contains(", running out of time", StringComparison.Ordinal)) why += ", running out of time";
         }
+        if (floorOverdue)
+        {
+            pull = 0;
+            clear = ClearMode.Passage;
+            if (!why.Contains(", long on this floor", StringComparison.Ordinal)) why += ", long on this floor";
+        }
 
         // Past floor 100 on the title run: nothing left to level, every extra fight is a risk and the set
         // timer counts. Kill what opens the Cairn and go (anything that attacks us still gets fought).
@@ -350,7 +360,7 @@ public sealed unsafe partial class Runner
         }
 
         var emergency = Run?.Kind == RunKind.Title ? tune.EmergencyHp : Math.Max(0.3, tune.EmergencyHp - 0.05);
-        return new FloorPlan(arm, clear, pull, OpenChests: true, FullClear: false, caution, emergency, why);
+        return new FloorPlan(arm, clear, pull, OpenChests: !floorOverdue, FullClear: false, caution, emergency, why);
     }
 
     /// <summary>The level worth having on a floor: a few levels above it, up to the Palace cap.</summary>
@@ -992,6 +1002,14 @@ public sealed unsafe partial class Runner
                 ApplyPlan();
                 Note($"Floor {floor}: behind schedule ({SetTime:mm\\:ss} into the set), heading for the exit.");
             }
+        }
+
+        if (!floorOverdue && !Snap.IsBossFloor && now - floorStart > FloorLimit)
+        {
+            floorOverdue = true;
+            Plan = MakePlan(Plan!.Arm, caution, Plan.Why);
+            ApplyPlan();
+            Note($"Floor {floor}: {FloorLimit:m\\:ss} on this floor, straight for the Cairn.");
         }
 
         if (!GameActions.InCombat)

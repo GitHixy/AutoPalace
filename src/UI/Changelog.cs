@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.61", "Frogs, potions and the clock", [
+            new(NoteKind.Improved, "Everything on us witched: no pull-away or backing off (nothing to run from), and a Machinist fights "
+                + "single target, one at a time (Bard and Dancer keep their AoE)."),
+            new(NoteKind.Improved, "The last Pomander of Serenity is kept for a no-items floor, so the Sustaining Potions can be drunk; "
+                + "other enchantments take one only with two in the bag."),
+            new(NoteKind.Improved, "3:30 on an ordinary floor: no more coffers or extra pulls, straight for the Cairn."),
+        ]),
         new("0.3.60", "A Raising remembered", [
             new(NoteKind.Fixed, "An armed Pomander of Raising is remembered across a plugin reload: a reload mid-set forgot it, and a "
                 + "second and third Raising went in on the same set (floors 62, 65, 66)."),

@@ -230,6 +230,7 @@ public sealed partial class Runner : IDisposable
         if (!Running) return;
         Running = false;
         Vbm.UntameMultibox();
+        EndWitchedFight();
         Navmesh.Stop();
         SetWalking(false);
         ReleaseVbmHolds();

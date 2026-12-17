@@ -160,6 +160,17 @@ public sealed class Vbm
         Try(() => clearTransientStrategy?.InvokeFunc("VBM Multibox", "BossMod.Autorotation.MiscAI.AutoTarget", "Retarget") ?? false, false);
     }
 
+    /// <summary>A strategy held on a preset's module until cleared (not saved in the player's presets).</summary>
+    public bool SetTransient(string preset, string module, string track, string value)
+        => Backend != BossModBackend.Reborn
+           && Try(() => addTransientStrategy?.InvokeFunc(preset, module, track, value) ?? false, false);
+
+    public void ClearTransient(string preset, string module, string track)
+    {
+        if (Backend == BossModBackend.Reborn) return;
+        Try(() => clearTransientStrategy?.InvokeFunc(preset, module, track) ?? false, false);
+    }
+
     /// <summary>Our preset, ignoring VBM's own Multibox that it always runs next to it with the AI on.</summary>
     public string? OurActivePreset
     {

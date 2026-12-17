@@ -117,7 +117,8 @@ public static class PomanderPolicy
         if (cfg.PomanderPurity && (GameActions.HasStatus(Ids.Pox) || GameActions.HasStatusNamed("Pox")) && Has(Pomander.Purity))
             return (Pomander.Purity, "Pox");
         // Gloom past 170 too (Maygi: double-autoattack monsters under Gloom are the scary part of 171-189).
-        if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity)
+        // The last Serenity is kept for a no-items floor (user: the Sustaining Potions are what carries us there).
+        if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && p.Count(Pomander.Serenity) >= 2
             && (GameActions.HasAnyStatus(Ids.BadEnchantments) || (p.Floor > 170 && GameActions.HasStatusNamed("Gloom"))))
             return (Pomander.Serenity, "Bad floor enchantment");
 
