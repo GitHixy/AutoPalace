@@ -125,7 +125,10 @@ public static class PomanderPolicy
         // (Maygi's solo plan uses one there), unless the HP says this fight is the one that matters.
         if (c.InCombat && c.Kind == RunKind.Title && p.Floor is >= 91 and <= 99 && Fresh(Pomander.Resolution)
             && c.HpRatio >= 0.35f && (c.Aggro >= 2 || (c.Aggro >= 1 && c.HpRatio < 0.6f))
-            && (p.Count(Pomander.Resolution) >= 2 || c.HpRatio < c.Plan.EmergencyHp))
+            // Three are Nybeth's (one per Corse wave, so they stay down): floor 100, attempt 30 (GNB), all seven
+            // went on 91-98, the Corses kept getting up and a 15-minute fight wore us down. Past three, freely; the
+            // fourth-to-last only when the HP says this fight is the one that matters.
+            && (p.Count(Pomander.Resolution) > 3 || p.Count(Pomander.Resolution) >= 2 && c.HpRatio < c.Plan.EmergencyHp))
             return (Pomander.Resolution, $"{c.Aggro} on us on 91-99 (undead): Resolution");
 
         // 191-199 (Maygi): Resolution kills most in ~3 hits; a group on us is what it's for.

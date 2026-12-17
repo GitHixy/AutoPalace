@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.43", "Three Resolutions kept for Nybeth", [
+            new(NoteKind.Fixed, "Floors 91-99 spent every Pomander of Resolution (seven on one run), and Nybeth's Corses kept getting up for a "
+                                + "15-minute fight that wore the run down on floor 100. Three are now kept for the boss, one per Corse wave."),
+        ]),
         new("0.3.42", "Ranged pull: closer when out of sight", [
             new(NoteKind.Fixed, "Tanks and melee: when the game turns the ranged shot down although it's ready (no line of sight), it steps "
                                 + "5y closer and shoots again instead of giving up after three tries."),

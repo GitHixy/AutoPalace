@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Three Resolutions kept for Nybeth",
+    "body": "Resolution on floors 91-99 no longer eats into the three that floor 100 needs to keep the Corses down."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Ranged pull steps closer when out of sight",
     "body": "When the game refuses the ranged pull although it's ready, the character moves a few yards closer and tries again."
   },
