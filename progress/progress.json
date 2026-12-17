@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T21:50:08+00:00",
+  "updated": "2026-12-17T22:16:20+00:00",
   "summary": {
-    "floorsPlayed": 2518,
-    "titleFloorsPlayed": 2481,
+    "floorsPlayed": 2532,
+    "titleFloorsPlayed": 2495,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 61,
+    "nextFloor": 71,
     "bestFloor": 150,
     "goal": 200
   },
@@ -59,11 +59,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 258,
-      "titleFloors": 258,
+      "floors": 272,
+      "titleFloors": 272,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 8.1
+      "hoursPlayed": 8.5
     },
     {
       "job": "VPR",
@@ -190,23 +190,23 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 217,
+      "plays": 223,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 130.2,
-      "avgLowestHp": 0.728,
-      "emergencyHp": 0.36,
+      "avgSeconds": 129.7,
+      "avgLowestHp": 0.732,
+      "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 205,
+      "plays": 213,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 134.4,
-      "avgLowestHp": 0.747,
-      "emergencyHp": 0.4,
+      "avgSeconds": 133.4,
+      "avgLowestHp": 0.754,
+      "emergencyHp": 0.39,
       "favouriteStyle": "Careful"
     },
     {
@@ -611,9 +611,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 155,
+      "encounters": 158,
       "kills": 1,
-      "avgLowestHp": 0.773,
+      "avgLowestHp": 0.777,
       "deepestFloor": 148,
       "risky": true
     },
@@ -626,14 +626,6 @@
       "risky": true
     },
     {
-      "name": "Palace Bandersnatch",
-      "encounters": 75,
-      "kills": 1,
-      "avgLowestHp": 0.807,
-      "deepestFloor": 75,
-      "risky": true
-    },
-    {
       "name": "Palace Eruca",
       "encounters": 52,
       "kills": 1,
@@ -642,10 +634,18 @@
       "risky": true
     },
     {
-      "name": "Palace Blade",
-      "encounters": 45,
+      "name": "Palace Bandersnatch",
+      "encounters": 79,
       "kills": 1,
-      "avgLowestHp": 0.87,
+      "avgLowestHp": 0.814,
+      "deepestFloor": 75,
+      "risky": true
+    },
+    {
+      "name": "Palace Blade",
+      "encounters": 47,
+      "kills": 1,
+      "avgLowestHp": 0.874,
       "deepestFloor": 66,
       "risky": true
     },
@@ -831,7 +831,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 374,
+      "seen": 376,
       "worst": 0.69,
       "average": 0.016
     },
@@ -909,7 +909,7 @@
     },
     {
       "name": "Critical Bite",
-      "seen": 115,
+      "seen": 116,
       "worst": 0.313,
       "average": 0.006
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Coffers, every one",
+      "body": "One of Fortune or Affluence on every floor, Alteration never, an Active line listing this floor's effects, and coffers dropped by monsters are always opened."
+    },
     {
       "date": "2026-12-17",
       "title": "A tidier overlay",

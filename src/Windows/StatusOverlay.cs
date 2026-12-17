@@ -134,6 +134,16 @@ public sealed class StatusOverlay
         Theme.Badge(badge, color, filled: true);
 
         Badges(runner);
+        // What's working for us on this floor (more coffers, fewer monsters, the hoard...).
+        var effects = runner.FloorEffects();
+        if (effects.Count > 0)
+        {
+            ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + W);
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.Crystal);
+            ImGui.TextWrapped("Active: " + string.Join(" · ", effects));
+            ImGui.PopStyleColor();
+            ImGui.PopTextWrapPos();
+        }
 
         // Aetherpool, right under the title: what the gear is worth down here (99 is the cap).
         if (runner.Snap.InPalace)

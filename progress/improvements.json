@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Coffers, every one",
+    "body": "One of Fortune or Affluence on every floor, Alteration never, an Active line listing this floor's effects, and coffers dropped by monsters are always opened."
+  },
+  {
+    "date": "2026-12-17",
     "title": "A tidier overlay",
     "body": "Fewer repeated lines on the overlay, the floor time now leads the Pace line, and the plan's reason no longer repeats itself."
   },

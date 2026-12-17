@@ -42,6 +42,26 @@ public sealed partial class Runner
     /// <summary>The monster AutoPalace holds VBM on with two or more around (Focus preset), or null.</summary>
     public string? HeldTarget => focusPreset && Plugin.TargetManager.Target is { } t ? t.Name.TextValue : null;
 
+    /// <summary>What's working for us on this floor: pomander effects and the hoard.</summary>
+    public List<string> FloorEffects()
+    {
+        var list = new List<string>();
+        if (!Snap.InPalace || floor == 0) return list;
+        if (usedLastFloor.Contains(Pomander.Affluence)) list.Add("more coffers (Affluence)");
+        if (usedLastFloor.Contains(Pomander.Flight)) list.Add("fewer monsters (Flight)");
+        if (usedThisFloor.Contains(Pomander.Fortune)) list.Add("coffers from kills (Fortune)");
+        if (usedThisFloor.Contains(Pomander.Safety)) list.Add("no traps (Safety)");
+        else if (usedThisFloor.Contains(Pomander.Sight)) list.Add("traps shown (Sight)");
+        // Sight reveals the whole map too; otherwise once every room has been seen.
+        if (usedThisFloor.Contains(Pomander.Sight)) list.Add("map revealed (Sight)");
+        else if (Snap.RoomsTotal > 0 && Snap.RoomsRevealed >= Snap.RoomsTotal) list.Add("map revealed");
+        if (usedThisFloor.Contains(Pomander.Serenity)) list.Add("enchantments off (Serenity)");
+        if (hoardDugAt >= floorStart) list.Add("Accursed Hoard dug up");
+        else if (usedThisFloor.Contains(Pomander.Intuition)) list.Add(hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10) ? "Accursed Hoard shown" : "looked for a hoard (Intuition)");
+        else if (hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10)) list.Add("an Accursed Hoard is here");
+        return list;
+    }
+
     /// <summary>Times stuck on this floor so far.</summary>
     public int StuckThisFloor => stuckCount;
 

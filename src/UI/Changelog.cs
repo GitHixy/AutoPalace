@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.58", "Coffers, every one", [
+            new(NoteKind.Improved, "Fortune and Affluence: one of them is used on every floor (Fortune on a floor of kills, Affluence when we go "
+                + "straight for the Cairn), never both. Alteration is never used."),
+            new(NoteKind.Added, "Overlay: an \"Active\" line under the badges lists what is in effect on this floor: more coffers, fewer monsters, "
+                + "coffers from kills, no traps, map revealed, enchantments off, an Accursed Hoard."),
+            new(NoteKind.Fixed, "Coffers dropped by monsters are always opened: if one is still there a few seconds after a fight, "
+                + "AutoPalace walks over and opens it."),
+        ]),
         new("0.3.57", "A tidier overlay", [
             new(NoteKind.Improved, "Overlay: the footer line (potions, attempt, best floor, floors today) and the last-event line are gone, "
                 + "and the danger warning under the pomanders isn't repeated (the Danger badge shows it)."),

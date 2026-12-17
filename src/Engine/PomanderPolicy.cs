@@ -229,6 +229,25 @@ public static class PomanderPolicy
                 if (p.Floor % 10 != 9 && p.Count(Pomander.Flight) >= 1 && Fresh(Pomander.Flight) && !keepFlight
                     && (deep || p.Count(Pomander.Flight) >= 2))
                     return (Pomander.Flight, "Fewer monsters on the next floor");
+                // User: Affluence and Fortune freely, one of the two a floor. More coffers means more pomanders and
+                // potions for the wall and the bosses. Fortune (coffers from the monsters killed here) where this floor
+                // kills a lot (levelling, clearing); Affluence (more coffers on the next floor) where it only opens the
+                // way; never Affluence before a boss floor (no coffers there). The other one when the pick is missing.
+                if (!c.UsedThisFloor.Contains(Pomander.Fortune) && !c.UsedThisFloor.Contains(Pomander.Affluence))
+                {
+                    var affluenceUseful = p.Floor % 10 != 9;
+                    var killsHere = c.Plan.Clear != Learning.ClearMode.Passage || !affluenceUseful;
+                    var first = killsHere ? Pomander.Fortune : Pomander.Affluence;
+                    var second = killsHere ? Pomander.Affluence : Pomander.Fortune;
+                    foreach (var x in new[] { first, second })
+                    {
+                        if (x == Pomander.Affluence && !affluenceUseful) continue;
+                        if (Has(x))
+                            return x == Pomander.Fortune
+                                ? (Pomander.Fortune, killsHere ? "Better coffers (a floor of kills)" : "Better coffers")
+                                : (Pomander.Affluence, "More coffers on the next floor");
+                    }
+                }
             }
             else
             {

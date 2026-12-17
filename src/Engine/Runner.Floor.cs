@@ -21,6 +21,7 @@ public sealed unsafe partial class Runner
     private readonly Dictionary<uint, (string Name, float MinHp)> engaged = new();
     private readonly HashSet<ulong> engagedIds = [];
     private readonly HashSet<Pomander> usedThisFloor = [];
+    private readonly HashSet<Pomander> usedLastFloor = [];
     private bool floorStartDone;
     private bool bossBuffsDone;
     private DateTime bossBuffSince = DateTime.MinValue;
@@ -200,6 +201,9 @@ public sealed unsafe partial class Runner
         if (newFloor % 10 == 1 || previous == 0 || newFloor != previous + 1)
             raisingArmed = false;
 
+        // Affluence and Flight act on the floor after the one they were used on (the overlay says so).
+        usedLastFloor.Clear();
+        if (newFloor == previous + 1) usedLastFloor.UnionWith(usedThisFloor);
         usedThisFloor.Clear();
         engaged.Clear();
         engagedIds.Clear();
@@ -1073,6 +1077,7 @@ public sealed unsafe partial class Runner
         TrySprint(now);
         if (UpdateHoard(now)) return;
         if (PackedCoffer(now)) return;
+        if (OpenDroppedCoffers(now)) return;
 
         if (Snap.PassageActive)
         {
