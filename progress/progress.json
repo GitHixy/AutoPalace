@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T22:31:53+00:00",
+  "updated": "2026-12-17T22:41:58+00:00",
   "summary": {
-    "floorsPlayed": 2540,
-    "titleFloorsPlayed": 2503,
+    "floorsPlayed": 2544,
+    "titleFloorsPlayed": 2507,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 81,
+    "nextFloor": 91,
     "bestFloor": 150,
     "goal": 200
   },
@@ -59,11 +59,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 280,
-      "titleFloors": 280,
+      "floors": 284,
+      "titleFloors": 284,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 8.8
+      "hoursPlayed": 8.9
     },
     {
       "job": "VPR",
@@ -212,12 +212,12 @@
     {
       "from": 81,
       "to": 90,
-      "plays": 195,
+      "plays": 199,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 138.3,
-      "avgLowestHp": 0.713,
-      "emergencyHp": 0.59,
+      "avgSeconds": 138.1,
+      "avgLowestHp": 0.716,
+      "emergencyHp": 0.58,
       "favouriteStyle": "Steady"
     },
     {
@@ -482,19 +482,19 @@
       "risky": true
     },
     {
-      "name": "The Godmother",
-      "encounters": 14,
-      "kills": 1,
-      "avgLowestHp": 0.462,
-      "deepestFloor": 90,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Manticore",
       "encounters": 4,
       "kills": 1,
       "avgLowestHp": 0.464,
       "deepestFloor": 143,
+      "risky": true
+    },
+    {
+      "name": "The Godmother",
+      "encounters": 15,
+      "kills": 1,
+      "avgLowestHp": 0.481,
+      "deepestFloor": 90,
       "risky": true
     },
     {
@@ -611,9 +611,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 158,
+      "encounters": 159,
       "kills": 1,
-      "avgLowestHp": 0.777,
+      "avgLowestHp": 0.778,
       "deepestFloor": 148,
       "risky": true
     },
@@ -635,9 +635,9 @@
     },
     {
       "name": "Palace Eruca",
-      "encounters": 53,
+      "encounters": 54,
       "kills": 1,
-      "avgLowestHp": 0.814,
+      "avgLowestHp": 0.818,
       "deepestFloor": 89,
       "risky": true
     },
@@ -789,15 +789,15 @@
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 45,
+      "seen": 46,
       "worst": 0.99,
-      "average": 0.124
+      "average": 0.121
     },
     {
       "name": "Massive Burst",
-      "seen": 27,
+      "seen": 28,
       "worst": 0.99,
-      "average": 0.29
+      "average": 0.279
     },
     {
       "name": "Charybdis",
@@ -807,13 +807,13 @@
     },
     {
       "name": "Self-destruct",
-      "seen": 483,
+      "seen": 507,
       "worst": 0.959,
-      "average": 0.099
+      "average": 0.095
     },
     {
       "name": "Burst",
-      "seen": 66,
+      "seen": 69,
       "worst": 0.8,
       "average": 0.037
     },
@@ -831,7 +831,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 376,
+      "seen": 377,
       "worst": 0.69,
       "average": 0.016
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "A Raising remembered",
+      "body": "An armed Raising survives a plugin reload (no more wasted second Raisings), and a stalled VBM in front of a monster gets the fight opened for it."
+    },
     {
       "date": "2026-12-17",
       "title": "Coffers with nobody around",

@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.60", "A Raising remembered", [
+            new(NoteKind.Fixed, "An armed Pomander of Raising is remembered across a plugin reload: a reload mid-set forgot it, and a "
+                + "second and third Raising went in on the same set (floors 62, 65, 66)."),
+            new(NoteKind.Fixed, "Standing still in front of the monster VBM picked, out of a fight (MCH: its pre-pull Reassemble refused "
+                + "over and over): AutoPalace opens the fight itself with the job's ranged shot."),
+        ]),
         new("0.3.59", "Coffers with nobody around", [
             new(NoteKind.Improved, "Any coffer within 30 y with no monster asleep around it or along the way is opened: when VBM isn't "
                 + "getting any closer to it, AutoPalace walks there itself (only by a trap-free way; above floor 180 only within 15 y)."),

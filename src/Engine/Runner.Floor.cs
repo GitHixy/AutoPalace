@@ -35,6 +35,15 @@ public sealed unsafe partial class Runner
 
     /// <summary>A Raising the game took and no KO has used yet. Lasts across floors.</summary>
     private bool raisingArmed;
+
+    private void ArmRaising(bool on)
+    {
+        raisingArmed = on;
+        var set = on ? (floor - 1) / 10 + 1 : 0;
+        if (Config.TitleRun.RaisingSet == set) return;
+        Config.TitleRun.RaisingSet = set;
+        plugin.ConfigService.Save();
+    }
     private DateTime lastPomander = DateTime.MinValue;
     private DateTime lastScan = DateTime.MinValue;
     private DateTime lastAiCheck = DateTime.MinValue;
@@ -138,7 +147,7 @@ public sealed unsafe partial class Runner
         if (deadSince != DateTime.MinValue)
         {
             Note("Back on our feet (Pomander of Raising).");
-            raisingArmed = false;
+            ArmRaising(false);
             raisedAt = now;
             deadSince = DateTime.MinValue;
         }
@@ -198,8 +207,16 @@ public sealed unsafe partial class Runner
             setStart = now;
         // Each set of ten is its own instance: a Raising from the last set is gone. Floor 96 (attempt 15,
         // DRG): armed on 53, "still armed" by our count, dead with two in the bag, the run over.
-        if (newFloor % 10 == 1 || previous == 0 || newFloor != previous + 1)
-            raisingArmed = false;
+        // A plugin reload (previous 0) inside the same set keeps it: the game still has it on us (floors 62/65/66,
+        // attempt 32: a dev reload forgot it and a second, then a third Raising went in).
+        var setOfNew = (newFloor - 1) / 10 + 1;
+        if (previous == 0 && newFloor % 10 != 1 && Config.TitleRun.RaisingSet == setOfNew)
+        {
+            raisingArmed = true;
+            Plugin.Log.Info("Floor {Floor}: a Raising is still armed from before the reload", newFloor);
+        }
+        else if (newFloor % 10 == 1 || previous == 0 || newFloor != previous + 1)
+            ArmRaising(false);
 
         // Affluence and Flight act on the floor after the one they were used on (the overlay says so).
         usedLastFloor.Clear();
@@ -264,7 +281,7 @@ public sealed unsafe partial class Runner
             if (!t.Active)
             {
                 t.Active = true;
-                raisingArmed = false;
+                ArmRaising(false);
                 t.JobId = GameActions.JobId;
                 t.StartedAt = DateTime.UtcNow;
                 t.Attempts++;
@@ -697,6 +714,20 @@ public sealed unsafe partial class Runner
     private bool TryBackOff(DateTime now, IPlayerCharacter player)
     {
         if (backingOff || now - backOffAt < TimeSpan.FromSeconds(8) || backOffsInARow >= 3) return false;
+
+        // Standing still in front of the monster VBM picked, out of a fight: VBM is stuck on its opener (floor 86, MCH:
+        // pre-pull Reassemble refused over and over until the player pressed a skill). Open the fight ourselves.
+        if (!GameActions.InCombat && Plugin.TargetManager.Target is IBattleNpc picked && GameActions.IsEnemy(picked)
+            && !picked.IsDead && picked.IsTargetable && picked.CurrentHp > 0)
+        {
+            if (GameActions.FirstStrike(picked, out var strikeStatus))
+            {
+                backOffAt = now;
+                Note($"Floor {floor}: standing in front of {picked.Name.TextValue} without attacking, opening the fight myself.");
+                return true;
+            }
+            Plugin.Log.Debug("Floor {Floor}: couldn't open on {Name} myself (status {Status})", floor, picked.Name.TextValue, strikeStatus);
+        }
 
         // Stuck again where the last step back started, with possible-trap circles all around:
         // that's the circles boxing us in, not a wall. More steps back won't help, unblock now.

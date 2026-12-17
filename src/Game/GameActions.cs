@@ -285,6 +285,30 @@ public static unsafe class GameActions
         return false;
     }
 
+    /// <summary>Physical ranged jobs' first shot (the game upgrades it: Heated Split Shot, Burst Shot…).</summary>
+    private static readonly Dictionary<string, uint> FirstShots = new()
+    {
+        ["MCH"] = 2866, ["BRD"] = 97, ["ARC"] = 97, ["DNC"] = 15989,
+    };
+
+    /// <summary>
+    /// Opens on the target with the job's ranged pull or, for physical ranged jobs, its first shot: for VBM standing
+    /// still in front of a monster out of a fight (floor 86, MCH: its pre-pull Reassemble refused, status 581, over and over).
+    /// </summary>
+    public static bool FirstStrike(IGameObject target, out uint status)
+    {
+        if (RangedPull(target, out status)) return true;
+        var player = Player;
+        if (player == null || !FirstShots.TryGetValue(JobAbbreviation, out var id)) return false;
+        if (Vector3.Distance(player.Position, target.Position) - target.HitboxRadius > 25f) return false;
+        var am = ActionManager.Instance();
+        if (am == null) return false;
+        id = am->GetAdjustedActionId(id);
+        status = am->GetActionStatus(ActionType.Action, id, target.GameObjectId);
+        if (status is not (0 or 582 or 572)) return false;
+        return am->UseAction(ActionType.Action, id, target.GameObjectId);
+    }
+
     public static bool RangedPull(IGameObject target, out uint status)
     {
         status = uint.MaxValue;

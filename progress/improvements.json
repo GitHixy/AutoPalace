@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "A Raising remembered",
+    "body": "An armed Raising survives a plugin reload (no more wasted second Raisings), and a stalled VBM in front of a monster gets the fight opened for it."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Coffers with nobody around",
     "body": "Coffers with no monster around are always opened, two sleeping monsters count as guarding one, no wasted pomanders on full stacks, and silver coffers are skipped at aetherpool 99."
   },

@@ -147,7 +147,7 @@ public sealed unsafe partial class Runner
             {
                 pomanderPending.Remove(p);
                 pomanderTookEffect.Add(p);
-                if (p == Pomander.Raising) raisingArmed = true;
+                if (p == Pomander.Raising) ArmRaising(true);
                 var okAsked = pomanderAsked.GetValueOrDefault(p);
                 Plugin.Log.Debug("Floor {Floor}: {Pomander} took effect ({Before} -> {Now}, {Ms:F0} ms; when asked: combat {AskCombat}, moving {AskMoving})", floor, p, before, Snap.Count(p), (now - at).TotalMilliseconds, okAsked.Combat, okAsked.Moving);
                 if (safeWaitFor == p) SafeWalkAfterPomander();
@@ -160,7 +160,7 @@ public sealed unsafe partial class Runner
                 {
                     // Nothing to fix: it's on already. Don't ask again this floor.
                     pomanderTookEffect.Add(p);
-                    if (p == Pomander.Raising) raisingArmed = true;
+                    if (p == Pomander.Raising) ArmRaising(true);
                     Plugin.Log.Info("Floor {Floor}: {Pomander} is already in effect, not asking again.", floor, p);
                     if (safeWaitFor == p) SafeWalkAfterPomander();
                     continue;

@@ -48,6 +48,8 @@ public sealed class TitleRunState
     public int PotionsUsed { get; set; }
     /// <summary>Pieces of the Accursed Hoard dug up this attempt.</summary>
     public int HoardFound { get; set; }
+    /// <summary>The set (1 = floors 1-10) a Raising is armed in, 0 = none: kept across plugin reloads.</summary>
+    public int RaisingSet { get; set; }
 }
 
 public sealed class Configuration
