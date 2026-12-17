@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T20:49:57+00:00",
+  "updated": "2026-12-17T20:54:13+00:00",
   "summary": {
-    "floorsPlayed": 2490,
-    "titleFloorsPlayed": 2453,
+    "floorsPlayed": 2491,
+    "titleFloorsPlayed": 2454,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -68,8 +68,8 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 230,
-      "titleFloors": 230,
+      "floors": 231,
+      "titleFloors": 231,
       "deaths": 3,
       "deepestFloor": 115,
       "hoursPlayed": 7.2
@@ -157,11 +157,11 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 231,
+      "plays": 232,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 173.0,
-      "avgLowestHp": 0.655,
+      "avgSeconds": 172.7,
+      "avgLowestHp": 0.656,
       "emergencyHp": 0.4,
       "favouriteStyle": "Careful"
     },
@@ -603,9 +603,9 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 87,
+      "encounters": 88,
       "kills": 1,
-      "avgLowestHp": 0.766,
+      "avgLowestHp": 0.767,
       "deepestFloor": 35,
       "risky": true
     },
@@ -855,7 +855,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1174,
+      "seen": 1181,
       "worst": 0.5,
       "average": 0.045
     },
@@ -915,7 +915,7 @@
     },
     {
       "name": "Heartburn",
-      "seen": 180,
+      "seen": 183,
       "worst": 0.298,
       "average": 0.008
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Buffs on their own line",
+      "body": "Steel and Strength moved from the overlay badges to a Buffs line with their time left."
+    },
     {
       "date": "2026-12-17",
       "title": "The target stays put, killers first",

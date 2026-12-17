@@ -28,6 +28,9 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.54", "Buffs on their own line", [
+            new(NoteKind.Improved, "Steel and Strength are no longer badges: a Buffs line under the aetherpool shows what's up and the time left."),
+        ]),
         new("0.3.53", "The target stays put, killers first", [
             new(NoteKind.Fixed, "With two or more on us the target still jumped between them every other shot. AutoPalace now keeps its own pick "
                 + "and puts it back whenever something else moves the target."),

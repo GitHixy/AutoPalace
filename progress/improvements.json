@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Buffs on their own line",
+    "body": "Steel and Strength moved from the overlay badges to a Buffs line with their time left."
+  },
+  {
+    "date": "2026-12-17",
     "title": "The target stays put, killers first",
     "body": "The held target no longer jumps between monsters, and monsters that blow up, heal others or can knock you out are killed first and kept as the target until they die."
   },

@@ -145,6 +145,14 @@ public sealed class StatusOverlay
             var lvl = AutoPalace.Game.GameActions.Player?.Level ?? 0;
             Pair("Job", $"{AutoPalace.Game.GameActions.JobAbbreviation} · level {lvl}", lvl >= 60 ? Theme.Good : Theme.Text);
             Pair("Aetherpool", $"Arm +{arm} · Armor +{armor}", c);
+            // Pomander buffs up and their time left (Steel, Strength).
+            var buffs = new List<string>();
+            foreach (var (id, name) in new[] { (AutoPalace.Game.Ids.Steel, "Steel"), (AutoPalace.Game.Ids.Strength, "Strength") })
+            {
+                var left = AutoPalace.Game.GameActions.BuffLeft(id, name);
+                if (left > 0) buffs.Add($"{name} {TimeSpan.FromSeconds(left):m\\:ss}");
+            }
+            Pair("Buffs", buffs.Count > 0 ? string.Join(" · ", buffs) : "none", buffs.Count > 0 ? Theme.Gold : Theme.TextFaint);
         }
 
         // Sustaining Potions this attempt: dropped vs drunk, and what's in the bag.
@@ -195,12 +203,6 @@ public sealed class StatusOverlay
             list.Add(($"Danger: {danger}", Theme.Bad, true, "A monster the brain, the bestiary or the community flags as a killer is close."));
         if (runner.Snap.InPalace)
         {
-            foreach (var (id, name) in new[] { (AutoPalace.Game.Ids.Steel, "Steel"), (AutoPalace.Game.Ids.Strength, "Strength") })
-            {
-                var left = AutoPalace.Game.GameActions.BuffLeft(id, name);
-                if (left > 0)
-                    list.Add(($"{name} {TimeSpan.FromSeconds(left):m\\:ss}", Theme.Gold, false, $"Pomander of {name} up for {left:F0}s more."));
-            }
             if (runner.Snap.PassageActive)
                 list.Add(("Cairn open", Theme.Good, false, "The Cairn of Passage is lit: the way down is open."));
             if (runner.StuckThisFloor > 0)
