@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T20:04:48+00:00",
+  "updated": "2026-12-17T20:20:07+00:00",
   "summary": {
-    "floorsPlayed": 2473,
-    "titleFloorsPlayed": 2436,
+    "floorsPlayed": 2479,
+    "titleFloorsPlayed": 2442,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 11,
+    "nextFloor": 21,
     "bestFloor": 150,
     "goal": 200
   },
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 213,
-      "titleFloors": 213,
+      "floors": 219,
+      "titleFloors": 219,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 6.6
+      "hoursPlayed": 6.8
     },
     {
       "job": "RPR",
@@ -135,18 +135,18 @@
     {
       "from": 11,
       "to": 20,
-      "plays": 285,
+      "plays": 290,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 108.0,
-      "avgLowestHp": 0.729,
-      "emergencyHp": 0.38,
+      "avgSeconds": 108.2,
+      "avgLowestHp": 0.731,
+      "emergencyHp": 0.37,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 254,
+      "plays": 255,
       "deaths": 2,
       "timeouts": 0,
       "avgSeconds": 157.7,
@@ -825,9 +825,9 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 140,
+      "seen": 143,
       "worst": 0.707,
-      "average": 0.044
+      "average": 0.043
     },
     {
       "name": "Infatuation",
@@ -843,9 +843,9 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 54,
+      "seen": 56,
       "worst": 0.553,
-      "average": 0.125
+      "average": 0.124
     },
     {
       "name": "Brackish Drop",
@@ -921,7 +921,7 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 211,
+      "seen": 214,
       "worst": 0.293,
       "average": 0.005
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "One target means one target",
+      "body": "With several monsters on you the rotation no longer flips its attacks between them: while AutoPalace holds a target, every action goes on it."
+    },
     {
       "date": "2026-12-17",
       "title": "Floor maps for the community atlas",

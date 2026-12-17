@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.51", "One target means one target", [
+            new(NoteKind.Fixed, "With two or more monsters on us the job rotation kept picking its own target for each action (VBM's Targeting: Auto), "
+                + "so the shots alternated between them even with the target held. While a target is held, the rotation now uses ours (Manual)."),
+        ]),
         new("0.3.50", "Floor maps for the community atlas", [
             new(NoteKind.Improved, "Every floor now records its layout: the 5x5 room grid with its connections and Cairns, the rooms walked "
                 + "through and when, where each monster stood (and whether it wandered or fought), and where the Cairns and coffers were. "

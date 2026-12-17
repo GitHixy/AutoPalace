@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "One target means one target",
+    "body": "With several monsters on you the rotation no longer flips its attacks between them: while AutoPalace holds a target, every action goes on it."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Floor maps for the community atlas",
     "body": "Each floor now records its room layout, the route walked, and where monsters, Cairns and coffers stood. Shared anonymously with the floor stats, it builds an atlas for planning faster, safer routes."
   },

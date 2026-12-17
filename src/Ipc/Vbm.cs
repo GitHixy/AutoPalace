@@ -284,9 +284,35 @@ public sealed class Vbm
             for (var i = tracks.Count - 1; i >= 0; i--)
                 if (tracks[i]?["Track"]?.GetValue<string>() == "Retarget") tracks.RemoveAt(i);
             tracks.Add(new JsonObject { ["Track"] = "Retarget", ["Option"] = "NoTarget" });
+            // The job rotations' own "Targeting" (xan and others: Auto picks the best target for every action):
+            // with two monsters on us the MCH's shots alternated between them while the player target stayed on one
+            // (floor 22, user: "switches from one to the other like crazy"). Manual: every action on our target.
+            foreach (var (key, node) in copy)
+            {
+                if (node is not JsonArray rot) continue;
+                // xan's job rotations have the track even when the preset doesn't list it (default Auto).
+                var xanJob = key.StartsWith("BossMod.Autorotation.xan.", StringComparison.Ordinal) && !key.EndsWith("DeepDungeonAI", StringComparison.Ordinal);
+                var had = false;
+                for (var i = rot.Count - 1; i >= 0; i--)
+                    if (rot[i]?["Track"]?.GetValue<string>() == "Targeting") { rot.RemoveAt(i); had = true; }
+                if (had || xanJob) rot.Add(new JsonObject { ["Track"] = "Targeting", ["Option"] = "Manual" });
+            }
             var focus = new JsonObject { ["Name"] = FocusName(name), ["Modules"] = copy };
-            presetsCreate.InvokeFunc(focus.ToJsonString(), true);
-            HasFocusPreset = true;
+            if (presetsCreate.InvokeFunc(focus.ToJsonString(), true))
+            {
+                HasFocusPreset = true;
+                return;
+            }
+            // Refused (a track it doesn't know?): the plain copy, one target held by the retarget alone.
+            Plugin.Log.Warning("VBM refused the Focus preset with manual targeting, making it without");
+            var plain = (JsonObject)modules.DeepClone();
+            if (plain[auto] is JsonArray pt)
+            {
+                for (var i = pt.Count - 1; i >= 0; i--)
+                    if (pt[i]?["Track"]?.GetValue<string>() == "Retarget") pt.RemoveAt(i);
+                pt.Add(new JsonObject { ["Track"] = "Retarget", ["Option"] = "NoTarget" });
+            }
+            HasFocusPreset = presetsCreate.InvokeFunc(new JsonObject { ["Name"] = FocusName(name), ["Modules"] = plain }.ToJsonString(), true);
         }
         catch (Exception ex)
         {
