@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.44", "Faster pulls, Nybeth's Corses stay down", [
+            new(NoteKind.Improved, "The pull out of a group only happens with three or more monsters together, and gives up sooner when it can't "
+                                + "get there (it cost about 9s a floor, and almost half the tries were given up)."),
+            new(NoteKind.Improved, "Nybeth: after Resolution kills a Corse wave, Heavenly Judge goes on their corpses so they stay down (the guides' "
+                                + "way), then back to normal form for the boss. No second Resolution spent on the corpses."),
+        ]),
         new("0.3.43", "Three Resolutions kept for Nybeth", [
             new(NoteKind.Fixed, "Floors 91-99 spent every Pomander of Resolution (seven on one run), and Nybeth's Corses kept getting up for a "
                                 + "15-minute fight that wore the run down on floor 100. Three are now kept for the boss, one per Corse wave."),

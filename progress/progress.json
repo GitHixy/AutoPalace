@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T04:02:14+00:00",
+  "updated": "2026-12-17T16:48:58+00:00",
   "summary": {
-    "floorsPlayed": 2438,
-    "titleFloorsPlayed": 2401,
+    "floorsPlayed": 2440,
+    "titleFloorsPlayed": 2403,
     "deaths": 28,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -22,8 +22,8 @@
     ]
   },
   "titleRun": {
-    "active": false,
-    "attempt": 30,
+    "active": true,
+    "attempt": 31,
     "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 178,
-      "titleFloors": 178,
+      "floors": 180,
+      "titleFloors": 180,
       "deaths": 2,
       "deepestFloor": 115,
-      "hoursPlayed": 5.7
+      "hoursPlayed": 5.8
     },
     {
       "job": "RPR",
@@ -124,10 +124,10 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 322,
+      "plays": 324,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 98.7,
+      "avgSeconds": 98.6,
       "avgLowestHp": 0.835,
       "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
@@ -651,7 +651,7 @@
     },
     {
       "name": "Palace Ziz",
-      "encounters": 55,
+      "encounters": 56,
       "kills": 1,
       "avgLowestHp": 0.93,
       "deepestFloor": 4,
@@ -659,9 +659,9 @@
     },
     {
       "name": "Palace Sprite",
-      "encounters": 56,
+      "encounters": 58,
       "kills": 1,
-      "avgLowestHp": 0.961,
+      "avgLowestHp": 0.962,
       "deepestFloor": 3,
       "risky": true
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Faster pulls, Nybeth's Corses stay down",
+      "body": "Pulling a monster out of a group now only happens with three or more together and gives up sooner. On floor 100, Heavenly Judge is cast on the Corse corpses under Resolution so the wave stays down."
+    },
     {
       "date": "2026-12-17",
       "title": "Three Resolutions kept for Nybeth",

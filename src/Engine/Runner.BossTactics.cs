@@ -63,6 +63,7 @@ public sealed unsafe partial class Runner
         BraceForBigHits(now, enemies, boss);
         LeaveTransformation(now, player, boss);
         BossPomanders(now, player, enemies, boss);
+        JudgeCorpses(now, player, enemies, boss);
         if (PushGiddyBomb(now, player, enemies, boss)) return;
         HugNybeth(now, player, boss);
         LeadOutOfDouse(now, player, boss);
@@ -237,7 +238,59 @@ public sealed unsafe partial class Runner
         if (pick is not { } x) return;
         lastBossPom = now;
         if (UsePomanderTracked(x.P, now))
+        {
             Note($"Floor {floor}: Pomander of {x.P} ({x.Why}).");
+            if (x.P == Pomander.Resolution && Named("Nybeth")) { nybethJudgeSince = now; corpsesJudged = 0; }
+        }
+    }
+
+    private DateTime nybethJudgeSince = DateTime.MinValue;
+    private DateTime lastCorpseJudge = DateTime.MinValue;
+    private int corpsesJudged;
+
+    /// <summary>
+    /// Nybeth under Resolution (moegamer solo guide): Heavenly Judge kills the wave, "then use the ability again on
+    /// their corpses to remove them permanently from the fight", then off with the transformation and back to the
+    /// boss. VBM's own Kuribu play only aims at the living, so the corpses are ours; a second Resolution for them was
+    /// one less for the next wave.
+    /// </summary>
+    private void JudgeCorpses(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player,
+        System.Collections.Generic.List<IBattleNpc> enemies, IBattleNpc boss)
+    {
+        if (nybethJudgeSince == DateTime.MinValue) return;
+        if (!GameActions.HasStatus(Ids.Transfigured))
+        {
+            if (now - nybethJudgeSince > TimeSpan.FromSeconds(5)) nybethJudgeSince = DateTime.MinValue;
+            return;
+        }
+        if (!boss.Name.TextValue.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return;
+        var addsUp = enemies.Any(n => n.GameObjectId != boss.GameObjectId && n.IsTargetable && n.CurrentHp > 0);
+        if (addsUp || now - lastCorpseJudge < TimeSpan.FromSeconds(3)) return;
+        var corpses = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(n => n.IsDead && n.Name.TextValue.Contains("Corse", StringComparison.OrdinalIgnoreCase)
+                        && Vector3.Distance(n.Position, player.Position) < 25f)
+            .ToList();
+        if (corpses.Count > 0 && corpsesJudged < 3)
+        {
+            lastCorpseJudge = now;
+            // Where most of them lie: the corpse with the most others within the 6y blast.
+            var at = corpses.OrderByDescending(c => corpses.Count(o => Vector3.Distance(o.Position, c.Position) < 6f)).First().Position;
+            if (GameActions.UseActionAt("Heavenly Judge", at, out var status))
+            {
+                corpsesJudged++;
+                Note($"Floor {floor}: Heavenly Judge on {corpses.Count} Corse {(corpses.Count == 1 ? "corpse" : "corpses")} so they stay down.");
+            }
+            else Plugin.Log.Debug("Floor {Floor}: Heavenly Judge on the corpses refused, status {Status}", floor, status);
+            return;
+        }
+        // Wave and corpses dealt with: back to normal form, potions and the job's damage on the boss.
+        if (corpsesJudged > 0 || corpses.Count == 0)
+        {
+            nybethJudgeSince = DateTime.MinValue;
+            lastTransformOff = now;
+            if (FFXIVClientStructs.FFXIV.Client.Game.StatusManager.ExecuteStatusOff(Ids.Transfigured))
+                Note($"Floor {floor}: the Corse wave is down for good, back to normal form for Nybeth.");
+        }
     }
 
     /// <summary>A big hit on its way: drink up to above it; a tank's invulnerability at the end if that's not enough.</summary>

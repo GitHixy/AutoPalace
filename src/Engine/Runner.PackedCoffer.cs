@@ -123,9 +123,10 @@ public sealed partial class Runner
             && next.IsTargetable && !InFight(next) && !lureFailed.Contains(next.GameObjectId)
             && Vector3.Distance(next.Position, player.Position) < 45f)
         {
-            var company = SleepersAround(next.Position, next.HitboxRadius + AggroReach + 4f)
-                .Count(n => n.GameObjectId != next.GameObjectId);
-            if (company > 0)
+            var companyList = SleepersAround(next.Position, next.HitboxRadius + AggroReach + 4f)
+                .Where(n => n.GameObjectId != next.GameObjectId).ToList();
+            var company = companyList.Count;
+            if (company > 0 && WorthLuring(next, companyList))
             {
                 if (Lure(now, player, next, $"{company} more asleep next to it") == LureState.Busy) return true;
                 lureFailed.Add(next.GameObjectId);
@@ -136,6 +137,12 @@ public sealed partial class Runner
         EndLure();
         return false;
     }
+
+    /// <summary>
+    /// User: the pull from range slowed the run where it wasn't needed (attempt 30, GNB, floors 21-90: 155 pulls, 712s,
+    /// 44% of them given up). Only with three or more together (user: "it makes sense with at least 3 mobs close").
+    /// </summary>
+    private static bool WorthLuring(IBattleNpc next, List<IBattleNpc> company) => company.Count >= 2;
 
     /// <summary>One monster out of its group: walk until it's in reach and the others aren't, then pull it.</summary>
     private LureState Lure(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc guard, string why)
@@ -176,7 +183,8 @@ public sealed partial class Runner
                 return Fail($"no spot to pull {guard.Name.TextValue} from without waking the others");
             // Walk toward it along the real path (round walls and traps) until it's in reach.
             if (reachToGuard < lureBest - 1f) { lureBest = reachToGuard; lureProgressAt = now; }
-            if (now - lureProgressAt > TimeSpan.FromSeconds(5) || now - lureSince > TimeSpan.FromSeconds(30))
+            // Give up sooner (user: the pull wasted time): 3.5s without getting closer, 20s in all.
+            if (now - lureProgressAt > TimeSpan.FromSeconds(3.5) || now - lureSince > TimeSpan.FromSeconds(20))
                 return Fail($"no way to get {guard.Name.TextValue} in reach");
             Halt("lure", true);
             // Floors 35-38 (attempt 30, GNB): every path to the monster crossed a possible trap, the optional walk gave
@@ -248,7 +256,7 @@ public sealed partial class Runner
         if (Plugin.TargetManager.Target?.GameObjectId != guard.GameObjectId)
             Plugin.TargetManager.Target = guard;
         // Nothing landed in 8s (no line of sight from here).
-        if (now - lureAtSpotSince > TimeSpan.FromSeconds(8))
+        if (now - lureAtSpotSince > TimeSpan.FromSeconds(5))
             return Fail($"{guard.Name.TextValue} couldn't be hit from out here");
         return LureState.Busy;
 

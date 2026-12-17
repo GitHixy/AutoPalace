@@ -257,6 +257,34 @@ public static unsafe class GameActions
         return ok;
     }
 
+    private static readonly Dictionary<string, uint[]> actionIdsByName = new();
+
+    /// <summary>
+    /// A ground-targeted action by its English name (transformation moves like Heavenly Judge have no fixed id in
+    /// our code), at a spot. The first row of that name the game says is ready.
+    /// </summary>
+    public static bool UseActionAt(string name, Vector3 at, out uint status)
+    {
+        status = uint.MaxValue;
+        if (!actionIdsByName.TryGetValue(name, out var ids))
+        {
+            ids = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>()
+                .Where(r => r.Name.ExtractText().Equals(name, StringComparison.OrdinalIgnoreCase))
+                .Select(r => r.RowId).ToArray();
+            actionIdsByName[name] = ids;
+            Plugin.Log.Debug("{Name}: action ids {Ids}", name, string.Join(",", ids));
+        }
+        var am = ActionManager.Instance();
+        if (am == null) return false;
+        foreach (var id in ids)
+        {
+            status = am->GetActionStatus(ActionType.Action, id);
+            if (status != 0) continue;
+            return am->UseActionLocation(ActionType.Action, id, 0xE0000000, &at);
+        }
+        return false;
+    }
+
     public static bool RangedPull(IGameObject target, out uint status)
     {
         status = uint.MaxValue;

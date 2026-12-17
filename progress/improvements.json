@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Faster pulls, Nybeth's Corses stay down",
+    "body": "Pulling a monster out of a group now only happens with three or more together and gives up sooner. On floor 100, Heavenly Judge is cast on the Corse corpses under Resolution so the wave stays down."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Three Resolutions kept for Nybeth",
     "body": "Resolution on floors 91-99 no longer eats into the three that floor 100 needs to keep the Corses down."
   },
