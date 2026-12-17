@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Steel back on the early bosses",
+    "body": "Steel is used again before every boss when there are two or more: Spurge's Leafstorm took 55-67% per hit without it."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Steel and Strength saved for later",
     "body": "The low floors no longer spend Steel and Strength: they're kept for floor 50 onward."
   },

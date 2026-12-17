@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-17T16:57:46+00:00",
+  "updated": "2026-12-17T17:15:33+00:00",
   "summary": {
-    "floorsPlayed": 2446,
-    "titleFloorsPlayed": 2409,
-    "deaths": 28,
+    "floorsPlayed": 2458,
+    "titleFloorsPlayed": 2421,
+    "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
-    "riskyMonsters": 28,
+    "riskyMonsters": 29,
     "attacksMeasured": 126,
     "jobs": [
       "BRD",
@@ -22,7 +22,7 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 31,
     "nextFloor": 1,
     "bestFloor": 150,
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 186,
-      "titleFloors": 186,
-      "deaths": 2,
+      "floors": 198,
+      "titleFloors": 198,
+      "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 5.9
+      "hoursPlayed": 6.2
     },
     {
       "job": "RPR",
@@ -124,23 +124,23 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 330,
+      "plays": 332,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 98.4,
-      "avgLowestHp": 0.836,
-      "emergencyHp": 0.35,
+      "avgSeconds": 98.2,
+      "avgLowestHp": 0.837,
+      "emergencyHp": 0.34,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 270,
-      "deaths": 0,
+      "plays": 280,
+      "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 109.0,
-      "avgLowestHp": 0.724,
-      "emergencyHp": 0.3,
+      "avgSeconds": 108.2,
+      "avgLowestHp": 0.727,
+      "emergencyHp": 0.38,
       "favouriteStyle": "Hunter"
     },
     {
@@ -288,6 +288,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-17",
+      "floor": 20,
+      "kind": "title",
+      "job": "MCH",
+      "killedBy": "Spurge"
+    },
     {
       "date": "2026-12-17",
       "floor": 100,
@@ -455,13 +462,6 @@
       "kind": "title",
       "job": "PLD",
       "killedBy": "Palace Sprite"
-    },
-    {
-      "date": "2026-12-12",
-      "floor": 80,
-      "kind": "title",
-      "job": "PLD",
-      "killedBy": "Gudanna"
     }
   ],
   "monsters": [
@@ -495,6 +495,14 @@
       "kills": 1,
       "avgLowestHp": 0.464,
       "deepestFloor": 143,
+      "risky": true
+    },
+    {
+      "name": "Spurge",
+      "encounters": 25,
+      "kills": 1,
+      "avgLowestHp": 0.486,
+      "deepestFloor": 20,
       "risky": true
     },
     {
@@ -643,7 +651,7 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 93,
+      "encounters": 94,
       "kills": 1,
       "avgLowestHp": 0.92,
       "deepestFloor": 9,
@@ -711,14 +719,6 @@
       "kills": 0,
       "avgLowestHp": 0.466,
       "deepestFloor": 145,
-      "risky": false
-    },
-    {
-      "name": "Spurge",
-      "encounters": 24,
-      "kills": 0,
-      "avgLowestHp": 0.501,
-      "deepestFloor": 20,
       "risky": false
     },
     {
@@ -825,9 +825,9 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 137,
+      "seen": 140,
       "worst": 0.707,
-      "average": 0.045
+      "average": 0.044
     },
     {
       "name": "Infatuation",
@@ -842,10 +842,16 @@
       "average": 0.021
     },
     {
+      "name": "Leafstorm",
+      "seen": 54,
+      "worst": 0.553,
+      "average": 0.125
+    },
+    {
       "name": "Brackish Drop",
-      "seen": 170,
+      "seen": 174,
       "worst": 0.551,
-      "average": 0.012
+      "average": 0.011
     },
     {
       "name": "Stone",
@@ -876,12 +882,6 @@
       "seen": 148,
       "worst": 0.391,
       "average": 0.073
-    },
-    {
-      "name": "Leafstorm",
-      "seen": 53,
-      "worst": 0.355,
-      "average": 0.116
     },
     {
       "name": "Shadow Flare",
@@ -915,7 +915,7 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 203,
+      "seen": 209,
       "worst": 0.293,
       "average": 0.005
     },
@@ -933,12 +933,17 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 39,
+      "seen": 42,
       "worst": 0.271,
-      "average": 0.009
+      "average": 0.008
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Steel back on the early bosses",
+      "body": "Steel is used again before every boss when there are two or more: Spurge's Leafstorm took 55-67% per hit without it."
+    },
     {
       "date": "2026-12-17",
       "title": "Steel and Strength saved for later",

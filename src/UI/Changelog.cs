@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.47", "Steel back on the early bosses", [
+            new(NoteKind.Fixed, "Steel goes up again before every boss from a stack of two: floor 20 (Spurge) took three Leafstorms for 55-67% "
+                                + "of max HP without it and the run ended there. Strength stays for floor 50 onward."),
+        ]),
         new("0.3.46", "Steel and Strength saved for later", [
             new(NoteKind.Improved, "No Steel or Strength for dangerous monsters before floor 51, none on the bosses of 10-40, and no emergency "
                                 + "Steel before floor 31: they're worth far more past 50 (a fourth one is still used rather than lost)."),

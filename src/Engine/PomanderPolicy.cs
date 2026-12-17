@@ -156,7 +156,10 @@ public static class PomanderPolicy
             // Not the Godmother (90): attempt 24 (RPR) kept its last Steel there and took an 89% hit.
             // User: Steel and Strength are useless on the low floors; bosses 10-40 not at all (the overflow rule
             // still spends a fourth one rather than lose it).
-            bool ForBoss(Pomander x) => Fresh(x) && !Lasts(x) && (c.Kind != RunKind.Title || p.Floor >= 90 || p.Floor >= 50 && p.Count(x) >= 2);
+            // Steel still from a stack of two on every boss: floor 20 (attempt 31, MCH, 0.3.46) took Leafstorm for
+            // 61%, 55% and 67% of max HP with no Steel up and died to the third.
+            bool ForBoss(Pomander x) => Fresh(x) && !Lasts(x) && (c.Kind != RunKind.Title || p.Floor >= 90
+                || (x == Pomander.Steel || p.Floor >= 50) && p.Count(x) >= 2);
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Steel))
                 return (Pomander.Steel, "Boss ahead");
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Strength))
