@@ -35,7 +35,7 @@ AutoPalace checks all of this for you: after login it tells you what's missing, 
 
 ## How it plays
 
-**The campaign.** Your two save slots belong to AutoPalace: one for the title run, one for practice. Before the first title attempt it plays a few warm-up sets on floors 51-60 to learn, and it farms them for aetherpool until the next floors' target is met (+30 for 51-100, +99 for 101-200, adjustable). Then it starts the title run from floor 1 and keeps going while the gear is good enough, coming back to farm in between when it isn't. The title run's save is never touched while it's alive.
+**The campaign.** Your two save slots belong to AutoPalace: one for the title run, one for practice. It farms floors 51-60 for aetherpool until the next floors' target is met (+30 for 51-100, +99 for 101-200, adjustable). Then it starts the title run from floor 1 and keeps going while the gear is good enough, coming back to farm in between when it isn't. The title run's save is never touched while it's alive.
 
 **The brain.** Every floor is recorded: how long it took, how low HP went, who we fought, which pomanders were used, whether we were knocked out. For each set of ten floors and each role, five play styles compete, from *Careful* (straight for the exit) to *Pull three at a time*:
 

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T20:20:07+00:00",
+  "updated": "2026-12-17T20:43:51+00:00",
   "summary": {
-    "floorsPlayed": 2479,
-    "titleFloorsPlayed": 2442,
+    "floorsPlayed": 2489,
+    "titleFloorsPlayed": 2452,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 21,
+    "nextFloor": 31,
     "bestFloor": 150,
     "goal": 200
   },
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 219,
-      "titleFloors": 219,
+      "floors": 229,
+      "titleFloors": 229,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 6.8
+      "hoursPlayed": 7.2
     },
     {
       "job": "RPR",
@@ -146,22 +146,22 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 255,
+      "plays": 264,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 157.7,
-      "avgLowestHp": 0.589,
-      "emergencyHp": 0.4,
+      "avgSeconds": 156.6,
+      "avgLowestHp": 0.595,
+      "emergencyHp": 0.39,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 229,
+      "plays": 230,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 172.7,
-      "avgLowestHp": 0.654,
+      "avgSeconds": 173.0,
+      "avgLowestHp": 0.655,
       "emergencyHp": 0.4,
       "favouriteStyle": "Careful"
     },
@@ -579,9 +579,9 @@
     },
     {
       "name": "Palace Marolith",
-      "encounters": 59,
+      "encounters": 62,
       "kills": 1,
-      "avgLowestHp": 0.697,
+      "avgLowestHp": 0.703,
       "deepestFloor": 29,
       "risky": true
     },
@@ -619,9 +619,9 @@
     },
     {
       "name": "Palace Centaur",
-      "encounters": 72,
+      "encounters": 75,
       "kills": 1,
-      "avgLowestHp": 0.775,
+      "avgLowestHp": 0.782,
       "deepestFloor": 29,
       "risky": true
     },
@@ -861,7 +861,7 @@
     },
     {
       "name": "Berserk",
-      "seen": 142,
+      "seen": 147,
       "worst": 0.468,
       "average": 0.01
     },
@@ -921,13 +921,13 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 214,
+      "seen": 218,
       "worst": 0.293,
       "average": 0.005
     },
     {
       "name": "Blizzard",
-      "seen": 1323,
+      "seen": 1331,
       "worst": 0.28,
       "average": 0.043
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "More to see on the overlay, no warm-up sets",
+      "body": "New overlay badges for the held target, nearby danger, Steel and Strength timers, the open Cairn, stuck count and rooms revealed, plus a Pace line for the attempt. The warm-up sets before the first title run are gone."
+    },
     {
       "date": "2026-12-17",
       "title": "One target means one target",

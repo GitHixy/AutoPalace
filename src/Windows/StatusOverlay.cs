@@ -156,6 +156,10 @@ public sealed class StatusOverlay
             Pair("Potions", $"+{t.PotionsFound} found · -{t.PotionsUsed} drunk ({(net >= 0 ? "+" : "")}{net}) · {bag} in bag",
                 net >= 0 ? Theme.Good : Theme.Warn);
             Pair("Accursed Hoard", $"{t.HoardFound} this run", t.HoardFound > 0 ? Theme.GoldBright : Theme.Text);
+            var pace = runner.RunPace();
+            if (pace.Floors > 0)
+                Pair("Pace", $"{TimeSpan.FromSeconds(pace.AvgSeconds):m\\:ss} a floor · slowest {pace.SlowestFloor} ({TimeSpan.FromSeconds(pace.Slowest):m\\:ss}) · stuck {pace.Stuck}",
+                    pace.Stuck == 0 && pace.AvgSeconds < 120 ? Theme.Good : Theme.Text);
         }
     }
 
@@ -185,6 +189,26 @@ public sealed class StatusOverlay
             list.Add(("Transformed", Theme.Warn, false, "A transformation pomander is active: no healing or potions until it ends."));
         if (runner.RaisingReady)
             list.Add(("Raising ready", Theme.Good, false, "A Pomander of Raising is armed: one KO gets us back up."));
+        if (runner.HeldTarget is { } held)
+            list.Add(($"Target: {held}", Theme.Crystal, true, "Two or more on us: AutoPalace picked who dies first and every action goes on it."));
+        if (runner.DangerName is { } danger)
+            list.Add(($"Danger: {danger}", Theme.Bad, true, "A monster the brain, the bestiary or the community flags as a killer is close."));
+        if (runner.Snap.InPalace)
+        {
+            foreach (var (id, name) in new[] { (AutoPalace.Game.Ids.Steel, "Steel"), (AutoPalace.Game.Ids.Strength, "Strength") })
+            {
+                var left = AutoPalace.Game.GameActions.BuffLeft(id, name);
+                if (left > 0)
+                    list.Add(($"{name} {TimeSpan.FromSeconds(left):m\\:ss}", Theme.Gold, false, $"Pomander of {name} up for {left:F0}s more."));
+            }
+            if (runner.Snap.PassageActive)
+                list.Add(("Cairn open", Theme.Good, false, "The Cairn of Passage is lit: the way down is open."));
+            if (runner.StuckThisFloor > 0)
+                list.Add(($"Stuck x{runner.StuckThisFloor}", Theme.Warn, false, "Times the character got stuck on this floor and had to work its way out."));
+            if (runner.Snap.RoomsTotal > 0)
+                list.Add(($"Map {runner.Snap.RoomsRevealed}/{runner.Snap.RoomsTotal}", Theme.TextMuted, false,
+                    "Rooms revealed out of this floor's rooms. The layout, the route and what stood where go to the community atlas."));
+        }
 
         var avail = W;
         var first = true;

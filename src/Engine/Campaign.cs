@@ -43,15 +43,13 @@ public static class Campaign
         var ap = Aetherpool(c);
         var needAp = RequiredAetherpool(c, nextTitleFloor);
 
-        var warmup = !title.Active && c.PracticeSetsPlayed < c.WarmupSets;
+        // No warm-up sets any more (user: useless now): the brain starts from the community's knowledge.
         var farm = c.FarmAetherpool && ap < needAp;
 
-        if (warmup || farm)
+        if (farm)
         {
             var start = c.Floor51Unlocked == false ? 1 : 51;
-            var reason = farm
-                ? $"Aetherpool +{ap}, floors {nextTitleFloor}+ want +{needAp}: farming floors {start}-{start + 9}"
-                : $"Warm-up set {c.PracticeSetsPlayed + 1} of {c.WarmupSets}: learning before the real run";
+            var reason = $"Aetherpool +{ap}, floors {nextTitleFloor}+ want +{needAp}: farming floors {start}-{start + 9}";
             return new PlannedRun(RunKind.Practice, c.FarmSlot, start, ResetFirst: true, reason);
         }
 

@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.52", "More to see on the overlay, no warm-up sets", [
+            new(NoteKind.Added, "New overlay badges: the target held with two or more on us, a dangerous monster close by, Steel and Strength "
+                + "with their time left, the Cairn open, times stuck on this floor, and rooms revealed (the floor map for the community atlas). "
+                + "A Pace line shows this attempt's average floor time, its slowest floor and how often it got stuck."),
+            new(NoteKind.Improved, "No more warm-up sets before the first title run: the brain already starts from what the community has learned. "
+                + "Aetherpool farming stays."),
+        ]),
         new("0.3.51", "One target means one target", [
             new(NoteKind.Fixed, "With two or more monsters on us the job rotation kept picking its own target for each action (VBM's Targeting: Auto), "
                 + "so the shots alternated between them even with the target held. While a target is held, the rotation now uses ours (Manual)."),

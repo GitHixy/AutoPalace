@@ -443,8 +443,6 @@ public sealed class MainWindow : Window
         if (Theme.SliderInt("Aetherpool for floors 51-100", ref ap51, 0, 99)) { Config.AetherpoolFor51 = ap51; Changed(); }
         var ap101 = Config.AetherpoolFor101;
         if (Theme.SliderInt("Aetherpool for floors 101-200", ref ap101, 0, 99)) { Config.AetherpoolFor101 = ap101; Changed(); }
-        var warm = Config.WarmupSets;
-        if (Theme.SliderInt("Warm-up sets before the first title run", ref warm, 0, 20)) { Config.WarmupSets = warm; Changed(); }
         var explore = Config.ExploreOnPractice;
         if (Theme.ToggleRow("Experiment on practice runs", ref explore, "Lets the brain try bolder play styles where a knock-out costs nothing."))
         { Config.ExploreOnPractice = explore; Changed(); }

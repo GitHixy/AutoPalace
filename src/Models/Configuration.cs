@@ -68,7 +68,8 @@ public sealed class Configuration
     public bool FarmAetherpool { get; set; } = true;
 
     /// <summary>Practice sets to play before the very first title attempt, so the brain has data.</summary>
-    public int WarmupSets { get; set; } = 2;
+    /// <remarks>No longer used: warm-up sets were dropped in 0.3.52.</remarks>
+    public int WarmupSets { get; set; }
 
     /// <summary>Practice sets played so far (counts toward <see cref="WarmupSets"/>).</summary>
     public int PracticeSetsPlayed { get; set; }
