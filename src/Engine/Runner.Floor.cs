@@ -864,7 +864,9 @@ public sealed unsafe partial class Runner
         if (Halted) return;
         if (!Vbm.AiEnabled)
             Vbm.EnableAi(true);
-        if (Vbm.ActivePreset != WantedPreset)
+        Vbm.TameMultibox();
+        // VBM's own "VBM Multibox" always runs beside ours with the AI on: not a foreign preset.
+        if (Vbm.OurActivePreset != WantedPreset)
         {
             if (now - lastPresetNote > TimeSpan.FromSeconds(30))
             {

@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.56", "The real target thief", [
+            new(NoteKind.Fixed, "VBM always runs its built-in \"VBM Multibox\" preset next to ours when its AI is on, and that preset's AutoTarget "
+                + "retargets to the closest enemy all the time. While AutoPalace runs it's set to retarget only when there's no target "
+                + "(given back when AutoPalace stops), so the target AutoPalace holds stays put. 0.3.55's every-half-second preset reset is gone."),
+        ]),
         new("0.3.55", "The held target really holds", [
             new(NoteKind.Fixed, "The target kept jumping between monsters because VBM was running a second preset next to ours (\"VBM Multibox\"), "
                 + "with its own auto targeting. In a fight AutoPalace now checks every half second and puts its own preset back alone "

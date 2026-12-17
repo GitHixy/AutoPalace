@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "The real target thief",
+    "body": "VBM's built-in Multibox preset kept retargeting the closest monster. While AutoPalace runs, it only retargets when there's no target, so the held target stays put."
+  },
+  {
+    "date": "2026-12-17",
     "title": "The held target really holds",
     "body": "A second VBM preset running next to AutoPalace's kept moving the target between monsters; it is now removed within half a second in fights. Floors finished during an update on the Cairn are no longer lost from the history and atlas."
   },

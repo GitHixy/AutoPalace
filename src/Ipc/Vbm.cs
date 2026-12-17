@@ -53,6 +53,8 @@ public sealed class Vbm
     private readonly ICallGateSubscriber<System.Collections.Generic.List<string>>? presetsGetActiveList;
     private readonly ICallGateSubscriber<string, bool> presetsSetActive;
     private readonly ICallGateSubscriber<bool> presetsClearActive;
+    private readonly ICallGateSubscriber<string, string, string, string, bool>? addTransientStrategy;
+    private readonly ICallGateSubscriber<string, string, string, bool>? clearTransientStrategy;
     private readonly ICallGateSubscriber<uint, bool> hasModuleByDataId;
     private readonly ICallGateSubscriber<string, object> aiSetPreset;
     private readonly ICallGateSubscriber<string> aiGetPreset;
@@ -82,6 +84,8 @@ public sealed class Vbm
         presetsGetActiveList = pi.GetIpcSubscriber<System.Collections.Generic.List<string>>("BossMod.Presets.GetActiveList");
         presetsSetActive = pi.GetIpcSubscriber<string, bool>("BossMod.Presets.SetActive");
         presetsClearActive = pi.GetIpcSubscriber<bool>("BossMod.Presets.ClearActive");
+        addTransientStrategy = pi.GetIpcSubscriber<string, string, string, string, bool>("BossMod.Presets.AddTransientStrategy");
+        clearTransientStrategy = pi.GetIpcSubscriber<string, string, string, bool>("BossMod.Presets.ClearTransientStrategy");
         hasModuleByDataId = pi.GetIpcSubscriber<uint, bool>("BossMod.HasModuleByDataId");
         aiSetPreset = pi.GetIpcSubscriber<string, object>("BossMod.AI.SetPreset");
         aiGetPreset = pi.GetIpcSubscriber<string>("BossMod.AI.GetPreset");
@@ -133,6 +137,41 @@ public sealed class Vbm
     public string? ActivePreset => Backend == BossModBackend.Reborn
         ? NullIfEmpty(Try(() => aiGetPreset.InvokeFunc(), null))
         : Try(() => presetsGetActive.InvokeFunc(), null);
+
+    /// <summary>
+    /// VBM adds its built-in "VBM Multibox" preset next to ours whenever its AI is on, and that preset's AutoTarget
+    /// retargets "Always" to the best (closest) enemy: with two monsters the target jumped between them however we
+    /// held it. A transient override puts it on "only if there's no target" (until VBM restarts); ours decides.
+    /// </summary>
+    public void TameMultibox()
+    {
+        if (Backend == BossModBackend.Reborn || multiboxTamed) return;
+        multiboxTamed = Try(() => addTransientStrategy?.InvokeFunc("VBM Multibox", "BossMod.Autorotation.MiscAI.AutoTarget", "Retarget", "NoTarget") ?? false, false);
+        Plugin.Log.Info("VBM Multibox's AutoTarget set to retarget only with no target: {Ok}", multiboxTamed);
+    }
+
+    private bool multiboxTamed;
+
+    /// <summary>Gives VBM Multibox its own retargeting back when we stop (the player's VBM as it was).</summary>
+    public void UntameMultibox()
+    {
+        if (!multiboxTamed) return;
+        multiboxTamed = false;
+        Try(() => clearTransientStrategy?.InvokeFunc("VBM Multibox", "BossMod.Autorotation.MiscAI.AutoTarget", "Retarget") ?? false, false);
+    }
+
+    /// <summary>Our preset, ignoring VBM's own Multibox that it always runs next to it with the AI on.</summary>
+    public string? OurActivePreset
+    {
+        get
+        {
+            if (Backend == BossModBackend.Reborn || presetsGetActiveList == null) return ActivePreset;
+            var list = Try(() => presetsGetActiveList.InvokeFunc(), null);
+            if (list == null) return ActivePreset;
+            var ours = list.Where(n => n != "VBM Multibox").ToList();
+            return ours.Count == 1 ? ours[0] : null;
+        }
+    }
 
     /// <summary>Every preset VBM runs now (it can run several: another plugin may add its own next to ours).</summary>
     public string ActivePresetList => Try(() => presetsGetActiveList == null ? "?" : string.Join(" + ", presetsGetActiveList.InvokeFunc()), "?");
