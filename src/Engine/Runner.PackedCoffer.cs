@@ -21,6 +21,8 @@ namespace AutoPalace.Engine;
 public sealed partial class Runner
 {
     private const int PackSize = 3;
+    /// <summary>Monsters asleep around a coffer for it to count as guarded (user: VBM walked into two for one).</summary>
+    private const int CofferGuards = 2;
     private const float GuardRadius = 14f;
     private const float LureDistance = 20f;
 
@@ -28,6 +30,7 @@ public sealed partial class Runner
     /// <summary>Monsters a pull from range didn't work on: VBM goes for them its own way.</summary>
     private readonly HashSet<ulong> lureFailed = [];
     private bool chestsBlocked;
+    private bool silverSkipNoted;
     private ulong lureTarget;
     private DateTime lureSince = DateTime.MinValue;
     private DateTime lureAtSpotSince = DateTime.MinValue;
@@ -64,6 +67,7 @@ public sealed partial class Runner
             lureFloor = floor;
             packedCoffersLeft.Clear();
             lureFailed.Clear();
+            silverSkipNoted = false;
             EndLure();
             BlockChests(false);
         }
@@ -90,10 +94,20 @@ public sealed partial class Runner
                 .OrderBy(o => Vector3.Distance(o.Position, player.Position))
                 .FirstOrDefault()
             : null;
-        if (coffer != null)
+        // Aetherpool at 99/99: a silver coffer has nothing left for us (user), and could be a mimic.
+        if (coffer != null && SilverUseless(coffer))
+        {
+            if (!silverSkipNoted)
+            {
+                silverSkipNoted = true;
+                Note($"Floor {floor}: aetherpool at 99, leaving the silver coffers.");
+            }
+            BlockChests(true);
+        }
+        else if (coffer != null)
         {
             var guards = SleepersAround(coffer.Position, GuardRadius);
-            if (guards.Count >= PackSize)
+            if (guards.Count >= CofferGuards)
             {
                 if (!canLure || packedCoffersLeft.Contains(coffer.GameObjectId))
                 {
@@ -267,6 +281,9 @@ public sealed partial class Runner
             return LureState.Failed;
         }
     }
+
+    private bool SilverUseless(IGameObject o)
+        => o.BaseId == Ids.SilverCoffer && Snap.WeaponLevel >= 99 && Snap.ArmorLevel >= 99;
 
     private List<IBattleNpc> SleepersAround(Vector3 at, float radius)
         => Plugin.ObjectTable.OfType<IBattleNpc>()

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T22:16:20+00:00",
+  "updated": "2026-12-17T22:31:53+00:00",
   "summary": {
-    "floorsPlayed": 2532,
-    "titleFloorsPlayed": 2495,
+    "floorsPlayed": 2540,
+    "titleFloorsPlayed": 2503,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 71,
+    "nextFloor": 81,
     "bestFloor": 150,
     "goal": 200
   },
@@ -59,11 +59,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 272,
-      "titleFloors": 272,
+      "floors": 280,
+      "titleFloors": 280,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 8.5
+      "hoursPlayed": 8.8
     },
     {
       "job": "VPR",
@@ -201,22 +201,22 @@
     {
       "from": 71,
       "to": 80,
-      "plays": 213,
+      "plays": 215,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 133.4,
-      "avgLowestHp": 0.754,
+      "avgSeconds": 133.3,
+      "avgLowestHp": 0.753,
       "emergencyHp": 0.39,
       "favouriteStyle": "Careful"
     },
     {
       "from": 81,
       "to": 90,
-      "plays": 189,
+      "plays": 195,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.2,
-      "avgLowestHp": 0.708,
+      "avgSeconds": 138.3,
+      "avgLowestHp": 0.713,
       "emergencyHp": 0.59,
       "favouriteStyle": "Steady"
     },
@@ -546,6 +546,14 @@
       "risky": true
     },
     {
+      "name": "Gudanna",
+      "encounters": 19,
+      "kills": 1,
+      "avgLowestHp": 0.657,
+      "deepestFloor": 80,
+      "risky": true
+    },
+    {
       "name": "Palace Knight",
       "encounters": 50,
       "kills": 1,
@@ -559,14 +567,6 @@
       "kills": 1,
       "avgLowestHp": 0.658,
       "deepestFloor": 116,
-      "risky": true
-    },
-    {
-      "name": "Gudanna",
-      "encounters": 18,
-      "kills": 1,
-      "avgLowestHp": 0.671,
-      "deepestFloor": 80,
       "risky": true
     },
     {
@@ -626,19 +626,19 @@
       "risky": true
     },
     {
-      "name": "Palace Eruca",
-      "encounters": 52,
-      "kills": 1,
-      "avgLowestHp": 0.811,
-      "deepestFloor": 89,
-      "risky": true
-    },
-    {
       "name": "Palace Bandersnatch",
       "encounters": 79,
       "kills": 1,
       "avgLowestHp": 0.814,
       "deepestFloor": 75,
+      "risky": true
+    },
+    {
+      "name": "Palace Eruca",
+      "encounters": 53,
+      "kills": 1,
+      "avgLowestHp": 0.814,
+      "deepestFloor": 89,
       "risky": true
     },
     {
@@ -801,9 +801,9 @@
     },
     {
       "name": "Charybdis",
-      "seen": 95,
+      "seen": 100,
       "worst": 0.973,
-      "average": 0.03
+      "average": 0.028
     },
     {
       "name": "Self-destruct",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Coffers with nobody around",
+      "body": "Coffers with no monster around are always opened, two sleeping monsters count as guarding one, no wasted pomanders on full stacks, and silver coffers are skipped at aetherpool 99."
+    },
     {
       "date": "2026-12-17",
       "title": "Coffers, every one",

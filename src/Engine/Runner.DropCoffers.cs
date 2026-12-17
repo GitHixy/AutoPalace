@@ -9,19 +9,25 @@ using Dalamud.Game.ClientState.Objects.Types;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// The bronze coffers monsters drop (more of them under Fortune) are always opened (user): pomanders and potions
-/// for the wall and the bosses, and a dropped one is never a mimic. VBM opens them most of the time; when one sits
-/// within reach and VBM walks on or idles, we walk over and open it ourselves. Not transformed (it can't be opened),
-/// not in a fight, not with a pack asleep around it, one try per coffer.
+/// Coffers with no monster around are always opened (user: "a calculated risk"): the bronze ones monsters drop
+/// (more of them under Fortune) and the ones on the map. VBM opens them most of the time; when one sits within
+/// reach and VBM isn't getting any closer to it, we walk over and open it ourselves. Not transformed (it can't be
+/// opened), not in a fight, not with a monster asleep around it or along the way, not when behind schedule,
+/// one try per coffer. Above floor 180 only the ones close by.
 /// </summary>
 public sealed partial class Runner
 {
     private const float DropReach = 30f;
+    private const float DropReachHigh = 15f;
     private readonly Dictionary<ulong, DateTime> dropSeen = [];
+    /// <summary>Per coffer: the closest we've been to it, and when that last got closer.</summary>
+    private readonly Dictionary<ulong, (float Best, DateTime At)> dropCloser = [];
     private readonly HashSet<ulong> dropTried = [];
     private ulong dropGoing;
     private DateTime dropGoingSince = DateTime.MinValue;
     private DateTime dropInteractAt = DateTime.MinValue;
+    /// <summary>Tries at opening the one we're on: a gold coffer with a pomander we have 3 of stays shut.</summary>
+    private int dropInteracts;
     private int dropFloor;
 
     /// <summary>True while walking to, or opening, a coffer VBM left behind.</summary>
@@ -31,23 +37,30 @@ public sealed partial class Runner
         {
             dropFloor = floor;
             dropSeen.Clear();
+            dropCloser.Clear();
             dropTried.Clear();
             EndDrop();
         }
         var player = GameActions.Player;
         if (player == null || Snap.IsBossFloor || GameActions.InCombat || GameActions.IsDead
-            || GameActions.HasStatus(Ids.Transfigured) || !GameActions.Ready)
+            || GameActions.HasStatus(Ids.Transfigured) || !GameActions.Ready
+            || behindSchedule || !(Plan?.OpenChests ?? false) || cairnCoffer != 0 || lureTarget != 0)
         {
             EndDrop();
             return false;
         }
 
+        var reach = Snap.Floor > 180 ? DropReachHigh : DropReach;
         var coffers = Plugin.ObjectTable
-            .Where(o => o.IsTargetable && o.ObjectKind == ObjectKind.Treasure
-                        && Vector3.Distance(o.Position, player.Position) < DropReach)
+            .Where(o => IsCoffer(o) && !SilverUseless(o) && Vector3.Distance(o.Position, player.Position) < reach)
             .ToList();
         foreach (var c in coffers)
+        {
             dropSeen.TryAdd(c.GameObjectId, now);
+            var d = Vector3.Distance(c.Position, player.Position);
+            if (!dropCloser.TryGetValue(c.GameObjectId, out var b) || d < b.Best - 1f)
+                dropCloser[c.GameObjectId] = (d, now);
+        }
 
         // The one we're on: open it when there, give up after 15 s.
         if (dropGoing != 0)
@@ -70,35 +83,69 @@ public sealed partial class Runner
                 Navmesh.Stop();
                 if (now - dropInteractAt > TimeSpan.FromSeconds(1.5) && !GameActions.Occupied)
                 {
+                    // A gold coffer with a pomander we have 3 of: Runner.Overcap uses one of ours when that isn't a
+                    // waste, then we open it again; when it would be one (Rage, Lust, Alteration…) the coffer is left.
+                    if (overcapLeftAt >= dropGoingSince || dropInteracts >= 2)
+                    {
+                        EndDrop();
+                        return false;
+                    }
+                    if (overcap != Pomander.None) return true;
+                    dropInteracts++;
                     dropInteractAt = now;
                     GameActions.Interact(target);
                 }
                 return true;
             }
-            if (!Navmesh.Busy && !SafeNavBusy) SafeMoveTo(target.Position, "a dropped coffer", now);
+            // Only a trap-free way: a coffer isn't worth a trap.
+            if (safeOptionalFailed)
+            {
+                Note($"Floor {floor}: no trap-free way to that coffer, leaving it.");
+                EndDrop();
+                return false;
+            }
+            if (!Navmesh.Busy && !SafeNavBusy) SafeMoveTo(target.Position, "a coffer", now, optional: true);
             return true;
         }
 
-        // A coffer VBM has had 4 s to go for and didn't.
+        // A coffer seen for 4 s that we haven't got any closer to in 3 s: VBM isn't going for it (walking elsewhere,
+        // or idle). One getting closer is VBM on its way there: let it.
         var left = coffers
-            .Where(o => !dropTried.Contains(o.GameObjectId) && now - dropSeen[o.GameObjectId] > TimeSpan.FromSeconds(4)
-                        && SleepersAround(o.Position, GuardRadius).Count == 0)
+            .Where(o => !dropTried.Contains(o.GameObjectId) && !packedCoffersLeft.Contains(o.GameObjectId)
+                        && now - dropSeen[o.GameObjectId] > TimeSpan.FromSeconds(4)
+                        && now - dropCloser[o.GameObjectId].At > TimeSpan.FromSeconds(3)
+                        && Vector3.Distance(o.Position, player.Position) >= 2.5f
+                        && SleepersAround(o.Position, GuardRadius).Count == 0
+                        && !SleeperOnTheWay(player.Position, o.Position))
             .OrderBy(o => Vector3.Distance(o.Position, player.Position))
             .FirstOrDefault();
         if (left == null) return false;
-        // VBM already on its way there: let it.
-        if (Vector3.Distance(left.Position, player.Position) < 2.5f || (Navmesh.Busy && !SafeNavBusy)) return false;
 
         dropTried.Add(left.GameObjectId);
         dropGoing = left.GameObjectId;
         dropGoingSince = now;
-        Note($"Floor {floor}: a coffer {Vector3.Distance(left.Position, player.Position):F0} y away was left behind, opening it.");
+        dropInteracts = 0;
+        Note($"Floor {floor}: a coffer {Vector3.Distance(left.Position, player.Position):F0} y away with no monster around, opening it.");
         Halt("dropped coffer", true);
         return true;
     }
 
+    /// <summary>A monster asleep within its reach of the straight line there.</summary>
+    private bool SleeperOnTheWay(Vector3 from, Vector3 to)
+    {
+        var sleepers = SleepersAround((from + to) / 2, Vector3.Distance(from, to) / 2 + AggroReach + 4f);
+        foreach (var n in sleepers)
+        {
+            var ab = to - from;
+            var t = ab.LengthSquared() < 0.01f ? 0f : Math.Clamp(Vector3.Dot(n.Position - from, ab) / ab.LengthSquared(), 0f, 1f);
+            if (Vector3.Distance(n.Position, from + ab * t) < AggroReach + 4f + n.HitboxRadius) return true;
+        }
+        return false;
+    }
+
     private void EndDrop()
     {
+        if (dropGoing != 0 && !GameActions.InCombat) Navmesh.Stop();
         dropGoing = 0;
         Halt("dropped coffer", false);
     }

@@ -28,6 +28,16 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.59", "Coffers with nobody around", [
+            new(NoteKind.Improved, "Any coffer within 30 y with no monster asleep around it or along the way is opened: when VBM isn't "
+                + "getting any closer to it, AutoPalace walks there itself (only by a trap-free way; above floor 180 only within 15 y)."),
+            new(NoteKind.Improved, "Two monsters asleep around a coffer now count as guarding it (it was three): pulled out from range, "
+                + "or the coffer is left, instead of VBM walking in."),
+            new(NoteKind.Improved, "A gold coffer with a pomander we have 3 of: one of ours is used and the coffer opened again only when "
+                + "that isn't a waste; otherwise it's left at once."),
+            new(NoteKind.Improved, "With the aetherpool at 99/99, silver coffers are left alone."),
+            new(NoteKind.Fixed, "The coffer walk always hands VBM back before a fight, a recovery hold, a pull or the hoard."),
+        ]),
         new("0.3.58", "Coffers, every one", [
             new(NoteKind.Improved, "Fortune and Affluence: one of them is used on every floor (Fortune on a floor of kills, Affluence when we go "
                 + "straight for the Cairn), never both. Alteration is never used."),

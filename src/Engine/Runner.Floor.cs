@@ -1064,6 +1064,8 @@ public sealed unsafe partial class Runner
             PinOnCairn(false);
             EndCairnCoffer();
             EndLure();
+            // The coffer walk halts VBM: never into a fight (user: "VBM doesn't attack").
+            EndDrop();
             // Transformed mid-fight: no coffers for VBM until it wears off (PackedCoffer puts them back).
             if (GameActions.HasStatus(Ids.Transfigured)) BlockChests(true);
             FightBack();
@@ -1071,12 +1073,24 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        if (HoldForRecovery(now)) return;
+        if (HoldForRecovery(now))
+        {
+            EndDrop();
+            return;
+        }
         UpdateTrapAvoidance(now);
         KeepPassageSafe(now);
         TrySprint(now);
-        if (UpdateHoard(now)) return;
-        if (PackedCoffer(now)) return;
+        if (UpdateHoard(now))
+        {
+            EndDrop();
+            return;
+        }
+        if (PackedCoffer(now))
+        {
+            EndDrop();
+            return;
+        }
         if (OpenDroppedCoffers(now)) return;
 
         if (Snap.PassageActive)
