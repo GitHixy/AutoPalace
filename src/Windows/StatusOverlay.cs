@@ -145,6 +145,14 @@ public sealed class StatusOverlay
             ImGui.PopTextWrapPos();
         }
 
+        // Countdowns on the monsters we pulled: blow-ups, enrages, draw-ins the bestiary times from the pull.
+        foreach (var timer in runner.SkillTimers.Take(4))
+        {
+            var col = timer.Witched ? Theme.Good : timer.Left <= 5 ? Theme.Bad : timer.Left <= 10 ? Theme.Warn : Theme.Crystal;
+            var when = timer.Witched ? "witched" : timer.Left > 0 ? $"in {timer.Left:0}s" : "now";
+            ImGui.TextColored(col, $"{timer.Monster}: {timer.Skill} {when}");
+        }
+
         // Aetherpool, right under the title: what the gear is worth down here (99 is the cap).
         if (runner.Snap.InPalace)
         {

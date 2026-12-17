@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T23:36:35+00:00",
+  "updated": "2026-12-17T23:45:29+00:00",
   "summary": {
-    "floorsPlayed": 2561,
-    "titleFloorsPlayed": 2524,
+    "floorsPlayed": 2564,
+    "titleFloorsPlayed": 2527,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 101,
+    "nextFloor": 111,
     "bestFloor": 150,
     "goal": 200
   },
@@ -50,11 +50,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 301,
-      "titleFloors": 301,
+      "floors": 304,
+      "titleFloors": 304,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 9.8
+      "hoursPlayed": 9.9
     },
     {
       "job": "WAR",
@@ -234,12 +234,12 @@
     {
       "from": 101,
       "to": 110,
-      "plays": 74,
+      "plays": 77,
       "deaths": 2,
       "timeouts": 0,
       "avgSeconds": 167.1,
-      "avgLowestHp": 0.577,
-      "emergencyHp": 0.64,
+      "avgLowestHp": 0.587,
+      "emergencyHp": 0.63,
       "favouriteStyle": "Careful"
     },
     {
@@ -514,14 +514,6 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Ladybug",
-      "encounters": 22,
-      "kills": 1,
-      "avgLowestHp": 0.652,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
       "name": "Gudanna",
       "encounters": 19,
       "kills": 1,
@@ -546,14 +538,6 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Gaelicat",
-      "encounters": 14,
-      "kills": 1,
-      "avgLowestHp": 0.662,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
       "name": "Palace Gourmand",
       "encounters": 41,
       "kills": 1,
@@ -567,6 +551,22 @@
       "kills": 1,
       "avgLowestHp": 0.672,
       "deepestFloor": 99,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Ladybug",
+      "encounters": 24,
+      "kills": 1,
+      "avgLowestHp": 0.672,
+      "deepestFloor": 109,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Gaelicat",
+      "encounters": 15,
+      "kills": 1,
+      "avgLowestHp": 0.678,
+      "deepestFloor": 109,
       "risky": true
     },
     {
@@ -770,19 +770,19 @@
       "risky": false
     },
     {
-      "name": "Deep Palace Dung Beetle",
-      "encounters": 23,
-      "kills": 0,
-      "avgLowestHp": 0.603,
-      "deepestFloor": 109,
-      "risky": false
-    },
-    {
       "name": "Deep Palace Gourmand",
       "encounters": 6,
       "kills": 0,
       "avgLowestHp": 0.611,
       "deepestFloor": 134,
+      "risky": false
+    },
+    {
+      "name": "Ixtab",
+      "encounters": 20,
+      "kills": 0,
+      "avgLowestHp": 0.62,
+      "deepestFloor": 40,
       "risky": false
     }
   ],
@@ -873,13 +873,13 @@
     },
     {
       "name": "Shriek",
-      "seen": 248,
+      "seen": 249,
       "worst": 0.392,
       "average": 0.006
     },
     {
       "name": "Rhino Attack",
-      "seen": 154,
+      "seen": 157,
       "worst": 0.391,
       "average": 0.076
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "No walking through traps",
+      "body": "No more walking past several possible traps to reach the Cairn, and the overlay counts down the timed moves of the monsters we pulled."
+    },
     {
       "date": "2026-12-18",
       "title": "Rage runs free",

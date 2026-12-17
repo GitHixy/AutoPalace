@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "No walking through traps",
+    "body": "No more walking past several possible traps to reach the Cairn, and the overlay counts down the timed moves of the monsters we pulled."
+  },
+  {
+    "date": "2026-12-18",
     "title": "Rage runs free",
     "body": "No walking round monsters under Rage, Amnesia always cleansed with Serenity, and 3:00 on a floor now sends us to the Cairn."
   },

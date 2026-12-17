@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.65", "No walking through traps", [
+            new(NoteKind.Fixed, "When no trap-free way exists, AutoPalace no longer walks a path past several possible traps (floor 105: six "
+                + "of them, a landmine took 57% of our HP): VBM, which steers around them, gets another go. Only a path past one spot "
+                + "at most, or a set running out of time, is walked."),
+            new(NoteKind.Added, "Overlay: countdowns for the monsters we pulled that use a move a set time into the fight (blow-ups, "
+                + "enrages, draw-ins), yellow under 10 s, red under 5, green when witched."),
+        ]),
         new("0.3.64", "Rage runs free", [
             new(NoteKind.Improved, "Under Rage (the manticore) nothing is walked round: no detours past sleeping monsters, no sneaking past "
                 + "sound aggro, and VBM pulls whatever it meets."),

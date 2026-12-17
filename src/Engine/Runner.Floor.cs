@@ -111,6 +111,7 @@ public sealed unsafe partial class Runner
         FocusOneTarget(now);
         WatchWitchedFight(now);
         RageFreely();
+        UpdateSkillTimers(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);

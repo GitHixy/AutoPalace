@@ -442,7 +442,17 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        // 4. VBM had its chance and didn't get there: the path with the fewest spots it is.
+        // 4. VBM had its chance and didn't get there. Past several possible traps is too much (floor 105, attempt 32:
+        // six of them, a landmine took us from 77% to 20%): VBM again, unless the set's clock is running out or the
+        // way passes one spot at most.
+        if (bestHits > 1 && !behindSchedule)
+        {
+            safeFallbackLevel = 3;
+            selfWalkBlockedUntil = now + TimeSpan.FromSeconds(30);
+            Note($"Floor {floor}: the only ways to {safeWhat} pass {bestHits} possible traps: leaving it to VBM again.");
+            return;
+        }
+        // The path with the fewest spots it is.
         Note($"Floor {floor}: still no trap-free way to {safeWhat}; taking the path past the fewest possible traps ({bestHits}).");
         WalkBest();
     }
