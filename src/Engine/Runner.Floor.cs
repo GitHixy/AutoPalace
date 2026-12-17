@@ -301,20 +301,22 @@ public sealed unsafe partial class Runner
         if (clear == ClearMode.Leveling && level >= WantedLevel(Snap.Floor))
         {
             clear = ClearMode.Passage;
-            why += $", level {level} is enough";
+            // Once (a re-plan passes the old reason back in), and at the cap it's just the cap.
+            var note = atCap ? ", level cap" : $", level {level} is enough";
+            if (!why.Contains(note, StringComparison.Ordinal)) why += note;
         }
 
         if (caution)
         {
             pull = 0;
             if (atCap) clear = ClearMode.Passage;
-            why += ", dangerous monster around";
+            if (!why.Contains(", dangerous monster around", StringComparison.Ordinal)) why += ", dangerous monster around";
         }
         if (behindSchedule)
         {
             pull = 0;
             clear = atCap ? ClearMode.Passage : ClearMode.Leveling;
-            why += ", running out of time";
+            if (!why.Contains(", running out of time", StringComparison.Ordinal)) why += ", running out of time";
         }
 
         // Past floor 100 on the title run: nothing left to level, every extra fight is a risk and the set
@@ -323,7 +325,7 @@ public sealed unsafe partial class Runner
         {
             clear = ClearMode.Passage;
             pull = 0;
-            why += ", past 100: straight for the Cairn";
+            if (!why.Contains(", past 100: straight for the Cairn", StringComparison.Ordinal)) why += ", past 100: straight for the Cairn";
         }
 
         var emergency = Run?.Kind == RunKind.Title ? tune.EmergencyHp : Math.Max(0.3, tune.EmergencyHp - 0.05);

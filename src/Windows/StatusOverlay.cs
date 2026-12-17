@@ -164,10 +164,13 @@ public sealed class StatusOverlay
             Pair("Potions", $"+{t.PotionsFound} found · -{t.PotionsUsed} drunk ({(net >= 0 ? "+" : "")}{net}) · {bag} in bag",
                 net >= 0 ? Theme.Good : Theme.Warn);
             Pair("Accursed Hoard", $"{t.HoardFound} this run", t.HoardFound > 0 ? Theme.GoldBright : Theme.Text);
+            // This floor's time, then the attempt's average, its slowest floor and how often it got stuck.
             var pace = runner.RunPace();
-            if (pace.Floors > 0)
-                Pair("Pace", $"{TimeSpan.FromSeconds(pace.AvgSeconds):m\\:ss} a floor · slowest {pace.SlowestFloor} ({TimeSpan.FromSeconds(pace.Slowest):m\\:ss}) · stuck {pace.Stuck}",
-                    pace.Stuck == 0 && pace.AvgSeconds < 120 ? Theme.Good : Theme.Text);
+            var now = $"{runner.FloorTime:m\\:ss} this floor";
+            Pair("Pace", pace.Floors > 0
+                    ? $"{now} · avg {TimeSpan.FromSeconds(pace.AvgSeconds):m\\:ss} · slowest {pace.SlowestFloor} ({TimeSpan.FromSeconds(pace.Slowest):m\\:ss}) · stuck {pace.Stuck}"
+                    : now,
+                pace.Floors > 0 && pace.Stuck == 0 && pace.AvgSeconds < 120 ? Theme.Good : Theme.Text);
         }
     }
 
@@ -247,7 +250,7 @@ public sealed class StatusOverlay
         ImGui.Dummy(new Vector2(0, 2));
         var left = TimeSpan.FromMinutes(60) - runner.SetTime;
         if (left < TimeSpan.Zero) left = TimeSpan.Zero;
-        var label = $"{left:mm\\:ss} left in this set   ·   {runner.FloorTime:m\\:ss} on this floor";
+        var label = $"{left:mm\\:ss} left in this set";
         Theme.Meter(Math.Clamp((float)(runner.SetTime.TotalMinutes / 60.0), 0f, 1f), W, 16, pace, label);
 
         // Pomanders: a grid, count on top, name under it, empty ones dimmed.
@@ -271,7 +274,6 @@ public sealed class StatusOverlay
             GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked ? "Item Penalty: no items" : null,
             GameActions.HasStatus(Ids.Pox) ? "Pox" : null,
             GameActions.NoNaturalRegen ? "No natural regen" : null,
-            runner.DangerName is { } d ? $"Danger: {d}" : null,
         }.Where(s => s != null);
         var warn = string.Join("  ·  ", against);
         if (warn.Length > 0) Line(warn, Theme.Bad);
@@ -322,12 +324,6 @@ public sealed class StatusOverlay
     private void Footer(Runner runner, Models.Configuration cfg)
     {
         Theme.HairLine();
-        var t = cfg.TitleRun;
-        Line($"Potions {GameActions.ItemCount(Ids.SustainingPotion)}  ·  attempt {Math.Max(1, t.Attempts)}  ·  best floor {t.BestFloor}  ·  {runner.SessionFloors} floors / {runner.SessionDeaths} KO today",
-            Theme.TextFaint);
-        if (runner.Events.Count > 0)
-            Line(runner.Events[^1].Text, Theme.TextMuted);
-
         ImGui.Dummy(new Vector2(0, 2));
         if (Theme.DangerButton("Stop")) runner.Stop("you pressed Stop");
         ImGui.SameLine();

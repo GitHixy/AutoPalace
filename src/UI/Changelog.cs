@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.57", "A tidier overlay", [
+            new(NoteKind.Improved, "Overlay: the footer line (potions, attempt, best floor, floors today) and the last-event line are gone, "
+                + "and the danger warning under the pomanders isn't repeated (the Danger badge shows it)."),
+            new(NoteKind.Improved, "The time on this floor moved from the set bar to the start of the Pace line."),
+            new(NoteKind.Fixed, "The plan's reason no longer repeats itself (\"level 60 is enough, level 60 is enough\") after a re-plan; "
+                + "at level 60 it just says \"level cap\"."),
+        ]),
         new("0.3.56", "The real target thief", [
             new(NoteKind.Fixed, "VBM always runs its built-in \"VBM Multibox\" preset next to ours when its AI is on, and that preset's AutoTarget "
                 + "retargets to the closest enemy all the time. While AutoPalace runs it's set to retarget only when there's no target "

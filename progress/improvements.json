@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "A tidier overlay",
+    "body": "Fewer repeated lines on the overlay, the floor time now leads the Pace line, and the plan's reason no longer repeats itself."
+  },
+  {
+    "date": "2026-12-17",
     "title": "The real target thief",
     "body": "VBM's built-in Multibox preset kept retargeting the closest monster. While AutoPalace runs, it only retargets when there's no target, so the held target stays put."
   },
