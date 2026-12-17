@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T16:48:58+00:00",
+  "updated": "2026-12-17T16:52:11+00:00",
   "summary": {
-    "floorsPlayed": 2440,
-    "titleFloorsPlayed": 2403,
+    "floorsPlayed": 2443,
+    "titleFloorsPlayed": 2406,
     "deaths": 28,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -68,8 +68,8 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 180,
-      "titleFloors": 180,
+      "floors": 183,
+      "titleFloors": 183,
       "deaths": 2,
       "deepestFloor": 115,
       "hoursPlayed": 5.8
@@ -124,11 +124,11 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 324,
+      "plays": 327,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 98.6,
-      "avgLowestHp": 0.835,
+      "avgSeconds": 98.5,
+      "avgLowestHp": 0.836,
       "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
     },
@@ -651,9 +651,9 @@
     },
     {
       "name": "Palace Ziz",
-      "encounters": 56,
+      "encounters": 57,
       "kills": 1,
-      "avgLowestHp": 0.93,
+      "avgLowestHp": 0.931,
       "deepestFloor": 4,
       "risky": true
     },
@@ -867,7 +867,7 @@
     },
     {
       "name": "Shriek",
-      "seen": 226,
+      "seen": 227,
       "worst": 0.392,
       "average": 0.007
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Running to the monster we attack",
+      "body": "The slow walk past sound-aggro monsters no longer applies to the one we're going to fight."
+    },
     {
       "date": "2026-12-17",
       "title": "Faster pulls, Nybeth's Corses stay down",

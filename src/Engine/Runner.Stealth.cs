@@ -42,8 +42,11 @@ public sealed unsafe partial class Runner
         var want = false;
         if (player != null && !GameActions.InCombat && floor > 0 && !Snap.IsBossFloor)
         {
+            // Not the one we're going for (user: if we're attacking it, walking there slowly makes no sense).
+            var going = Plugin.TargetManager.Target?.GameObjectId ?? 0;
             want = Plugin.ObjectTable.OfType<IBattleNpc>().Any(n =>
                 GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.TargetObjectId != player.GameObjectId
+                && n.GameObjectId != going && n.GameObjectId != lureTarget
                 && Vector3.Distance(n.Position, player.Position) < 14f + n.HitboxRadius
                 && (SoundAggro.Any(s => floor >= s.From && floor <= s.To && n.Name.TextValue.Contains(s.Name, StringComparison.OrdinalIgnoreCase))
                     || Learning.Bestiary.Get(n.NameId, floor)?.Aggro == "Sound"));

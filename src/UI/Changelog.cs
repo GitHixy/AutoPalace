@@ -28,6 +28,9 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.45", "Running to the monster we attack", [
+            new(NoteKind.Improved, "Walking slowly past sound-aggro monsters no longer applies to the one being attacked or pulled: it runs there."),
+        ]),
         new("0.3.44", "Faster pulls, Nybeth's Corses stay down", [
             new(NoteKind.Improved, "The pull out of a group only happens with three or more monsters together, and gives up sooner when it can't "
                                 + "get there (it cost about 9s a floor, and almost half the tries were given up)."),
