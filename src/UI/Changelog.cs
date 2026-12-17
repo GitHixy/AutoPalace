@@ -28,6 +28,9 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.49", "Quieter floor plan", [
+            new(NoteKind.Improved, "The floor plan (\"Steady: level up, then the exit ... level N is enough\") is written only when it changes, not on every floor."),
+        ]),
         new("0.3.48", "Steel and Strength back on the low-floor bosses", [
             new(NoteKind.Fixed, "0.3.46 took too much away: bosses 10-40 get Steel again even if it's the only one, and Steel and Strength both go "
                 + "on every boss from a stack of two. Emergency Steel under low HP works on every floor again (on a boss even the last one). "

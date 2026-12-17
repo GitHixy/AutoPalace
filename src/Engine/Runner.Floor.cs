@@ -272,8 +272,18 @@ public sealed unsafe partial class Runner
         }
 
         var tweak = Plan.Clear != arm.Clear ? $" Clearing: {Plan.Clear} ({Plan.Why.TrimStart(' ', ',')})" : string.Empty;
-        Note($"Floor {newFloor}: {Plan.Arm.Label}{(Snap.IsBossFloor ? " (boss)" : string.Empty)}.{tweak}");
+        // Once per change, not every floor: the same plan with only the level moving said nothing new
+        // (user: "level N is enough" over and over).
+        var planKey = System.Text.RegularExpressions.Regex.Replace($"{Plan.Arm.Label}|{Snap.IsBossFloor}|{tweak}", @"level \d+", "level");
+        if (planKey != lastPlanNote)
+        {
+            lastPlanNote = planKey;
+            Note($"Floor {newFloor}: {Plan.Arm.Label}{(Snap.IsBossFloor ? " (boss)" : string.Empty)}.{tweak}");
+        }
+        else Plugin.Log.Debug("Floor {Floor}: same plan ({Plan})", newFloor, Plan.Arm.Label + tweak);
     }
+
+    private string lastPlanNote = string.Empty;
 
     private FloorPlan MakePlan(Arm arm, bool caution, string why)
     {

@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Quieter floor plan",
+    "body": "The floor plan message is shown only when the plan changes, instead of repeating on every floor."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Steel and Strength back on the low-floor bosses",
     "body": "Spurge (floor 20) killed a Machinist that fought it without Steel. Bosses 10-40 get Steel again even if it's the last one, both buffs go on every boss from a stack of two, and emergency Steel works on every floor."
   },

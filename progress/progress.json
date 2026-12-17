@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T19:42:07+00:00",
+  "updated": "2026-12-17T19:57:42+00:00",
   "summary": {
-    "floorsPlayed": 2460,
-    "titleFloorsPlayed": 2423,
+    "floorsPlayed": 2469,
+    "titleFloorsPlayed": 2432,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 1,
+    "nextFloor": 11,
     "bestFloor": 150,
     "goal": 200
   },
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 200,
-      "titleFloors": 200,
+      "floors": 209,
+      "titleFloors": 209,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 6.2
+      "hoursPlayed": 6.5
     },
     {
       "job": "RPR",
@@ -124,21 +124,21 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 334,
+      "plays": 342,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 97.9,
+      "avgSeconds": 97.7,
       "avgLowestHp": 0.837,
-      "emergencyHp": 0.34,
+      "emergencyHp": 0.33,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 280,
+      "plays": 281,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 108.2,
+      "avgSeconds": 108.1,
       "avgLowestHp": 0.727,
       "emergencyHp": 0.38,
       "favouriteStyle": "Hunter"
@@ -651,9 +651,9 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 94,
+      "encounters": 97,
       "kills": 1,
-      "avgLowestHp": 0.92,
+      "avgLowestHp": 0.922,
       "deepestFloor": 9,
       "risky": true
     },
@@ -873,15 +873,15 @@
     },
     {
       "name": "Shriek",
-      "seen": 234,
+      "seen": 235,
       "worst": 0.392,
       "average": 0.007
     },
     {
       "name": "Rhino Attack",
-      "seen": 148,
+      "seen": 151,
       "worst": 0.391,
-      "average": 0.073
+      "average": 0.075
     },
     {
       "name": "Shadow Flare",
@@ -933,12 +933,17 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 42,
+      "seen": 43,
       "worst": 0.271,
       "average": 0.008
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Quieter floor plan",
+      "body": "The floor plan message is shown only when the plan changes, instead of repeating on every floor."
+    },
     {
       "date": "2026-12-17",
       "title": "Steel and Strength back on the low-floor bosses",
