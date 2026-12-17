@@ -77,8 +77,11 @@ public sealed partial class Runner
             if (focusPick == best.Npc.GameObjectId && now - lastRetargetNote > TimeSpan.FromSeconds(5))
             {
                 lastRetargetNote = now;
-                Plugin.Log.Debug("Floor {Floor}: target moved to {Other} by someone else, back on {Name}", floor,
-                    Plugin.TargetManager.Target?.Name.TextValue ?? "nothing", best.Npc.Name.TextValue);
+                var other = Plugin.TargetManager.Target;
+                Plugin.Log.Debug("Floor {Floor}: target moved to {Other} {OtherId:X} ({Dist:F1} y) by someone else, back on {Name} {Id:X} ({BestDist:F1} y); VBM preset {Preset}",
+                    floor, other?.Name.TextValue ?? "nothing", other?.GameObjectId ?? 0,
+                    other == null ? 0 : Vector3.Distance(other.Position, player!.Position), best.Npc.Name.TextValue, best.Npc.GameObjectId,
+                    Vector3.Distance(best.Npc.Position, player!.Position), Vbm.ActivePreset ?? "?");
             }
             Plugin.TargetManager.Target = best.Npc;
         }

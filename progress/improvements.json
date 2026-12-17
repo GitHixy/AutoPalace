@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "The held target really holds",
+    "body": "A second VBM preset running next to AutoPalace's kept moving the target between monsters; it is now removed within half a second in fights. Floors finished during an update on the Cairn are no longer lost from the history and atlas."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Buffs on their own line",
     "body": "Steel and Strength moved from the overlay badges to a Buffs line with their time left."
   },

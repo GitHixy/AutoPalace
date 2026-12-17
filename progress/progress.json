@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T20:54:13+00:00",
+  "updated": "2026-12-17T21:14:30+00:00",
   "summary": {
-    "floorsPlayed": 2491,
-    "titleFloorsPlayed": 2454,
+    "floorsPlayed": 2498,
+    "titleFloorsPlayed": 2461,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 32,
-    "nextFloor": 31,
+    "nextFloor": 41,
     "bestFloor": 150,
     "goal": 200
   },
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 231,
-      "titleFloors": 231,
+      "floors": 238,
+      "titleFloors": 238,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 7.2
+      "hoursPlayed": 7.5
     },
     {
       "job": "RPR",
@@ -157,21 +157,21 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 232,
+      "plays": 236,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 172.7,
-      "avgLowestHp": 0.656,
+      "avgSeconds": 172.4,
+      "avgLowestHp": 0.659,
       "emergencyHp": 0.4,
       "favouriteStyle": "Careful"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 219,
+      "plays": 222,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 153.7,
+      "avgSeconds": 153.1,
       "avgLowestHp": 0.674,
       "emergencyHp": 0.3,
       "favouriteStyle": "Careful"
@@ -595,9 +595,9 @@
     },
     {
       "name": "Nightmare Catoblepas",
-      "encounters": 41,
+      "encounters": 42,
       "kills": 1,
-      "avgLowestHp": 0.738,
+      "avgLowestHp": 0.744,
       "deepestFloor": 37,
       "risky": true
     },
@@ -819,9 +819,9 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 79,
+      "seen": 82,
       "worst": 0.732,
-      "average": 0.021
+      "average": 0.02
     },
     {
       "name": "Rotten Stench",
@@ -837,7 +837,7 @@
     },
     {
       "name": "Entropic Flame",
-      "seen": 71,
+      "seen": 75,
       "worst": 0.68,
       "average": 0.021
     },
@@ -855,7 +855,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1181,
+      "seen": 1184,
       "worst": 0.5,
       "average": 0.045
     },
@@ -891,9 +891,9 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 29,
+      "seen": 31,
       "worst": 0.349,
-      "average": 0.147
+      "average": 0.149
     },
     {
       "name": "Catapult",
@@ -927,7 +927,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1331,
+      "seen": 1351,
       "worst": 0.28,
       "average": 0.043
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "The held target really holds",
+      "body": "A second VBM preset running next to AutoPalace's kept moving the target between monsters; it is now removed within half a second in fights. Floors finished during an update on the Cairn are no longer lost from the history and atlas."
+    },
     {
       "date": "2026-12-17",
       "title": "Buffs on their own line",

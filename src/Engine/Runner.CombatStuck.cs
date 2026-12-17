@@ -155,6 +155,7 @@ public sealed unsafe partial class Runner
             if (awake != null)
             {
                 Plugin.TargetManager.Target = awake;
+                Plugin.Log.Debug("Floor {Floor}: target {Old} is asleep, on {New} instead", floor, target.Name.TextValue, awake.Name.TextValue);
                 combatWatchSince = now;
                 combatWatchPos = player.Position;
                 return false;

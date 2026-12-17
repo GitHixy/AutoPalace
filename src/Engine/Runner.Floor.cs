@@ -285,6 +285,7 @@ public sealed unsafe partial class Runner
     }
 
     private string lastPlanNote = string.Empty;
+    private DateTime lastPresetNote = DateTime.MinValue;
     private readonly Learning.MapRecorder mapRecorder = new();
 
     private FloorPlan MakePlan(Arm arm, bool caution, string why)
@@ -856,13 +857,23 @@ public sealed unsafe partial class Runner
 
     private void KeepVbmArmed(DateTime now)
     {
-        if (now - lastAiCheck < TimeSpan.FromSeconds(4)) return;
+        // Every half second in a fight: another plugin adding its own VBM preset next to ours (VBM runs them all)
+        // brings back its auto targeting, and the held target jumped every 5-6 s while this looked every 4.
+        if (now - lastAiCheck < TimeSpan.FromSeconds(GameActions.InCombat ? 0.5 : 4)) return;
         lastAiCheck = now;
         if (Halted) return;
         if (!Vbm.AiEnabled)
             Vbm.EnableAi(true);
-        if (Vbm.ActivePreset != WantedPreset && !Vbm.ActivatePreset(WantedPreset))
-            Vbm.EnsurePreset(Config.VbmPreset);
+        if (Vbm.ActivePreset != WantedPreset)
+        {
+            if (now - lastPresetNote > TimeSpan.FromSeconds(30))
+            {
+                lastPresetNote = now;
+                Plugin.Log.Info("VBM presets active: {List} (wanted only {Wanted}), putting ours back alone", Vbm.ActivePresetList, WantedPreset);
+            }
+            if (!Vbm.ActivatePreset(WantedPreset))
+                Vbm.EnsurePreset(Config.VbmPreset);
+        }
     }
 
     /// <summary>Who we're fighting, how low we went, and whether we're keeping pace.</summary>

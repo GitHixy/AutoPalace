@@ -87,6 +87,13 @@ public sealed partial class Runner : IDisposable
         UnhookPomanderFeedback();
         Community.Dispose();
         CommunityKnowledge.Stop();
+        // Reloaded on the Cairn (a dev update lands while we wait there): the floor is done, keep its record and map
+        // (floors 32, 34 and 36 went missing from runs.jsonl and the atlas this way).
+        if (Running && Step.Contains("waiting for transference", StringComparison.Ordinal))
+        {
+            try { FinishFloor(died: false); }
+            catch (Exception ex) { Plugin.Log.Debug(ex, "Couldn't keep the floor on unload"); }
+        }
         if (Running)
         {
             // An update reloads the plugin: carry on afterwards instead of waiting for Start.

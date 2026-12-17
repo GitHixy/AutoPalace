@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.55", "The held target really holds", [
+            new(NoteKind.Fixed, "The target kept jumping between monsters because VBM was running a second preset next to ours (\"VBM Multibox\"), "
+                + "with its own auto targeting. In a fight AutoPalace now checks every half second and puts its own preset back alone "
+                + "(and logs which other preset was on)."),
+            new(NoteKind.Improved, "While a target is held, VBM's own target picking (AutoTarget) stays passive: who dies first is AutoPalace's call."),
+            new(NoteKind.Fixed, "A floor finished while the plugin reloaded on the Cairn (an update landing there) kept its record and map; "
+                + "before, it went missing from the history and the community atlas."),
+        ]),
         new("0.3.54", "Buffs on their own line", [
             new(NoteKind.Improved, "Steel and Strength are no longer badges: a Buffs line under the aetherpool shows what's up and the time left."),
         ]),

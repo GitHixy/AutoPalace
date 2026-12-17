@@ -50,6 +50,7 @@ public sealed class Vbm
     private readonly ICallGateSubscriber<string, string?> presetsGet;
     private readonly ICallGateSubscriber<string, bool, bool> presetsCreate;
     private readonly ICallGateSubscriber<string?> presetsGetActive;
+    private readonly ICallGateSubscriber<System.Collections.Generic.List<string>>? presetsGetActiveList;
     private readonly ICallGateSubscriber<string, bool> presetsSetActive;
     private readonly ICallGateSubscriber<bool> presetsClearActive;
     private readonly ICallGateSubscriber<uint, bool> hasModuleByDataId;
@@ -78,6 +79,7 @@ public sealed class Vbm
         presetsGet = pi.GetIpcSubscriber<string, string?>("BossMod.Presets.Get");
         presetsCreate = pi.GetIpcSubscriber<string, bool, bool>("BossMod.Presets.Create");
         presetsGetActive = pi.GetIpcSubscriber<string?>("BossMod.Presets.GetActive");
+        presetsGetActiveList = pi.GetIpcSubscriber<System.Collections.Generic.List<string>>("BossMod.Presets.GetActiveList");
         presetsSetActive = pi.GetIpcSubscriber<string, bool>("BossMod.Presets.SetActive");
         presetsClearActive = pi.GetIpcSubscriber<bool>("BossMod.Presets.ClearActive");
         hasModuleByDataId = pi.GetIpcSubscriber<uint, bool>("BossMod.HasModuleByDataId");
@@ -131,6 +133,9 @@ public sealed class Vbm
     public string? ActivePreset => Backend == BossModBackend.Reborn
         ? NullIfEmpty(Try(() => aiGetPreset.InvokeFunc(), null))
         : Try(() => presetsGetActive.InvokeFunc(), null);
+
+    /// <summary>Every preset VBM runs now (it can run several: another plugin may add its own next to ours).</summary>
+    public string ActivePresetList => Try(() => presetsGetActiveList == null ? "?" : string.Join(" + ", presetsGetActiveList.InvokeFunc()), "?");
 
     public bool HasBossModule(uint baseId) => Try(() => hasModuleByDataId.InvokeFunc(baseId), false);
 
@@ -284,6 +289,11 @@ public sealed class Vbm
             for (var i = tracks.Count - 1; i >= 0; i--)
                 if (tracks[i]?["Track"]?.GetValue<string>() == "Retarget") tracks.RemoveAt(i);
             tracks.Add(new JsonObject { ["Track"] = "Retarget", ["Option"] = "NoTarget" });
+            // And no target picking of its own at all: with the target held, two Nightmare Monks still swapped every
+            // 5-6 s (floor 36, 0.3.53). Passive: AutoTarget leaves the target and the priorities to us.
+            for (var i = tracks.Count - 1; i >= 0; i--)
+                if (tracks[i]?["Track"]?.GetValue<string>() == "General") tracks.RemoveAt(i);
+            tracks.Add(new JsonObject { ["Track"] = "General", ["Option"] = "Passive" });
             // The job rotations' own "Targeting" (xan and others: Auto picks the best target for every action):
             // with two monsters on us the MCH's shots alternated between them while the player target stayed on one
             // (floor 22, user: "switches from one to the other like crazy"). Manual: every action on our target.
