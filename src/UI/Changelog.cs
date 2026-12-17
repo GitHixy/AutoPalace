@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.63", "VBM only", [
+            new(NoteKind.Changed, "BossModReborn is no longer supported: its December 13 update removed its rotations, so with it AutoPalace "
+                + "moved but never attacked (thanks for the report). It's now a blocking conflict: disable or uninstall it and use VBM "
+                + "(BossMod, veyn's repository), which AutoPalace is built and tested on."),
+        ]),
         new("0.3.62", "Nybeth, one add at a time", [
             new(NoteKind.Fixed, "Nybeth (100): every Resolution in the bag can be used, one a wave (a once-a-floor rule kept two of three "
                 + "in the bag, and the third wave got nothing). The Lust goes in at the pull for its stacks on Nybeth when "

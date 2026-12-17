@@ -11,15 +11,13 @@ public enum BossModBackend
 {
     None,
 
-    /// <summary>BossMod (VBM), from veyn's repository.</summary>
+    /// <summary>BossMod (VBM), from veyn's repository. BossModReborn isn't supported: its 2026-12-13 update removed
+    /// its rotations, so nothing attacks (a player's report); it's a blocking conflict now.</summary>
     Vbm,
-
-    /// <summary>BossModReborn: a separate fork that registers the same IPC names, so when it's loaded it is the one AutoPalace talks to.</summary>
-    Reborn,
 }
 
 /// <summary>
-/// BossMod (VBM or BossModReborn): the AI that moves and dodges, the rotations for every job,
+/// BossMod (VBM): the AI that moves and dodges, the rotations for every job,
 /// and the Deep Dungeon module that explores floors, opens coffers and avoids traps.
 /// AutoPalace configures it through IPC and lets it fight.
 /// </summary>
@@ -56,8 +54,6 @@ public sealed class Vbm
     private readonly ICallGateSubscriber<string, string, string, string, bool>? addTransientStrategy;
     private readonly ICallGateSubscriber<string, string, string, bool>? clearTransientStrategy;
     private readonly ICallGateSubscriber<uint, bool> hasModuleByDataId;
-    private readonly ICallGateSubscriber<string, object> aiSetPreset;
-    private readonly ICallGateSubscriber<string> aiGetPreset;
 
     /// <summary>What was set the last time, so the same command isn't sent every tick.</summary>
     private readonly Dictionary<string, string> applied = new();
@@ -67,9 +63,6 @@ public sealed class Vbm
 
     private DateTime backendCheckedAt = DateTime.MinValue;
     private BossModBackend backend;
-
-    /// <summary>BossModReborn has no IPC that says whether its AI is on: remember what we last told it.</summary>
-    private bool rebornAiOn;
 
     public string? LastError { get; private set; }
 
@@ -87,13 +80,10 @@ public sealed class Vbm
         addTransientStrategy = pi.GetIpcSubscriber<string, string, string, string, bool>("BossMod.Presets.AddTransientStrategy");
         clearTransientStrategy = pi.GetIpcSubscriber<string, string, string, bool>("BossMod.Presets.ClearTransientStrategy");
         hasModuleByDataId = pi.GetIpcSubscriber<uint, bool>("BossMod.HasModuleByDataId");
-        aiSetPreset = pi.GetIpcSubscriber<string, object>("BossMod.AI.SetPreset");
-        aiGetPreset = pi.GetIpcSubscriber<string>("BossMod.AI.GetPreset");
     }
 
     /// <summary>
-    /// BossModReborn when it's loaded (it takes over the shared IPC even when VBM is loaded too),
-    /// otherwise VBM.
+    /// VBM when it's loaded and BossModReborn isn't (BossModReborn takes over the shared IPC and has no rotations now).
     /// </summary>
     public BossModBackend Backend
     {
@@ -105,9 +95,10 @@ public sealed class Vbm
             try
             {
                 var loaded = Plugin.PluginInterface.InstalledPlugins.Where(p => p.IsLoaded).Select(p => p.InternalName).ToList();
-                backend = loaded.Contains("BossModReborn", StringComparer.OrdinalIgnoreCase) ? BossModBackend.Reborn
-                        : loaded.Contains("BossMod", StringComparer.OrdinalIgnoreCase) ? BossModBackend.Vbm
-                        : BossModBackend.None;
+                backend = !loaded.Contains("BossModReborn", StringComparer.OrdinalIgnoreCase)
+                          && loaded.Contains("BossMod", StringComparer.OrdinalIgnoreCase)
+                    ? BossModBackend.Vbm
+                    : BossModBackend.None;
             }
             catch
             {
@@ -124,7 +115,6 @@ public sealed class Vbm
 
     public string BackendName => Backend switch
     {
-        BossModBackend.Reborn => "BossModReborn",
         BossModBackend.Vbm => "VBM",
         _ => "BossMod",
     };
@@ -132,11 +122,9 @@ public sealed class Vbm
     /// <summary>Both register Presets.GetActive, so it tells whether the IPC answers at all.</summary>
     public bool Available => Try(() => { presetsGetActive.InvokeFunc(); return true; }, false, quiet: true);
 
-    public bool AiEnabled => Backend == BossModBackend.Reborn ? rebornAiOn : Try(() => aiIsEnabled.InvokeFunc(), false);
+    public bool AiEnabled => Try(() => aiIsEnabled.InvokeFunc(), false);
 
-    public string? ActivePreset => Backend == BossModBackend.Reborn
-        ? NullIfEmpty(Try(() => aiGetPreset.InvokeFunc(), null))
-        : Try(() => presetsGetActive.InvokeFunc(), null);
+    public string? ActivePreset => Try(() => presetsGetActive.InvokeFunc(), null);
 
     /// <summary>
     /// VBM adds its built-in "VBM Multibox" preset next to ours whenever its AI is on, and that preset's AutoTarget
@@ -145,7 +133,7 @@ public sealed class Vbm
     /// </summary>
     public void TameMultibox()
     {
-        if (Backend == BossModBackend.Reborn || multiboxTamed) return;
+        if (multiboxTamed) return;
         multiboxTamed = Try(() => addTransientStrategy?.InvokeFunc("VBM Multibox", "BossMod.Autorotation.MiscAI.AutoTarget", "Retarget", "NoTarget") ?? false, false);
         Plugin.Log.Info("VBM Multibox's AutoTarget set to retarget only with no target: {Ok}", multiboxTamed);
     }
@@ -162,12 +150,10 @@ public sealed class Vbm
 
     /// <summary>A strategy held on a preset's module until cleared (not saved in the player's presets).</summary>
     public bool SetTransient(string preset, string module, string track, string value)
-        => Backend != BossModBackend.Reborn
-           && Try(() => addTransientStrategy?.InvokeFunc(preset, module, track, value) ?? false, false);
+        => Try(() => addTransientStrategy?.InvokeFunc(preset, module, track, value) ?? false, false);
 
     public void ClearTransient(string preset, string module, string track)
     {
-        if (Backend == BossModBackend.Reborn) return;
         Try(() => clearTransientStrategy?.InvokeFunc(preset, module, track) ?? false, false);
     }
 
@@ -176,7 +162,7 @@ public sealed class Vbm
     {
         get
         {
-            if (Backend == BossModBackend.Reborn || presetsGetActiveList == null) return ActivePreset;
+            if (presetsGetActiveList == null) return ActivePreset;
             var list = Try(() => presetsGetActiveList.InvokeFunc(), null);
             if (list == null) return ActivePreset;
             var ours = list.Where(n => n != "VBM Multibox").ToList();
@@ -223,38 +209,20 @@ public sealed class Vbm
     {
         applied.Clear();
         unknownFields.Clear();
-        rebornAiOn = false;
     }
 
-    /// <summary>
-    /// Run once at Start, outside the Palace: BossModReborn only loads its Palace floor module
-    /// (marked WIP) if WIP zone modules are allowed when the zone loads. Saved, so it sticks.
-    /// </summary>
+    /// <summary>Run once at Start (BossModReborn needed it; VBM doesn't).</summary>
     public void Prepare()
     {
-        if (Backend == BossModBackend.Reborn)
-            Set("ZoneModuleConfig", "MinMaturity", "WIP", force: true, save: true);
     }
 
-    /// <summary>On a new floor: re-send the AI switch, in case BossModReborn dropped it on the zone change.</summary>
-    public void ForgetAiState() => rebornAiOn = false;
+    /// <summary>On a new floor (BossModReborn needed it; VBM keeps its AI switch).</summary>
+    public void ForgetAiState()
+    {
+    }
 
     public void EnableAi(bool on)
     {
-        if (Backend == BossModBackend.Reborn)
-        {
-            // BossModReborn has no AIConfig.Enabled: its AI is switched by its own command.
-            if (on)
-            {
-                Set("AIConfig", "ForbidMovement", "false");
-                Set("AIConfig", "ForbidActions", "false");
-                Set("AIConfig", "FollowSlot", "0", optional: true);
-            }
-            RunCommand(on ? "/bmrai on" : "/bmrai off");
-            rebornAiOn = on;
-            return;
-        }
-
         Set("AIConfig", "Enabled", on ? "true" : "false", force: true);
         if (on)
         {
@@ -384,28 +352,19 @@ public sealed class Vbm
 
     public bool ActivatePreset(string name)
     {
-        if (Backend == BossModBackend.Reborn)
-        {
-            // BossModReborn's AI runs its own preset (AI.SetPreset), separate from the manual one.
-            Try(() => { aiSetPreset.InvokeAction(name); return true; }, false);
-            return string.Equals(ActivePreset, name, StringComparison.OrdinalIgnoreCase);
-        }
         return Try(() => presetsSetActive.InvokeFunc(name), false);
     }
 
     public void ClearPreset()
     {
-        if (Backend == BossModBackend.Reborn)
-            Try(() => { aiSetPreset.InvokeAction(string.Empty); return true; }, false);
-        else
-            Try(() => presetsClearActive.InvokeFunc(), false);
+        Try(() => presetsClearActive.InvokeFunc(), false);
     }
 
     /// <summary>The Deep Dungeon module's settings, as the brain wants them for this floor.</summary>
     public void ApplyDeepDungeon(Engine.FloorPlan plan, bool minimap)
     {
         var chests = plan.OpenChests ? "true" : "false";
-        // Forced: closing BossModReborn's minimap window switches the module off.
+        // Forced: always sent (the module is never left off).
         Set("AutoDDConfig", "Enable", "true", force: true);
         Set("AutoDDConfig", "EnableMinimap", minimap ? "true" : "false");
         Set("AutoDDConfig", "TrapHints", "true");
@@ -415,46 +374,24 @@ public sealed class Vbm
         Set("AutoDDConfig", "ForbidDOTs", "false");
         Set("AutoDDConfig", "FullClear", plan.FullClear ? "true" : "false", optional: true);
 
-        if (Backend == BossModBackend.Reborn)
-        {
-            Set("ZoneModuleConfig", "MinMaturity", "WIP", optional: true, save: true);
-            Set("AutoDDConfig", "AutoPassage", "true", optional: true);
-            Set("AutoDDConfig", "AutoMoveTreasure", chests, optional: true);
-            Set("AutoDDConfig", "OpenChests", chests, optional: true);
-            Set("AutoDDConfig", "GoldCoffer", chests, optional: true);
-            Set("AutoDDConfig", "SilverCoffer", chests, optional: true);
-            Set("AutoDDConfig", "BronzeCoffer", chests, optional: true);
-        }
-        else
-        {
-            Set("AutoDDConfig", "OpenTreasure", chests, optional: true);
-        }
+        Set("AutoDDConfig", "OpenTreasure", chests, optional: true);
     }
 
     /// <summary>Coffers on or off without touching the rest (a coffer guarded by a pack is left alone).</summary>
     public void SetChests(bool on)
     {
         var chests = on ? "true" : "false";
-        if (Backend == BossModBackend.Reborn)
-        {
-            Set("AutoDDConfig", "AutoMoveTreasure", chests, optional: true);
-            Set("AutoDDConfig", "OpenChests", chests, optional: true);
-        }
-        else
-        {
-            Set("AutoDDConfig", "OpenTreasure", chests, optional: true);
-        }
+        Set("AutoDDConfig", "OpenTreasure", chests, optional: true);
     }
 
     /// <summary>
-    /// BossModReborn doesn't hand out its built-in presets over IPC: read them from the
-    /// DefaultRotationPresets.json it ships with.
+    /// The built-in presets, read from the DefaultRotationPresets.json VBM ships with.
     /// </summary>
     private JsonNode? DefaultPresetFromDisk(string name)
     {
         try
         {
-            var internalName = Backend == BossModBackend.Reborn ? "BossModReborn" : "BossMod";
+            const string internalName = "BossMod";
             var plugin = Plugin.PluginInterface.InstalledPlugins.FirstOrDefault(p => p.IsLoaded && string.Equals(p.InternalName, internalName, StringComparison.OrdinalIgnoreCase));
             if (plugin == null) return null;
             // pluginConfigs/AutoPalace -> XIVLauncher
@@ -478,20 +415,7 @@ public sealed class Vbm
         }
     }
 
-    private static void RunCommand(string command)
-    {
-        try
-        {
-            Plugin.CommandManager.ProcessCommand(command);
-            Plugin.Log.Debug("Sent {Command}", command);
-        }
-        catch (Exception ex)
-        {
-            Plugin.Log.Warning(ex, "Couldn't send {Command}", command);
-        }
-    }
 
-    private static string? NullIfEmpty(string? s) => string.IsNullOrEmpty(s) ? null : s;
 
     private T Try<T>(Func<T> f, T fallback, bool quiet = false)
     {

@@ -329,7 +329,7 @@ public sealed class MainWindow : Window
                         Theme.Tooltip($"{d.RepoUrl}\nAdd it in /xlsettings > Experimental > Custom Plugin Repositories, save, then install from /xlplugins.");
                 }
                 if (d.State == Ipc.DependencyState.NotResponding)
-                    ImGui.TextColored(Theme.Warn, "If this lasts, disable and re-enable it in /xlplugins (e.g. after turning BossModReborn off, VBM must reload to answer again), or update it.");
+                    ImGui.TextColored(Theme.Warn, "If this lasts, disable and re-enable it in /xlplugins or update it.");
             }
             ImGui.Unindent(24);
             ImGui.PopID();

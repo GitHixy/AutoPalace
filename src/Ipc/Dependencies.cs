@@ -70,7 +70,7 @@ public sealed class Dependencies
     [
         new("RotationSolver Reborn", ["RotationSolver"], "Casts its own rotation on top of VBM's: two rotations press buttons at once, and it targets and moves on its own. Disable it while AutoPalace runs.", ConflictLevel.Block),
         new("AutoDuty", ["AutoDuty"], "Fine while idle. While it's running a duty it drives VBM and walks the character too, so the two fight over every step: stop it before starting.", ConflictLevel.Block, Busy: AutoDutyBusy),
-        new("VBM + BossModReborn", ["BossMod", "BossModReborn"], "Both are loaded: BossModReborn takes over the shared BossMod IPC, so AutoPalace drives BossModReborn while VBM still dodges and fights on its own: double inputs. Disable one of the two.", ConflictLevel.Block, AllTogether: true),
+        new("BossModReborn", ["BossModReborn"], "Not supported any more: its December 13 update removed its rotations, so nothing attacks, and it takes over VBM's IPC. Disable or uninstall it and use VBM (BossMod, veyn's repository).", ConflictLevel.Block),
         new("Wrath Combo", ["WrathCombo", "XIVSlothCombo"], "Its combos are fine. Its Auto-Rotation would press buttons on top of VBM's: keep Auto-Rotation off while AutoPalace runs.", ConflictLevel.Warn),
         new("Pandora's Box", ["PandorasBox"], "Usually fine. If coffers or doors start acting strange, turn off its auto-open coffer and auto-interact features.", ConflictLevel.Info),
         new("YesAlready", ["YesAlready"], "Usually fine: it may answer the captain's prompts first, which AutoPalace copes with.", ConflictLevel.Info),
@@ -98,7 +98,7 @@ public sealed class Dependencies
     {
         All =
         [
-            new("BossMod (VBM or BossModReborn)", ["BossModReborn", "BossMod"], true, "Fights, dodges, explores each floor and opens coffers. Either VBM or BossModReborn works.", VeynRepo, () => vbm.Available),
+            new("BossMod (VBM)", ["BossMod"], true, "Fights, dodges, explores each floor and opens coffers. VBM from veyn's repository (BossModReborn isn't supported).", VeynRepo, () => vbm.Available && vbm.Backend == BossModBackend.Vbm),
             new("vnavmesh", ["vnavmesh"], true, "Walks to the captain and the vendor in Quarrymill, and around boss arenas.", VeynRepo, () => navmesh.Available),
             new("Palantir", ["Palantir", "PalacePal"], true, "Known trap locations: VBM, the walks round and the stuck helpers all steer around them. Without it only revealed traps are avoided, and that has cost runs.", null),
         ];

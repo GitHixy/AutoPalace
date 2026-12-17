@@ -29,7 +29,7 @@ A [Dalamud](https://github.com/goatcorp/Dalamud) plugin for Final Fantasy XIV th
 | **vnavmesh** | Walks to the captain in Quarrymill and around boss arenas. |
 | **Palantir** | Known trap locations, so VBM and the bot's own walks steer around them. |
 
-AutoPalace checks all of this for you: after login it tells you what's missing, the Run tab opens the plugin installer on it (or copies its repository URL), Start stays disabled until the required ones answer, and a run stops safely if one of them goes away. It also warns about plugins that would fight it (RotationSolver, Wrath Combo's auto-rotation, AutoDuty, BossModReborn, Pandora's Box coffer features).
+AutoPalace checks all of this for you: after login it tells you what's missing, the Run tab opens the plugin installer on it (or copies its repository URL), Start stays disabled until the required ones answer, and a run stops safely if one of them goes away. It also warns about plugins that would fight it (RotationSolver, Wrath Combo's auto-rotation, AutoDuty, Pandora's Box coffer features), and won't start with BossModReborn loaded: its December 2026 update removed its rotations, so only VBM is supported.
 
 **Sustaining Potions** are bought automatically: when they run low, AutoPalace trades Gelmorran Potsherds for them at the vendor next to the captain (found from the game's data, so it works in every client language). Not enough potsherds for the title run? It plays a practice set to earn some first.
 

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T23:14:55+00:00",
+  "updated": "2026-12-17T23:20:29+00:00",
   "summary": {
-    "floorsPlayed": 2555,
-    "titleFloorsPlayed": 2518,
+    "floorsPlayed": 2557,
+    "titleFloorsPlayed": 2520,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -50,11 +50,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 295,
-      "titleFloors": 295,
+      "floors": 297,
+      "titleFloors": 297,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 9.4
+      "hoursPlayed": 9.5
     },
     {
       "job": "WAR",
@@ -234,11 +234,11 @@
     {
       "from": 101,
       "to": 110,
-      "plays": 68,
+      "plays": 70,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 162.6,
-      "avgLowestHp": 0.57,
+      "avgSeconds": 162.3,
+      "avgLowestHp": 0.575,
       "emergencyHp": 0.64,
       "favouriteStyle": "Careful"
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "VBM only",
+      "body": "BossModReborn removed its rotations, so it's no longer supported: AutoPalace asks for VBM and won't start with BossModReborn loaded."
+    },
     {
       "date": "2026-12-18",
       "title": "Nybeth, one add at a time",

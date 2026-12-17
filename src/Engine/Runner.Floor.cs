@@ -1219,57 +1219,9 @@ public sealed unsafe partial class Runner
             passageWaitSince = DateTime.MinValue;
         }
 
-        if (Vbm.Backend == Ipc.BossModBackend.Reborn)
-            RebornExplore(now);
         // VBM after a mob (or a coffer) it can't path to: the way round first, then the watchdog.
         if (UpdateCombatStuck(now)) return;
         Watchdog(now);
-    }
-
-    private DateTime rebornHopAt = DateTime.MinValue;
-
-    /// <summary>
-    /// BossModReborn often loads a floor's walls before the game has the map (tileset 255) and
-    /// never retries, so its module only chases mobs it can see and stands still otherwise.
-    /// When it idles out of combat, walk to the next thing ourselves: a mob, the Cairn, a coffer.
-    /// </summary>
-    private void RebornExplore(DateTime now)
-    {
-        var player = GameActions.Player;
-        if (player == null || GameActions.Occupied || !GameActions.Ready || Navmesh.Busy) return;
-        if (watchSince == DateTime.MinValue || now - watchSince < TimeSpan.FromSeconds(4)) return;
-        if (now - rebornHopAt < TimeSpan.FromSeconds(4)) return;
-
-        var from = player.Position;
-        Vector3? goal = null;
-        string what = "";
-
-        var mob = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && n.CurrentHp > 0)
-            .Select(n => (n, d: Vector3.Distance(n.Position, from)))
-            .Where(x => x.d > 3 && x.d < 60)
-            .OrderBy(x => x.d)
-            .Select(x => x.n)
-            .FirstOrDefault();
-        var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
-
-        if (mob != null && !(Snap.PassageActive && Plan?.Clear == ClearMode.Passage))
-        {
-            goal = mob.Position; what = mob.Name.TextValue;
-        }
-        else if (Snap.PassageActive && cairn != null)
-        {
-            goal = cairn.Position; what = "the Cairn of Passage";
-        }
-        else if (PickNudgeTarget(from) is { } g)
-        {
-            goal = g; what = "somewhere new";
-        }
-
-        if (goal is not { } target) return;
-        rebornHopAt = now;
-        Plugin.Log.Debug("Floor {Floor}: BossModReborn idle, walking to {What}", floor, what);
-        SafeMoveTo(target, what, now);
     }
 
     private void Watchdog(DateTime now)
