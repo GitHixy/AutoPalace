@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.42", "Ranged pull: closer when out of sight", [
+            new(NoteKind.Fixed, "Tanks and melee: when the game turns the ranged shot down although it's ready (no line of sight), it steps "
+                                + "5y closer and shoots again instead of giving up after three tries."),
+        ]),
         new("0.3.41", "Pulls past trap spots", [
             new(NoteKind.Fixed, "Pulling a monster out of its group stood still when every way to it crossed a possible trap (44 re-plans in 9s): "
                                 + "it now walks the path up to the first trap, which is usually close enough for the shot."),

@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Ranged pull steps closer when out of sight",
+    "body": "When the game refuses the ranged pull although it's ready, the character moves a few yards closer and tries again."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Pulls past trap spots",
     "body": "The pull from range no longer stands still when every path to the monster crosses a possible trap: it walks up to the first one. Pulling away keeps going until it's clear of the sleeping monsters."
   },

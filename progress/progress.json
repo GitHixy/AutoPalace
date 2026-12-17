@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T01:05:25+00:00",
+  "updated": "2026-12-17T01:10:30+00:00",
   "summary": {
-    "floorsPlayed": 2378,
-    "titleFloorsPlayed": 2341,
+    "floorsPlayed": 2379,
+    "titleFloorsPlayed": 2342,
     "deaths": 27,
     "deepestFloor": 150,
     "monstersKnown": 209,
@@ -113,10 +113,10 @@
     {
       "job": "GNB",
       "role": "Tank",
-      "floors": 39,
-      "titleFloors": 39,
+      "floors": 40,
+      "titleFloors": 40,
       "deaths": 0,
-      "deepestFloor": 40,
+      "deepestFloor": 41,
       "hoursPlayed": 1.6
     }
   ],
@@ -168,11 +168,11 @@
     {
       "from": 41,
       "to": 50,
-      "plays": 209,
+      "plays": 210,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 152.3,
-      "avgLowestHp": 0.669,
+      "avgSeconds": 152.8,
+      "avgLowestHp": 0.668,
       "emergencyHp": 0.3,
       "favouriteStyle": "Careful"
     },
@@ -603,7 +603,7 @@
     },
     {
       "name": "Mimic",
-      "encounters": 149,
+      "encounters": 150,
       "kills": 1,
       "avgLowestHp": 0.768,
       "deepestFloor": 148,
@@ -819,9 +819,9 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 74,
+      "seen": 77,
       "worst": 0.732,
-      "average": 0.022
+      "average": 0.021
     },
     {
       "name": "Rotten Stench",
@@ -831,7 +831,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 341,
+      "seen": 342,
       "worst": 0.69,
       "average": 0.017
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Ranged pull steps closer when out of sight",
+      "body": "When the game refuses the ranged pull although it's ready, the character moves a few yards closer and tries again."
+    },
     {
       "date": "2026-12-17",
       "title": "Pulls past trap spots",

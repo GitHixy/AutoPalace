@@ -38,6 +38,8 @@ public sealed partial class Runner
     private bool lureHeld;
     /// <summary>Tank and melee: shots of the job's ranged attack at the monster being pulled.</summary>
     private int lureShots;
+    /// <summary>Yards taken off the pull distance after the game turned the shot down (no line of sight).</summary>
+    private float lureCloser;
     private DateTime lureShotAt = DateTime.MinValue;
     /// <summary>The monster a tank or melee just shot at from range: Runner.Dodge backs off so it comes to us.</summary>
     private ulong pulledOut;
@@ -154,6 +156,7 @@ public sealed partial class Runner
             lureProgressAt = now;
             lureShots = 0;
             lureShotAt = DateTime.MinValue;
+            lureCloser = 0f;
             Note($"Floor {floor}: {guard.Name.TextValue} ({why}): pulling it out on its own from range.");
         }
 
@@ -164,7 +167,7 @@ public sealed partial class Runner
         // Close enough to hit it, and clear of the others' reach: pull from right here. Floor 86 (attempt 29): a spot
         // worked out 20y away in a straight line sat behind a wall, and we stood there halted for 37s.
         var shooter = !CanPullFromRange(player);
-        var pullReach = shooter ? GameActions.RangedPullReach - 1f : LureDistance + 2f;
+        var pullReach = shooter ? GameActions.RangedPullReach - 1f - lureCloser : LureDistance + 2f;
         var reachToGuard = Vector3.Distance(player.Position, guard.Position) - guard.HitboxRadius;
         var clearHere = !SleepersAround(player.Position, AggroReach + 3f).Any(n => n.GameObjectId != guard.GameObjectId);
         if (lureAtSpotSince == DateTime.MinValue && (reachToGuard > pullReach || !clearHere))
@@ -216,13 +219,22 @@ public sealed partial class Runner
             Halt("lure", true);
             if (now - lureAtSpotSince > TimeSpan.FromSeconds(0.5) && now - lureShotAt > TimeSpan.FromSeconds(1.5))
             {
-                if (lureShots >= 3)
+                if (lureShots >= 4)
                     return Fail($"the ranged attack wouldn't land on {guard.Name.TextValue}");
                 lureShotAt = now;
                 lureShots++;
                 var shot = GameActions.RangedPull(guard, out var status);
                 Plugin.Log.Debug("Floor {Floor}: ranged pull on {Name} at {Dist:F0} y: {Result}, status {Status} ({Job})",
                     floor, guard.Name.TextValue, reachToGuard, shot ? "sent" : "refused", status, GameActions.JobAbbreviation);
+                // Ready (status 0) and still turned down: no line of sight from here (floors 32, 36, 39: three refusals
+                // each, then VBM walked in). A few yards closer, along the path, and again.
+                if (!shot && status == 0 && GameActions.RangedPullReach - 1f - lureCloser > 10f)
+                {
+                    lureCloser += 5f;
+                    lureAtSpotSince = DateTime.MinValue;
+                    lureBest = float.MaxValue;
+                    lureProgressAt = now;
+                }
             }
             return LureState.Busy;
         }
