@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T17:15:33+00:00",
+  "updated": "2026-12-17T19:42:07+00:00",
   "summary": {
-    "floorsPlayed": 2458,
-    "titleFloorsPlayed": 2421,
+    "floorsPlayed": 2460,
+    "titleFloorsPlayed": 2423,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -22,8 +22,8 @@
     ]
   },
   "titleRun": {
-    "active": false,
-    "attempt": 31,
+    "active": true,
+    "attempt": 32,
     "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
@@ -68,8 +68,8 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 198,
-      "titleFloors": 198,
+      "floors": 200,
+      "titleFloors": 200,
       "deaths": 3,
       "deepestFloor": 115,
       "hoursPlayed": 6.2
@@ -124,10 +124,10 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 332,
+      "plays": 334,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 98.2,
+      "avgSeconds": 97.9,
       "avgLowestHp": 0.837,
       "emergencyHp": 0.34,
       "favouriteStyle": "Steady"
@@ -667,7 +667,7 @@
     },
     {
       "name": "Palace Sprite",
-      "encounters": 58,
+      "encounters": 59,
       "kills": 1,
       "avgLowestHp": 0.962,
       "deepestFloor": 3,
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Steel and Strength back on the low-floor bosses",
+      "body": "Spurge (floor 20) killed a Machinist that fought it without Steel. Bosses 10-40 get Steel again even if it's the last one, both buffs go on every boss from a stack of two, and emergency Steel works on every floor."
+    },
     {
       "date": "2026-12-17",
       "title": "Steel back on the early bosses",

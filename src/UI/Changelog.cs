@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.48", "Steel and Strength back on the low-floor bosses", [
+            new(NoteKind.Fixed, "0.3.46 took too much away: bosses 10-40 get Steel again even if it's the only one, and Steel and Strength both go "
+                + "on every boss from a stack of two. Emergency Steel under low HP works on every floor again (on a boss even the last one). "
+                + "The low floors' ordinary monsters still don't get them."),
+        ]),
         new("0.3.47", "Steel back on the early bosses", [
             new(NoteKind.Fixed, "Steel goes up again before every boss from a stack of two: floor 20 (Spurge) took three Leafstorms for 55-67% "
                                 + "of max HP without it and the run ended there. Strength stays for floor 50 onward."),

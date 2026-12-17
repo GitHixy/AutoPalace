@@ -103,7 +103,9 @@ public static class PomanderPolicy
             // Witching does nothing to a boss (floor 80: not even taken).
             if (c.Aggro >= 2 && WitchingReady() && !p.IsBossFloor)
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
-            if (Spare(Pomander.Steel) && p.Floor > 30 && GameActions.BuffLeft(Ids.Steel, "Steel") <= 0)
+            // Any floor: floor 20 (attempt 31, MCH, 0.3.46) took 61% from Spurge, stayed without Steel because of a
+            // "not below 31" cap, and died two Leafstorms later. On a boss even the last one goes.
+            if ((p.IsBossFloor ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && GameActions.BuffLeft(Ids.Steel, "Steel") <= 0)
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
             // No Lust or Rage as a last resort: transformed we can't heal or drink a potion. Floor 96
             // (attempt 10, DRG): Lust at 39% against three, dead 12s later; raised, Lust at 35%, dead again.
@@ -154,12 +156,13 @@ public static class PomanderPolicy
             // Bosses 10-80 go down without them; there the last one stays in the bag for 90 and beyond
             // (attempt 23, DNC: Steel and Strength on every boss and almost every floor from 58 to 100).
             // Not the Godmother (90): attempt 24 (RPR) kept its last Steel there and took an 89% hit.
-            // User: Steel and Strength are useless on the low floors; bosses 10-40 not at all (the overflow rule
-            // still spends a fourth one rather than lose it).
-            // Steel still from a stack of two on every boss: floor 20 (attempt 31, MCH, 0.3.46) took Leafstorm for
-            // 61%, 55% and 67% of max HP with no Steel up and died to the third.
+            // User: Steel and Strength are useless on the low floors' monsters, not on their bosses: floor 20
+            // (attempt 31, MCH, 0.3.46) fought Spurge with neither, took Leafstorm for 61%, 55% and 67% of max HP
+            // and died to the third; every run past Spurge had Steel up (the one without finished at 8%).
+            // Steel on bosses 10-40 even if it's the only one; both from a stack of two on every boss.
             bool ForBoss(Pomander x) => Fresh(x) && !Lasts(x) && (c.Kind != RunKind.Title || p.Floor >= 90
-                || (x == Pomander.Steel || p.Floor >= 50) && p.Count(x) >= 2);
+                || x == Pomander.Steel && (p.Floor <= 40 || p.Count(x) >= 2)
+                || p.Count(x) >= 2);
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Steel))
                 return (Pomander.Steel, "Boss ahead");
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Strength))
