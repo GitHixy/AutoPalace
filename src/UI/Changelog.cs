@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.46", "Steel and Strength saved for later", [
+            new(NoteKind.Improved, "No Steel or Strength for dangerous monsters before floor 51, none on the bosses of 10-40, and no emergency "
+                                + "Steel before floor 31: they're worth far more past 50 (a fourth one is still used rather than lost)."),
+        ]),
         new("0.3.45", "Running to the monster we attack", [
             new(NoteKind.Improved, "Walking slowly past sound-aggro monsters no longer applies to the one being attacked or pulled: it runs there."),
         ]),

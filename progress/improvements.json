@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Steel and Strength saved for later",
+    "body": "The low floors no longer spend Steel and Strength: they're kept for floor 50 onward."
+  },
+  {
+    "date": "2026-12-17",
     "title": "Running to the monster we attack",
     "body": "The slow walk past sound-aggro monsters no longer applies to the one we're going to fight."
   },

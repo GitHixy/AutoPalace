@@ -103,7 +103,7 @@ public static class PomanderPolicy
             // Witching does nothing to a boss (floor 80: not even taken).
             if (c.Aggro >= 2 && WitchingReady() && !p.IsBossFloor)
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
-            if (Spare(Pomander.Steel) && GameActions.BuffLeft(Ids.Steel, "Steel") <= 0)
+            if (Spare(Pomander.Steel) && p.Floor > 30 && GameActions.BuffLeft(Ids.Steel, "Steel") <= 0)
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
             // No Lust or Rage as a last resort: transformed we can't heal or drink a potion. Floor 96
             // (attempt 10, DRG): Lust at 39% against three, dead 12s later; raised, Lust at 35%, dead again.
@@ -154,7 +154,9 @@ public static class PomanderPolicy
             // Bosses 10-80 go down without them; there the last one stays in the bag for 90 and beyond
             // (attempt 23, DNC: Steel and Strength on every boss and almost every floor from 58 to 100).
             // Not the Godmother (90): attempt 24 (RPR) kept its last Steel there and took an 89% hit.
-            bool ForBoss(Pomander x) => Fresh(x) && !Lasts(x) && (c.Kind != RunKind.Title || p.Floor >= 90 || p.Count(x) >= 2);
+            // User: Steel and Strength are useless on the low floors; bosses 10-40 not at all (the overflow rule
+            // still spends a fourth one rather than lose it).
+            bool ForBoss(Pomander x) => Fresh(x) && !Lasts(x) && (c.Kind != RunKind.Title || p.Floor >= 90 || p.Floor >= 50 && p.Count(x) >= 2);
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Steel))
                 return (Pomander.Steel, "Boss ahead");
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Strength))
@@ -173,7 +175,8 @@ public static class PomanderPolicy
             // on the wall (81-99) where every floor is worth it.
             // Below 100 the monsters are handled without them: only a full stack (3) is spent, so a coffer's
             // one isn't wasted; the rest go to 101-200 (they carry over in the save).
-            bool Plenty(Pomander x) => Spare(x) && !Lasts(x) && (p.Floor < 100 ? p.Count(x) >= 3 : p.Count(x) >= 2);
+            // Not before 51 at all (user: useless on the low floors).
+            bool Plenty(Pomander x) => Spare(x) && !Lasts(x) && p.Floor > 50 && (p.Floor < 100 ? p.Count(x) >= 3 : p.Count(x) >= 2);
             if (Plenty(Pomander.Steel))
                 return (Pomander.Steel, "Dangerous monster nearby");
             if (Plenty(Pomander.Strength))

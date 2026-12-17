@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T16:52:11+00:00",
+  "updated": "2026-12-17T16:57:46+00:00",
   "summary": {
-    "floorsPlayed": 2443,
-    "titleFloorsPlayed": 2406,
+    "floorsPlayed": 2446,
+    "titleFloorsPlayed": 2409,
     "deaths": 28,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 183,
-      "titleFloors": 183,
+      "floors": 186,
+      "titleFloors": 186,
       "deaths": 2,
       "deepestFloor": 115,
-      "hoursPlayed": 5.8
+      "hoursPlayed": 5.9
     },
     {
       "job": "RPR",
@@ -124,10 +124,10 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 327,
+      "plays": 330,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 98.5,
+      "avgSeconds": 98.4,
       "avgLowestHp": 0.836,
       "emergencyHp": 0.35,
       "favouriteStyle": "Steady"
@@ -643,9 +643,9 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 90,
+      "encounters": 93,
       "kills": 1,
-      "avgLowestHp": 0.919,
+      "avgLowestHp": 0.92,
       "deepestFloor": 9,
       "risky": true
     },
@@ -867,15 +867,15 @@
     },
     {
       "name": "Shriek",
-      "seen": 227,
+      "seen": 234,
       "worst": 0.392,
       "average": 0.007
     },
     {
       "name": "Rhino Attack",
-      "seen": 147,
+      "seen": 148,
       "worst": 0.391,
-      "average": 0.072
+      "average": 0.073
     },
     {
       "name": "Leafstorm",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Steel and Strength saved for later",
+      "body": "The low floors no longer spend Steel and Strength: they're kept for floor 50 onward."
+    },
     {
       "date": "2026-12-17",
       "title": "Running to the monster we attack",
