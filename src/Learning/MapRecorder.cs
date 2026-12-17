@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AutoPalace.Game;
+using Dalamud.Game.ClientState.Objects.Enums;
+using Dalamud.Game.ClientState.Objects.Types;
+using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
+
+namespace AutoPalace.Learning;
+
+/// <summary>
+/// What a floor looked like, for the community atlas. Floors are put together from a fixed kit: a 5x5 grid of
+/// rooms whose shapes are fixed for each layout, with the connections, the Cairns, the coffers and the
+/// monsters drawn each time. Recording the grid, where we walked, and where everything stood, floor after
+/// floor and player after player, tells which spots hold what and how long each way takes.
+/// Short field names and number arrays: it goes to the site with every floor.
+/// </summary>
+public sealed class FloorMap
+{
+    /// <summary>Territory (one per set of ten).</summary>
+    public uint T { get; set; }
+    /// <summary>The director's ActiveLayoutIndex and LayoutInitializationType.</summary>
+    public int L { get; set; }
+    public int I { get; set; }
+    /// <summary>The 25 rooms' flags (connections N/S/W/E, Return, Passage, Home, Revealed), all seen OR'd.</summary>
+    public List<int> R { get; set; } = [];
+    /// <summary>The rooms we walked through: [room, seconds since the floor began].</summary>
+    public List<float[]> P { get; set; } = [];
+    /// <summary>Where each room is: [room, minX, minZ, maxX, maxZ] of where we stood in it.</summary>
+    public List<float[]> B { get; set; } = [];
+    /// <summary>Monsters: [nameId, x, z, wandered (0/1), fought us (0/1), seconds when first seen].</summary>
+    public List<float[]> M { get; set; } = [];
+    /// <summary>Objects (Cairns, coffers, traps, hoards...): [baseId, x, z].</summary>
+    public List<float[]> O { get; set; } = [];
+    /// <summary>The director's coffers: [type, room].</summary>
+    public List<int[]> C { get; set; } = [];
+}
+
+public sealed unsafe class MapRecorder
+{
+    private const int MaxMobs = 80;
+    private const int MaxObjects = 60;
+
+    private FloorMap? map;
+    private DateTime start;
+    private int lastRoom = -1;
+    private readonly int[] flags = new int[25];
+    private readonly Dictionary<int, float[]> boxes = [];
+    private readonly Dictionary<ulong, (uint NameId, float X, float Z, float Sec, float Wander, bool Fought)> mobs = [];
+    private readonly Dictionary<ulong, (uint BaseId, float X, float Z)> objects = [];
+
+    public void Begin()
+    {
+        map = new FloorMap { T = GameActions.Territory };
+        start = DateTime.UtcNow;
+        lastRoom = -1;
+        Array.Clear(flags);
+        boxes.Clear();
+        mobs.Clear();
+        objects.Clear();
+    }
+
+    /// <summary>A few times a second while on a floor.</summary>
+    public void Tick(IGameObject player)
+    {
+        if (map == null) return;
+        var sec = (float)(DateTime.UtcNow - start).TotalSeconds;
+        try
+        {
+            var dd = Palace.Director;
+            if (dd == null) return;
+            map.L = dd->ActiveLayoutIndex;
+            map.I = dd->LayoutInitializationType;
+            var rooms = dd->MapData;
+            for (var i = 0; i < rooms.Length && i < flags.Length; i++)
+                flags[i] |= (int)rooms[i];
+
+            var room = -1;
+            foreach (var m in dd->Party)
+                if (m.EntityId == player.EntityId) room = m.RoomIndex;
+            if (room >= 0 && room < 25)
+            {
+                if (room != lastRoom)
+                {
+                    lastRoom = room;
+                    if (map.P.Count < 200) map.P.Add([room, MathF.Round(sec, 1)]);
+                }
+                var x = player.Position.X;
+                var z = player.Position.Z;
+                if (boxes.TryGetValue(room, out var b))
+                {
+                    b[0] = MathF.Min(b[0], x); b[1] = MathF.Min(b[1], z);
+                    b[2] = MathF.Max(b[2], x); b[3] = MathF.Max(b[3], z);
+                }
+                else boxes[room] = [x, z, x, z];
+            }
+
+            map.C.Clear();
+            foreach (var c in dd->Chests)
+                if (c.ChestType != 0) map.C.Add([c.ChestType, c.RoomIndex]);
+        }
+        catch
+        {
+            // The director moved under us (floor change): the next floor starts a new map.
+        }
+
+        try { Objects(player, sec); }
+        catch (Exception ex) { Plugin.Log.Debug("Map recorder: {Error}", ex.Message); }
+    }
+
+    private void Objects(IGameObject player, float sec)
+    {
+        foreach (var o in Plugin.ObjectTable)
+        {
+            if (o is IBattleNpc npc)
+            {
+                if (!GameActions.IsEnemy(npc) || npc.IsDead || npc.NameId == 0) continue;
+                var fought = npc.TargetObjectId == player.GameObjectId && (npc.StatusFlags & StatusFlags.InCombat) != 0;
+                if (mobs.TryGetValue(npc.GameObjectId, out var e))
+                {
+                    // How far it moved from where we first saw it, before any fight: a patrol, not a sleeper.
+                    var wander = (npc.StatusFlags & StatusFlags.InCombat) == 0
+                        ? MathF.Max(e.Wander, MathF.Sqrt((npc.Position.X - e.X) * (npc.Position.X - e.X) + (npc.Position.Z - e.Z) * (npc.Position.Z - e.Z)))
+                        : e.Wander;
+                    mobs[npc.GameObjectId] = e with { Wander = wander, Fought = e.Fought || fought };
+                }
+                else if (mobs.Count < MaxMobs)
+                    mobs[npc.GameObjectId] = (npc.NameId, npc.Position.X, npc.Position.Z, sec, 0f, fought);
+            }
+            else if (o.ObjectKind is ObjectKind.EventObj or ObjectKind.Treasure && o.BaseId != 0
+                     && !objects.ContainsKey(o.GameObjectId) && objects.Count < MaxObjects)
+                objects[o.GameObjectId] = (o.BaseId, o.Position.X, o.Position.Z);
+        }
+    }
+
+    /// <summary>The floor is over: the map to send with its record, or null if nothing was seen.</summary>
+    public FloorMap? Finish()
+    {
+        var m = map;
+        map = null;
+        if (m == null || flags.All(f => f == 0)) return null;
+        static float R(float v) => MathF.Round(v, 1);
+        m.R = flags.ToList();
+        m.B = boxes.OrderBy(b => b.Key).Select(b => new[] { b.Key, R(b.Value[0]), R(b.Value[1]), R(b.Value[2]), R(b.Value[3]) }).ToList();
+        m.M = mobs.Values.Select(e => new[] { e.NameId, R(e.X), R(e.Z), e.Wander > 4f ? 1f : 0f, e.Fought ? 1f : 0f, MathF.Round(e.Sec) }).ToList();
+        m.O = objects.Values.Select(e => new[] { e.BaseId, R(e.X), R(e.Z) }).ToList();
+        return m;
+    }
+}

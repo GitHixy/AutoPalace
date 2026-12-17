@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-17T19:57:42+00:00",
+  "updated": "2026-12-17T20:04:48+00:00",
   "summary": {
-    "floorsPlayed": 2469,
-    "titleFloorsPlayed": 2432,
+    "floorsPlayed": 2473,
+    "titleFloorsPlayed": 2436,
     "deaths": 29,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -68,11 +68,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 209,
-      "titleFloors": 209,
+      "floors": 213,
+      "titleFloors": 213,
       "deaths": 3,
       "deepestFloor": 115,
-      "hoursPlayed": 6.5
+      "hoursPlayed": 6.6
     },
     {
       "job": "RPR",
@@ -135,11 +135,11 @@
     {
       "from": 11,
       "to": 20,
-      "plays": 281,
+      "plays": 285,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 108.1,
-      "avgLowestHp": 0.727,
+      "avgSeconds": 108.0,
+      "avgLowestHp": 0.729,
       "emergencyHp": 0.38,
       "favouriteStyle": "Hunter"
     },
@@ -849,7 +849,7 @@
     },
     {
       "name": "Brackish Drop",
-      "seen": 174,
+      "seen": 177,
       "worst": 0.551,
       "average": 0.011
     },
@@ -884,6 +884,12 @@
       "average": 0.075
     },
     {
+      "name": "Labored Leap",
+      "seen": 45,
+      "worst": 0.391,
+      "average": 0.017
+    },
+    {
       "name": "Shadow Flare",
       "seen": 29,
       "worst": 0.349,
@@ -915,7 +921,7 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 209,
+      "seen": 211,
       "worst": 0.293,
       "average": 0.005
     },
@@ -930,15 +936,14 @@
       "seen": 128,
       "worst": 0.275,
       "average": 0.044
-    },
-    {
-      "name": "Labored Leap",
-      "seen": 43,
-      "worst": 0.271,
-      "average": 0.008
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-17",
+      "title": "Floor maps for the community atlas",
+      "body": "Each floor now records its room layout, the route walked, and where monsters, Cairns and coffers stood. Shared anonymously with the floor stats, it builds an atlas for planning faster, safer routes."
+    },
     {
       "date": "2026-12-17",
       "title": "Quieter floor plan",

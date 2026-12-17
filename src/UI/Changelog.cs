@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.50", "Floor maps for the community atlas", [
+            new(NoteKind.Improved, "Every floor now records its layout: the 5x5 room grid with its connections and Cairns, the rooms walked "
+                + "through and when, where each monster stood (and whether it wandered or fought), and where the Cairns and coffers were. "
+                + "It goes to the site with the floor stats (anonymous, same switch in Settings). From many floors and players this builds "
+                + "an atlas of where things spawn and how long each way takes, to plan faster and safer routes."),
+        ]),
         new("0.3.49", "Quieter floor plan", [
             new(NoteKind.Improved, "The floor plan (\"Steady: level up, then the exit ... level N is enough\") is written only when it changes, not on every floor."),
         ]),

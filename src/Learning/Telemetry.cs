@@ -30,6 +30,9 @@ public sealed class FloorRecord
 
     /// <summary>Enemy casts measured on this floor: the worst share of max HP each one took (0 = dodged).</summary>
     public List<HitNote> Hits { get; set; } = [];
+
+    /// <summary>The floor's layout, route and what stood where (community atlas).</summary>
+    public FloorMap? Map { get; set; }
 }
 
 public sealed class HitNote

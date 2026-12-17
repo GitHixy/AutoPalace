@@ -252,6 +252,7 @@ public sealed unsafe partial class Runner
             Arm = arm.Id,
             Aetherpool = Campaign.Aetherpool(Config),
         };
+        mapRecorder.Begin();
 
         if (Run.Kind == RunKind.Title)
         {
@@ -284,6 +285,7 @@ public sealed unsafe partial class Runner
     }
 
     private string lastPlanNote = string.Empty;
+    private readonly Learning.MapRecorder mapRecorder = new();
 
     private FloorPlan MakePlan(Arm arm, bool caution, string why)
     {
@@ -875,6 +877,7 @@ public sealed unsafe partial class Runner
 
         if (now - lastScan < TimeSpan.FromMilliseconds(250)) return;
         lastScan = now;
+        mapRecorder.Tick(player);
 
         var seen = new HashSet<ulong>();
         var dangerNear = false;
@@ -966,6 +969,7 @@ public sealed unsafe partial class Runner
         record.StuckEvents = stuckCount;
         record.Pomanders = usedThisFloor.Select(p => p.ToString()).ToList();
         record.Engaged = engaged.Keys.ToList();
+        record.Map = mapRecorder.Finish();
         Telemetry.Add(record);
         Brain.Learn(record, engaged);
         lastFloorRough = died || record.MinHp < 0.5;
