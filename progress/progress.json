@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T02:36:40+00:00",
+  "updated": "2026-12-18T02:50:08+00:00",
   "summary": {
-    "floorsPlayed": 2626,
-    "titleFloorsPlayed": 2589,
+    "floorsPlayed": 2633,
+    "titleFloorsPlayed": 2596,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 33,
-    "nextFloor": 41,
+    "nextFloor": 51,
     "bestFloor": 150,
     "goal": 200
   },
@@ -50,11 +50,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 336,
-      "titleFloors": 336,
+      "floors": 343,
+      "titleFloors": 343,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 15.5
+      "hoursPlayed": 15.8
     },
     {
       "job": "MCH",
@@ -168,21 +168,21 @@
     {
       "from": 41,
       "to": 50,
-      "plays": 232,
+      "plays": 238,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 151.9,
-      "avgLowestHp": 0.682,
-      "emergencyHp": 0.3,
+      "avgSeconds": 151.7,
+      "avgLowestHp": 0.683,
+      "emergencyHp": 0.33,
       "favouriteStyle": "Careful"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 230,
+      "plays": 231,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 124.2,
+      "avgSeconds": 124.1,
       "avgLowestHp": 0.749,
       "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
@@ -619,9 +619,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 165,
+      "encounters": 167,
       "kills": 1,
-      "avgLowestHp": 0.78,
+      "avgLowestHp": 0.776,
       "deepestFloor": 148,
       "risky": true
     },
@@ -831,7 +831,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 386,
+      "seen": 387,
       "worst": 0.69,
       "average": 0.015
     },
@@ -915,7 +915,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1469,
+      "seen": 1474,
       "worst": 0.312,
       "average": 0.043
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Packs pull by pull",
+      "body": "Tank packs grow to four when it's safe and drop to one when it isn't, packs past 50 open as they should, Wraiths come one at a time, and backing off no longer wakes the monster it snuck past."
+    },
     {
       "date": "2026-12-18",
       "title": "Wraiths don't get to Scream",

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using AutoPalace.Game;
@@ -236,14 +237,20 @@ public sealed unsafe partial class Runner
         // First choice: back along the way we came (user: "draw them toward ground clear of monsters"). We walked
         // there out of combat, so it's reachable and woke nobody; the most recent crumb that's clear of every sleeper.
         Vector3? goal = null;
+        List<Vector3>? goalPath = null;
         for (var i = trail.Count - 1; i >= 0 && goal == null; i--)
         {
             var crumb = trail[i];
+            var back = TrailBack(i);
+            // Discord: it snuck past one monster, pulled the next, then ran back the way it came and woke the first.
+            // Going back past a sleeper wakes it: no crumb beyond it either.
+            if (AggroOnPath(player.Position, back, crumb).Count > 0) break;
             var d = Vector3.Distance(crumb, player.Position);
             if (d < 8f || d > 35f) continue;
             if (!ClearOfSleepers(crumb)) continue;
             if (SleepingZones(player.Position, crumb).Any(z => InZone(z, crumb))) continue;
             goal = crumb;
+            goalPath = back;
         }
         foreach (var length in goal == null ? new[] { 12f, 18f, 24f } : [])
         {
@@ -255,6 +262,8 @@ public sealed unsafe partial class Runner
                 if (!ClearOfSleepers(spot)) continue;
                 // Not into another sleeping monster's reach.
                 if (SleepingZones(player.Position, spot).Any(z => InZone(z, spot))) continue;
+                // Nor past one on the way there.
+                if (AggroOnPath(player.Position, [spot], spot).Count > 0) continue;
                 if (!Navmesh.OnMesh(spot)) continue;
                 goal = spot;
                 break;
@@ -277,7 +286,7 @@ public sealed unsafe partial class Runner
         lastDrag = now;
         dragGoal = onMesh;
         Vbm.Set("AIConfig", "ForbidMovement", "true");
-        if (!DragWalk(onMesh))
+        if (!DragWalk(onMesh, goalPath))
         {
             EndDrag();
             return;
@@ -294,11 +303,20 @@ public sealed unsafe partial class Runner
     /// every pull-away stood still (user, GNB floors 21-22). A trail crumb was walked already; the spots are clear of
     /// every sleeper's reach.
     /// </summary>
-    private bool DragWalk(Vector3 goal)
+    private bool DragWalk(Vector3 goal, List<Vector3>? path = null)
     {
         safeTask = null;
         bestPath = null;
-        return Navmesh.MoveTo(goal);
+        // Back along the trail: the very ground we walked without waking anyone, not vnavmesh's shortcut past a sleeper.
+        return path is { Count: > 0 } ? Navmesh.Follow(path) : Navmesh.MoveTo(goal);
+    }
+
+    /// <summary>The trail walked backwards, from the latest crumb down to crumb <paramref name="to"/>.</summary>
+    private List<Vector3> TrailBack(int to)
+    {
+        var path = new List<Vector3>();
+        for (var j = trail.Count - 1; j >= to; j--) path.Add(trail[j]);
+        return path;
     }
 
     /// <summary>
@@ -317,12 +335,17 @@ public sealed unsafe partial class Runner
         bool Clear(Vector3 spot) => SleepersAround(spot, AggroReach + 6f).Count == 0
                                     && !SleepingZones(player.Position, spot).Any(z => InZone(z, spot));
         Vector3? goal = null;
+        List<Vector3>? goalPath = null;
         for (var i = trail.Count - 1; i >= 0 && goal == null; i--)
         {
             var crumb = trail[i];
+            var back = TrailBack(i);
+            // Discord: it backed off past the monster it had snuck by and brought it along too.
+            if (AggroOnPath(player.Position, back, crumb).Count > 0) break;
             var d = Vector3.Distance(crumb, player.Position);
             if (d < 6f || d > 18f || Vector3.Distance(crumb, from) < here + 4f || !Clear(crumb)) continue;
             goal = crumb;
+            goalPath = back;
         }
         if (goal == null)
         {
@@ -331,7 +354,7 @@ public sealed unsafe partial class Runner
             if (away.LengthSquared() > 0.01f)
             {
                 var spot = player.Position + Vector3.Normalize(away) * 10f;
-                if (Navmesh.OnMesh(spot) && Clear(spot)) goal = spot;
+                if (Navmesh.OnMesh(spot) && Clear(spot) && AggroOnPath(player.Position, [spot], spot).Count == 0) goal = spot;
             }
         }
         if (goal is not { } g) return false;
@@ -344,7 +367,7 @@ public sealed unsafe partial class Runner
         lastDrag = now;
         dragGoal = g;
         Vbm.Set("AIConfig", "ForbidMovement", "true");
-        if (!DragWalk(g))
+        if (!DragWalk(g, goalPath))
         {
             EndDrag();
             return false;
@@ -364,13 +387,33 @@ public sealed unsafe partial class Runner
     private void LimitPullsInCrowds(DateTime now)
     {
         // Under Rage the pull limit is RageFreely's.
-        if (now - lastCrowdCheck < TimeSpan.FromSeconds(0.5) || Plan == null || Snap.IsBossFloor || ragePullApplied || TankPacks) return;
+        if (now - lastCrowdCheck < TimeSpan.FromSeconds(0.5) || Plan == null || Snap.IsBossFloor || ragePullApplied) return;
         lastCrowdCheck = now;
         var player = GameActions.Player;
         if (player == null) return;
-        var crowded = Plan.MaxPull != 0 && SleepersAround(player.Position, 25f).Count >= 3;
-        Vbm.Set("AutoDDConfig", "MaxPull", (crowded ? 0 : Plan.MaxPull).ToString());
+        // User (floor 45, WAR at 8%): one Wraith at a time. Scream's AoE is too wide to walk out of (the dodge ends up
+        // against a wall), so with two or more around the pulls go one monster at a time.
+        var wraiths = Plan.MaxPull != 0 ? WraithsAround(player.Position, 25f) : 0;
+        var tooManyWraiths = wraiths > 1;
+        if (tooManyWraiths != wraithCapped)
+        {
+            wraithCapped = tooManyWraiths;
+            Note(tooManyWraiths
+                ? $"Floor {floor}: {wraiths} Wraiths around, one monster at a time until they thin out."
+                : $"Floor {floor}: one Wraith left at most, pulls back to the plan.");
+        }
+        var crowded = !TankPacks && Plan.MaxPull != 0 && SleepersAround(player.Position, 25f).Count >= 3;
+        var pull = TankPacks && Plan.MaxPull != 0 ? TankPullNow() : Plan.MaxPull;
+        Vbm.Set("AutoDDConfig", "MaxPull", (crowded || tooManyWraiths ? 0 : pull).ToString());
     }
+
+    private bool wraithCapped;
+
+    /// <summary>Wraiths (Scream: Terror, no actions) alive within the radius, asleep or already on us.</summary>
+    private static int WraithsAround(Vector3 at, float radius)
+        => Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => GameActions.IsEnemy(n) && !n.IsDead
+            && n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
+            && Vector3.Distance(n.Position, at) <= radius);
 
     private void EndDrag()
     {

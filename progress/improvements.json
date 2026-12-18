@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Packs pull by pull",
+    "body": "Tank packs grow to four when it's safe and drop to one when it isn't, packs past 50 open as they should, Wraiths come one at a time, and backing off no longer wakes the monster it snuck past."
+  },
+  {
+    "date": "2026-12-18",
     "title": "Wraiths don't get to Scream",
     "body": "Tanks save their interrupt for Scream when a Wraith is around and stun it if needed, Holmgang waits for a hit that could actually kill, and packs pause under Amnesia."
   },

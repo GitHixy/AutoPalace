@@ -28,6 +28,16 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.71", "Packs pull by pull", [
+            new(NoteKind.Improved, "A tank's pack size adapts pull by pull: four on floors 1-50 with HP near full and Rampart plus "
+                + "the big defensive ready, three normally, one at a time under 60% HP or with both defensives on cooldown."),
+            new(NoteKind.Fixed, "Packed floors are counted from the first pull of the floor: floors 42-45 had been missed, so 51-60 "
+                + "stayed closed. A set now opens after five good packed floors in the one before."),
+            new(NoteKind.Improved, "One Wraith at a time: with two or more around, pulls go one monster at a time. Scream's AoE is "
+                + "too wide to walk out of."),
+            new(NoteKind.Fixed, "Backing off after a pull (or pulling a fight away from sleepers) retraces the exact steps we walked "
+                + "and never goes back past a sleeping monster: it used to wake the one it had just snuck by."),
+        ]),
         new("0.3.70", "Wraiths don't get to Scream", [
             new(NoteKind.Fixed, "With a Wraith (or anything with Scream) in the fight, the tank's Interject waits for Scream "
                 + "instead of going on the Mimic's Infatuation, and Low Blow stuns Scream when Interject is on cooldown. Scream's "

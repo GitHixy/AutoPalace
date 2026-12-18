@@ -283,6 +283,10 @@ public sealed unsafe partial class Runner
             Aetherpool = Campaign.Aetherpool(Config),
         };
         mapRecorder.Begin();
+        // ApplyPlan above ran before the record existed: floors 42-45 (WAR) took packs and weren't counted, and with
+        // five packed floors out of the six asked for, 51-60 stayed closed.
+        packsPlanned = TankPacks;
+        if (TankPacks && Plan.MaxPull > 0) record.Packs = true;
 
         if (Run.Kind == RunKind.Title)
         {

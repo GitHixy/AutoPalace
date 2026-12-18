@@ -104,6 +104,37 @@ public sealed unsafe partial class Runner
             Note($"Floor {floor}: Thrill of Battle (HP {hp:P0}).");
     }
 
+    private int lastTankPull = -1;
+
+    /// <summary>
+    /// A tank's pack size, pull by pull (user: "3, 4 at most, adapting pull by pull"): one at a time under 60% HP or with
+    /// Rampart and the big one both on cooldown; four on 1-50 when HP is near full and both are ready; three otherwise.
+    /// </summary>
+    private int TankPullNow()
+    {
+        var pull = TankPackPull;
+        var player = GameActions.Player;
+        var am = ActionManager.Instance();
+        if (pull == 0 || player == null || am == null) return pull;
+        var (_, bigMit, bigStatus) = TankKit(player.ClassJob.RowId);
+        bool Ready(uint action, uint status) => action != 0 && GameActions.Unlocked(action)
+            && (GameActions.HasStatus(status) || am->GetActionStatus(ActionType.Action, action, player.GameObjectId) == 0);
+        var rampart = Ready(Rampart, RampartStatus);
+        var bigOne = Ready(bigMit, bigStatus);
+        var hp = GameActions.HpRatio;
+        var why = "";
+        if (hp < 0.6f) { pull = 0; why = $"HP {hp:P0}"; }
+        else if (!rampart && !bigOne && GameActions.Unlocked(Rampart)) { pull = 0; why = "defensives on cooldown"; }
+        else if (rampart && bigOne && hp >= 0.9f && Snap.Floor <= 50) { pull = 4; why = "HP high, defensives ready"; }
+        if (pull != lastTankPull)
+        {
+            lastTankPull = pull;
+            Plugin.Log.Info("Floor {Floor}: tank pull {Pull}{Why}", floor, pull == 0 ? "one at a time" : pull.ToString(),
+                why.Length > 0 ? $" ({why})" : "");
+        }
+        return pull;
+    }
+
     private static bool TryTankAction(ActionManager* am, uint action, ulong target)
         => am->GetActionStatus(ActionType.Action, action, target) == 0 && am->UseAction(ActionType.Action, action, target);
 }
