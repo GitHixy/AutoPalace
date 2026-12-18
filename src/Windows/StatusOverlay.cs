@@ -126,11 +126,15 @@ public sealed class StatusOverlay
         ImGui.SameLine();
         ImGui.TextColored(Theme.TextFaint, runner.Run?.Kind == RunKind.Title ? "title run" : runner.Run != null ? "practice" : string.Empty);
 
-        var floor = runner.Snap.InPalace ? $"Floor {runner.Floor}" : string.Empty;
-        var right = ImGui.CalcTextSize(badge).X + 14 + ImGui.CalcTextSize(floor).X + 8;
+        // Floor and phase as two badges on the right (user: the floor as a badge like the phase).
+        var floor = runner.Snap.InPalace ? $"Floor {runner.Floor}" : null;
+        var right = ImGui.CalcTextSize(badge).X + 14 + (floor != null ? ImGui.CalcTextSize(floor).X + 14 + 6 : 0);
         ImGui.SameLine(w - right + 12);
-        ImGui.TextColored(Theme.GoldBright, floor);
-        ImGui.SameLine();
+        if (floor != null)
+        {
+            Theme.Badge(floor, Theme.Gold, filled: true);
+            ImGui.SameLine(0, 6);
+        }
         Theme.Badge(badge, color, filled: true);
 
         Badges(runner);
@@ -289,13 +293,7 @@ public sealed class StatusOverlay
     private void Now(Runner runner)
     {
         Section("NOW");
-        Line(runner.Step, Theme.Text);
-        if (runner.Plan is { } plan)
-        {
-            // The plan and why it was chosen, e.g. "Steady · best known, level 60 is enough".
-            var name = plan.Arm.Label.Split(':')[0];
-            Line($"{name} · {plan.Why}", plan.Caution || runner.Caution ? Theme.Warn : Theme.TextMuted);
-        }
+        NowCard(runner);
 
         // Set clock: time left in the set; green while the pace would finish it in time, amber/red when it wouldn't.
         var done = (runner.Floor - 1) % 10;
@@ -332,6 +330,59 @@ public sealed class StatusOverlay
         }.Where(s => s != null);
         var warn = string.Join("  ·  ", against);
         if (warn.Length > 0) Line(warn, Theme.Bad);
+    }
+
+    /// <summary>
+    /// What's happening, as a card: an icon for what we're doing, the step without its "Floor N:" (the badge has it),
+    /// and under it the plan as a small pill (amber when playing it safe) with the reason in muted text.
+    /// </summary>
+    private static void NowCard(Runner runner)
+    {
+        var step = System.Text.RegularExpressions.Regex.Replace(runner.Step ?? string.Empty, @"^Floor \d+:\s*", string.Empty);
+        if (step.Length > 0) step = char.ToUpperInvariant(step[0]) + step[1..];
+        var fighting = GameActions.InCombat;
+        var (icon, accent) = runner.Phase == Phase.Boss ? (FontAwesomeIcon.Skull, Theme.Warn)
+            : fighting ? (FontAwesomeIcon.FistRaised, Theme.Bad)
+            : runner.Snap.PassageActive ? (FontAwesomeIcon.DoorOpen, Theme.Good)
+            : (FontAwesomeIcon.Compass, Theme.Crystal);
+
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var width = W;
+        var line = ImGui.GetTextLineHeight();
+        var plan = runner.Plan;
+        var h = line * (plan != null ? 2f : 1f) + 9f;
+        var max = new Vector2(p.X + width, p.Y + h);
+        dl.AddRectFilled(p, max, Theme.U32(Theme.Surface, 0.85f), Theme.Radius);
+        dl.AddRectFilledMultiColor(p + new Vector2(3, 0), new Vector2(p.X + width * 0.5f, max.Y),
+            Theme.U32(accent, 0.12f), Theme.U32(accent, 0f), Theme.U32(accent, 0f), Theme.U32(accent, 0.12f));
+        dl.AddRectFilled(p, new Vector2(p.X + 3, max.Y), Theme.U32(accent, 0.9f), Theme.Radius, ImDrawFlags.RoundCornersLeft);
+
+        ImGui.PushFont(UiBuilder.IconFont);
+        var iconText = icon.ToIconString();
+        var isz = ImGui.CalcTextSize(iconText);
+        dl.AddText(new Vector2(p.X + 10, p.Y + (h - isz.Y) * 0.5f), Theme.U32(accent), iconText);
+        ImGui.PopFont();
+
+        var x = p.X + 10 + isz.X + 8;
+        Theme.ClipText(dl, new Vector2(x, p.Y + 4), max.X - x - 6, step, Theme.U32(Theme.Text));
+        if (plan != null)
+        {
+            var careful = plan.Caution || runner.Caution;
+            var name = plan.Arm.Label.Split(':')[0];
+            var pc = careful ? Theme.Warn : Theme.Crystal;
+            ImGui.SetWindowFontScale(0.85f);
+            var ns = ImGui.CalcTextSize(name);
+            var y = p.Y + 5 + line;
+            var pill = new Vector2(x, y);
+            var pillMax = new Vector2(x + ns.X + 10, y + ns.Y + 2);
+            dl.AddRectFilled(pill, pillMax, Theme.U32(pc, 0.18f), (pillMax.Y - pill.Y) * 0.5f);
+            dl.AddRect(pill, pillMax, Theme.U32(pc, 0.55f), (pillMax.Y - pill.Y) * 0.5f, ImDrawFlags.None, 1f);
+            dl.AddText(new Vector2(x + 5, y + 1), Theme.U32(Theme.Lighten(pc, 0.3f)), name);
+            Theme.ClipText(dl, new Vector2(pillMax.X + 6, y + 1), max.X - pillMax.X - 12, plan.Why, Theme.U32(Theme.TextMuted));
+            ImGui.SetWindowFontScale(1f);
+        }
+        ImGui.Dummy(new Vector2(width, h));
     }
 
     private static void Centered(string text, Vector4 color)

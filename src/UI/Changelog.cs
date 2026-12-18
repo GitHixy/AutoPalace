@@ -41,7 +41,8 @@ public static class Changelog
             new(NoteKind.Changed, "The overlay's details are compact tiles now: job, aetherpool arm and armor (with a bar to 99), "
                 + "Sustaining Potions, the Accursed Hoard and the pace, and in Learning the style on this set and the emergency HP "
                 + "(the brain's counts and the last floor's score are gone from it). Steel and Strength show as chips with a ring "
-                + "that empties as they run down. The overlay's \"Window\" button is called \"Settings\", which is what it opens."),
+                + "that empties as they run down. The overlay's \"Window\" button is called \"Settings\", which is what it opens. The floor is a badge "
+                + "next to the phase, and what we're doing is a card: an icon, the step, and the plan as a small pill with its reason."),
         ]),
         new("0.3.83", "More damage", [
             new(NoteKind.Improved, "Tanks pull four at once on any floor when HP is 85% or more and both big defensives are ready, "
