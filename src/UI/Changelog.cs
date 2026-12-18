@@ -34,6 +34,8 @@ public static class Changelog
                 + "to their own sting, about 26 seconds after they spawn."),
             new(NoteKind.Improved, "While the Cairn is still closed, every job heads for the monsters near it or on the way there "
                 + "rather than just the closest one, so the walk is short once it opens. Tanks weigh it in when picking the next group."),
+            new(NoteKind.Added, "The overlay shows how far the Cairn is from opening, and about how many kills are left (the game "
+                + "gives its progress, not a kill count, so it's worked out from the kills so far)."),
         ]),
         new("0.3.83", "More damage", [
             new(NoteKind.Improved, "Tanks pull four at once on any floor when HP is 85% or more and both big defensives are ready, "

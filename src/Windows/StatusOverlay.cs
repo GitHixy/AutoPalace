@@ -145,6 +145,10 @@ public sealed class StatusOverlay
             ImGui.PopTextWrapPos();
         }
 
+        // How close the Cairn is to opening (the game gives progress, not a kill count: the kills left are estimated).
+        if (runner.PassageLine is { } passage)
+            ImGui.TextColored(runner.Snap.PassageActive ? Theme.Good : Theme.TextMuted, passage);
+
         // Countdowns on the monsters we pulled: blow-ups, enrages, draw-ins the bestiary times from the pull.
         foreach (var timer in runner.SkillTimers.Take(4))
         {

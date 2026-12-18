@@ -112,6 +112,7 @@ public sealed unsafe partial class Runner
         WatchWitchedFight(now);
         RageFreely();
         UpdateSkillTimers(now);
+        TrackPassage();
         CloseNativeStatus(now);
         WatchTankPacks();
         TankGather(now);
