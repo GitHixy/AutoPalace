@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.85", "Next up", [
+            new(NoteKind.Changed, "On a boss with a Pomander of Lust still to use, the main-stat potion waits until the Lust is over "
+                + "(or the boss is under 20%)."),
+        ]),
         new("0.3.84", "A new overlay", [
             new(NoteKind.Fixed, "Every hornet in the fight shows its Final Sting countdown in the overlay, repeating every 22 seconds "
                 + "(some had none, and it vanished after the first sting). A boss's hornets (Spurge, Kirtimukha) count down "

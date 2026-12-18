@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using AutoPalace.Game;
+using AutoPalace.Models;
 using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
@@ -29,7 +30,16 @@ public sealed unsafe partial class Runner
         var onUs = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && InFight(n));
         var late = behindSchedule || (floor > 100 && SetTime > TimeSpan.FromMinutes(((floor - 1) % 10 + 1) * 4.2));
         string why;
-        if (Snap.IsBossFloor && bossEngaged) why = "boss";
+        if (Snap.IsBossFloor && bossEngaged)
+        {
+            // Lust first (user): transformed, the potion can't be drunk and does nothing for the succubus, so with a Lust
+            // still to come it waits until the Lust is over. Not past 20% of the boss: whatever the Lust is waiting for
+            // (Gudanna's 25%) has come by then, or isn't coming.
+            var boss = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.GameObjectId == bossActorId);
+            var bossHp = boss is { MaxHp: > 0 } ? (float)boss.CurrentHp / boss.MaxHp : 1f;
+            if (Snap.Count(Pomander.Lust) > 0 && !usedThisFloor.Contains(Pomander.Lust) && bossHp > 0.2f) return;
+            why = usedThisFloor.Contains(Pomander.Lust) ? "boss, after the Lust" : "boss";
+        }
         else if (floor > 50 && onUs >= 3) why = $"{onUs} on us";
         else if (late && onUs >= 1) why = "the set clock runs late";
         else return;
