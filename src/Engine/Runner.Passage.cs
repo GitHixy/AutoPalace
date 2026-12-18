@@ -21,8 +21,9 @@ public sealed partial class Runner
     private int passageEnemiesAtStart;
     private string passageEffects = string.Empty;
 
-    /// <summary>The most kills a Cairn has needed (7 on floors 82 and 89, DRK; a floor needing more raises it).</summary>
-    public int CairnQuota { get; private set; } = 7;
+    /// <summary>The most kills a Cairn can need: 8. The stage climbs a notch a kill (3, 5, 6, 7... or 2, 4, 6, 7...) and the
+    /// 8th kill reaches 11 either way (floor 95, DRK: 10 -> 11 on kill 8); a random quota opens it earlier (3-7 seen).</summary>
+    public int CairnQuota { get; private set; } = 8;
 
     /// <summary>The fewest kills a Cairn has opened at (3).</summary>
     public const int CairnQuotaMin = 3;
