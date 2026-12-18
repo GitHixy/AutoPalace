@@ -166,42 +166,66 @@ public sealed class StatusOverlay
             ImGui.TextColored(col, $"{timer.Monster}: {timer.Skill} {when}");
         }
 
-        // Aetherpool, right under the title: what the gear is worth down here (99 is the cap).
+        // Job, aetherpool, buffs, potions, the hoard, the pace: compact tiles, three to a row.
         if (runner.Snap.InPalace)
         {
+            ImGui.Dummy(new Vector2(0, 1));
             var arm = runner.Snap.WeaponLevel;
             var armor = runner.Snap.ArmorLevel;
-            var c = arm >= 99 && armor >= 99 ? Theme.Good : Theme.Crystal;
-            // The job and the level the Palace has taken it to (60 is the cap down here).
             var lvl = AutoPalace.Game.GameActions.Player?.Level ?? 0;
-            Pair("Job", $"{AutoPalace.Game.GameActions.JobAbbreviation} · level {lvl}", lvl >= 60 ? Theme.Good : Theme.Text);
-            Pair("Aetherpool", $"Arm +{arm} · Armor +{armor}", c);
-            // Pomander buffs up and their time left (Steel, Strength).
-            var buffs = new List<string>();
+            TileRow(
+                w => Theme.Tile(FontAwesomeIcon.UserShield, AutoPalace.Game.GameActions.JobAbbreviation, $"level {lvl}",
+                    lvl >= 60 ? Theme.Good : Theme.Crystal, w, valueColor: Theme.GoldBright,
+                    tip: "The job, and the level the Palace has taken it to (60 is the cap down here)."),
+                w => Theme.Tile(FontAwesomeIcon.Khanda, $"+{arm}", "arm", arm >= 99 ? Theme.Good : Theme.Crystal, w, meter: arm / 99f,
+                    tip: "Aetherpool arm: the weapon's strength down here (99 is the cap)."),
+                w => Theme.Tile(FontAwesomeIcon.ShieldAlt, $"+{armor}", "armor", armor >= 99 ? Theme.Good : Theme.Crystal, w, meter: armor / 99f,
+                    tip: "Aetherpool armor: the gear's defence down here (99 is the cap)."));
+
+            // Pomander buffs up, each with a ring that empties as it runs down.
+            var first = true;
             foreach (var (id, name) in new[] { (AutoPalace.Game.Ids.Steel, "Steel"), (AutoPalace.Game.Ids.Strength, "Strength") })
             {
                 var left = AutoPalace.Game.GameActions.BuffLeft(id, name);
-                if (left > 0) buffs.Add($"{name} {TimeSpan.FromSeconds(left):m\\:ss}");
+                if (left <= 0) continue;
+                if (first) ImGui.Dummy(new Vector2(0, 1)); else ImGui.SameLine(0, 6);
+                Theme.TimerChip($"{name} {TimeSpan.FromSeconds(left):m\\:ss}", left, 480f, name == "Steel" ? Theme.Crystal : Theme.Gold);
+                first = false;
             }
-            Pair("Buffs", buffs.Count > 0 ? string.Join(" · ", buffs) : "none", buffs.Count > 0 ? Theme.Gold : Theme.TextFaint);
         }
 
-        // Sustaining Potions this attempt: dropped vs drunk, and what's in the bag.
         var t = runner.TitleState;
         if (runner.Snap.InPalace && t.Active)
         {
             var bag = AutoPalace.Game.GameActions.ItemCount(AutoPalace.Game.Ids.SustainingPotion);
             var net = t.PotionsFound - t.PotionsUsed;
-            Pair("Potions", $"+{t.PotionsFound} found · -{t.PotionsUsed} drunk ({(net >= 0 ? "+" : "")}{net}) · {bag} in bag",
-                net >= 0 ? Theme.Good : Theme.Warn);
-            Pair("Accursed Hoard", $"{t.HoardFound} this run", t.HoardFound > 0 ? Theme.GoldBright : Theme.Text);
-            // This floor's time, then the attempt's average, its slowest floor and how often it got stuck.
             var pace = runner.RunPace();
-            var now = $"{runner.FloorTime:m\\:ss} this floor";
-            Pair("Pace", pace.Floors > 0
-                    ? $"{now} · avg {TimeSpan.FromSeconds(pace.AvgSeconds):m\\:ss} · slowest {pace.SlowestFloor} ({TimeSpan.FromSeconds(pace.Slowest):m\\:ss}) · stuck {pace.Stuck}"
-                    : now,
-                pace.Floors > 0 && pace.Stuck == 0 && pace.AvgSeconds < 120 ? Theme.Good : Theme.Text);
+            var good = pace.Floors > 0 && pace.Stuck == 0 && pace.AvgSeconds < 120;
+            TileRow(
+                w => Theme.Tile(FontAwesomeIcon.Flask, $"{bag} in bag", $"+{t.PotionsFound} / -{t.PotionsUsed} ({(net >= 0 ? "+" : "")}{net})",
+                    net >= 0 ? Theme.Good : Theme.Warn, w,
+                    tip: "Sustaining Potions this attempt: found in coffers, drunk, and what's in the bag."),
+                w => Theme.Tile(FontAwesomeIcon.Gem, $"{t.HoardFound}", "accursed hoard", t.HoardFound > 0 ? Theme.Gold : Theme.TextMuted, w,
+                    valueColor: t.HoardFound > 0 ? Theme.GoldBright : Theme.Text, tip: "Pieces of the Accursed Hoard dug up this attempt."),
+                w => Theme.Tile(FontAwesomeIcon.Stopwatch, $"{runner.FloorTime:m\\:ss}",
+                    pace.Floors > 0 ? $"avg {TimeSpan.FromSeconds(pace.AvgSeconds):m\\:ss} · stuck {pace.Stuck}" : "this floor",
+                    good ? Theme.Good : Theme.Crystal, w,
+                    tip: pace.Floors > 0
+                        ? $"This floor's time. The attempt: {TimeSpan.FromSeconds(pace.AvgSeconds):m\\:ss} a floor on average, slowest floor {pace.SlowestFloor} ({TimeSpan.FromSeconds(pace.Slowest):m\\:ss}), stuck {pace.Stuck} times."
+                        : "This floor's time."));
+        }
+    }
+
+    /// <summary>Tiles side by side, sharing the width.</summary>
+    private static void TileRow(params Action<float>[] tiles)
+    {
+        const float gap = 5f;
+        var w = (W - gap * (tiles.Length - 1)) / tiles.Length;
+        ImGui.Dummy(new Vector2(0, 1));
+        for (var i = 0; i < tiles.Length; i++)
+        {
+            if (i > 0) ImGui.SameLine(0, gap);
+            tiles[i](w);
         }
     }
 
@@ -324,30 +348,30 @@ public sealed class StatusOverlay
         var data = brain.Data;
         Section("LEARNING");
 
-        // How the current way of playing has gone in this set of floors.
+        // How the current way of playing has gone in this set, the emergency line, the last floor's verdict.
         if (runner.Snap.InPalace && runner.Plan is { } plan)
         {
             var s = brain.Stats(Brain.Context(GameActions.Role, runner.Snap.Bracket), plan.Arm.Id);
             var name = plan.Arm.Label.Split(':')[0];
             var tune = brain.Tuning(runner.Snap.Bracket);
-            Pair($"{name} on {runner.Snap.Bracket * 10 + 1}-{runner.Snap.Bracket * 10 + 10}",
-                s.N < 0.5 ? "first try" : $"{s.N:F0} floors · low HP {s.AvgMinHp:P0} · {s.Deaths:F0} KO",
-                s.Deaths >= 0.5 ? Theme.Bad : Theme.Text);
-            Pair("Emergency pomanders below", $"{tune.EmergencyHp:P0} HP", Theme.Text);
+            var set = $"{runner.Snap.Bracket * 10 + 1}-{runner.Snap.Bracket * 10 + 10}";
+            var r = runner.Telemetry.Recent.Count > 0 ? runner.Telemetry.Recent[^1] : null;
+            TileRow(
+                w => Theme.Tile(FontAwesomeIcon.Brain, name, s.N < 0.5 ? $"{set} · first try" : $"{set} · {s.N:F0} fl · {s.Deaths:F0} KO",
+                    s.Deaths >= 0.5 ? Theme.Bad : Theme.Crystal, w, meter: s.N < 0.5 ? null : (float)s.AvgMinHp,
+                    tip: s.N < 0.5 ? $"{name}: not played on {set} yet." : $"{name} on {set}: {s.N:F0} floors, lowest HP {s.AvgMinHp:P0} on average (the bar), {s.Deaths:F0} KO."),
+                w => Theme.Tile(FontAwesomeIcon.Heartbeat, $"{tune.EmergencyHp:P0}", "emergency HP", Theme.Warn, w, meter: (float)tune.EmergencyHp,
+                    tip: "Emergency pomanders go up below this HP (learned per set)."),
+                w => Theme.Tile(FontAwesomeIcon.FlagCheckered,
+                    r != null ? $"{TimeSpan.FromSeconds(r.Seconds):m\\:ss}" : "–",
+                    r == null ? "last floor" : r.TimedOut ? $"{r.Floor}: out of time" : r.Died ? $"{r.Floor}: KO" : $"{r.Floor}: low {r.MinHp:P0} · {Brain.Reward(r):+0.0;-0.0}",
+                    r == null ? Theme.TextMuted : r.Died || r.TimedOut ? Theme.Bad : r.MinHp < 0.4 ? Theme.Warn : Theme.Good, w,
+                    tip: "The last floor: its time, the lowest HP and the score the brain gave it."));
         }
 
         var dangerous = data.Mobs.Values.Count(m => m.IsDangerous);
-        Pair("Knows", $"{data.Floors} floors · {data.Mobs.Count} mobs ({dangerous} risky) · {data.Hits.Count} hits", Theme.Text);
-        Pair("Bestiary", AutoPalace.Learning.Bestiary.Status, Theme.Text);
-
-        // The last floor's verdict and the latest lesson.
-        if (runner.Telemetry.Recent.Count > 0)
-        {
-            var r = runner.Telemetry.Recent[^1];
-            var verdict = r.TimedOut ? "out of time" : r.Died ? "knocked out" : $"low HP {r.MinHp:P0}";
-            Pair($"Last floor ({r.Floor})", $"{TimeSpan.FromSeconds(r.Seconds):m\\:ss} · {verdict} · score {Brain.Reward(r):+0.00;-0.00}",
-                r.Died || r.TimedOut ? Theme.Bad : r.MinHp < 0.4 ? Theme.Warn : Theme.Good);
-        }
+        ImGui.Dummy(new Vector2(0, 1));
+        Line($"Knows {data.Floors} floors · {data.Mobs.Count} mobs ({dangerous} risky) · {data.Hits.Count} hits · {AutoPalace.Learning.Bestiary.Status}", Theme.TextFaint);
         if (!string.IsNullOrEmpty(brain.LastLesson))
             Line("› " + brain.LastLesson, Theme.Crystal);
     }

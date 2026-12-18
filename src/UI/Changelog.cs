@@ -38,6 +38,9 @@ public static class Changelog
                 + "full and glowing once it's open. It replaces the \"Cairn open\" badge."),
             new(NoteKind.Changed, "The set clock in the overlay is a matching gauge that drains through the hour, a notch per floor, "
                 + "and pulses in the last ten minutes."),
+            new(NoteKind.Changed, "The overlay's details are compact tiles now: job, aetherpool arm and armor (with a bar to 99), "
+                + "Sustaining Potions, the Accursed Hoard and the pace, and in Learning the style on this set, the emergency HP and "
+                + "the last floor. Steel and Strength show as chips with a ring that empties as they run down."),
         ]),
         new("0.3.83", "More damage", [
             new(NoteKind.Improved, "Tanks pull four at once on any floor when HP is 85% or more and both big defensives are ready, "

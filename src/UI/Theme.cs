@@ -1097,4 +1097,77 @@ public static class Theme
             dl.AddText(pos + o, shade, text);
         dl.AddText(pos, U32(color), text);
     }
+
+    /// <summary>
+    /// A compact stat tile for the overlay: a raised card with an accent stripe on the left, an icon, the value on top
+    /// and a small caption under it, and optionally a thin meter along the bottom (aetherpool, potions...). Two text
+    /// lines tall, so a row of three stays short.
+    /// </summary>
+    public static void Tile(FontAwesomeIcon icon, string value, string caption, Vector4 accent, float width,
+                            float? meter = null, Vector4? valueColor = null, string? tip = null)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var line = ImGui.GetTextLineHeight();
+        var h = line * 2f + 6f;
+        var max = new Vector2(p.X + width, p.Y + h);
+
+        dl.AddRectFilled(p, max, U32(Surface, 0.85f), Radius);
+        dl.AddRectFilledMultiColor(p + new Vector2(3, 0), new Vector2(p.X + width * 0.6f, max.Y),
+            U32(accent, 0.10f), U32(accent, 0f), U32(accent, 0f), U32(accent, 0.10f));
+        dl.AddRectFilled(p, new Vector2(p.X + 3, max.Y), U32(accent, 0.9f), Radius, ImDrawFlags.RoundCornersLeft);
+
+        // Icon, centred on the tile's height.
+        ImGui.PushFont(UiBuilder.IconFont);
+        ImGui.SetWindowFontScale(0.85f);
+        var iconText = icon.ToIconString();
+        var isz = ImGui.CalcTextSize(iconText);
+        dl.AddText(new Vector2(p.X + 9, p.Y + (h - isz.Y) * 0.5f), U32(accent, 0.95f), iconText);
+        ImGui.SetWindowFontScale(1f);
+        ImGui.PopFont();
+
+        var x = p.X + 9 + isz.X + 7;
+        var room = max.X - x - 5;
+        ClipText(dl, new Vector2(x, p.Y + 2), room, value, U32(valueColor ?? Text));
+        ImGui.SetWindowFontScale(0.85f);
+        ClipText(dl, new Vector2(x, p.Y + 3 + line), room, caption, U32(TextMuted));
+        ImGui.SetWindowFontScale(1f);
+
+        if (meter is { } m)
+        {
+            var y = max.Y - 3f;
+            dl.AddRectFilled(new Vector2(x, y), new Vector2(max.X - 6, y + 2f), U32(Ink, 0.8f), 1f);
+            dl.AddRectFilled(new Vector2(x, y), new Vector2(x + (max.X - 6 - x) * Math.Clamp(m, 0f, 1f), y + 2f), U32(accent, 0.9f), 1f);
+        }
+
+        ImGui.Dummy(new Vector2(width, h));
+        if (tip != null && ImGui.IsItemHovered()) Tooltip(tip);
+    }
+
+    /// <summary>A pill with a ring that empties as a timed buff runs down (Steel, Strength).</summary>
+    public static void TimerChip(string label, float secondsLeft, float totalSeconds, Vector4 color)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var line = ImGui.GetTextLineHeight();
+        var h = line + 4f;
+        var ring = h * 0.5f;
+        var ts = ImGui.CalcTextSize(label);
+        var w = ring * 2 + 6 + ts.X + 10;
+        var max = new Vector2(p.X + w, p.Y + h);
+        dl.AddRectFilled(p, max, U32(color, 0.16f), h * 0.5f);
+        dl.AddRect(p, max, U32(color, 0.5f), h * 0.5f, ImDrawFlags.None, 1f);
+        var c = new Vector2(p.X + ring + 1, p.Y + ring);
+        var rr = ring - 3f;
+        dl.AddCircle(c, rr, U32(Ink, 0.9f), 0, 2.5f);
+        var f = totalSeconds > 0 ? Math.Clamp(secondsLeft / totalSeconds, 0f, 1f) : 0f;
+        if (f > 0.01f)
+        {
+            var a0 = -MathF.PI / 2;
+            dl.PathArcTo(c, rr, a0, a0 + MathF.PI * 2 * f, 24);
+            dl.PathStroke(U32(Lighten(color, 0.2f)), ImDrawFlags.None, 2.5f);
+        }
+        dl.AddText(new Vector2(c.X + ring + 4, p.Y + (h - ts.Y) * 0.5f), U32(Lighten(color, 0.4f)), label);
+        ImGui.Dummy(new Vector2(w, h));
+    }
 }
