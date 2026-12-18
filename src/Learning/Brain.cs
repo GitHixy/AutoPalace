@@ -366,25 +366,21 @@ public sealed class Brain
     }
 
     /// <summary>
-    /// How many monsters a tank takes at once on this floor: 3 on 1-50 (user), 0 for "one at a time" (the normal play).
-    /// Past 50 the brain decides set by set, carefully (user: "if it makes sense, further on too, with some caution"): a
-    /// set is opened only after the set before it went well with packs (6+ floors, no deaths, lowest HP 60%+ on
-    /// average). Always three: VBM's tank rotations only go AoE from three targets, so two would be no faster. The caution
-    /// is in the gate, and a death or the lowest HP under 45% on average closes the set again. Past 100 (user, floor 108:
-    /// one at a time took 286 s for 10 kills) the same gate, a bit stricter: the set before at 65%+ lowest HP.
+    /// How many monsters a tank takes at once on this floor: packs are the tank's normal play on every ordinary floor
+    /// (user: "one at a time is too slow, the DPS kill faster"; community, title runs: tanks 20-40% slower per floor than
+    /// melee and ranged on 51-129 while playing one at a time). Three, because VBM's tank rotations go AoE from three.
+    /// What this set did with packs scales it down (user: "adapt it if it pulls too much or risks too much"):
+    /// - a death here, or the lowest HP under 45% on average: two at a time;
+    /// - two deaths here: one at a time.
+    /// Pull by pull Runner.TankPullNow scales it further (HP, Rampart and the big mitigation on cooldown).
     /// </summary>
     public int TankPackPull(int floor)
     {
         if (floor <= 0 || floor > 199 || floor % 10 == 0) return 0;
-        if (floor <= 50) return 3;
-        var bracket = (floor - 1) / 10;
-        // N is a decayed weight (older floors count a bit less): five floors come to about 4.9, so 4.5 means "five".
-        static bool Good(ArmStats? s, double hp) => s != null && s.N >= 4.5 && s.Deaths < 0.5 && s.AvgMinHp >= hp;
-        var here = Data.TankPacks.GetValueOrDefault(bracket);
-        if (here != null && (here.Deaths >= 0.5 || (here.N >= 3 && here.AvgMinHp < 0.45))) return 0;
-        // The set before must have been played with packs and gone well (floors 41-50 always are).
-        // (bracket * 10 is the boss floor: the set before is judged by its last ordinary floor.)
-        if (TankPackPull(bracket * 10 - 1) == 0 || !Good(Data.TankPacks.GetValueOrDefault(bracket - 1), floor > 100 ? 0.65 : 0.6)) return 0;
+        var here = Data.TankPacks.GetValueOrDefault((floor - 1) / 10);
+        if (here == null) return 3;
+        if (here.Deaths >= 1.5) return 0;
+        if (here.Deaths >= 0.5 || (here.N >= 3 && here.AvgMinHp < 0.45)) return 2;
         return 3;
     }
 

@@ -108,7 +108,8 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// A tank's pack size, pull by pull (user: "3, 4 at most, adapting pull by pull"): one at a time under 60% HP or with
-    /// Rampart and the big one both on cooldown; four on 1-50 when HP is near full and both are ready; three otherwise.
+    /// Rampart and the big one both on cooldown; four on 1-50 when HP is near full and both are ready; past 100 two with
+    /// one of them on cooldown; the set's own size (Brain.TankPackPull) otherwise.
     /// </summary>
     private int TankPullNow()
     {
@@ -128,6 +129,8 @@ public sealed unsafe partial class Runner
         if (hp < 0.6f) { pull = 0; why = $"HP {hp:P0}"; }
         else if (!rampart && !bigOne && GameActions.Unlocked(Rampart)) { pull = 0; why = "defensives on cooldown"; }
         else if (rampart && bigOne && hp >= 0.9f && Snap.Floor <= 50) { pull = 4; why = "HP high, defensives ready"; }
+        // Past 100 the hits are bigger: one defensive down, a pair at most.
+        else if ((!rampart || !bigOne) && Snap.Floor > 100) { pull = Math.Min(pull, 2); why = "one defensive on cooldown"; }
         if (pull != lastTankPull)
         {
             lastTankPull = pull;
@@ -158,7 +161,7 @@ public sealed unsafe partial class Runner
         var player = GameActions.Player;
         if (player == null || GameActions.HpRatio < 0.75f) return;
         var want = TankPullNow();
-        if (want < 3) return;
+        if (want < 2) return;
         var enemies = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0).ToList();
         var onUs = enemies.Count(n => InFight(n));
         if (onUs == 0 || onUs >= want) return;

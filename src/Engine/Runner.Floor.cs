@@ -284,6 +284,7 @@ public sealed unsafe partial class Runner
             Aetherpool = Campaign.Aetherpool(Config),
         };
         mapRecorder.Begin();
+        EndSeek();
         // ApplyPlan above ran before the record existed: floors 42-45 (WAR) took packs and weren't counted, and with
         // five packed floors out of the six asked for, 51-60 stayed closed.
         packsPlanned = TankPacks;
@@ -1165,6 +1166,7 @@ public sealed unsafe partial class Runner
             PinOnCairn(false);
             EndCairnCoffer();
             EndLure();
+            EndSeek();
             // The coffer walk halts VBM: never into a fight (user: "VBM doesn't attack").
             EndDrop(retry: true);
             // Transformed mid-fight: no coffers for VBM until it wears off (PackedCoffer puts them back).
@@ -1176,6 +1178,7 @@ public sealed unsafe partial class Runner
 
         if (HoldForRecovery(now))
         {
+            EndSeek();
             EndDrop(retry: true);
             return;
         }
@@ -1184,6 +1187,7 @@ public sealed unsafe partial class Runner
         TrySprint(now);
         if (UpdateHoard(now))
         {
+            EndSeek();
             EndDrop(retry: true);
             return;
         }

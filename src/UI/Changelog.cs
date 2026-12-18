@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.82", "Packs by default", [
+            new(NoteKind.Improved, "Tanks take packs on every ordinary floor, 1 to 199: one at a time was 20-40% slower per floor than "
+                + "melee and ranged. A death in a set brings it down to two at a time there, a second one to one at a time."),
+            new(NoteKind.Improved, "Tanks head for the next group of sleeping monsters instead of a lone one closer by, when the group "
+                + "is not much farther and has nothing dangerous in it."),
+            new(NoteKind.Improved, "Past floor 100 a tank pulls two at most while Rampart or its big mitigation is on cooldown."),
+        ]),
         new("0.3.81", "Packs past 100", [
             new(NoteKind.Improved, "Tanks fighting fewer monsters than they can hold pull the nearest safe sleeping monster in with their "
                 + "ranged attack (never dangerous ones, Wraiths or Mimics), keeping at it for a few seconds while the global cooldown rolls."),

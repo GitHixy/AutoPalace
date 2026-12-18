@@ -82,12 +82,15 @@ public sealed partial class Runner
         if (player == null || Snap.IsBossFloor || GameActions.HasStatus(Ids.Transfigured) || GameActions.InCombat || cairnCoffer != 0)
         {
             EndLure();
+            EndSeek();
             return false;
         }
         // Tanks and melee too, with their ranged attack (user, GNB: "pull them with the ranged skill and back off").
         var canLure = (CanPullFromRange(player) || GameActions.HasRangedPull) && Vbm.HasFocusPreset;
         // A tank on 1-50 takes the pack as it is (TankPacks): nothing to pull out, no coffer left for its guards.
-        if (TankPacks) { EndLure(); BlockChests(false); return false; }
+        // It walks to the next group instead (Runner.PackSeek).
+        if (TankPacks) { EndLure(); BlockChests(false); return SeekPack(now, player); }
+        EndSeek();
 
         // ------------------------------------------------ a coffer guarded by a pack
         var coffer = (Plan?.OpenChests ?? false) && !behindSchedule
