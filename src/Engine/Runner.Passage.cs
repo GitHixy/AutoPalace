@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace AutoPalace.Engine;
 
@@ -13,6 +14,10 @@ public sealed partial class Runner
     private int passageSeen = -1;
     private int passageFloor;
     private int passageKills;
+    // What the floor looked like early on, to learn what the quota depends on: the most enemies in sight in the first
+    // 15 s (nearly all of a floor's monsters are in the object table within seconds), and the effects on the floor.
+    private int passageEnemiesAtStart;
+    private string passageEffects = string.Empty;
 
     /// <summary>Kills the last floor's Cairn needed (5 until one has opened: floors 21-24).</summary>
     public int CairnQuota { get; private set; } = 5;
@@ -27,7 +32,14 @@ public sealed partial class Runner
     private void TrackPassage()
     {
         if (!Snap.InPalace || Snap.IsBossFloor || floor == 0) return;
-        if (passageFloor != floor) { passageFloor = floor; passageSeen = -1; passageKills = 0; }
+        if (passageFloor != floor) { passageFloor = floor; passageSeen = -1; passageKills = 0; passageEnemiesAtStart = 0; passageEffects = string.Empty; }
+        if (FloorTime < TimeSpan.FromSeconds(15))
+        {
+            var seen = Plugin.ObjectTable.OfType<Dalamud.Game.ClientState.Objects.Types.IBattleNpc>()
+                .Count(n => Game.GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0);
+            passageEnemiesAtStart = Math.Max(passageEnemiesAtStart, seen);
+            passageEffects = string.Join(", ", FloorEffects());
+        }
         var p = Snap.PassageProgress;
         if (p == passageSeen) return;
         // Opening: the kill that did it was one more than the last stage counted.
@@ -35,6 +47,9 @@ public sealed partial class Runner
         {
             CairnQuota = Math.Clamp(KillsAtStage(passageSeen) + 1, 1, 12);
             passageKills = CairnQuota;
+            Plugin.Log.Info("Floor {Floor}: Cairn opened at kill {Quota} (recorded kills {Kills}, enemies at start {Enemies}, "
+                            + "{Seconds:F0}s in, effects: {Effects})", floor, CairnQuota, record?.Kills ?? 0, passageEnemiesAtStart,
+                            FloorTime.TotalSeconds, passageEffects.Length > 0 ? passageEffects : "none");
         }
         else if (p < PassageOpen) passageKills = KillsAtStage(p);
         passageSeen = p;
