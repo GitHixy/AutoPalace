@@ -1002,7 +1002,10 @@ public sealed unsafe partial class Runner
             if (npc.IsDead || npc.CurrentHp == 0)
             {
                 if (engagedIds.Remove(npc.GameObjectId))
+                {
                     record.Kills++;
+                    NoteKill(npc, now);
+                }
                 continue;
             }
 

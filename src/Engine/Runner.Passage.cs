@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace AutoPalace.Engine;
@@ -33,10 +34,17 @@ public sealed partial class Runner
 
     private const int PassageOpen = 11;
 
+    // The monsters killed since the Cairn last moved, to learn what each kind is worth to it: floors 19-24 went
+    // 0-3-5-6-7 and floor 47 went 0-2-4-6-7, so a kill isn't one fixed step.
+    private readonly List<(string Name, uint BaseId, DateTime At)> killsSinceStep = [];
+
+    private void NoteKill(Dalamud.Game.ClientState.Objects.Types.IBattleNpc npc, DateTime now)
+        => killsSinceStep.Add((npc.Name.TextValue, npc.BaseId, now));
+
     private void TrackPassage()
     {
         if (!Snap.InPalace || Snap.IsBossFloor || floor == 0) return;
-        if (passageFloor != floor) { passageFloor = floor; passageSeen = -1; passageKills = 0; passageEnemiesAtStart = 0; passageEffects = string.Empty; }
+        if (passageFloor != floor) { passageFloor = floor; passageSeen = -1; passageKills = 0; passageEnemiesAtStart = 0; passageEffects = string.Empty; killsSinceStep.Clear(); }
         if (FloorTime < TimeSpan.FromSeconds(15))
         {
             var seen = Plugin.ObjectTable.OfType<Dalamud.Game.ClientState.Objects.Types.IBattleNpc>()
@@ -57,6 +65,12 @@ public sealed partial class Runner
                             FloorTime.TotalSeconds, passageEffects.Length > 0 ? passageEffects : "none");
         }
         else if (p < PassageOpen) passageKills = KillsAtStage(p);
+        if (passageSeen >= 0 && p > passageSeen)
+        {
+            var who = killsSinceStep.Count > 0 ? string.Join(" + ", killsSinceStep.Select(k => $"{k.Name} ({k.BaseId})")) : "no kill seen";
+            Plugin.Log.Info("Floor {Floor}: Cairn +{Step} ({From} -> {To}) from {Who}", floor, p - passageSeen, passageSeen, p, who);
+        }
+        killsSinceStep.Clear();
         passageSeen = p;
         // The Cairn's count is the game's own: never fewer kills on the record than it says.
         if (record != null) record.Kills = Math.Max(record.Kills, passageKills);
