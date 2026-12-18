@@ -32,6 +32,15 @@ public sealed partial class Runner
         var list = new List<SkillTimer>();
         foreach (var n in TrackFightTimes(now, player))
         {
+            var witchedNow = n.StatusList.Any(st => Ids.Disabling.Contains(st.StatusId));
+            // Hornets' Final Sting comes every 22 s, not once (Runner.Hornet), and the bestiary times it only for some of
+            // them (none for Kirtimukha's): every hornet gets the repeating countdown, from when it joined the fight.
+            if (IsHornet(n))
+            {
+                var since = SecondsInFight(n, now);
+                list.Add(new SkillTimer(n.Name.TextValue, "Final Sting", StingEvery - since % StingEvery, witchedNow));
+                continue;
+            }
             var beast = Bestiary.Get(n.NameId, floor);
             if (beast == null) continue;
             var into = SecondsInFight(n, now);

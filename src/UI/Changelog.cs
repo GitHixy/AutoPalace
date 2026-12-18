@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.84", "Steadier timers", [
+            new(NoteKind.Fixed, "Every hornet in the fight shows its Final Sting countdown in the overlay, repeating every 22 seconds "
+                + "(some had none, and it vanished after the first sting)."),
+        ]),
         new("0.3.83", "More damage", [
             new(NoteKind.Improved, "Tanks pull four at once on any floor when HP is 85% or more and both big defensives are ready, "
                 + "three with one of them on cooldown."),
