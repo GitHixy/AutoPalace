@@ -31,6 +31,7 @@ public static class Changelog
         new("0.3.86", "Next up", [
             new(NoteKind.Changed, "Overlay: pomander cards are taller, with a bigger icon and the name under it."),
             new(NoteKind.Changed, "The Cairn gauge has seven notches: floors 82 and 89 needed 7 kills (the quota runs 3 to 7)."),
+            new(NoteKind.Added, "Overlay: a pomander's card glows for a moment when one is gained (green) or used (its own colour)."),
         ]),
         new("0.3.85", "Exact Cairn counts, Abyssal Drain as a heal, pomander cards", [
             new(NoteKind.Changed, "On a boss with a Pomander of Lust still to use, the main-stat potion waits until the Lust is over "

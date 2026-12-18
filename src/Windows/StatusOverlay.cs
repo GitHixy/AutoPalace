@@ -42,6 +42,25 @@ public sealed class StatusOverlay
         (Pomander.Alteration, "Alteration", FontAwesomeIcon.ExchangeAlt, () => Theme.CrystalBright, "turns monsters into mimics or worse"),
     ];
 
+    private static readonly System.Collections.Generic.Dictionary<Pomander, (int Count, DateTime At, bool Gained)> pomSeen = [];
+    private const double PomFlashSeconds = 2.5;
+
+    /// <summary>How bright a card's flash is (1 when the count just changed, fading to 0), and whether it went up.</summary>
+    private static (float Flash, bool Gained) PomFlash(Pomander pom, int count, bool inPalace)
+    {
+        var now = DateTime.UtcNow;
+        // Outside the Palace the counts read 0: forget them, so going in doesn't light every card.
+        if (!inPalace) { pomSeen.Remove(pom); return (0f, false); }
+        if (!pomSeen.TryGetValue(pom, out var seen)) { pomSeen[pom] = (count, DateTime.MinValue, false); return (0f, false); }
+        if (count != seen.Count) pomSeen[pom] = seen = (count, now, count > seen.Count);
+        var age = (now - seen.At).TotalSeconds;
+        if (age >= PomFlashSeconds) return (0f, seen.Gained);
+        // A quick double pulse, then the fade.
+        var fade = (float)(1 - age / PomFlashSeconds);
+        var pulse = 0.75f + 0.25f * MathF.Cos((float)age * 9f);
+        return (fade * pulse, seen.Gained);
+    }
+
     /// <summary>Names that fit a card an eighth of the overlay wide.</summary>
     private static readonly System.Collections.Generic.Dictionary<Pomander, string> Short = new()
     {
@@ -369,7 +388,9 @@ public sealed class StatusOverlay
                 else if (i > 0) ImGui.Dummy(new Vector2(0, 1));
                 var n = runner.Snap.Count(pom);
                 var key = pom is Pomander.Raising or Pomander.Steel or Pomander.Strength;
-                Theme.PomCard(icon, Short.TryGetValue(pom, out var sh) ? sh : name, n, 3, color(), cw, key, $"Pomander of {name}: {n} of 3.\n{char.ToUpper(what[0]) + what[1..]}.");
+                var (flash, gained) = PomFlash(pom, n, runner.Snap.InPalace);
+                Theme.PomCard(icon, Short.TryGetValue(pom, out var sh) ? sh : name, n, 3, color(), cw, key, $"Pomander of {name}: {n} of 3.\n{char.ToUpper(what[0]) + what[1..]}.",
+                    flash, gained ? Theme.Good : color());
             }
         }
 

@@ -1156,7 +1156,8 @@ public static class Theme
     /// A pomander as a mini card: its icon in its colour, a pip per one held (they stack to 3), dimmed when there are
     /// none; a soft glow round the ones the run leans on when we have them.
     /// </summary>
-    public static void PomCard(FontAwesomeIcon icon, string label, int count, int max, Vector4 color, float width, bool key, string tip)
+    public static void PomCard(FontAwesomeIcon icon, string label, int count, int max, Vector4 color, float width, bool key, string tip,
+                               float flash = 0f, Vector4? flashColor = null)
     {
         var dl = ImGui.GetWindowDrawList();
         var p = ImGui.GetCursorScreenPos();
@@ -1173,6 +1174,15 @@ public static class Theme
             dl.AddRectFilledMultiColor(p, new Vector2(max2.X, p.Y + h * 0.6f),
                 U32(color, 0.22f), U32(color, 0.22f), U32(color, 0f), U32(color, 0f));
         dl.AddRect(p, max2, U32(color, have ? 0.55f : 0.15f), Radius, ImDrawFlags.None, 1f);
+        // One just gained or used: a halo and a wash that fade out (user: "a small glow on its card").
+        if (flash > 0f)
+        {
+            var fc = flashColor ?? color;
+            for (var i = 5; i >= 1; i--)
+                dl.AddRect(p - new Vector2(i, i), max2 + new Vector2(i, i), U32(fc, flash * 0.16f * (6 - i) / 5f), Radius + i, ImDrawFlags.None, 1.5f);
+            dl.AddRectFilled(p, max2, U32(fc, flash * 0.28f), Radius);
+            dl.AddRect(p, max2, U32(Lighten(fc, 0.4f), flash), Radius, ImDrawFlags.None, 1.5f);
+        }
 
         ImGui.PushFont(UiBuilder.IconFont);
         ImGui.SetWindowFontScale(1.1f);
