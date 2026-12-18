@@ -28,7 +28,7 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
-        new("0.3.86", "Next up", [
+        new("0.3.86", "Safer tank pulls, Kirtimukha, pomander cards", [
             new(NoteKind.Changed, "Overlay: pomander cards are taller, with a bigger icon and the name under it."),
             new(NoteKind.Changed, "The Cairn gauge has eight notches: floors 82, 89 and 96 needed 7 kills, floor 95 needed 8, and the 8th "
                 + "kill always opens it (the Cairn's stage reaches the top a notch a kill). Floor 116 opened on the 2nd: the "
@@ -39,6 +39,8 @@ public static class Changelog
             new(NoteKind.Fixed, "Kirtimukha (120) with a tank: the second hornet is left to its Final Sting only with HP at 85%+ and a "
                 + "defensive ready, otherwise both die (a Dark Knight took 70% of its HP from each sting, down to 18%); and "
                 + "Rampart or the big defensive goes up 4 s before a sting on the hornet's clock, since a stun hides the cast."),
+            new(NoteKind.Fixed, "Tanks pull nothing more in under Item Penalty (no potions to fall back on), while a monster is "
+                + "berserk, or under 85% HP with a big defensive on cooldown (floor 128: HP down to 1%, Living Dead saved it)."),
         ]),
         new("0.3.85", "Exact Cairn counts, Abyssal Drain as a heal, pomander cards", [
             new(NoteKind.Changed, "On a boss with a Pomander of Lust still to use, the main-stat potion waits until the Lust is over "

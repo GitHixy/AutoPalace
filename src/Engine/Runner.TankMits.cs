@@ -168,8 +168,17 @@ public sealed unsafe partial class Runner
         // Ogre pulled in on top took us to 49%): that one alone, nothing more pulled in until it's dead.
         var danger = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0
                                                                                 && InFight(n) && Brain.IsDangerous(n.BaseId));
+        // Floor 128 (attempt 35, DRK): Item Penalty on the floor and a berserk Centaur on us, and two more were pulled in
+        // at 60-75%: HP 16%, then 1%, Living Dead the only thing left. No potions to fall back on, or a monster hitting
+        // half again as hard: one at a time.
+        var berserk = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0
+                                                                                 && InFight(n) && n.StatusList.Any(st => st.StatusId != 0 && IsBerserkStatus(st.StatusId)));
         if (hp < 0.6f) { pull = 0; why = $"HP {hp:P0}"; }
         else if (danger != null) { pull = 0; why = $"{danger.Name.TextValue} in the fight"; }
+        else if (GameActions.ItemsBlocked || GameActions.HasStatus(Ids.ItemPenalty)) { pull = 0; why = "Item Penalty: no potions"; }
+        else if (berserk != null) { pull = 0; why = $"{berserk.Name.TextValue} is berserk"; }
+        // With only one of the two big defensives left, a pull on top only from high HP.
+        else if (!(rampart && bigOne) && hp < 0.85f && GameActions.InCombat) { pull = 0; why = $"HP {hp:P0} with a defensive on cooldown"; }
         else if (!rampart && !bigOne && GameActions.Unlocked(Rampart)) { pull = 0; why = "defensives on cooldown"; }
         // Both ready and HP high: four, on any floor (user: "four past 100 too where possible"), unless this set already
         // went badly (the brain's size under three).

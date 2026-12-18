@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Safer tank pulls past 100",
+    "body": "Tanks stop pulling more in under Item Penalty, next to a berserk monster or with a defensive down, brace for Kirtimukha's Final Sting on its clock and only leave a hornet alive when it's safe. The Cairn gauge knows it opens between kills 2 and 8, and pomander cards are bigger and glow when one is gained or used."
+  },
+  {
+    "date": "2026-12-18",
     "title": "Exact Cairn counts and a smarter Dark Knight",
     "body": "Every kill moves the Cairn the same, so the gauge counts kills exactly against the hidden 3-6 quota. Dark Knights keep Abyssal Drain as a heal for when HP drops, tanks no longer think a long pack fight means being stuck, and the overlay gets effect chips and themed pomander cards."
   },
