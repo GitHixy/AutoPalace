@@ -38,7 +38,8 @@ public static class Changelog
             new(NoteKind.Fixed, "Tanking a pack in one spot no longer counts as being stuck once the fight ends: it used to give up "
                 + "the floor's coffers, walk off and sometimes spend a Pomander of Sight or Safety (floors 43-49)."),
             new(NoteKind.Changed, "The tank stops pulling extra monsters in once the Cairn is open."),
-            new(NoteKind.Added, "The log says which kills moved the Cairn and by how much, to learn what each monster is worth."),
+            new(NoteKind.Improved, "The Cairn gauge counts kills exactly: every monster moves the Cairn the same (kill 1, 2, 3 show as "
+                + "3, 5, 6, then +1 a kill), and the floor opens it at a hidden 3-6 kills."),
         ]),
         new("0.3.84", "A new overlay", [
             new(NoteKind.Fixed, "Every hornet in the fight shows its Final Sting countdown in the overlay, repeating every 22 seconds "

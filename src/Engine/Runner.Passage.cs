@@ -34,8 +34,8 @@ public sealed partial class Runner
 
     private const int PassageOpen = 11;
 
-    // The monsters killed since the Cairn last moved, to learn what each kind is worth to it: floors 19-24 went
-    // 0-3-5-6-7 and floor 47 went 0-2-4-6-7, so a kill isn't one fixed step.
+    // The monsters killed since the Cairn last moved. Floors 51-59 (DRK) settled it: every kind moves it the same,
+    // kill 1 -> 3, 2 -> 5, 3 -> 6, then +1 a kill (41-50 went 2, 4, 6, 7), whatever died. Kept in the log anyway.
     private readonly List<(string Name, uint BaseId, DateTime At)> killsSinceStep = [];
 
     private void NoteKill(Dalamud.Game.ClientState.Objects.Types.IBattleNpc npc, DateTime now)
@@ -57,14 +57,15 @@ public sealed partial class Runner
         // Opening: the kill that did it was one more than the last stage counted.
         if (p >= PassageOpen && passageSeen >= 0 && passageSeen < PassageOpen)
         {
-            var needed = Math.Clamp(KillsAtStage(passageSeen) + 1, 1, 12);
+            var needed = Math.Clamp(passageKills + Math.Max(1, killsSinceStep.Count), 1, 12);
             CairnQuota = Math.Max(CairnQuota, needed);
             passageKills = needed;
             Plugin.Log.Info("Floor {Floor}: Cairn opened at kill {Quota} (recorded kills {Kills}, enemies at start {Enemies}, "
                             + "{Seconds:F0}s in, effects: {Effects})", floor, needed, record?.Kills ?? 0, passageEnemiesAtStart,
                             FloorTime.TotalSeconds, passageEffects.Length > 0 ? passageEffects : "none");
         }
-        else if (p < PassageOpen) passageKills = KillsAtStage(p);
+        // One step a kill, two kills in one tick jump the stage further: whichever says more.
+        else if (p < PassageOpen) passageKills = Math.Max(passageSeen >= 0 ? passageKills + 1 : 0, KillsAtStage(p));
         if (passageSeen >= 0 && p > passageSeen)
         {
             var who = killsSinceStep.Count > 0 ? string.Join(" + ", killsSinceStep.Select(k => $"{k.Name} ({k.BaseId})")) : "no kill seen";
