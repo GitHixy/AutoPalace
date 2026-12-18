@@ -142,6 +142,13 @@ public sealed unsafe partial class Runner
         // Both ready and HP high: four, on any floor (user: "four past 100 too where possible"), unless this set already
         // went badly (the brain's size under three).
         else if (rampart && bigOne && hp >= 0.85f && pull >= 3) { pull = 4; why = "HP high, defensives ready"; }
+        // Two would be single-target for VBM's rotations (user: "a pack has to be three or more to work"): a set that
+        // went badly (the brain's 2) takes three only with both big defensives ready, else one at a time.
+        if (pull == 2)
+        {
+            pull = rampart && bigOne ? 3 : 0;
+            why = pull == 3 ? "careful set, defensives ready" : "careful set, a defensive on cooldown";
+        }
         if (pull != lastTankPull)
         {
             lastTankPull = pull;
@@ -172,7 +179,7 @@ public sealed unsafe partial class Runner
         var player = GameActions.Player;
         if (player == null || GameActions.HpRatio < 0.75f) return;
         var want = TankPullNow();
-        if (want < 2) return;
+        if (want < 3) return;
         var enemies = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0).ToList();
         var onUs = enemies.Count(n => InFight(n));
         if (onUs == 0 || onUs >= want) return;

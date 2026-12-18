@@ -42,6 +42,8 @@ public static class Changelog
             new(NoteKind.Fixed, "Past floor 100 a hornet's Final Sting is met with Rampart and the big mitigation (it took 70% on floor "
                 + "120); the invulnerability only goes up if the hit would still be lethal through them."),
             new(NoteKind.Added, "\"Stop after this set\" shows which floor the run stops after, and turns into \"Keep going\" to take it back."),
+            new(NoteKind.Changed, "A tank's pack is three or more, never two (two count as single target for VBM's rotations): a set "
+                + "that went badly takes three only with both big defensives ready, else one at a time."),
         ]),
         new("0.3.82", "Packs by default", [
             new(NoteKind.Improved, "Tanks take packs on every ordinary floor, 1 to 199: one at a time was 20-40% slower per floor than "

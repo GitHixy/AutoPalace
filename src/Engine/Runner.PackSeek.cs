@@ -46,7 +46,7 @@ public sealed partial class Runner
             if (seekTarget != 0) EndSeek();
             if (now < seekNextLook) return false;
             seekNextLook = now.AddSeconds(2);
-            if (TankPullNow() < 2) return false;
+            if (TankPullNow() < 3) return false;
             target = PickPack(player, out var size, out var nearest);
             if (target == null) return false;
             seekTarget = target.GameObjectId;
@@ -112,7 +112,7 @@ public sealed partial class Runner
         {
             if (seekSkip.Contains(n.GameObjectId) || InFight(n) || Risky(n) || n.GameObjectId == closest.GameObjectId) continue;
             var group = all.Where(o => Vector3.Distance(o.Position, n.Position) < PackRadius).ToList();
-            if (group.Count < 2 || group.Count > Math.Max(2, TankPullNow()) || group.Any(o => o.GameObjectId != n.GameObjectId && (Risky(o) || InFight(o)))) continue;
+            if (group.Count < 2 || group.Count > TankPullNow() || group.Any(o => o.GameObjectId != n.GameObjectId && (Risky(o) || InFight(o)))) continue;
             if (all.Any(o => Brain.IsDangerous(o.BaseId) && Vector3.Distance(o.Position, n.Position) < 12f + PackRadius / 2)) continue;
             var dist = Vector3.Distance(n.Position, player.Position);
             if (dist > nearest + 25f) continue;

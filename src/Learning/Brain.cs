@@ -370,7 +370,8 @@ public sealed class Brain
     /// (user: "one at a time is too slow, the DPS kill faster"; community, title runs: tanks 20-40% slower per floor than
     /// melee and ranged on 51-129 while playing one at a time). Three, because VBM's tank rotations go AoE from three.
     /// What this set did with packs scales it down (user: "adapt it if it pulls too much or risks too much"):
-    /// - a death here, or the lowest HP under 45% on average: two at a time;
+    /// - a death here, or the lowest HP under 45% on average: 2, read by Runner.TankPullNow as "three only with both big
+    ///   defensives ready" (user: two count as single target for VBM's rotations, a pack only works from three);
     /// - two deaths here: one at a time.
     /// Pull by pull Runner.TankPullNow scales it further (HP, Rampart and the big mitigation on cooldown).
     /// </summary>
