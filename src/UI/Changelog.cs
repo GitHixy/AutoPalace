@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.74", "Out the quick way", [
+            new(NoteKind.Improved, "After a boss that ends the trip (floor 100 and the like), it leaves the duty a few seconds in instead "
+                + "of walking to a far exit or waiting 45 seconds: the set is already banked. An exit right next to us is still walked to."),
+        ]),
         new("0.3.73", "Just turn around", [
             new(NoteKind.Improved, "Gazes (Palace Pot and the like): a short step away turns our back to the caster, instead of running "
                 + "five yards back. We stay in melee range for the fight right after."),

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T03:08:24+00:00",
+  "updated": "2026-12-18T03:24:55+00:00",
   "summary": {
-    "floorsPlayed": 2641,
-    "titleFloorsPlayed": 2604,
+    "floorsPlayed": 2648,
+    "titleFloorsPlayed": 2611,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 33,
-    "nextFloor": 51,
+    "nextFloor": 61,
     "bestFloor": 150,
     "goal": 200
   },
@@ -50,11 +50,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 351,
-      "titleFloors": 351,
+      "floors": 358,
+      "titleFloors": 358,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 16.1
+      "hoursPlayed": 16.3
     },
     {
       "job": "MCH",
@@ -179,24 +179,24 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 239,
+      "plays": 240,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 124.6,
-      "avgLowestHp": 0.755,
+      "avgSeconds": 124.8,
+      "avgLowestHp": 0.756,
       "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 223,
+      "plays": 229,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 129.7,
-      "avgLowestHp": 0.732,
-      "emergencyHp": 0.35,
-      "favouriteStyle": "Steady"
+      "avgSeconds": 129.6,
+      "avgLowestHp": 0.737,
+      "emergencyHp": 0.34,
+      "favouriteStyle": "Hunter"
     },
     {
       "from": 71,
@@ -619,9 +619,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 167,
+      "encounters": 169,
       "kills": 1,
-      "avgLowestHp": 0.776,
+      "avgLowestHp": 0.778,
       "deepestFloor": 148,
       "risky": true
     },
@@ -651,9 +651,9 @@
     },
     {
       "name": "Palace Blade",
-      "encounters": 47,
+      "encounters": 49,
       "kills": 1,
-      "avgLowestHp": 0.874,
+      "avgLowestHp": 0.878,
       "deepestFloor": 66,
       "risky": true
     },
@@ -831,7 +831,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 387,
+      "seen": 408,
       "worst": 0.69,
       "average": 0.015
     },
@@ -909,7 +909,7 @@
     },
     {
       "name": "Critical Bite",
-      "seen": 116,
+      "seen": 122,
       "worst": 0.313,
       "average": 0.006
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Out the quick way",
+      "body": "After a boss that ends the trip it leaves the duty in a few seconds instead of walking to a far exit."
+    },
     {
       "date": "2026-12-18",
       "title": "Just turn around",
