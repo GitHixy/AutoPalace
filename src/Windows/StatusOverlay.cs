@@ -21,13 +21,25 @@ public sealed class StatusOverlay
 {
     private const float Width = 380f;
 
-    private static readonly (Pomander P, string Label)[] Pomanders =
+    private static readonly (Pomander P, string Name, FontAwesomeIcon Icon, Func<Vector4> Color, string What)[] Pomanders =
     [
-        // Two rows of eight: all sixteen, the ones the bot leans on first.
-        (Pomander.Steel, "Steel"), (Pomander.Strength, "Str"), (Pomander.Raising, "Raise"), (Pomander.Witching, "Witch"),
-        (Pomander.Safety, "Safety"), (Pomander.Sight, "Sight"), (Pomander.Serenity, "Seren"), (Pomander.Purity, "Purity"),
-        (Pomander.Resolution, "Resol"), (Pomander.Lust, "Lust"), (Pomander.Rage, "Rage"), (Pomander.Intuition, "Intuit"),
-        (Pomander.Affluence, "Afflu"), (Pomander.Flight, "Flight"), (Pomander.Alteration, "Alter"), (Pomander.Fortune, "Fortune"),
+        // Two rows of eight, by theme: what keeps us alive, what hits harder, the floor, the loot and the next floor.
+        (Pomander.Steel, "Steel", FontAwesomeIcon.ShieldAlt, () => Theme.Crystal, "less damage taken"),
+        (Pomander.Raising, "Raising", FontAwesomeIcon.Ankh, () => Theme.Good, "back up after a KO"),
+        (Pomander.Witching, "Witching", FontAwesomeIcon.HatWizard, () => Theme.Crystal, "turns monsters into frogs and imps"),
+        (Pomander.Purity, "Purity", FontAwesomeIcon.Tint, () => Theme.Crystal, "cures Pox"),
+        (Pomander.Strength, "Strength", FontAwesomeIcon.FistRaised, () => Theme.Gold, "more damage dealt"),
+        (Pomander.Rage, "Rage", FontAwesomeIcon.Dragon, () => Theme.Bad, "manticore form"),
+        (Pomander.Lust, "Lust", FontAwesomeIcon.Heart, () => Theme.Bad, "succubus form"),
+        (Pomander.Resolution, "Resolution", FontAwesomeIcon.Crown, () => Theme.Bad, "kuribu form"),
+        (Pomander.Safety, "Safety", FontAwesomeIcon.Broom, () => Theme.Good, "disarms the floor's traps"),
+        (Pomander.Sight, "Sight", FontAwesomeIcon.Eye, () => Theme.Good, "shows the traps and the map"),
+        (Pomander.Serenity, "Serenity", FontAwesomeIcon.Dove, () => Theme.Good, "removes enchantments"),
+        (Pomander.Intuition, "Intuition", FontAwesomeIcon.Search, () => Theme.Good, "shows an Accursed Hoard"),
+        (Pomander.Affluence, "Affluence", FontAwesomeIcon.Coins, () => Theme.GoldBright, "more coffers next floor"),
+        (Pomander.Fortune, "Fortune", FontAwesomeIcon.Gift, () => Theme.GoldBright, "coffers from kills"),
+        (Pomander.Flight, "Flight", FontAwesomeIcon.Feather, () => Theme.CrystalBright, "fewer monsters next floor"),
+        (Pomander.Alteration, "Alteration", FontAwesomeIcon.ExchangeAlt, () => Theme.CrystalBright, "turns monsters into mimics or worse"),
     ];
 
     private readonly Plugin plugin;
@@ -139,15 +151,8 @@ public sealed class StatusOverlay
 
         Badges(runner);
         // What's working for us on this floor (more coffers, fewer monsters, the hoard...).
-        var effects = runner.FloorEffects();
-        if (effects.Count > 0)
-        {
-            ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + W);
-            ImGui.PushStyleColor(ImGuiCol.Text, Theme.Crystal);
-            ImGui.TextWrapped("Active: " + string.Join(" · ", effects));
-            ImGui.PopStyleColor();
-            ImGui.PopTextWrapPos();
-        }
+        // User: "compact but cool": a chip per effect, wrapping, the full story on hover.
+        EffectChips(runner);
 
         // How close the Cairn is to opening.
         if (runner.PassageLine != null)
@@ -229,6 +234,37 @@ public sealed class StatusOverlay
     }
 
     /// <summary>Tiles side by side, sharing the width.</summary>
+    private static readonly System.Collections.Generic.Dictionary<string, (FontAwesomeIcon Icon, string Label, Func<Vector4> Color)> EffectLook = new()
+    {
+        ["Affluence"] = (FontAwesomeIcon.Coins, "Affluence", () => Theme.Gold),
+        ["Flight"] = (FontAwesomeIcon.Feather, "Flight", () => Theme.Crystal),
+        ["Fortune"] = (FontAwesomeIcon.Gift, "Fortune", () => Theme.Gold),
+        ["Safety"] = (FontAwesomeIcon.ShieldAlt, "No traps", () => Theme.Good),
+        ["Sight"] = (FontAwesomeIcon.Eye, "Traps seen", () => Theme.Good),
+        ["Map"] = (FontAwesomeIcon.Map, "Map", () => Theme.Crystal),
+        ["Serenity"] = (FontAwesomeIcon.Dove, "Serenity", () => Theme.Good),
+        ["Hoard"] = (FontAwesomeIcon.Gem, "Hoard dug", () => Theme.GoldBright),
+        ["HoardShown"] = (FontAwesomeIcon.Gem, "Hoard here", () => Theme.GoldBright),
+        ["HoardHere"] = (FontAwesomeIcon.Gem, "Hoard here", () => Theme.GoldBright),
+        ["HoardSearch"] = (FontAwesomeIcon.Search, "No hoard", () => Theme.TextMuted),
+    };
+
+    private static void EffectChips(Runner runner)
+    {
+        var effects = runner.FloorEffectList();
+        if (effects.Count == 0) return;
+        var avail = W;
+        var used = 0f;
+        foreach (var (key, text) in effects)
+        {
+            var (icon, label, color) = EffectLook.TryGetValue(key, out var look) ? look : (FontAwesomeIcon.Star, key, () => Theme.Crystal);
+            var w = Theme.EffectChipWidth(label);
+            if (used > 0 && used + 5 + w <= avail) { ImGui.SameLine(0, 5); used += 5 + w; }
+            else used = w;
+            Theme.EffectChip(icon, label, color(), char.ToUpper(text[0]) + text[1..] + ".");
+        }
+    }
+
     private static void TileRow(params Action<float>[] tiles)
     {
         const float gap = 5f;
@@ -312,19 +348,21 @@ public sealed class StatusOverlay
         Theme.Gauge(FontAwesomeIcon.Hourglass, $"Set · floor {done + 1}/10", $"{left:mm\\:ss} left",
             Math.Clamp((float)(left.TotalMinutes / 60.0), 0f, 1f), W, pace, notches: 10, pulse: left.TotalMinutes < 10);
 
-        // Pomanders: a grid, count on top, name under it, empty ones dimmed.
-        ImGui.Dummy(new Vector2(0, 2));
-        if (ImGui.BeginTable("##poms", 8, ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoPadOuterX))
+        // Pomanders: mini cards by theme, a pip per one held (user: "nice themed mini cards").
+        ImGui.Dummy(new Vector2(0, 3));
         {
-            foreach (var (pom, text) in Pomanders)
+            const int perRow = 8;
+            const float gap = 4f;
+            var cw = (W - gap * (perRow - 1)) / perRow;
+            for (var i = 0; i < Pomanders.Length; i++)
             {
-                ImGui.TableNextColumn();
+                var (pom, name, icon, color, what) = Pomanders[i];
+                if (i % perRow != 0) ImGui.SameLine(0, gap);
+                else if (i > 0) ImGui.Dummy(new Vector2(0, 1));
                 var n = runner.Snap.Count(pom);
                 var key = pom is Pomander.Raising or Pomander.Steel or Pomander.Strength;
-                Centered(n.ToString(), n == 0 ? Theme.TextFaint : key ? Theme.GoldBright : Theme.CrystalBright);
-                Centered(text, n == 0 ? Theme.TextFaint : Theme.TextMuted);
+                Theme.PomCard(icon, n, 3, color(), cw, key, $"Pomander of {name}: {n} of 3.\n{char.ToUpper(what[0]) + what[1..]}.");
             }
-            ImGui.EndTable();
         }
 
         // What's against us right now, only when there is something.

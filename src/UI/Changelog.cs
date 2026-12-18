@@ -28,7 +28,7 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
-        new("0.3.85", "Next up", [
+        new("0.3.85", "Exact Cairn counts, Abyssal Drain as a heal, pomander cards", [
             new(NoteKind.Changed, "On a boss with a Pomander of Lust still to use, the main-stat potion waits until the Lust is over "
                 + "(or the boss is under 20%)."),
             new(NoteKind.Changed, "The Cairn gauge has six notches and marks the stretch from the third kill: a Cairn opens at a "
@@ -39,6 +39,10 @@ public static class Changelog
                 + "the floor's coffers, walk off and sometimes spend a Pomander of Sight or Safety (floors 43-49)."),
             new(NoteKind.Changed, "The tank stops pulling extra monsters in once the Cairn is open."),
             new(NoteKind.Changed, "Overlay: Raising ready sits in the buff row with Steel and Strength, not among the badges."),
+            new(NoteKind.Improved, "Overlay: the floor's active effects (Affluence, Flight, Sight, the hoard...) are compact chips with an "
+                + "icon each, the full story on hover."),
+            new(NoteKind.Improved, "Overlay: pomanders are mini cards grouped by theme, with a pip per one held and a glow on Steel, "
+                + "Strength and Raising when we have them."),
             new(NoteKind.Improved, "Dark Knight: Abyssal Drain is kept as a heal instead of going out (or its recast to Carve and Spit) at "
                 + "full HP: it drains below 55% HP with 2+ monsters on us, below 45% with one. Bosses keep VBM's own use."),
             new(NoteKind.Improved, "The Cairn gauge counts kills exactly: every monster moves the Cairn the same (kill 1, 2, 3 show as "

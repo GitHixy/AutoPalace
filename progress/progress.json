@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T16:46:14+00:00",
+  "updated": "2026-12-18T18:47:49+00:00",
   "summary": {
-    "floorsPlayed": 2904,
-    "titleFloorsPlayed": 2867,
+    "floorsPlayed": 2954,
+    "titleFloorsPlayed": 2917,
     "deaths": 31,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -25,7 +25,7 @@
   "titleRun": {
     "active": true,
     "attempt": 35,
-    "nextFloor": 31,
+    "nextFloor": 81,
     "bestFloor": 150,
     "goal": 200
   },
@@ -123,11 +123,11 @@
     {
       "job": "DRK",
       "role": "Tank",
-      "floors": 38,
-      "titleFloors": 38,
+      "floors": 88,
+      "titleFloors": 88,
       "deaths": 0,
-      "deepestFloor": 38,
-      "hoursPlayed": 1.4
+      "deepestFloor": 88,
+      "hoursPlayed": 3.4
     }
   ],
   "sets": [
@@ -167,66 +167,66 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 264,
+      "plays": 266,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 172.5,
-      "avgLowestHp": 0.676,
+      "avgSeconds": 172.8,
+      "avgLowestHp": 0.677,
       "emergencyHp": 0.37,
       "favouriteStyle": "Careful"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 248,
+      "plays": 258,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 151.4,
-      "avgLowestHp": 0.691,
-      "emergencyHp": 0.32,
+      "avgSeconds": 152.6,
+      "avgLowestHp": 0.696,
+      "emergencyHp": 0.31,
       "favouriteStyle": "Careful"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 250,
+      "plays": 260,
       "deaths": 0,
       "timeouts": 0,
       "avgSeconds": 124.6,
-      "avgLowestHp": 0.758,
+      "avgLowestHp": 0.764,
       "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 243,
+      "plays": 253,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 128.6,
-      "avgLowestHp": 0.746,
-      "emergencyHp": 0.33,
+      "avgSeconds": 129.1,
+      "avgLowestHp": 0.752,
+      "emergencyHp": 0.32,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 235,
+      "plays": 245,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.6,
-      "avgLowestHp": 0.76,
-      "emergencyHp": 0.41,
+      "avgSeconds": 139.7,
+      "avgLowestHp": 0.765,
+      "emergencyHp": 0.4,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 81,
       "to": 90,
-      "plays": 219,
+      "plays": 227,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.2,
-      "avgLowestHp": 0.73,
+      "avgSeconds": 138.6,
+      "avgLowestHp": 0.734,
       "emergencyHp": 0.56,
       "favouriteStyle": "Steady"
     },
@@ -532,19 +532,19 @@
       "risky": true
     },
     {
-      "name": "Gudanna",
-      "encounters": 21,
-      "kills": 1,
-      "avgLowestHp": 0.681,
-      "deepestFloor": 80,
-      "risky": true
-    },
-    {
       "name": "Palace Corse",
       "encounters": 63,
       "kills": 1,
       "avgLowestHp": 0.685,
       "deepestFloor": 98,
+      "risky": true
+    },
+    {
+      "name": "Gudanna",
+      "encounters": 22,
+      "kills": 1,
+      "avgLowestHp": 0.69,
+      "deepestFloor": 80,
       "risky": true
     },
     {
@@ -636,14 +636,6 @@
       "risky": true
     },
     {
-      "name": "Mimic",
-      "encounters": 181,
-      "kills": 1,
-      "avgLowestHp": 0.785,
-      "deepestFloor": 148,
-      "risky": true
-    },
-    {
       "name": "Palace Centaur",
       "encounters": 80,
       "kills": 1,
@@ -652,26 +644,34 @@
       "risky": true
     },
     {
-      "name": "Palace Bandersnatch",
-      "encounters": 87,
+      "name": "Mimic",
+      "encounters": 189,
       "kills": 1,
-      "avgLowestHp": 0.824,
+      "avgLowestHp": 0.791,
+      "deepestFloor": 148,
+      "risky": true
+    },
+    {
+      "name": "Palace Bandersnatch",
+      "encounters": 90,
+      "kills": 1,
+      "avgLowestHp": 0.828,
       "deepestFloor": 75,
       "risky": true
     },
     {
       "name": "Palace Eruca",
-      "encounters": 59,
+      "encounters": 61,
       "kills": 1,
-      "avgLowestHp": 0.829,
+      "avgLowestHp": 0.83,
       "deepestFloor": 89,
       "risky": true
     },
     {
       "name": "Palace Blade",
-      "encounters": 50,
+      "encounters": 51,
       "kills": 1,
-      "avgLowestHp": 0.88,
+      "avgLowestHp": 0.882,
       "deepestFloor": 66,
       "risky": true
     },
@@ -811,9 +811,9 @@
     },
     {
       "name": "Charybdis",
-      "seen": 115,
+      "seen": 121,
       "worst": 0.973,
-      "average": 0.025
+      "average": 0.024
     },
     {
       "name": "Self-destruct",
@@ -829,9 +829,9 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 100,
+      "seen": 106,
       "worst": 0.732,
-      "average": 0.017
+      "average": 0.016
     },
     {
       "name": "Rotten Stench",
@@ -841,15 +841,15 @@
     },
     {
       "name": "Infatuation",
-      "seen": 438,
+      "seen": 467,
       "worst": 0.69,
-      "average": 0.014
+      "average": 0.013
     },
     {
       "name": "Entropic Flame",
-      "seen": 85,
+      "seen": 91,
       "worst": 0.68,
-      "average": 0.019
+      "average": 0.018
     },
     {
       "name": "Leafstorm",
@@ -919,7 +919,7 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 35,
+      "seen": 37,
       "worst": 0.349,
       "average": 0.143
     },
@@ -931,24 +931,29 @@
     },
     {
       "name": "Mysterious Light",
-      "seen": 147,
+      "seen": 153,
       "worst": 0.317,
       "average": 0.008
     },
     {
       "name": "Critical Bite",
-      "seen": 125,
+      "seen": 138,
       "worst": 0.313,
-      "average": 0.006
+      "average": 0.005
     },
     {
       "name": "Blizzard",
-      "seen": 1737,
+      "seen": 1818,
       "worst": 0.312,
-      "average": 0.04
+      "average": 0.039
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Exact Cairn counts and a smarter Dark Knight",
+      "body": "Every kill moves the Cairn the same, so the gauge counts kills exactly against the hidden 3-6 quota. Dark Knights keep Abyssal Drain as a heal for when HP drops, tanks no longer think a long pack fight means being stuck, and the overlay gets effect chips and themed pomander cards."
+    },
     {
       "date": "2026-12-18",
       "title": "A new overlay",

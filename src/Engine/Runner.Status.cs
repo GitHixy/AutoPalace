@@ -42,23 +42,28 @@ public sealed partial class Runner
     /// <summary>The monster AutoPalace holds VBM on with two or more around (Focus preset), or null.</summary>
     public string? HeldTarget => focusPreset && Plugin.TargetManager.Target is { } t ? t.Name.TextValue : null;
 
-    /// <summary>What's working for us on this floor: pomander effects and the hoard.</summary>
-    public List<string> FloorEffects()
+    /// <summary>What's working for us on this floor: pomander effects and the hoard (log text).</summary>
+    public List<string> FloorEffects() => FloorEffectList().Select(e => e.Text).ToList();
+
+    /// <summary>The same, with a short key the overlay draws as a chip (Affluence, Flight, Fortune, Safety, Sight, Map,
+    /// Serenity, Hoard, HoardShown, HoardSearch, HoardHere).</summary>
+    public List<(string Key, string Text)> FloorEffectList()
     {
-        var list = new List<string>();
+        var list = new List<(string, string)>();
         if (!Snap.InPalace || floor == 0) return list;
-        if (usedLastFloor.Contains(Pomander.Affluence)) list.Add("more coffers (Affluence)");
-        if (usedLastFloor.Contains(Pomander.Flight)) list.Add("fewer monsters (Flight)");
-        if (usedThisFloor.Contains(Pomander.Fortune)) list.Add("coffers from kills (Fortune)");
-        if (usedThisFloor.Contains(Pomander.Safety)) list.Add("no traps (Safety)");
-        else if (usedThisFloor.Contains(Pomander.Sight)) list.Add("traps shown (Sight)");
+        if (usedLastFloor.Contains(Pomander.Affluence)) list.Add(("Affluence", "more coffers (Affluence)"));
+        if (usedLastFloor.Contains(Pomander.Flight)) list.Add(("Flight", "fewer monsters (Flight)"));
+        if (usedThisFloor.Contains(Pomander.Fortune)) list.Add(("Fortune", "coffers from kills (Fortune)"));
+        if (usedThisFloor.Contains(Pomander.Safety)) list.Add(("Safety", "no traps (Safety)"));
+        else if (usedThisFloor.Contains(Pomander.Sight)) list.Add(("Sight", "traps shown (Sight)"));
         // Sight reveals the whole map too; otherwise once every room has been seen.
-        if (usedThisFloor.Contains(Pomander.Sight)) list.Add("map revealed (Sight)");
-        else if (Snap.RoomsTotal > 0 && Snap.RoomsRevealed >= Snap.RoomsTotal) list.Add("map revealed");
-        if (usedThisFloor.Contains(Pomander.Serenity)) list.Add("enchantments off (Serenity)");
-        if (hoardDugAt >= floorStart) list.Add("Accursed Hoard dug up");
-        else if (usedThisFloor.Contains(Pomander.Intuition)) list.Add(hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10) ? "Accursed Hoard shown" : "looked for a hoard (Intuition)");
-        else if (hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10)) list.Add("an Accursed Hoard is here");
+        if (usedThisFloor.Contains(Pomander.Sight)) list.Add(("Map", "map revealed (Sight)"));
+        else if (Snap.RoomsTotal > 0 && Snap.RoomsRevealed >= Snap.RoomsTotal) list.Add(("Map", "map revealed"));
+        if (usedThisFloor.Contains(Pomander.Serenity)) list.Add(("Serenity", "enchantments off (Serenity)"));
+        if (hoardDugAt >= floorStart) list.Add(("Hoard", "Accursed Hoard dug up"));
+        else if (usedThisFloor.Contains(Pomander.Intuition))
+            list.Add(hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10) ? ("HoardShown", "Accursed Hoard shown") : ("HoardSearch", "looked for a hoard (Intuition)"));
+        else if (hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10)) list.Add(("HoardHere", "an Accursed Hoard is here"));
         return list;
     }
 

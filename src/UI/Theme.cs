@@ -1152,6 +1152,96 @@ public static class Theme
         if (tip != null && ImGui.IsItemHovered()) Tooltip(tip);
     }
 
+    /// <summary>
+    /// A pomander as a mini card: its icon in its colour, a pip per one held (they stack to 3), dimmed when there are
+    /// none; a soft glow round the ones the run leans on when we have them.
+    /// </summary>
+    public static void PomCard(FontAwesomeIcon icon, int count, int max, Vector4 color, float width, bool key, string tip)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var line = ImGui.GetTextLineHeight();
+        var h = line + 13f;
+        var max2 = new Vector2(p.X + width, p.Y + h);
+        var have = count > 0;
+        if (have && key)
+            for (var i = 3; i >= 1; i--)
+                dl.AddRect(p - new Vector2(i, i), max2 + new Vector2(i, i), U32(color, 0.10f * (4 - i)), Radius + i, ImDrawFlags.None, 1f);
+        dl.AddRectFilled(p, max2, U32(Surface, have ? 0.95f : 0.55f), Radius);
+        if (have)
+            dl.AddRectFilledMultiColor(p, new Vector2(max2.X, p.Y + h * 0.6f),
+                U32(color, 0.22f), U32(color, 0.22f), U32(color, 0f), U32(color, 0f));
+        dl.AddRect(p, max2, U32(color, have ? 0.55f : 0.15f), Radius, ImDrawFlags.None, 1f);
+
+        ImGui.PushFont(UiBuilder.IconFont);
+        ImGui.SetWindowFontScale(0.8f);
+        var g = icon.ToIconString();
+        var gs = ImGui.CalcTextSize(g);
+        dl.AddText(new Vector2(p.X + (width - gs.X) * 0.5f, p.Y + 3f), have ? U32(Lighten(color, 0.3f)) : U32(TextFaint, 0.6f), g);
+        ImGui.SetWindowFontScale(1f);
+        ImGui.PopFont();
+
+        // Pips along the bottom: lit for each one held.
+        var pr = 2f;
+        var gap = 4f;
+        var total = max * pr * 2 + (max - 1) * gap;
+        var y = max2.Y - 5f;
+        for (var i = 0; i < max; i++)
+        {
+            var c = new Vector2(p.X + (width - total) * 0.5f + pr + i * (pr * 2 + gap), y);
+            if (i < count) dl.AddCircleFilled(c, pr, U32(Lighten(color, 0.4f)), 10);
+            else dl.AddCircle(c, pr, U32(TextFaint, 0.5f), 10, 1f);
+        }
+
+        ImGui.Dummy(new Vector2(width, h));
+        if (ImGui.IsItemHovered()) Tooltip(tip);
+    }
+
+    /// <summary>Width of an <see cref="EffectChip"/>, to wrap a row of them.</summary>
+    public static float EffectChipWidth(string label)
+    {
+        var h = ImGui.GetTextLineHeight() + 4f;
+        ImGui.SetWindowFontScale(0.9f);
+        var tw = ImGui.CalcTextSize(label).X;
+        ImGui.SetWindowFontScale(1f);
+        return h + 4 + tw + 9;
+    }
+
+    /// <summary>A compact pill for an effect on the floor: an icon in a lit disc, a short label, the full story on hover.</summary>
+    public static void EffectChip(FontAwesomeIcon icon, string label, Vector4 color, string tip)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var h = ImGui.GetTextLineHeight() + 4f;
+        var w = EffectChipWidth(label);
+        var max = new Vector2(p.X + w, p.Y + h);
+        var r = h * 0.5f;
+        dl.AddRectFilled(p, max, U32(Surface, 0.9f), r);
+        dl.AddRectFilledMultiColor(p + new Vector2(r, 0), new Vector2(max.X - r, max.Y),
+            U32(color, 0.18f), U32(color, 0.04f), U32(color, 0.04f), U32(color, 0.18f));
+        dl.AddRect(p, max, U32(color, 0.45f), r, ImDrawFlags.None, 1f);
+
+        // The disc, with the glyph centred in it.
+        var c = new Vector2(p.X + r, p.Y + r);
+        dl.AddCircleFilled(c, r - 1.5f, U32(color, 0.9f), 20);
+        dl.AddCircle(c, r - 1.5f, U32(Lighten(color, 0.35f), 0.9f), 20, 1f);
+        ImGui.PushFont(UiBuilder.IconFont);
+        ImGui.SetWindowFontScale(0.62f);
+        var g = icon.ToIconString();
+        var gs = ImGui.CalcTextSize(g);
+        dl.AddText(new Vector2(c.X - gs.X * 0.5f, c.Y - gs.Y * 0.5f), U32(Ink, 1f / Math.Max(Ink.W, 0.01f)), g);
+        ImGui.SetWindowFontScale(1f);
+        ImGui.PopFont();
+
+        ImGui.SetWindowFontScale(0.9f);
+        var ts = ImGui.CalcTextSize(label);
+        dl.AddText(new Vector2(p.X + h + 4, p.Y + (h - ts.Y) * 0.5f), U32(Lighten(color, 0.45f)), label);
+        ImGui.SetWindowFontScale(1f);
+
+        ImGui.Dummy(new Vector2(w, h));
+        if (ImGui.IsItemHovered()) Tooltip(tip);
+    }
+
     /// <summary>A pill with a ring that empties as a timed buff runs down (Steel, Strength).</summary>
     public static void TimerChip(string label, float secondsLeft, float totalSeconds, Vector4 color)
     {
