@@ -33,6 +33,8 @@ public static class Changelog
             new(NoteKind.Changed, "The Cairn gauge has eight notches: floors 82, 89 and 96 needed 7 kills, floor 95 needed 8, and the 8th "
                 + "kill always opens it (the Cairn's stage reaches the top a notch a kill)."),
             new(NoteKind.Added, "Overlay: a pomander's card glows for a moment when one is gained (green) or used (its own colour)."),
+            new(NoteKind.Fixed, "In a fight, no more walking up to a far target with sleeping monsters around it (floor 108: a Ladybug "
+                + "38 y off brought three more, five on us): a closer one in the fight goes first, or we wait for it to come."),
         ]),
         new("0.3.85", "Exact Cairn counts, Abyssal Drain as a heal, pomander cards", [
             new(NoteKind.Changed, "On a boss with a Pomander of Lust still to use, the main-stat potion waits until the Lust is over "

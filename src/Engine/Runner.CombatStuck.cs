@@ -19,6 +19,7 @@ public sealed unsafe partial class Runner
     private DateTime combatWalkUntil = DateTime.MinValue;
     private DateTime combatWalkStarted = DateTime.MinValue;
     private int combatWalks;
+    private DateTime lastFarTargetNote = DateTime.MinValue;
     private ulong rangedPullTarget;
     private int rangedPulls;
     private DateTime rangedHoldSince = DateTime.MinValue;
@@ -173,6 +174,40 @@ public sealed unsafe partial class Runner
         var reach = target.HitboxRadius + player.HitboxRadius + (!inCombat ? 6f : melee ? 3.5f : 24f);
         var dist = Vector3.Distance(player.Position, target.Position);
         if (dist <= reach) return false;
+
+        // Floor 108 (attempt 35, DRK): mid-fight, VBM's target was a Ladybug 38 y off, the walk took us into its group
+        // (two Gaelicats, a Dung Beetle still asleep) and five were on us, HP 49%. In a fight: one awake close by first,
+        // and never a walk up to a far one with sleepers around it (it's awake, it comes to us).
+        if (inCombat && dist > 15f)
+        {
+            var enemies = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0).ToList();
+            var closer = enemies.Where(n => n.GameObjectId != target.GameObjectId && n.IsTargetable && InFight(n)
+                                            && Vector3.Distance(n.Position, player.Position) < dist - 8f)
+                .OrderBy(n => Vector3.Distance(n.Position, player.Position)).FirstOrDefault();
+            if (closer != null)
+            {
+                Plugin.TargetManager.Target = closer;
+                Plugin.Log.Debug("Floor {Floor}: target {Old} is {Dist:F0} y off, on {New} instead (closer, in the fight)",
+                    floor, target.Name.TextValue, dist, closer.Name.TextValue);
+                combatWatchSince = now;
+                combatWatchPos = player.Position;
+                return false;
+            }
+            var sleepers = enemies.Count(n => n.GameObjectId != target.GameObjectId && !InFight(n)
+                                              && (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0
+                                              && Vector3.Distance(n.Position, target.Position) < 15f);
+            if (sleepers > 0)
+            {
+                if (now - lastFarTargetNote > TimeSpan.FromSeconds(20))
+                {
+                    lastFarTargetNote = now;
+                    Note($"Floor {floor}: {target.Name.TextValue} is {dist:F0} y off with {sleepers} asleep around it: waiting for it to come, not walking into them.");
+                }
+                combatWatchSince = now;
+                combatWatchPos = player.Position;
+                return false;
+            }
+        }
 
         // Floors 3-21 (attempt 10, DRG): the target sat past a field of known traps, VBM wouldn't cross them
         // and the walk round found no trap-free way: four stops a floor. Players pull with the ranged
