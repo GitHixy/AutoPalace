@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.81", "Packs past 100", [
+            new(NoteKind.Improved, "Tanks fighting fewer monsters than they can hold pull the nearest safe sleeping monster in with their "
+                + "ranged attack (never dangerous ones, Wraiths or Mimics), keeping at it for a few seconds while the global cooldown rolls."),
+            new(NoteKind.Improved, "Tank packs no longer stop at floor 99: each set from 101 opens only after the set before went well "
+                + "with packs (no deaths, lowest HP 65% or more on average), and a death closes it again."),
+        ]),
         new("0.3.80", "Packs that gather", [
             new(NoteKind.Improved, "Tanks taking packs walk straight through sleeping monsters instead of going round them or sneaking "
                 + "past, so a pack actually forms. Dangerous monsters and Wraiths are still gone round."),

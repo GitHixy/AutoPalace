@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Packs past 100",
+    "body": "Tanks pull nearby sleeping monsters into the fight with their ranged attack, and packs open set by set past floor 100 when the previous set went well."
+  },
+  {
+    "date": "2026-12-18",
     "title": "Packs that gather",
     "body": "Tanks walk into sleeping monsters to build real packs, dodges out of wide AoEs like Cry no longer crawl, and Lust goes on Gudanna at 25%."
   },

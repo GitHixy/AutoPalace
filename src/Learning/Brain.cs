@@ -370,11 +370,12 @@ public sealed class Brain
     /// Past 50 the brain decides set by set, carefully (user: "if it makes sense, further on too, with some caution"): a
     /// set is opened only after the set before it went well with packs (6+ floors, no deaths, lowest HP 60%+ on
     /// average). Always three: VBM's tank rotations only go AoE from three targets, so two would be no faster. The caution
-    /// is in the gate, and a death or the lowest HP under 45% on average closes the set again. Never past 99.
+    /// is in the gate, and a death or the lowest HP under 45% on average closes the set again. Past 100 (user, floor 108:
+    /// one at a time took 286 s for 10 kills) the same gate, a bit stricter: the set before at 65%+ lowest HP.
     /// </summary>
     public int TankPackPull(int floor)
     {
-        if (floor <= 0 || floor > 99) return 0;
+        if (floor <= 0 || floor > 199 || floor % 10 == 0) return 0;
         if (floor <= 50) return 3;
         var bracket = (floor - 1) / 10;
         // N is a decayed weight (older floors count a bit less): five floors come to about 4.9, so 4.5 means "five".
@@ -382,7 +383,8 @@ public sealed class Brain
         var here = Data.TankPacks.GetValueOrDefault(bracket);
         if (here != null && (here.Deaths >= 0.5 || (here.N >= 3 && here.AvgMinHp < 0.45))) return 0;
         // The set before must have been played with packs and gone well (floors 41-50 always are).
-        if (TankPackPull(bracket * 10) == 0 || !Good(Data.TankPacks.GetValueOrDefault(bracket - 1), 0.6)) return 0;
+        // (bracket * 10 is the boss floor: the set before is judged by its last ordinary floor.)
+        if (TankPackPull(bracket * 10 - 1) == 0 || !Good(Data.TankPacks.GetValueOrDefault(bracket - 1), floor > 100 ? 0.65 : 0.6)) return 0;
         return 3;
     }
 

@@ -137,6 +137,73 @@ public sealed unsafe partial class Runner
         return pull;
     }
 
+    private DateTime lastGather = DateTime.MinValue;
+    // The sleeper being pulled in: Tomahawk is a weaponskill and VBM keeps the GCD queue busy mid-fight, so the
+    // game takes it only on some ticks (status 582 twice on floors 86 and 88): keep trying the same one for 3 s.
+    private ulong gatherId;
+    private DateTime gatherUntil = DateTime.MinValue;
+    private DateTime lastGatherMiss = DateTime.MinValue;
+
+    /// <summary>
+    /// Packs don't form on their own past 70: the monsters sleep apart and VBM fights what it walked into, one or two at
+    /// a time (user: "packs form, but with a lot of effort"). In a fight with room for more, healthy and a defensive
+    /// ready: the job's ranged pull on the nearest sleeping monster in reach, and it walks over into the AoE. Never a
+    /// dangerous one, a Wraith or a Mimic, never past 3:00 on the floor.
+    /// </summary>
+    private void TankGather(DateTime now)
+    {
+        if (!TankPacks || Plan is not { MaxPull: > 0 } || !GameActions.InCombat || GameActions.IsDead || floorOverdue) return;
+        var retrying = gatherId != 0 && now < gatherUntil;
+        if ((!retrying && now - lastGather < TimeSpan.FromSeconds(6)) || dodgeHeld || lookingAway || Halted || GameActions.HasStatus(Ids.Transfigured)) return;
+        var player = GameActions.Player;
+        if (player == null || GameActions.HpRatio < 0.75f) return;
+        var want = TankPullNow();
+        if (want < 3) return;
+        var enemies = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0).ToList();
+        var onUs = enemies.Count(n => InFight(n));
+        if (onUs == 0 || onUs >= want) return;
+        IBattleNpc? next = null;
+        if (retrying)
+            next = enemies.FirstOrDefault(n => n.GameObjectId == gatherId && !InFight(n)
+                                               && (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0);
+        if (next == null)
+        {
+            gatherId = 0;
+            var sleepers = enemies
+                .Where(n => n.IsTargetable && !InFight(n) && (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0
+                            && !Brain.IsDangerous(n.BaseId)
+                            && !n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
+                            && !n.Name.TextValue.Contains("Mimic", StringComparison.OrdinalIgnoreCase)
+                            // Not out of a group with something dangerous in it: the pull could bring that along.
+                            && !enemies.Any(o => o.GameObjectId != n.GameObjectId && Brain.IsDangerous(o.BaseId)
+                                                 && Vector3.Distance(o.Position, n.Position) < 12f))
+                .OrderBy(n => Vector3.Distance(n.Position, player.Position))
+                .ToList();
+            next = sleepers.FirstOrDefault(GameActions.CanRangedPull);
+            if (next == null)
+            {
+                if (now - lastGatherMiss > TimeSpan.FromSeconds(30))
+                {
+                    lastGatherMiss = now;
+                    var near = sleepers.FirstOrDefault();
+                    Plugin.Log.Debug("Floor {Floor}: {OnUs} on us, nothing to pull in ({Why})", floor, onUs,
+                        near == null ? "no safe sleeper left" : $"nearest safe sleeper {near.Name.TextValue} {Vector3.Distance(near.Position, player.Position):F0} y");
+                }
+                return;
+            }
+            gatherId = next.GameObjectId;
+            gatherUntil = now.AddSeconds(3);
+        }
+        lastGather = now;
+        if (GameActions.RangedPull(next, out var status))
+        {
+            gatherId = 0;
+            Note($"Floor {floor}: {onUs} on us, pulling {next.Name.TextValue} in too ({Vector3.Distance(next.Position, player.Position):F0} y).");
+        }
+        else if (now >= gatherUntil.AddMilliseconds(-250))
+            Plugin.Log.Debug("Floor {Floor}: couldn't pull {Name} into the pack (status {Status})", floor, next.Name.TextValue, status);
+    }
+
     private static bool TryTankAction(ActionManager* am, uint action, ulong target)
         => am->GetActionStatus(ActionType.Action, action, target) == 0 && am->UseAction(ActionType.Action, action, target);
 }

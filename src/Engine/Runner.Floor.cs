@@ -114,6 +114,7 @@ public sealed unsafe partial class Runner
         UpdateSkillTimers(now);
         CloseNativeStatus(now);
         WatchTankPacks();
+        TankGather(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);
