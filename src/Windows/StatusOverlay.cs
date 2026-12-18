@@ -197,6 +197,13 @@ public sealed class StatusOverlay
                 Theme.TimerChip($"{name} {TimeSpan.FromSeconds(left):m\\:ss}", left, 480f, name == "Steel" ? Theme.Crystal : Theme.Gold);
                 first = false;
             }
+            // Raising has no clock (it lasts until a KO): a full ring, next to the timed ones (user).
+            if (runner.RaisingReady)
+            {
+                if (first) ImGui.Dummy(new Vector2(0, 1)); else ImGui.SameLine(0, 6);
+                Theme.TimerChip("Raising ready", 1f, 1f, Theme.Good);
+                if (ImGui.IsItemHovered()) ImGui.SetTooltip("A Pomander of Raising is armed: one KO gets us back up.");
+            }
         }
 
         var t = runner.TitleState;
@@ -258,8 +265,6 @@ public sealed class StatusOverlay
             list.Add(("vnavmesh walking", Theme.Crystal, false, "vnavmesh is walking a route AutoPalace planned (around traps and sleeping monsters)."));
         if (runner.Transformed)
             list.Add(("Transformed", Theme.Warn, false, "A transformation pomander is active: no healing or potions until it ends."));
-        if (runner.RaisingReady)
-            list.Add(("Raising ready", Theme.Good, false, "A Pomander of Raising is armed: one KO gets us back up."));
         if (runner.HeldTarget is { } held)
             list.Add(($"Target: {held}", Theme.Crystal, true, "Two or more on us: AutoPalace picked who dies first and every action goes on it."));
         if (runner.DangerName is { } danger)
