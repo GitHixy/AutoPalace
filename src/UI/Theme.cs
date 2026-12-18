@@ -1156,12 +1156,13 @@ public static class Theme
     /// A pomander as a mini card: its icon in its colour, a pip per one held (they stack to 3), dimmed when there are
     /// none; a soft glow round the ones the run leans on when we have them.
     /// </summary>
-    public static void PomCard(FontAwesomeIcon icon, int count, int max, Vector4 color, float width, bool key, string tip)
+    public static void PomCard(FontAwesomeIcon icon, string label, int count, int max, Vector4 color, float width, bool key, string tip)
     {
         var dl = ImGui.GetWindowDrawList();
         var p = ImGui.GetCursorScreenPos();
         var line = ImGui.GetTextLineHeight();
-        var h = line + 13f;
+        // User: "nice, but you can't see a thing": a bigger icon, a name under it, then the pips.
+        var h = line * 2.35f + 12f;
         var max2 = new Vector2(p.X + width, p.Y + h);
         var have = count > 0;
         if (have && key)
@@ -1174,15 +1175,20 @@ public static class Theme
         dl.AddRect(p, max2, U32(color, have ? 0.55f : 0.15f), Radius, ImDrawFlags.None, 1f);
 
         ImGui.PushFont(UiBuilder.IconFont);
-        ImGui.SetWindowFontScale(0.8f);
+        ImGui.SetWindowFontScale(1.1f);
         var g = icon.ToIconString();
         var gs = ImGui.CalcTextSize(g);
-        dl.AddText(new Vector2(p.X + (width - gs.X) * 0.5f, p.Y + 3f), have ? U32(Lighten(color, 0.3f)) : U32(TextFaint, 0.6f), g);
+        dl.AddText(new Vector2(p.X + (width - gs.X) * 0.5f, p.Y + 4f), have ? U32(Lighten(color, 0.3f)) : U32(TextFaint, 0.6f), g);
         ImGui.SetWindowFontScale(1f);
         ImGui.PopFont();
 
+        ImGui.SetWindowFontScale(0.8f);
+        var ls = ImGui.CalcTextSize(label);
+        dl.AddText(new Vector2(p.X + Math.Max(2f, (width - ls.X) * 0.5f), p.Y + 6f + gs.Y), have ? U32(Text, 0.9f) : U32(TextFaint, 0.7f), label);
+        ImGui.SetWindowFontScale(1f);
+
         // Pips along the bottom: lit for each one held.
-        var pr = 2f;
+        var pr = 2.3f;
         var gap = 4f;
         var total = max * pr * 2 + (max - 1) * gap;
         var y = max2.Y - 5f;

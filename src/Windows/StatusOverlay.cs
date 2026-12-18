@@ -42,6 +42,14 @@ public sealed class StatusOverlay
         (Pomander.Alteration, "Alteration", FontAwesomeIcon.ExchangeAlt, () => Theme.CrystalBright, "turns monsters into mimics or worse"),
     ];
 
+    /// <summary>Names that fit a card an eighth of the overlay wide.</summary>
+    private static readonly System.Collections.Generic.Dictionary<Pomander, string> Short = new()
+    {
+        [Pomander.Raising] = "Raise", [Pomander.Witching] = "Witch", [Pomander.Strength] = "Str",
+        [Pomander.Resolution] = "Resol", [Pomander.Serenity] = "Seren", [Pomander.Intuition] = "Intuit",
+        [Pomander.Affluence] = "Afflu", [Pomander.Fortune] = "Fortn", [Pomander.Alteration] = "Alter",
+    };
+
     private readonly Plugin plugin;
     private float contentHeight = 320f;
 
@@ -361,7 +369,7 @@ public sealed class StatusOverlay
                 else if (i > 0) ImGui.Dummy(new Vector2(0, 1));
                 var n = runner.Snap.Count(pom);
                 var key = pom is Pomander.Raising or Pomander.Steel or Pomander.Strength;
-                Theme.PomCard(icon, n, 3, color(), cw, key, $"Pomander of {name}: {n} of 3.\n{char.ToUpper(what[0]) + what[1..]}.");
+                Theme.PomCard(icon, Short.TryGetValue(pom, out var sh) ? sh : name, n, 3, color(), cw, key, $"Pomander of {name}: {n} of 3.\n{char.ToUpper(what[0]) + what[1..]}.");
             }
         }
 
