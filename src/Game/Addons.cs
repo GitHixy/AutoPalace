@@ -21,6 +21,17 @@ public static unsafe class Addons
     /// <summary>What one appraisal gave; 0 goes on to the next.</summary>
     public const string ItemInspectionResult = "ItemInspectionResult";
     public const string ContentsFinderConfirm = "ContentsFinderConfirm";
+    /// <summary>The Deep Dungeon character info window (aetherpool, pomanders) the game opens on each floor.</summary>
+    public const string DeepDungeonStatus = "DeepDungeonStatus";
+
+    /// <summary>Closes a window if it's open. True if it was.</summary>
+    public static bool Close(string name)
+    {
+        var addon = Get(name);
+        if (addon == null || !addon->IsVisible) return false;
+        addon->Close(true);
+        return true;
+    }
 
     public static AtkUnitBase* Get(string name)
     {

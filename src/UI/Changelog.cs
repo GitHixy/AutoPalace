@@ -28,6 +28,15 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.67", "Tanks take the pack", [
+            new(NoteKind.Improved, "Tanks on floors 1-50 take whole packs of up to three and AoE them instead of pulling one at a time "
+                + "(no pulling out, no pull-away). Past 50 the brain opens set after set, two at a time first, only after the set "
+                + "before went well with packs; a death or low HP closes it again."),
+            new(NoteKind.Improved, "Boxed in by possible-trap circles with no Safety: a Sight is used, so the circles go for the rest "
+                + "of the floor (floor 25 lost two minutes stepping back)."),
+            new(NoteKind.Added, "Option: close the game's Deep Dungeon character info window a few seconds after each floor starts "
+                + "(off by default)."),
+        ]),
         new("0.3.66", "Nothing kept for later when dying", [
             new(NoteKind.Fixed, "Under half HP the last Pomander of Steel goes on any floor, and past floor 100 the last Rage is the "
                 + "last resort with two on us (or one under 40%), whatever was kept for 181-189: floor 128 (MCH) died at 25% against "

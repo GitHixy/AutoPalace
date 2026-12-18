@@ -512,6 +512,7 @@ public sealed class MainWindow : Window
         Theme.Rule();
         Theme.SectionHeader("BossMod and feedback", FontAwesomeIcon.Plug);
         Toggle("VBM's Deep Dungeon minimap", () => Config.VbmMinimap, v => Config.VbmMinimap = v);
+        Toggle("Close the game's character info window on each floor", () => Config.HideNativeStatus, v => Config.HideNativeStatus = v);
         Toggle("Messages in chat", () => Config.EchoToChat, v => Config.EchoToChat = v);
         Toggle("Status overlay while running", () => Config.ShowOverlay, v => Config.ShowOverlay = v);
         Toggle("Close this window when a run starts", () => Config.HideWindowWhileRunning, v => Config.HideWindowWhileRunning = v);

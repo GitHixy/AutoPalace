@@ -112,6 +112,7 @@ public sealed unsafe partial class Runner
         WatchWitchedFight(now);
         RageFreely();
         UpdateSkillTimers(now);
+        CloseNativeStatus(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);
@@ -362,9 +363,24 @@ public sealed unsafe partial class Runner
             if (!why.Contains(", past 100: straight for the Cairn", StringComparison.Ordinal)) why += ", past 100: straight for the Cairn";
         }
 
+        // Tanks up to floor 50 take whole packs of 2-3 and AoE them (user: one at a time was too slow for a tank, and
+        // they hold the hits); past 50 the brain opens set after set if the packs went well. Not near a dangerous
+        // monster, not when it's time to head for the Cairn.
+        if (TankPacks && !caution && !floorOverdue)
+        {
+            pull = Math.Max(pull, TankPackPull);
+            if (!why.Contains(", tank: packs", StringComparison.Ordinal)) why += ", tank: packs";
+        }
+
         var emergency = Run?.Kind == RunKind.Title ? tune.EmergencyHp : Math.Max(0.3, tune.EmergencyHp - 0.05);
         return new FloorPlan(arm, clear, pull, OpenChests: !floorOverdue, FullClear: false, caution, emergency, why);
     }
+
+    /// <summary>A tank taking packs here instead of one at a time.</summary>
+    private bool TankPacks => TankPackPull > 0;
+
+    /// <summary>How many at once a tank takes here (Brain.TankPackPull: 3 on 1-50, past that what the brain has learned).</summary>
+    private int TankPackPull => GameActions.Role == "Tank" && !Snap.IsBossFloor ? Brain.TankPackPull(Snap.Floor) : 0;
 
     /// <summary>The level worth having on a floor: a few levels above it, up to the Palace cap.</summary>
     private static int WantedLevel(int floorNumber) => Math.Min(60, floorNumber + 5);
@@ -380,6 +396,7 @@ public sealed unsafe partial class Runner
         if (Plan == null) return;
         Vbm.ApplyDeepDungeon(Plan, Config.VbmMinimap);
         if (record != null) record.Caution |= Plan.Caution;
+        if (record != null && TankPacks && Plan.MaxPull > 0) record.Packs = true;
     }
 
     // ------------------------------------------------------------- recovery
@@ -703,6 +720,12 @@ public sealed unsafe partial class Runner
         {
             // The trap circles go away once the game confirms it (TrapsCleared), not before.
             Note($"Floor {floor}: boxed in by possible-trap spots, using a Pomander of Safety.");
+        }
+        // No Safety: a Sight shows the real traps and the circles are off for the rest of the floor (floor 25, attempt 33,
+        // WAR: two minutes of stepping back and 12-second windows, boxed in again each time).
+        else if (!usedThisFloor.Contains(Pomander.Sight) && Snap.Count(Pomander.Sight) > 0 && UsePomanderTracked(Pomander.Sight, now))
+        {
+            Note($"Floor {floor}: boxed in by possible-trap spots, using a Pomander of Sight (the circles go once it lands).");
         }
         else
         {

@@ -174,6 +174,9 @@ public sealed class Configuration
     /// <summary>Draw VBM's own Deep Dungeon minimap while running.</summary>
     public bool VbmMinimap { get; set; } = true;
 
+    /// <summary>Close the game's Deep Dungeon character info window (DeepDungeonStatus) when a floor starts.</summary>
+    public bool HideNativeStatus { get; set; }
+
     /// <summary>Turn the VBM AI back off when AutoPalace stops.</summary>
     public bool RestoreVbmOnStop { get; set; } = true;
 

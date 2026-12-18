@@ -156,7 +156,7 @@ public sealed unsafe partial class Runner
         var player = GameActions.Player;
         if (player != null) RecordTrail(player);
         if (player == null || GameActions.IsDead || Snap.IsBossFloor || !GameActions.InCombat
-            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld || hornetHeld || witchedFight)
+            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld || chaseHeld || hornetHeld || witchedFight || TankPacks)
         { EndDrag(); return; }
 
         if (dragHeld)
@@ -364,7 +364,7 @@ public sealed unsafe partial class Runner
     private void LimitPullsInCrowds(DateTime now)
     {
         // Under Rage the pull limit is RageFreely's.
-        if (now - lastCrowdCheck < TimeSpan.FromSeconds(0.5) || Plan == null || Snap.IsBossFloor || ragePullApplied) return;
+        if (now - lastCrowdCheck < TimeSpan.FromSeconds(0.5) || Plan == null || Snap.IsBossFloor || ragePullApplied || TankPacks) return;
         lastCrowdCheck = now;
         var player = GameActions.Player;
         if (player == null) return;

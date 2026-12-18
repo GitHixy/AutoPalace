@@ -106,6 +106,8 @@ public sealed class BrainData
     public Dictionary<int, BracketTuning> Tuning { get; set; } = new();
     /// <summary>Enemy casts by English name: how much of our HP each took when it landed.</summary>
     public Dictionary<string, HitStats> Hits { get; set; } = new();
+    /// <summary>Tank floors played taking whole packs, by set of ten (0 = floors 1-10).</summary>
+    public Dictionary<int, ArmStats> TankPacks { get; set; } = new();
     public int Floors { get; set; }
     public int Deaths { get; set; }
 }
@@ -302,6 +304,18 @@ public sealed class Brain
         var bracket = Math.Clamp((r.Floor - 1) / 10, 0, 19);
         var reward = Reward(r);
         Stats(Context(r.Role, bracket), r.Arm).Add(reward, r.Seconds, r.MinHp, r.Died);
+        if (r.Packs)
+        {
+            if (!Data.TankPacks.TryGetValue(bracket, out var packs)) Data.TankPacks[bracket] = packs = new ArmStats();
+            var nextFloor = (bracket + 1) * 10 + 1;
+            var nextBefore = TankPackPull(nextFloor);
+            var hereBefore = TankPackPull(r.Floor);
+            packs.Add(reward, r.Seconds, r.MinHp, r.Died);
+            if (nextBefore == 0 && TankPackPull(nextFloor) > 0)
+                Lesson($"Tank packs went well on {bracket * 10 + 1}-{bracket * 10 + 10}: trying them carefully on {nextFloor}-{nextFloor + 9}");
+            else if (hereBefore > 0 && TankPackPull(r.Floor) == 0)
+                Lesson($"Tank packs on {bracket * 10 + 1}-{bracket * 10 + 10} hurt too much: one at a time there again");
+        }
 
         // A timeout says nothing about the monsters around (floor 1: a Palace Sprite out of reach was "blamed").
         if (!r.TimedOut)
@@ -349,6 +363,26 @@ public sealed class Brain
         if (r.Died) Data.Deaths++;
         dirty = true;
         SaveIfDue(force: r.Died);
+    }
+
+    /// <summary>
+    /// How many monsters a tank takes at once on this floor: 3 on 1-50 (user), 0 for "one at a time" (the normal play).
+    /// Past 50 the brain decides set by set, carefully (user: "if it makes sense, further on too, with some caution"): a
+    /// set is opened only after the set before it went well with packs (6+ floors, no deaths, lowest HP 60%+ on
+    /// average), at 2 at a time; at 3 once that set itself has gone that well (65%+). A death, or the lowest HP under
+    /// 45% on average, closes it again. Never past 99.
+    /// </summary>
+    public int TankPackPull(int floor)
+    {
+        if (floor <= 0 || floor > 99) return 0;
+        if (floor <= 50) return 3;
+        var bracket = (floor - 1) / 10;
+        static bool Good(ArmStats? s, double hp) => s != null && s.N >= 6 && s.Deaths < 0.5 && s.AvgMinHp >= hp;
+        var here = Data.TankPacks.GetValueOrDefault(bracket);
+        if (here != null && (here.Deaths >= 0.5 || (here.N >= 3 && here.AvgMinHp < 0.45))) return 0;
+        // The set before must have been played with packs and gone well (floors 41-50 always are).
+        if (TankPackPull(bracket * 10) == 0 || !Good(Data.TankPacks.GetValueOrDefault(bracket - 1), 0.6)) return 0;
+        return Good(here, 0.65) ? 3 : 2;
     }
 
     /// <summary>One measured hit: an enemy cast that took this share of max HP when it landed.</summary>

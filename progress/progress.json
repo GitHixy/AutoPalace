@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T00:34:13+00:00",
+  "updated": "2026-12-18T01:49:04+00:00",
   "summary": {
-    "floorsPlayed": 2582,
-    "titleFloorsPlayed": 2545,
+    "floorsPlayed": 2611,
+    "titleFloorsPlayed": 2574,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -22,9 +22,9 @@
     ]
   },
   "titleRun": {
-    "active": false,
-    "attempt": 32,
-    "nextFloor": 1,
+    "active": true,
+    "attempt": 33,
+    "nextFloor": 21,
     "bestFloor": 150,
     "goal": 200
   },
@@ -59,11 +59,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 292,
-      "titleFloors": 292,
+      "floors": 321,
+      "titleFloors": 321,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 13.8
+      "hoursPlayed": 14.8
     },
     {
       "job": "VPR",
@@ -124,33 +124,33 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 342,
+      "plays": 352,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 97.7,
-      "avgLowestHp": 0.837,
-      "emergencyHp": 0.33,
+      "avgSeconds": 97.4,
+      "avgLowestHp": 0.84,
+      "emergencyHp": 0.32,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 290,
+      "plays": 300,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 108.2,
-      "avgLowestHp": 0.731,
-      "emergencyHp": 0.37,
+      "avgSeconds": 108.8,
+      "avgLowestHp": 0.736,
+      "emergencyHp": 0.36,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 264,
+      "plays": 273,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 156.6,
-      "avgLowestHp": 0.595,
+      "avgSeconds": 157.1,
+      "avgLowestHp": 0.602,
       "emergencyHp": 0.39,
       "favouriteStyle": "Hunter"
     },
@@ -499,9 +499,9 @@
     },
     {
       "name": "Spurge",
-      "encounters": 25,
+      "encounters": 26,
       "kills": 1,
-      "avgLowestHp": 0.486,
+      "avgLowestHp": 0.497,
       "deepestFloor": 20,
       "risky": true
     },
@@ -579,9 +579,9 @@
     },
     {
       "name": "Palace Marolith",
-      "encounters": 62,
+      "encounters": 65,
       "kills": 1,
-      "avgLowestHp": 0.703,
+      "avgLowestHp": 0.712,
       "deepestFloor": 29,
       "risky": true
     },
@@ -627,9 +627,9 @@
     },
     {
       "name": "Palace Centaur",
-      "encounters": 75,
+      "encounters": 77,
       "kills": 1,
-      "avgLowestHp": 0.782,
+      "avgLowestHp": 0.785,
       "deepestFloor": 29,
       "risky": true
     },
@@ -659,25 +659,25 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 97,
+      "encounters": 101,
       "kills": 1,
-      "avgLowestHp": 0.922,
+      "avgLowestHp": 0.923,
       "deepestFloor": 9,
       "risky": true
     },
     {
       "name": "Palace Ziz",
-      "encounters": 57,
+      "encounters": 58,
       "kills": 1,
-      "avgLowestHp": 0.931,
+      "avgLowestHp": 0.932,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 59,
+      "encounters": 60,
       "kills": 1,
-      "avgLowestHp": 0.962,
+      "avgLowestHp": 0.963,
       "deepestFloor": 3,
       "risky": true
     },
@@ -754,19 +754,19 @@
       "risky": false
     },
     {
-      "name": "Palace Deathgaze",
-      "encounters": 20,
-      "kills": 0,
-      "avgLowestHp": 0.566,
-      "deepestFloor": 10,
-      "risky": false
-    },
-    {
       "name": "Deep Palace Knight",
       "encounters": 4,
       "kills": 0,
       "avgLowestHp": 0.574,
       "deepestFloor": 145,
+      "risky": false
+    },
+    {
+      "name": "Palace Deathgaze",
+      "encounters": 21,
+      "kills": 0,
+      "avgLowestHp": 0.58,
+      "deepestFloor": 10,
       "risky": false
     },
     {
@@ -825,9 +825,9 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 152,
+      "seen": 157,
       "worst": 0.707,
-      "average": 0.041
+      "average": 0.04
     },
     {
       "name": "Infatuation",
@@ -843,13 +843,13 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 59,
+      "seen": 61,
       "worst": 0.553,
       "average": 0.124
     },
     {
       "name": "Brackish Drop",
-      "seen": 211,
+      "seen": 216,
       "worst": 0.551,
       "average": 0.011
     },
@@ -861,9 +861,9 @@
     },
     {
       "name": "Berserk",
-      "seen": 151,
+      "seen": 153,
       "worst": 0.468,
-      "average": 0.009
+      "average": 0.01
     },
     {
       "name": "Butterfly Float",
@@ -873,21 +873,21 @@
     },
     {
       "name": "Shriek",
-      "seen": 249,
+      "seen": 252,
       "worst": 0.392,
       "average": 0.006
     },
     {
       "name": "Rhino Attack",
-      "seen": 157,
+      "seen": 162,
       "worst": 0.391,
-      "average": 0.076
+      "average": 0.074
     },
     {
       "name": "Labored Leap",
-      "seen": 50,
+      "seen": 51,
       "worst": 0.391,
-      "average": 0.026
+      "average": 0.025
     },
     {
       "name": "Shadow Flare",
@@ -915,7 +915,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1412,
+      "seen": 1448,
       "worst": 0.312,
       "average": 0.043
     },
@@ -927,7 +927,7 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 221,
+      "seen": 226,
       "worst": 0.293,
       "average": 0.006
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Tanks take the pack",
+      "body": "Tanks pull whole packs on floors 1-50 and the brain extends it set by set when it goes well, a Sight frees us from trap-circle boxes, and an option closes the game's character info window."
+    },
     {
       "date": "2026-12-18",
       "title": "Nothing kept for later when dying",

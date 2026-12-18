@@ -15,6 +15,8 @@ public sealed class FloorRecord
     public int Floor { get; set; }
     public string Arm { get; set; } = string.Empty;
     public bool Caution { get; set; }
+    /// <summary>A tank taking whole packs on this floor (Runner.TankPacks), for the brain to judge.</summary>
+    public bool Packs { get; set; }
     public double Seconds { get; set; }
     public float MinHp { get; set; } = 1f;
     public bool Died { get; set; }
