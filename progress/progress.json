@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T13:40:13+00:00",
+  "updated": "2026-12-18T14:19:41+00:00",
   "summary": {
-    "floorsPlayed": 2842,
-    "titleFloorsPlayed": 2805,
+    "floorsPlayed": 2851,
+    "titleFloorsPlayed": 2814,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -41,11 +41,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 552,
-      "titleFloors": 552,
+      "floors": 561,
+      "titleFloors": 561,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 26.4
+      "hoursPlayed": 27.0
     },
     {
       "job": "PLD",
@@ -245,12 +245,12 @@
     {
       "from": 111,
       "to": 120,
-      "plays": 65,
+      "plays": 74,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 192.0,
-      "avgLowestHp": 0.746,
-      "emergencyHp": 0.59,
+      "avgSeconds": 195.3,
+      "avgLowestHp": 0.741,
+      "emergencyHp": 0.62,
       "favouriteStyle": "Careful"
     },
     {
@@ -554,14 +554,6 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Slime",
-      "encounters": 11,
-      "kills": 1,
-      "avgLowestHp": 0.713,
-      "deepestFloor": 116,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Monk",
       "encounters": 11,
       "kills": 1,
@@ -583,6 +575,14 @@
       "kills": 1,
       "avgLowestHp": 0.72,
       "deepestFloor": 109,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Slime",
+      "encounters": 14,
+      "kills": 1,
+      "avgLowestHp": 0.724,
+      "deepestFloor": 116,
       "risky": true
     },
     {
@@ -825,9 +825,9 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 181,
+      "seen": 205,
       "worst": 0.707,
-      "average": 0.035
+      "average": 0.031
     },
     {
       "name": "Infatuation",
@@ -843,19 +843,19 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 70,
+      "seen": 78,
       "worst": 0.553,
-      "average": 0.115
+      "average": 0.108
     },
     {
       "name": "Brackish Drop",
-      "seen": 247,
+      "seen": 291,
       "worst": 0.551,
       "average": 0.01
     },
     {
       "name": "Stone",
-      "seen": 1476,
+      "seen": 1531,
       "worst": 0.5,
       "average": 0.042
     },
@@ -891,9 +891,9 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 61,
+      "seen": 65,
       "worst": 0.391,
-      "average": 0.021
+      "average": 0.02
     },
     {
       "name": "Blood Rain",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "More damage",
+      "body": "Tanks pull four where it's safe, Strength catches up a late set, main-stat potions on bosses and packs, and landmines on 171-179 blow up the packs."
+    },
     {
       "date": "2026-12-18",
       "title": "Packs by default",

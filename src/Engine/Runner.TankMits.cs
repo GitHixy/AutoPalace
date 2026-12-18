@@ -108,8 +108,8 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// A tank's pack size, pull by pull (user: "3, 4 at most, adapting pull by pull"): one at a time under 60% HP or with
-    /// Rampart and the big one both on cooldown; four on 1-50 when HP is near full and both are ready; past 100 two with
-    /// one of them on cooldown; the set's own size (Brain.TankPackPull) otherwise.
+    /// Rampart and the big one both on cooldown; four on any floor when HP is 85%+ and both are ready (user: "still
+    /// far too slow"); the set's own size (Brain.TankPackPull) otherwise.
     /// </summary>
     private int TankPullNow()
     {
@@ -128,9 +128,9 @@ public sealed unsafe partial class Runner
         var why = "";
         if (hp < 0.6f) { pull = 0; why = $"HP {hp:P0}"; }
         else if (!rampart && !bigOne && GameActions.Unlocked(Rampart)) { pull = 0; why = "defensives on cooldown"; }
-        else if (rampart && bigOne && hp >= 0.9f && Snap.Floor <= 50) { pull = 4; why = "HP high, defensives ready"; }
-        // Past 100 the hits are bigger: one defensive down, a pair at most.
-        else if ((!rampart || !bigOne) && Snap.Floor > 100) { pull = Math.Min(pull, 2); why = "one defensive on cooldown"; }
+        // Both ready and HP high: four, on any floor (user: "four past 100 too where possible"), unless this set already
+        // went badly (the brain's size under three).
+        else if (rampart && bigOne && hp >= 0.85f && pull >= 3) { pull = 4; why = "HP high, defensives ready"; }
         if (pull != lastTankPull)
         {
             lastTankPull = pull;
@@ -190,7 +190,11 @@ public sealed unsafe partial class Runner
                     lastGatherMiss = now;
                     var near = sleepers.FirstOrDefault();
                     Plugin.Log.Debug("Floor {Floor}: {OnUs} on us, nothing to pull in ({Why})", floor, onUs,
-                        near == null ? "no safe sleeper left" : $"nearest safe sleeper {near.Name.TextValue} {Vector3.Distance(near.Position, player.Position):F0} y");
+                        near == null
+                            ? "no safe sleeper left; unsafe: " + string.Join(", ", enemies.Where(n => !InFight(n) && n.IsTargetable)
+                                .OrderBy(n => Vector3.Distance(n.Position, player.Position)).Take(4)
+                                .Select(n => $"{n.Name.TextValue} {Vector3.Distance(n.Position, player.Position):F0}y{(Brain.IsDangerous(n.BaseId) ? " dangerous" : "")}"))
+                            : $"nearest safe sleeper {near.Name.TextValue} {Vector3.Distance(near.Position, player.Position):F0} y");
                 }
                 return;
             }

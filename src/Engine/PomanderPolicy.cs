@@ -31,6 +31,8 @@ public sealed class PomanderContext
     public HashSet<Pomander> UsedThisFloor = [];
     /// <summary>The game said "You sense the Accursed Hoard calling you..." on entering this floor.</summary>
     public bool HoardSensed;
+    /// <summary>The set clock runs late: behind schedule, or past 100 more than 4.2 minutes a floor so far.</summary>
+    public bool SetLate;
 }
 
 /// <summary>
@@ -214,6 +216,10 @@ public static class PomanderPolicy
         if (c.Kind == RunKind.Title && p.Floor > 140 && !p.IsBossFloor && Spare(Pomander.Strength) && !Lasts(Pomander.Strength)
             && p.Count(Pomander.Strength) >= 2)
             return (Pomander.Strength, "Faster kills against the set clock");
+        // 101-140 too when the set runs late (Maygi: Strength is "for when you need to catch up on time").
+        if (c.Kind == RunKind.Title && p.Floor > 100 && p.Floor <= 140 && c.SetLate && !p.IsBossFloor && Spare(Pomander.Strength)
+            && !Lasts(Pomander.Strength) && p.Count(Pomander.Strength) >= 2)
+            return (Pomander.Strength, "Catching up on the set clock");
 
         // ------------------------------------------------------------ the hoard
         // Intuition only where the game says a hoard is buried: none wasted on empty floors. Out of
@@ -236,7 +242,9 @@ public static class PomanderPolicy
             if (c.Kind == RunKind.Title)
             {
                 // Past 100 traps can end a run: see them, or switch them off.
-                if (mid && p.Count(Pomander.Safety) >= (keepNone && !deep ? 1 : 2) && Fresh(Pomander.Safety))
+                // 171-179: Sight, not Safety, so the landmines stay to blow up the packs (Maygi; Runner.Landmine).
+                var minesWanted = p.Floor is >= 171 and <= 179 && p.Count(Pomander.Sight) >= 1 && Fresh(Pomander.Sight);
+                if (mid && !minesWanted && p.Count(Pomander.Safety) >= (keepNone && !deep ? 1 : 2) && Fresh(Pomander.Safety))
                     return (Pomander.Safety, deep ? "Deep floor: disarm the traps" : "Disarm the traps (a spare Safety)");
                 if (mid && p.Count(Pomander.Sight) >= (deep || keepNone ? 1 : 2) && Fresh(Pomander.Sight) && !c.UsedThisFloor.Contains(Pomander.Safety))
                     return (Pomander.Sight, deep ? "Deep floor: show the traps" : "Show the traps (a spare Sight)");

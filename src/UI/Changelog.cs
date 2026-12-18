@@ -28,6 +28,16 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.83", "More damage", [
+            new(NoteKind.Improved, "Tanks pull four at once on any floor when HP is 85% or more and both big defensives are ready, "
+                + "three with one of them on cooldown."),
+            new(NoteKind.Improved, "Floors 101-140: a Pomander of Strength when the set clock runs late (Maygi's handbook: Strength "
+                + "is for catching up on time)."),
+            new(NoteKind.New, "Main-stat potions (Gemdraughts, Tinctures of the job's own stat) on bosses, on packs of three or more "
+                + "past floor 50, and in any fight while the set clock runs late. Bring some."),
+            new(NoteKind.New, "Floors 171-179: Sight instead of Safety, and with two or more monsters on us a landmine close by is "
+                + "walked onto so it takes 80% of their HP (Maygi's handbook). Only from 85% HP, never with a dangerous monster in the fight."),
+        ]),
         new("0.3.82", "Packs by default", [
             new(NoteKind.Improved, "Tanks take packs on every ordinary floor, 1 to 199: one at a time was 20-40% slower per floor than "
                 + "melee and ranged. A death in a set brings it down to two at a time there, a second one to one at a time."),

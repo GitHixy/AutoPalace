@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "More damage",
+    "body": "Tanks pull four where it's safe, Strength catches up a late set, main-stat potions on bosses and packs, and landmines on 171-179 blow up the packs."
+  },
+  {
+    "date": "2026-12-18",
     "title": "Packs by default",
     "body": "Tanks take packs on every ordinary floor and walk to groups of sleeping monsters, scaling down where a set goes badly."
   },

@@ -115,6 +115,8 @@ public sealed unsafe partial class Runner
         CloseNativeStatus(now);
         WatchTankPacks();
         TankGather(now);
+        StatPotion(now);
+        UseLandmine(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);
@@ -1626,6 +1628,7 @@ public sealed unsafe partial class Runner
             FreshAggro = freshAggro,
             SinceWitching = pomanderLastUsed.TryGetValue(Pomander.Witching, out var wAt) ? now - wAt : TimeSpan.MaxValue,
             UsedThisFloor = usedThisFloor,
+            SetLate = behindSchedule || (floor > 100 && SetTime > TimeSpan.FromMinutes(((floor - 1) % 10 + 1) * 4.2)),
             // Sensed on entering, not as the answer to our own Intuition, and not dug up yet.
             HoardSensed = hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10)
                           && !usedThisFloor.Contains(Pomander.Intuition) && hoardDugAt < floorStart,
