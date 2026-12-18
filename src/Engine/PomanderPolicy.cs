@@ -83,9 +83,10 @@ public static class PomanderPolicy
         // Floor 64 (attempt 9, MCH): six on us twelve seconds into the floor, none down in 21s; Witching
         // waited for the emergency HP, went off at 29% and two seconds too late. Three or more on us is
         // what it's for: frogs and imps right away, whatever the HP.
-        // A tank taking packs (user: "the warrior uses too many Witchings this way"): only four or more, or three with
-        // the HP going (under 60%).
-        var bigPull = c.TankPacks ? c.Aggro >= 4 || (c.Aggro >= 3 && c.HpRatio < 0.6f) : c.Aggro >= 3;
+        // A tank taking packs holds them (user: "the warrior uses too many Witchings this way", "even 4+ needs the HP
+        // going, it holds them"; 70/60% was too early): only once the HP is really going, under 50% with four or more,
+        // under 40% with three.
+        var bigPull = c.TankPacks ? (c.Aggro >= 4 && c.HpRatio < 0.5f) || (c.Aggro >= 3 && c.HpRatio < 0.4f) : c.Aggro >= 3;
         if (cfg.PomanderEmergency && c.InCombat && bigPull && !p.IsBossFloor && WitchingReady())
             return (Pomander.Witching, $"{c.Aggro} enemies on us");
 

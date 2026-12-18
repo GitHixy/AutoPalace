@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.69", "Tanks use their cooldowns", [
+            new(NoteKind.Improved, "Tank defensives on every pack: Rampart with two or more on us (or a 30%+ hit, or one under 60%), "
+                + "the job's big one when Rampart is down and it gets worse, Reprisal with two or more in its reach, Thrill of "
+                + "Battle under 50%, the short one on packs too. The Warrior had used two Rampart and two Reprisal in 230 fights."),
+            new(NoteKind.Improved, "A tank taking packs uses Witching only once the HP is really going: under 50% with four or more "
+                + "on us, under 40% with three."),
+        ]),
         new("0.3.68", "Packs that actually AoE", [
             new(NoteKind.Fixed, "Tank packs: a dangerous monster somewhere on the floor (nearly every floor) no longer turns them off, "
                 + "and they're always three: VBM's tank rotations only go AoE from three targets (the Warrior hadn't used one AoE "
