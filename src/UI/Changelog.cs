@@ -28,6 +28,9 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.78", "Stand still and leave", [
+            new(NoteKind.Improved, "After a boss it no longer starts walking to the exit while it waits to leave the duty."),
+        ]),
         new("0.3.77", "Out after every boss", [
             new(NoteKind.Improved, "After every boss it leaves the duty a few seconds in and goes on through the Entry Point from the "
                 + "lobby (about 17 seconds to the next floor), instead of walking to the Cairn in the boss room."),

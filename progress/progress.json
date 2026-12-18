@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T03:27:44+00:00",
+  "updated": "2026-12-18T03:32:35+00:00",
   "summary": {
-    "floorsPlayed": 2650,
-    "titleFloorsPlayed": 2613,
+    "floorsPlayed": 2652,
+    "titleFloorsPlayed": 2615,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 33,
-    "nextFloor": 61,
+    "nextFloor": 71,
     "bestFloor": 150,
     "goal": 200
   },
@@ -50,11 +50,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 360,
-      "titleFloors": 360,
+      "floors": 362,
+      "titleFloors": 362,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 16.4
+      "hoursPlayed": 16.5
     },
     {
       "job": "MCH",
@@ -190,11 +190,11 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 231,
+      "plays": 233,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 129.3,
-      "avgLowestHp": 0.739,
+      "avgSeconds": 129.2,
+      "avgLowestHp": 0.74,
       "emergencyHp": 0.34,
       "favouriteStyle": "Hunter"
     },
