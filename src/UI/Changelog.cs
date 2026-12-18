@@ -31,6 +31,10 @@ public static class Changelog
         new("0.3.85", "Next up", [
             new(NoteKind.Changed, "On a boss with a Pomander of Lust still to use, the main-stat potion waits until the Lust is over "
                 + "(or the boss is under 20%)."),
+            new(NoteKind.Changed, "The Cairn gauge has six notches and marks the stretch from the third kill: a Cairn opens at a "
+                + "random 3 to 6 kills (5 most often over 20 floors), whatever the number of monsters or a Flight."),
+            new(NoteKind.Fixed, "Kills are counted for every monster in the fight, not only the ones targeting us (a floor counted 2 "
+                + "where the Cairn said 5), and never fewer than the Cairn's own count."),
         ]),
         new("0.3.84", "A new overlay", [
             new(NoteKind.Fixed, "Every hornet in the fight shows its Final Sting countdown in the overlay, repeating every 22 seconds "

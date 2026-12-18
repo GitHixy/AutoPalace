@@ -5,9 +5,10 @@ namespace AutoPalace.Engine;
 
 /// <summary>
 /// How far the Cairn of Passage is from opening. The director's progress isn't a share but a stage: 0, then 3, 5, 6,
-/// 7... one step per kill, and 11 (open) on the kill that reaches the floor's hidden quota (floors 19-24, attempt 35:
-/// four kills on 19, five on 21-24). So the gauge counts kills, against the quota the last floors opened at.
-/// Each change is logged.
+/// 7... one step per kill, and 11 (open) on the kill that reaches the floor's hidden quota. The quota is drawn at random:
+/// 20 floors (19-42, attempt 35, DRK) opened at 3 kills once, 4 four times, 5 twelve times, 6 three times, with no link
+/// to how many monsters the floor had (22 gave 3, 7 gave 5) nor to Flight. So the gauge counts kills against the most a
+/// Cairn has needed, with the stretch from the third kill marked as where it can open. Each opening is logged.
 /// </summary>
 public sealed partial class Runner
 {
@@ -19,8 +20,11 @@ public sealed partial class Runner
     private int passageEnemiesAtStart;
     private string passageEffects = string.Empty;
 
-    /// <summary>Kills the last floor's Cairn needed (5 until one has opened: floors 21-24).</summary>
-    public int CairnQuota { get; private set; } = 5;
+    /// <summary>The most kills a Cairn has needed (6 seen; a floor needing more raises it).</summary>
+    public int CairnQuota { get; private set; } = 6;
+
+    /// <summary>The fewest kills a Cairn has opened at (3).</summary>
+    public const int CairnQuotaMin = 3;
 
     /// <summary>Kills counted toward this floor's Cairn, from the director's stage (0, 3, 5, 6, 7...).</summary>
     public int CairnKills => passageKills;
@@ -45,14 +49,17 @@ public sealed partial class Runner
         // Opening: the kill that did it was one more than the last stage counted.
         if (p >= PassageOpen && passageSeen >= 0 && passageSeen < PassageOpen)
         {
-            CairnQuota = Math.Clamp(KillsAtStage(passageSeen) + 1, 1, 12);
-            passageKills = CairnQuota;
+            var needed = Math.Clamp(KillsAtStage(passageSeen) + 1, 1, 12);
+            CairnQuota = Math.Max(CairnQuota, needed);
+            passageKills = needed;
             Plugin.Log.Info("Floor {Floor}: Cairn opened at kill {Quota} (recorded kills {Kills}, enemies at start {Enemies}, "
-                            + "{Seconds:F0}s in, effects: {Effects})", floor, CairnQuota, record?.Kills ?? 0, passageEnemiesAtStart,
+                            + "{Seconds:F0}s in, effects: {Effects})", floor, needed, record?.Kills ?? 0, passageEnemiesAtStart,
                             FloorTime.TotalSeconds, passageEffects.Length > 0 ? passageEffects : "none");
         }
         else if (p < PassageOpen) passageKills = KillsAtStage(p);
         passageSeen = p;
+        // The Cairn's count is the game's own: never fewer kills on the record than it says.
+        if (record != null) record.Kills = Math.Max(record.Kills, passageKills);
         Plugin.Log.Info("Floor {Floor}: Cairn progress {Progress}/{Open} after {Kills} kills", floor, p, PassageOpen, record?.Kills ?? 0);
     }
 

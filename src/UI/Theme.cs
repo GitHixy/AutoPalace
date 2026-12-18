@@ -1034,7 +1034,7 @@ public static class Theme
     /// text and centred in its chip. <paramref name="pulse"/> makes the head breathe (the Cairn open, the clock running out).
     /// </summary>
     public static void Gauge(FontAwesomeIcon icon, string caption, string value, float fraction, float width, Vector4 color,
-                             int notches = 0, bool pulse = false, float height = 22f)
+                             int notches = 0, bool pulse = false, float height = 22f, float zoneFrom = -1f)
     {
         var dl = ImGui.GetWindowDrawList();
         var p = ImGui.GetCursorScreenPos();
@@ -1061,6 +1061,14 @@ public static class Theme
             var head = new Vector2(headX - r, p.Y + r);
             dl.AddCircleFilled(head, r * 1.1f, U32(color, 0.12f + 0.2f * breathe));
             dl.AddCircleFilled(head, r * 0.42f, U32(Lighten(color, 0.55f), 0.6f + 0.4f * breathe));
+        }
+
+        // A tinted stretch of the track where the end may come (the Cairn opens anywhere from the third kill).
+        if (zoneFrom >= 0f && zoneFrom < 1f)
+        {
+            var zx = p.X + width * zoneFrom;
+            dl.AddRectFilled(new Vector2(zx, p.Y + 2), new Vector2(max.X - 2, max.Y - 2), U32(Good, 0.10f), r - 2);
+            dl.AddLine(new Vector2(zx, p.Y + 3), new Vector2(zx, max.Y - 3), U32(Good, 0.5f), 1f);
         }
 
         for (var i = 1; i < notches; i++)

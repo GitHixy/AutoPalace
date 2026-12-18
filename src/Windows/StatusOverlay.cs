@@ -152,13 +152,14 @@ public sealed class StatusOverlay
         // How close the Cairn is to opening.
         if (runner.PassageLine != null)
         {
-            // A notch per kill the Cairn needs (the quota the last floor opened at), lit as the kills come in; full
-            // and glowing once it's open. The game gives stages, not a share (user: the % looked random).
+            // A notch per kill up to the most a Cairn has needed (6), lit kill by kill; the stretch from the third kill,
+            // where it can open (the quota is random, 3-6), is marked. Full and glowing once it's open.
             var open = runner.Snap.PassageActive;
             var quota = Math.Max(runner.CairnQuota, runner.CairnKills + 1);
-            var kills = open ? quota : runner.CairnKills;
+            var kills = runner.CairnKills;
             Theme.Gauge(FontAwesomeIcon.Dungeon, "Cairn", open ? "open" : $"{kills} kill{(kills == 1 ? "" : "s")}",
-                open ? 1f : Math.Min(kills / (float)quota, 0.95f), W, open ? Theme.Good : Theme.Crystal, notches: quota, pulse: open);
+                open ? 1f : Math.Min(kills / (float)quota, 0.97f), W, open ? Theme.Good : Theme.Crystal, notches: quota, pulse: open,
+                zoneFrom: open ? -1f : (Runner.CairnQuotaMin - 1) / (float)quota);
             ImGui.Dummy(new Vector2(0, 1));
         }
 

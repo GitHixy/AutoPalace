@@ -1006,6 +1006,10 @@ public sealed unsafe partial class Runner
                 continue;
             }
 
+            // In the fight counts too, not only targeting us: floor 27 (attempt 35, DRK) counted 2 kills where the
+            // Cairn's own count said 5 (a pack's AoE kills monsters that never turned to us).
+            if ((npc.StatusFlags & StatusFlags.InCombat) != 0 && Vector3.Distance(npc.Position, player.Position) < 40)
+                engagedIds.Add(npc.GameObjectId);
             if (npc.TargetObjectId == player.GameObjectId && (npc.StatusFlags & StatusFlags.InCombat) != 0)
             {
                 seen.Add(npc.GameObjectId);
