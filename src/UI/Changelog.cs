@@ -37,6 +37,10 @@ public static class Changelog
                 + "past floor 50, and in any fight while the set clock runs late. Bring some."),
             new(NoteKind.Added, "Floors 171-179: Sight instead of Safety, and with two or more monsters on us a landmine close by is "
                 + "walked onto so it takes 80% of their HP (Maygi's handbook). Only from 85% HP, never with a dangerous monster in the fight."),
+            new(NoteKind.Improved, "Kirtimukha with a tank: one hornet dies, the other is left to its Final Sting (it dies of it) and "
+                + "the target stays on the boss."),
+            new(NoteKind.Fixed, "Past floor 100 a hornet's Final Sting is met with Rampart and the big mitigation (it took 70% on floor "
+                + "120); the invulnerability only goes up if the hit would still be lethal through them."),
         ]),
         new("0.3.82", "Packs by default", [
             new(NoteKind.Improved, "Tanks take packs on every ordinary floor, 1 to 199: one at a time was 20-40% slower per floor than "

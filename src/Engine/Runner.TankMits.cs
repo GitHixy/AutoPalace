@@ -62,6 +62,9 @@ public sealed unsafe partial class Runner
             if (!n.IsCasting || n.CastActionId == 0 || dist > 40f) continue;
             var name = ActionName(n.CastActionId);
             var expect = Math.Max(Brain.ExpectedHit(name), Learning.Bestiary.ExpectedShare(n.CastActionId));
+            // A hornet's Final Sting past 100 (floor 120, Kirtimukha, WAR): 70% of max HP twice, against the 22% the
+            // low floors measured. Mitigated as the big hit it is (user: "a defensive for that sting").
+            if (floor > 100 && name.Equals("Final Sting", StringComparison.OrdinalIgnoreCase)) expect = Math.Max(expect, 0.7);
             if (expect > biggest) { biggest = expect; biggestName = name; biggestClose = dist < 5f + n.HitboxRadius; }
         }
         if (onUs == 0 && biggest < 0.25) return;
@@ -92,6 +95,14 @@ public sealed unsafe partial class Runner
                 else if ((biggest >= 0.4 || onUs >= 3 || (onUs >= 2 && hp < 0.75f) || hp < 0.5f) && TryTankAction(am, bigMit, player.GameObjectId))
                     Note($"Floor {floor}: {ActionName(bigMit)} ({why}).");
             }
+        }
+
+        // A hit of half our HP or more with only one of the two up: the other one too.
+        else if (biggest >= 0.5 && !(GameActions.HasStatus(RampartStatus) && GameActions.HasStatus(bigStatus)))
+        {
+            var second = GameActions.HasStatus(RampartStatus) ? bigMit : Rampart;
+            if (TryTankAction(am, second, player.GameObjectId))
+                Note($"Floor {floor}: {ActionName(second)} as well ({big}).");
         }
 
         // Reprisal: 10% off what everything within 5y deals, 60s cooldown (user: "Reprisal is used too little"): two or

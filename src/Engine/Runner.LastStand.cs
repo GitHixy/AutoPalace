@@ -61,6 +61,16 @@ public sealed unsafe partial class Runner
     {
         var hp = GameActions.HpRatio;
         var share = Math.Max(Brain.ExpectedHit(castName), Learning.Bestiary.ExpectedShare(castId));
+        if (floor > 100 && castName.Equals("Final Sting", StringComparison.OrdinalIgnoreCase)) share = Math.Max(share, 0.7);
+        // Rampart (20%) and the big one (30-40%) already up take their share off first (user: Holmgang went up for
+        // Kirtimukha's hornet when a defensive would have done).
+        var player = GameActions.Player;
+        if (player != null && player.ClassJob.Value.Role == 1)
+        {
+            var (_, _, bigStatus) = TankKit(player.ClassJob.RowId);
+            if (GameActions.HasStatus(RampartStatus)) share *= 0.8;
+            if (bigStatus != 0 && GameActions.HasStatus(bigStatus)) share *= 0.7;
+        }
         return share > 0 ? share >= hp - 0.1 : hp < 0.7f;
     }
 

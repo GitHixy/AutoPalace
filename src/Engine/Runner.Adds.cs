@@ -63,6 +63,11 @@ public sealed unsafe partial class Runner
             // clock out (attempt 33, WAR). The Zombies still die first: one that grabs us roots us in the AoEs.
             if (bossName.Contains("Tisiphone", StringComparison.OrdinalIgnoreCase)
                 && name.Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)) return -1;
+            // Kirtimukha (120) with a tank (user): one hornet dies, the other is left to its Final Sting, which a tank
+            // takes and which kills the hornet itself; every other second goes on the boss.
+            if (bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
+                && name.Contains("Hornet", StringComparison.OrdinalIgnoreCase)
+                && n.GameObjectId != KirtimukhaHornetToKill()) return -1;
             for (var i = 0; i < UrgentAdds.Length; i++)
                 if (name.Contains(UrgentAdds[i], StringComparison.OrdinalIgnoreCase))
                     return 10 + i;
@@ -74,6 +79,17 @@ public sealed unsafe partial class Runner
         if (player != null && n.TargetObjectId == player.GameObjectId) return 30;
         if (player != null && Vector3.Distance(n.Position, player.Position) < 30f) return 31;
         return -1;
+    }
+
+    /// <summary>The hornet a tank kills on Kirtimukha: the one we're on, else the weakest; none with one left.</summary>
+    private ulong KirtimukhaHornetToKill()
+    {
+        var hornets = Plugin.ObjectTable.OfType<IBattleNpc>()
+            .Where(h => GameActions.IsEnemy(h) && !h.IsDead && h.CurrentHp > 0 && h.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (hornets.Count < 2) return 0;
+        var held = hornets.FirstOrDefault(h => h.GameObjectId == heldAddId);
+        return (held ?? hornets.OrderBy(h => h.CurrentHp).First()).GameObjectId;
     }
 
     private static int AddRank(IBattleNpc n)
@@ -116,6 +132,15 @@ public sealed unsafe partial class Runner
             .ThenBy(x => x.Npc.CurrentHp)
             .ToList();
         var add = ranked.Select(x => x.Npc).FirstOrDefault();
+        // Kirtimukha's last hornet is left to sting itself to death: the target stays on the boss, not VBM's nearest.
+        if (add == null && boss != null && bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
+            && near.Any(n => n.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase)))
+        {
+            EndAddChase();
+            HoldAddFocus(true);
+            if (Plugin.TargetManager.Target?.GameObjectId != boss.GameObjectId) Plugin.TargetManager.Target = boss;
+            return;
+        }
         if (add == null) { EndAddChase(); HoldAddFocus(false); return; }
         // One at a time (user, floor 100 MCH: "every so often it changed target"): the add we're on stays the
         // target until it dies, unless a more urgent kind turns up (a bomb, a hornet: ranks under 30). Ordinary
