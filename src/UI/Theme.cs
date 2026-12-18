@@ -1028,67 +1028,73 @@ public static class Theme
     }
 
     /// <summary>
-    /// A rounded gauge for the overlay (the Cairn's progress, the set clock): a dark track with notches, a glossy fill
-    /// that brightens toward its head, a soft glow at the head, an icon and caption on the left and the value on the right.
-    /// <paramref name="pulse"/> makes the glow breathe (the Cairn open, the clock running out).
+    /// A rounded gauge for the overlay (the Cairn's progress, the set clock): a dark track with notches, a deep fill that
+    /// brightens toward its head with a soft glow there, an icon chip and caption on the left, the value on the right.
+    /// Text is white with an outline so it reads over the fill and the track alike; the icon is drawn smaller than the
+    /// text and centred in its chip. <paramref name="pulse"/> makes the head breathe (the Cairn open, the clock running out).
     /// </summary>
     public static void Gauge(FontAwesomeIcon icon, string caption, string value, float fraction, float width, Vector4 color,
-                             int notches = 0, bool pulse = false, float height = 18f)
+                             int notches = 0, bool pulse = false, float height = 22f)
     {
         var dl = ImGui.GetWindowDrawList();
         var p = ImGui.GetCursorScreenPos();
         var max = new Vector2(p.X + width, p.Y + height);
         var r = height * 0.5f;
         var f = Math.Clamp(fraction, 0f, 1f);
-        var t = (float)ImGui.GetTime();
-        var breathe = pulse ? 0.55f + 0.45f * MathF.Sin(t * 4f) : 0.6f;
+        var breathe = pulse ? 0.5f + 0.5f * MathF.Sin((float)ImGui.GetTime() * 4f) : 0.5f;
+        var deep = Mix(color, Ink, 0.45f);
 
-        // Track: dark, a hairline rim, a faint tint of the colour.
+        // Track.
         dl.AddRectFilled(p, max, U32(Panel, 0.95f), r);
-        dl.AddRectFilled(p, max, U32(color, 0.08f), r);
-        dl.AddRect(p, max, U32(color, 0.35f), r, ImDrawFlags.None, 1f);
+        dl.AddRect(p, max, U32(color, 0.4f), r, ImDrawFlags.None, 1f);
 
+        // Fill: deep tone, brighter toward the head, a thin highlight on top, a glow at the head.
         if (f > 0.001f)
         {
             var headX = p.X + Math.Max(width * f, height);
-            var fillMax = new Vector2(headX, max.Y);
-            // Fill: base colour, a brighter band toward the head, a gloss strip on top.
-            dl.AddRectFilled(p, fillMax, U32(color, 0.75f), r);
-            var bandMin = new Vector2(Math.Max(p.X, headX - width * 0.35f), p.Y);
-            dl.AddRectFilledMultiColor(bandMin, new Vector2(headX - r, max.Y),
-                U32(Lighten(color, 0.2f), 0f), U32(Lighten(color, 0.35f), 0.55f),
-                U32(Lighten(color, 0.35f), 0.55f), U32(Lighten(color, 0.2f), 0f));
-            dl.AddRectFilled(new Vector2(p.X + 2, p.Y + 2), new Vector2(headX - 2, p.Y + height * 0.42f), U32(new Vector4(1, 1, 1, 1), 0.14f), r * 0.7f);
-            // Glow at the head.
+            dl.AddRectFilled(p, new Vector2(headX, max.Y), U32(deep, 0.95f), r);
+            var bandMin = Math.Max(p.X + r, headX - width * 0.4f);
+            if (headX - r > bandMin)
+                dl.AddRectFilledMultiColor(new Vector2(bandMin, p.Y + 1), new Vector2(headX - r, max.Y - 1),
+                    U32(color, 0f), U32(color, 0.6f), U32(color, 0.6f), U32(color, 0f));
+            dl.AddRectFilled(new Vector2(p.X + r * 0.6f, p.Y + 2), new Vector2(headX - r * 0.6f, p.Y + 3.5f), U32(Lighten(color, 0.5f), 0.35f), 1f);
             var head = new Vector2(headX - r, p.Y + r);
-            dl.AddCircleFilled(head, r * 1.25f, U32(Lighten(color, 0.4f), 0.18f * breathe * 1.6f));
-            dl.AddCircleFilled(head, r * 0.55f, U32(Lighten(color, 0.6f), 0.55f + 0.35f * breathe));
+            dl.AddCircleFilled(head, r * 1.1f, U32(color, 0.12f + 0.2f * breathe));
+            dl.AddCircleFilled(head, r * 0.42f, U32(Lighten(color, 0.55f), 0.6f + 0.4f * breathe));
         }
 
-        // Notches: one per step (eleven for the Cairn, ten floors for the set).
         for (var i = 1; i < notches; i++)
         {
             var x = p.X + width * i / notches;
-            dl.AddLine(new Vector2(x, p.Y + height * 0.3f), new Vector2(x, max.Y - height * 0.3f), U32(Ink, 0.55f), 1f);
+            dl.AddLine(new Vector2(x, p.Y + height * 0.28f), new Vector2(x, max.Y - height * 0.28f), U32(Ink, 0.6f), 1f);
         }
 
-        // Caption on the left (with its icon), value on the right, both with a shadow so they read over the fill.
+        // Icon chip on the left: a dark disc, the icon smaller than the text and centred in it.
+        var chip = new Vector2(p.X + r, p.Y + r);
+        dl.AddCircleFilled(chip, r - 2.5f, U32(Ink, 0.85f));
+        dl.AddCircle(chip, r - 2.5f, U32(color, 0.7f), 0, 1f);
         ImGui.PushFont(UiBuilder.IconFont);
+        ImGui.SetWindowFontScale(0.72f);
         var iconText = icon.ToIconString();
         var iconSize = ImGui.CalcTextSize(iconText);
-        var iconPos = new Vector2(p.X + r * 0.8f, p.Y + (height - iconSize.Y) * 0.5f);
-        dl.AddText(iconPos + new Vector2(1, 1), U32(Ink, 0.8f), iconText);
-        dl.AddText(iconPos, U32(Text, 0.95f), iconText);
+        dl.AddText(chip - iconSize * 0.5f, U32(Lighten(color, 0.35f)), iconText);
+        ImGui.SetWindowFontScale(1f);
         ImGui.PopFont();
+
         var cs = ImGui.CalcTextSize(caption);
-        var capPos = new Vector2(iconPos.X + iconSize.X + 5, p.Y + (height - cs.Y) * 0.5f);
-        dl.AddText(capPos + new Vector2(1, 1), U32(Ink, 0.8f), caption);
-        dl.AddText(capPos, U32(Text, 0.95f), caption);
+        OutlinedText(dl, new Vector2(p.X + height + 4, p.Y + (height - cs.Y) * 0.5f), caption, Text);
         var vs = ImGui.CalcTextSize(value);
-        var valPos = new Vector2(max.X - vs.X - r * 0.8f, p.Y + (height - vs.Y) * 0.5f);
-        dl.AddText(valPos + new Vector2(1, 1), U32(Ink, 0.8f), value);
-        dl.AddText(valPos, U32(Lighten(color, 0.45f), 1f), value);
+        OutlinedText(dl, new Vector2(max.X - vs.X - r * 0.9f, p.Y + (height - vs.Y) * 0.5f), value, new Vector4(1, 1, 1, 1));
 
         ImGui.Dummy(new Vector2(width, height));
+    }
+
+    /// <summary>Text with a dark outline all round, readable over any fill.</summary>
+    private static void OutlinedText(ImDrawListPtr dl, Vector2 pos, string text, Vector4 color)
+    {
+        var shade = U32(Ink, 0.9f);
+        foreach (var o in new[] { new Vector2(-1, 0), new Vector2(1, 0), new Vector2(0, -1), new Vector2(0, 1), new Vector2(1, 1) })
+            dl.AddText(pos + o, shade, text);
+        dl.AddText(pos, U32(color), text);
     }
 }
