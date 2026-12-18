@@ -31,7 +31,8 @@ public static class Changelog
         new("0.3.86", "Next up", [
             new(NoteKind.Changed, "Overlay: pomander cards are taller, with a bigger icon and the name under it."),
             new(NoteKind.Changed, "The Cairn gauge has eight notches: floors 82, 89 and 96 needed 7 kills, floor 95 needed 8, and the 8th "
-                + "kill always opens it (the Cairn's stage reaches the top a notch a kill)."),
+                + "kill always opens it (the Cairn's stage reaches the top a notch a kill). Floor 116 opened on the 2nd: the "
+                + "stretch where it can open now starts there."),
             new(NoteKind.Added, "Overlay: a pomander's card glows for a moment when one is gained (green) or used (its own colour)."),
             new(NoteKind.Fixed, "In a fight, no more walking up to a far target with sleeping monsters around it (floor 108: a Ladybug "
                 + "38 y off brought three more, five on us): a closer one in the fight goes first, or we wait for it to come."),

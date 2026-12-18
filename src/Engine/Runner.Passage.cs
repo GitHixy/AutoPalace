@@ -25,8 +25,8 @@ public sealed partial class Runner
     /// 8th kill reaches 11 either way (floor 95, DRK: 10 -> 11 on kill 8); a random quota opens it earlier (3-7 seen).</summary>
     public int CairnQuota { get; private set; } = 8;
 
-    /// <summary>The fewest kills a Cairn has opened at (3).</summary>
-    public const int CairnQuotaMin = 3;
+    /// <summary>The fewest kills a Cairn has opened at (2, floor 116, DRK).</summary>
+    public const int CairnQuotaMin = 2;
 
     /// <summary>Kills counted toward this floor's Cairn, from the director's stage (0, 3, 5, 6, 7...).</summary>
     public int CairnKills => passageKills;
