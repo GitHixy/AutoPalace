@@ -86,6 +86,28 @@ public sealed unsafe partial class Runner
         Halt("gaze", true);
         if (Navmesh.Busy) Navmesh.Stop();
 
+        // Not a gaze but a cone in front of the caster (the bestiary: "get behind or get away"; the Ahriman's Level 5
+        // Petrify, 131-140): turning our back did nothing, floor 134 (attempt 34, WAR) was petrified with five on us and
+        // died. Behind it is safe, and still in melee range.
+        if (ConeNotGaze(caster.CastActionId))
+        {
+            var fwd = new Vector3(MathF.Sin(caster.Rotation), 0, MathF.Cos(caster.Rotation));
+            var back = MathF.Atan2(-fwd.X, -fwd.Z);
+            Vector3? spot = null;
+            foreach (var turn in new[] { 0f, 0.6f, -0.6f, 1.1f, -1.1f })
+            {
+                var a = back + turn;
+                var candidate = caster.Position + new Vector3(MathF.Sin(a), 0, MathF.Cos(a)) * (caster.HitboxRadius + 1.5f);
+                if (StraightLineClear(player.Position, candidate)) { spot = candidate; break; }
+            }
+            if (spot is { } behind)
+            {
+                Navmesh.MoveTo(behind);
+                Note($"Floor {floor}: {caster.Name.TextValue} is casting {ActionName(caster.CastActionId)} (a cone in front of it), getting behind it ({left:F1}s).");
+                return;
+            }
+        }
+
         // Straight away from the caster, or as close to it as the trap spots allow.
         var away = new Vector2(player.Position.X - caster.Position.X, player.Position.Z - caster.Position.Z);
         if (away.LengthSquared() < 0.01f) away = new Vector2(MathF.Sin(player.Rotation), MathF.Cos(player.Rotation)) * -1f;
@@ -121,6 +143,20 @@ public sealed unsafe partial class Runner
             ((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)player.Address)->SetRotation(baseAngle);
             Note($"Floor {floor}: {caster.Name.TextValue} is casting a gaze; no trap-free way to step away, turning on the spot.");
         }
+    }
+
+    private static readonly Dictionary<uint, bool> coneCache = [];
+
+    /// <summary>A petrifying cone in front of the caster, not a gaze: the bestiary says get behind or away, not look away.</summary>
+    private static bool ConeNotGaze(uint actionId)
+    {
+        if (coneCache.TryGetValue(actionId, out var known)) return known;
+        var name = ActionName(actionId);
+        var note = Learning.Bestiary.Ability(actionId)?.Note ?? string.Empty;
+        var cone = name.Equals("Level 5 Petrify", StringComparison.OrdinalIgnoreCase)
+                   || (note.Contains("get behind", StringComparison.OrdinalIgnoreCase) && !note.Contains("look away", StringComparison.OrdinalIgnoreCase));
+        coneCache[actionId] = cone;
+        return cone;
     }
 
     private void EndLookAway()

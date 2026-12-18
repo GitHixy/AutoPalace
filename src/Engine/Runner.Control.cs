@@ -72,8 +72,12 @@ public sealed unsafe partial class Runner
         }
     }
 
-    /// <summary>Casts that take our actions away (Terror): worse than most hits when a pack is on us.</summary>
-    private static readonly string[] LockdownCasts = ["Scream", "Terror"];
+    /// <summary>
+    /// Casts that take our actions away (Terror, petrification): worse than most hits when a pack is on us. The Ahriman's
+    /// Level 5 Petrify (131-140) petrified us for 15 s with five on us on floor 134 (attempt 34, WAR): the interrupt and
+    /// the stun are kept for it instead of going on its Stone.
+    /// </summary>
+    private static readonly string[] LockdownCasts = ["Scream", "Terror", "Level 5 Petrify"];
 
     private static bool IsLockdown(string name, BeastAbility? book)
         => LockdownCasts.Any(c => name.Equals(c, StringComparison.OrdinalIgnoreCase))

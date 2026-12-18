@@ -46,6 +46,8 @@ public static class Changelog
                 + "that went badly takes three only with both big defensives ready, else one at a time."),
             new(NoteKind.Changed, "No monster is pulled into a tank's pack while a dangerous one (an Ahriman and its petrifying gazes, "
                 + "floor 132) is in the fight."),
+            new(NoteKind.Fixed, "The Ahriman's Level 5 Petrify (131-140) is a cone in front of it, not a gaze: we get behind it instead "
+                + "of turning away, and the interrupt and stun are kept for it rather than spent on its Stone (attempt 34 died petrified on 134)."),
         ]),
         new("0.3.82", "Packs by default", [
             new(NoteKind.Improved, "Tanks take packs on every ordinary floor, 1 to 199: one at a time was 20-40% slower per floor than "
