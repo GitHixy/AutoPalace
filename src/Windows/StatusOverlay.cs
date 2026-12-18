@@ -345,33 +345,25 @@ public sealed class StatusOverlay
     private static void Learning(Runner runner)
     {
         var brain = runner.Brain;
-        var data = brain.Data;
         Section("LEARNING");
 
-        // How the current way of playing has gone in this set, the emergency line, the last floor's verdict.
+        // How the current way of playing has gone in this set, and the emergency line (user: the counts of what the
+        // brain knows and the last floor's score said little; they're in the main window).
         if (runner.Snap.InPalace && runner.Plan is { } plan)
         {
             var s = brain.Stats(Brain.Context(GameActions.Role, runner.Snap.Bracket), plan.Arm.Id);
             var name = plan.Arm.Label.Split(':')[0];
             var tune = brain.Tuning(runner.Snap.Bracket);
             var set = $"{runner.Snap.Bracket * 10 + 1}-{runner.Snap.Bracket * 10 + 10}";
-            var r = runner.Telemetry.Recent.Count > 0 ? runner.Telemetry.Recent[^1] : null;
             TileRow(
                 w => Theme.Tile(FontAwesomeIcon.Brain, name, s.N < 0.5 ? $"{set} · first try" : $"{set} · {s.N:F0} fl · {s.Deaths:F0} KO",
                     s.Deaths >= 0.5 ? Theme.Bad : Theme.Crystal, w, meter: s.N < 0.5 ? null : (float)s.AvgMinHp,
                     tip: s.N < 0.5 ? $"{name}: not played on {set} yet." : $"{name} on {set}: {s.N:F0} floors, lowest HP {s.AvgMinHp:P0} on average (the bar), {s.Deaths:F0} KO."),
                 w => Theme.Tile(FontAwesomeIcon.Heartbeat, $"{tune.EmergencyHp:P0}", "emergency HP", Theme.Warn, w, meter: (float)tune.EmergencyHp,
-                    tip: "Emergency pomanders go up below this HP (learned per set)."),
-                w => Theme.Tile(FontAwesomeIcon.FlagCheckered,
-                    r != null ? $"{TimeSpan.FromSeconds(r.Seconds):m\\:ss}" : "–",
-                    r == null ? "last floor" : r.TimedOut ? $"{r.Floor}: out of time" : r.Died ? $"{r.Floor}: KO" : $"{r.Floor}: low {r.MinHp:P0} · {Brain.Reward(r):+0.0;-0.0}",
-                    r == null ? Theme.TextMuted : r.Died || r.TimedOut ? Theme.Bad : r.MinHp < 0.4 ? Theme.Warn : Theme.Good, w,
-                    tip: "The last floor: its time, the lowest HP and the score the brain gave it."));
+                    tip: "Emergency pomanders go up below this HP (learned per set)."));
         }
 
-        var dangerous = data.Mobs.Values.Count(m => m.IsDangerous);
         ImGui.Dummy(new Vector2(0, 1));
-        Line($"Knows {data.Floors} floors · {data.Mobs.Count} mobs ({dangerous} risky) · {data.Hits.Count} hits · {AutoPalace.Learning.Bestiary.Status}", Theme.TextFaint);
         if (!string.IsNullOrEmpty(brain.LastLesson))
             Line("› " + brain.LastLesson, Theme.Crystal);
     }
@@ -390,6 +382,6 @@ public sealed class StatusOverlay
         }
         else if (Theme.GhostButton("After this set")) runner.StopAfterSet();
         ImGui.SameLine();
-        if (Theme.GhostButton("Window")) plugin.MainWindow.IsOpen = true;
+        if (Theme.GhostButton("Settings")) plugin.MainWindow.IsOpen = true;
     }
 }
