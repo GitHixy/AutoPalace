@@ -40,6 +40,7 @@ public sealed unsafe partial class Runner
     private Vector3 areaAnchor;
     private DateTime areaSince = DateTime.MinValue;
     private DateTime areaWalkAt = DateTime.MinValue;
+    private DateTime areaLastCheck = DateTime.MinValue;
 
     /// <summary>
     /// Back-offs make the character shuffle a few yards, which resets the watchdog every time:
@@ -48,6 +49,12 @@ public sealed unsafe partial class Runner
     /// </summary>
     private bool AreaStuck(DateTime now, Vector3 pos)
     {
+        // Not called during a fight (the explore tick returns earlier), so the clock used to keep running
+        // from where a pack fight began: floor 49 (DRK), 40s of tanking "was" being stuck, the coffers dropped
+        // and a Sight spent on the walk off. Any gap in the checks starts it again.
+        var gap = now - areaLastCheck > TimeSpan.FromSeconds(2);
+        areaLastCheck = now;
+        if (gap) areaSince = DateTime.MinValue;
         if (GameActions.InCombat || holdingForRecovery || pinnedOnCairn || Snap.IsBossFloor)
         {
             areaSince = DateTime.MinValue;

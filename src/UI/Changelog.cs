@@ -35,6 +35,10 @@ public static class Changelog
                 + "random 3 to 6 kills (5 most often over 20 floors), whatever the number of monsters or a Flight."),
             new(NoteKind.Fixed, "Kills are counted for every monster in the fight, not only the ones targeting us (a floor counted 2 "
                 + "where the Cairn said 5), and never fewer than the Cairn's own count."),
+            new(NoteKind.Fixed, "Tanking a pack in one spot no longer counts as being stuck once the fight ends: it used to give up "
+                + "the floor's coffers, walk off and sometimes spend a Pomander of Sight or Safety (floors 43-49)."),
+            new(NoteKind.Changed, "The tank stops pulling extra monsters in once the Cairn is open."),
+            new(NoteKind.Added, "The log says which kills moved the Cairn and by how much, to learn what each monster is worth."),
         ]),
         new("0.3.84", "A new overlay", [
             new(NoteKind.Fixed, "Every hornet in the fight shows its Final Sting countdown in the overlay, repeating every 22 seconds "
