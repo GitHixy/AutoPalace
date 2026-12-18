@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T03:26:38+00:00",
+  "updated": "2026-12-18T03:27:44+00:00",
   "summary": {
-    "floorsPlayed": 2649,
-    "titleFloorsPlayed": 2612,
+    "floorsPlayed": 2650,
+    "titleFloorsPlayed": 2613,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -50,8 +50,8 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 359,
-      "titleFloors": 359,
+      "floors": 360,
+      "titleFloors": 360,
       "deaths": 1,
       "deepestFloor": 150,
       "hoursPlayed": 16.4
@@ -190,11 +190,11 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 230,
+      "plays": 231,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 129.5,
-      "avgLowestHp": 0.738,
+      "avgSeconds": 129.3,
+      "avgLowestHp": 0.739,
       "emergencyHp": 0.34,
       "favouriteStyle": "Hunter"
     },
@@ -941,8 +941,8 @@
   "improvements": [
     {
       "date": "2026-12-18",
-      "title": "No long walks after a boss",
-      "body": "After any boss, a walk to the next Cairn that takes more than 20 seconds turns into a quick exit and re-entry."
+      "title": "Out after every boss",
+      "body": "After every boss it leaves the duty in a few seconds and carries on through the Entry Point, no walk to the Cairn."
     },
     {
       "date": "2026-12-18",
