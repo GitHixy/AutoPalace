@@ -36,6 +36,9 @@ public static class Changelog
             new(NoteKind.Added, "Overlay: a pomander's card glows for a moment when one is gained (green) or used (its own colour)."),
             new(NoteKind.Fixed, "In a fight, no more walking up to a far target with sleeping monsters around it (floor 108: a Ladybug "
                 + "38 y off brought three more, five on us): a closer one in the fight goes first, or we wait for it to come."),
+            new(NoteKind.Fixed, "Kirtimukha (120) with a tank: the second hornet is left to its Final Sting only with HP at 85%+ and a "
+                + "defensive ready, otherwise both die (a Dark Knight took 70% of its HP from each sting, down to 18%); and "
+                + "Rampart or the big defensive goes up 4 s before a sting on the hornet's clock, since a stun hides the cast."),
         ]),
         new("0.3.85", "Exact Cairn counts, Abyssal Drain as a heal, pomander cards", [
             new(NoteKind.Changed, "On a boss with a Pomander of Lust still to use, the main-stat potion waits until the Lust is over "

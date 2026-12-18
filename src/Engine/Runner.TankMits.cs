@@ -38,6 +38,25 @@ public sealed unsafe partial class Runner
         _ => (0, 0, 0),
     };
 
+    /// <summary>Seconds until one of our actions is ready again (0 when it is).</summary>
+    private static unsafe float RecastLeft(uint actionId)
+    {
+        var am = ActionManager.Instance();
+        if (am == null) return 999f;
+        var total = am->GetRecastTime(ActionType.Action, actionId);
+        var done = am->GetRecastTimeElapsed(ActionType.Action, actionId);
+        return total <= 0 ? 0f : Math.Max(0f, total - done);
+    }
+
+    /// <summary>A defensive (Rampart or the job's big one) ready within this many seconds.</summary>
+    private static bool TankMitReadyWithin(float seconds)
+    {
+        var player = GameActions.Player;
+        if (player == null) return false;
+        var (_, bigMit, _) = TankKit(player.ClassJob.RowId);
+        return RecastLeft(Rampart) <= seconds || (bigMit != 0 && RecastLeft(bigMit) <= seconds);
+    }
+
     private void TankMitigation(DateTime now)
     {
         if (!GameActions.InCombat || GameActions.IsDead || now - lastTankMitTry < TimeSpan.FromSeconds(0.5)) return;
@@ -66,6 +85,14 @@ public sealed unsafe partial class Runner
             // low floors measured. Mitigated as the big hit it is (user: "a defensive for that sting").
             if (floor > 100 && name.Equals("Final Sting", StringComparison.OrdinalIgnoreCase)) expect = Math.Max(expect, 0.7);
             if (expect > biggest) { biggest = expect; biggestName = name; biggestClose = dist < 5f + n.HitboxRadius; }
+        }
+        // Kirtimukha's hornets past 100 (floor 120, attempt 35, DRK): a Low Blow stops the cast but the sting lands anyway
+        // a few seconds later, "with no cast seen", 70% of max HP each wave. Their clock says when: brace 4 s ahead.
+        if (floor > 100 && Snap.IsBossFloor && biggest < 0.7
+            && SkillTimers.Any(t => t.Skill == "Final Sting" && !t.Witched && t.Left is > -1 and <= 4))
+        {
+            biggest = 0.7;
+            biggestName = "Final Sting (on its clock)";
         }
         if (onUs == 0 && biggest < 0.25) return;
 

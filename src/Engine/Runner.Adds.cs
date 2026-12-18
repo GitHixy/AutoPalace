@@ -65,9 +65,11 @@ public sealed unsafe partial class Runner
                 && name.Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)) return -1;
             // Kirtimukha (120) with a tank (user): one hornet dies, the other is left to its Final Sting, which a tank
             // takes and which kills the hornet itself; every other second goes on the boss.
+            // Only while the sting is safe to take (attempt 35, DRK: 70% of max HP a wave, down to 18-30% each time): HP
+            // high and a defensive up by the time it lands; otherwise both die.
             if (bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
                 && name.Contains("Hornet", StringComparison.OrdinalIgnoreCase)
-                && n.GameObjectId != KirtimukhaHornetToKill()) return -1;
+                && n.GameObjectId != KirtimukhaHornetToKill() && SecondHornetSafe(n)) return -1;
             for (var i = 0; i < UrgentAdds.Length; i++)
                 if (name.Contains(UrgentAdds[i], StringComparison.OrdinalIgnoreCase))
                     return 10 + i;
@@ -79,6 +81,31 @@ public sealed unsafe partial class Runner
         if (player != null && n.TargetObjectId == player.GameObjectId) return 30;
         if (player != null && Vector3.Distance(n.Position, player.Position) < 30f) return 31;
         return -1;
+    }
+
+    private DateTime lastHornetCall = DateTime.MinValue;
+    private bool lastHornetSafe = true;
+
+    /// <summary>Whether a tank can leave this hornet to its Final Sting: HP at 85%+ and Rampart or the big defensive ready
+    /// before the sting lands (its clock, 26 s from the spawn).</summary>
+    private readonly System.Collections.Generic.HashSet<ulong> hornetsToKill = [];
+
+    private bool SecondHornetSafe(IBattleNpc hornet)
+    {
+        // Once one is on the kill list it stays there: no stopping halfway because HP came back up.
+        if (hornetsToKill.Contains(hornet.GameObjectId)) return false;
+        var now = DateTime.UtcNow;
+        var left = (float)Math.Max(0, 26 - SecondsInFight(hornet, now)) - 1f;
+        var safe = GameActions.HpRatio >= 0.85f && TankMitReadyWithin(left);
+        if (!safe) hornetsToKill.Add(hornet.GameObjectId);
+        if (safe != lastHornetSafe && now - lastHornetCall > TimeSpan.FromSeconds(5))
+        {
+            lastHornetCall = now;
+            lastHornetSafe = safe;
+            Note(safe ? $"Floor {floor}: leaving the second hornet to its Final Sting (HP {GameActions.HpRatio:P0}, a defensive ready)."
+                      : $"Floor {floor}: killing both hornets (HP {GameActions.HpRatio:P0}{(TankMitReadyWithin(left) ? "" : ", no defensive for the sting")}).");
+        }
+        return safe;
     }
 
     /// <summary>The hornet a tank kills on Kirtimukha: the one we're on, else the weakest; none with one left.</summary>
