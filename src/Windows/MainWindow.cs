@@ -160,7 +160,11 @@ public sealed class MainWindow : Window
         {
             if (Theme.DangerButton("Stop", new Vector2(120, 34))) Runner.Stop("you pressed Stop");
             ImGui.SameLine();
-            if (Theme.GhostButton("Stop after this set", new Vector2(160, 34))) Runner.StopAfterSet();
+            if (Runner.StopPending)
+            {
+                if (Theme.GhostButton("Keep going", new Vector2(160, 34))) Runner.CancelStopAfterSet();
+            }
+            else if (Theme.GhostButton("Stop after this set", new Vector2(160, 34))) Runner.StopAfterSet();
         }
         else
         {
@@ -180,6 +184,11 @@ public sealed class MainWindow : Window
         };
         ImGui.AlignTextToFramePadding();
         Theme.Badge(label, color, filled: running);
+        if (running && Runner.StopPending)
+        {
+            ImGui.SameLine();
+            Theme.Badge(Runner.StopAtFloor > 0 ? $"Stops after floor {Runner.StopAtFloor}" : "Stops after this set", Theme.Warn, filled: true);
+        }
         ImGui.SameLine();
         ImGui.TextColored(Theme.Text, Runner.Step);
 

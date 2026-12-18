@@ -341,11 +341,17 @@ public sealed class StatusOverlay
 
     private void Footer(Runner runner, Models.Configuration cfg)
     {
+        if (runner.StopPending)
+            Theme.Badge(runner.StopAtFloor > 0 ? $"Stops after floor {runner.StopAtFloor}" : "Stops after this set", Theme.Warn, filled: true);
         Theme.HairLine();
         ImGui.Dummy(new Vector2(0, 2));
         if (Theme.DangerButton("Stop")) runner.Stop("you pressed Stop");
         ImGui.SameLine();
-        if (Theme.GhostButton("After this set")) runner.StopAfterSet();
+        if (runner.StopPending)
+        {
+            if (Theme.GhostButton("Keep going")) runner.CancelStopAfterSet();
+        }
+        else if (Theme.GhostButton("After this set")) runner.StopAfterSet();
         ImGui.SameLine();
         if (Theme.GhostButton("Window")) plugin.MainWindow.IsOpen = true;
     }

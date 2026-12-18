@@ -262,7 +262,21 @@ public sealed partial class Runner : IDisposable
     public void StopAfterSet()
     {
         stopWhenOutside = true;
-        Note("Will stop once this set is over.");
+        Note(StopAtFloor > 0 ? $"Will stop after floor {StopAtFloor}, once this set is over." : "Will stop once this set is over.");
+    }
+
+    /// <summary>"Stop after this set" was pressed and the set isn't over yet.</summary>
+    public bool StopPending => stopWhenOutside;
+
+    /// <summary>The boss floor that ends the set in progress (0 when not on a floor).</summary>
+    public int StopAtFloor => floor > 0 ? ((floor - 1) / 10 + 1) * 10 : 0;
+
+    /// <summary>Takes back "Stop after this set".</summary>
+    public void CancelStopAfterSet()
+    {
+        if (!stopWhenOutside) return;
+        stopWhenOutside = false;
+        Note("Carrying on after this set.");
     }
 
     private void Fail(string why)

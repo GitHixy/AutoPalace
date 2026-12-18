@@ -41,6 +41,7 @@ public static class Changelog
                 + "the target stays on the boss."),
             new(NoteKind.Fixed, "Past floor 100 a hornet's Final Sting is met with Rampart and the big mitigation (it took 70% on floor "
                 + "120); the invulnerability only goes up if the hit would still be lethal through them."),
+            new(NoteKind.Added, "\"Stop after this set\" shows which floor the run stops after, and turns into \"Keep going\" to take it back."),
         ]),
         new("0.3.82", "Packs by default", [
             new(NoteKind.Improved, "Tanks take packs on every ordinary floor, 1 to 199: one at a time was 20-40% slower per floor than "
