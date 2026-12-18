@@ -137,7 +137,12 @@ public sealed unsafe partial class Runner
         var bigOne = Ready(bigMit, bigStatus);
         var hp = GameActions.HpRatio;
         var why = "";
+        // A dangerous monster already on us (floor 132: an Ahriman's Level 5 Petrify gazes kept us turned away while an
+        // Ogre pulled in on top took us to 49%): that one alone, nothing more pulled in until it's dead.
+        var danger = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0
+                                                                                && InFight(n) && Brain.IsDangerous(n.BaseId));
         if (hp < 0.6f) { pull = 0; why = $"HP {hp:P0}"; }
+        else if (danger != null) { pull = 0; why = $"{danger.Name.TextValue} in the fight"; }
         else if (!rampart && !bigOne && GameActions.Unlocked(Rampart)) { pull = 0; why = "defensives on cooldown"; }
         // Both ready and HP high: four, on any floor (user: "four past 100 too where possible"), unless this set already
         // went badly (the brain's size under three).

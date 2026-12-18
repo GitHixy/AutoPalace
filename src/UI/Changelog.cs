@@ -44,6 +44,8 @@ public static class Changelog
             new(NoteKind.Added, "\"Stop after this set\" shows which floor the run stops after, and turns into \"Keep going\" to take it back."),
             new(NoteKind.Changed, "A tank's pack is three or more, never two (two count as single target for VBM's rotations): a set "
                 + "that went badly takes three only with both big defensives ready, else one at a time."),
+            new(NoteKind.Changed, "No monster is pulled into a tank's pack while a dangerous one (an Ahriman and its petrifying gazes, "
+                + "floor 132) is in the fight."),
         ]),
         new("0.3.82", "Packs by default", [
             new(NoteKind.Improved, "Tanks take packs on every ordinary floor, 1 to 199: one at a time was 20-40% slower per floor than "
