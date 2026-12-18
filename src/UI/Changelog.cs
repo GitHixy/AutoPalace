@@ -28,7 +28,7 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
-        new("0.3.84", "Steadier timers", [
+        new("0.3.84", "A new overlay", [
             new(NoteKind.Fixed, "Every hornet in the fight shows its Final Sting countdown in the overlay, repeating every 22 seconds "
                 + "(some had none, and it vanished after the first sting). A boss's hornets (Spurge, Kirtimukha) count down "
                 + "to their own sting, about 26 seconds after they spawn."),
