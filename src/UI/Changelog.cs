@@ -28,6 +28,9 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.75", "Always the quick way out", [
+            new(NoteKind.Improved, "After a boss that ends the trip it always leaves the duty a few seconds in, near exit or not."),
+        ]),
         new("0.3.74", "Out the quick way", [
             new(NoteKind.Improved, "After a boss that ends the trip (floor 100 and the like), it leaves the duty a few seconds in instead "
                 + "of walking to a far exit or waiting 45 seconds: the set is already banked. An exit right next to us is still walked to."),

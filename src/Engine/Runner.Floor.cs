@@ -1734,10 +1734,8 @@ public sealed unsafe partial class Runner
 
         // User: "on floor 100 we wait for the fallback because the exit is miles away; after the other bosses too, just
         // leave without walking there". The set is banked once the boss is down, so leaving the duty loses nothing:
-        // a few seconds for the result window and any question, then out, unless the exit is right here.
-        var exitFar = exit == null || GameActions.DistanceTo(exit.Position) > 12f;
-        var quickAfter = TimeSpan.FromSeconds(exitFar ? 4 : 45);
-        if (now - exitSince > quickAfter && GameActions.CanLeaveDuty() && !GameActions.InCombat && ActionReady(10))
+        // a few seconds for the result window and any question, then out, always (user: "make it the default").
+        if (now - exitSince > TimeSpan.FromSeconds(4) && GameActions.CanLeaveDuty() && !GameActions.InCombat && ActionReady(10))
         {
             Note("Taking the quick way out.");
             GameActions.LeaveDuty();
