@@ -90,7 +90,8 @@ public sealed partial class Runner
         // A tank on 1-50 takes the pack as it is (TankPacks): nothing to pull out, no coffer left for its guards.
         // It walks to the next group instead (Runner.PackSeek).
         if (TankPacks) { EndLure(); BlockChests(false); return SeekPack(now, player); }
-        EndSeek();
+        // Already walking to the monster we chose (Runner.PackSeek): carry on.
+        if (seekTarget != 0) return SeekPack(now, player);
 
         // ------------------------------------------------ a coffer guarded by a pack
         var coffer = (Plan?.OpenChests ?? false) && !behindSchedule
@@ -154,7 +155,8 @@ public sealed partial class Runner
         }
 
         EndLure();
-        return false;
+        // Nothing to lure: the next monster on the way to the Cairn rather than just the closest (Runner.PackSeek).
+        return SeekPack(now, player);
     }
 
     /// <summary>

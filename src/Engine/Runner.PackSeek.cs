@@ -8,7 +8,7 @@ using Dalamud.Game.ClientState.Objects.Types;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// A tank taking packs walks to the next group of sleeping monsters instead of the next monster (user: "go toward
+/// Walking to the next monster worth it, not just the closest: a tank taking packs to the next group of sleeping monsters instead of the next monster (user: "go toward
 /// the groups"). Out of combat VBM heads for the closest monster, so a lone one in front of a group of three made a
 /// one-at-a-time fight, then another for the group. Most of the floor is in the object table within seconds of
 /// arriving (82% of monsters in the first 5 s, 593 recorded maps), so the groups are picked from what's in sight.
@@ -28,11 +28,11 @@ public sealed partial class Runner
     private int seekFloor;
     private readonly HashSet<ulong> seekSkip = [];
 
-    /// <summary>True while walking to a group (the rest of the exploring waits).</summary>
+    /// <summary>True while walking to the next monster we chose (the rest of the exploring waits).</summary>
     private bool SeekPack(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
     {
         if (seekFloor != floor) { seekFloor = floor; seekSkip.Clear(); EndSeek(); }
-        if (Plan is not { MaxPull: > 0 } || Snap.PassageActive || floorOverdue || behindSchedule
+        if (Plan == null || Snap.PassageActive || floorOverdue || behindSchedule
             || GameActions.HpRatio < 0.9f || dodgeHeld || lookingAway)
         {
             EndSeek();
@@ -46,18 +46,16 @@ public sealed partial class Runner
             if (seekTarget != 0) EndSeek();
             if (now < seekNextLook) return false;
             seekNextLook = now.AddSeconds(2);
-            if (TankPullNow() < 3) return false;
-            target = PickPack(player, out var size, out var nearest);
+            target = PickSeek(player, out var why);
             if (target == null) return false;
             seekTarget = target.GameObjectId;
             seekSince = seekProgressAt = now;
             seekBest = float.MaxValue;
-            Note($"Floor {floor}: a group of {size} asleep {Vector3.Distance(target.Position, player.Position):F0} y away "
-                 + $"(the closest monster, {nearest:F0} y, is on its own): going there first.");
+            Note($"Floor {floor}: {why}: going there first.");
         }
 
         var d = Vector3.Distance(target.Position, player.Position) - target.HitboxRadius;
-        // Close enough to wake them: VBM takes it from here.
+        // Close enough to wake it: VBM takes it from here.
         if (d < AggroReach - 1f)
         {
             EndSeek();
@@ -66,59 +64,76 @@ public sealed partial class Runner
         if (d < seekBest - 1f) { seekBest = d; seekProgressAt = now; }
         if (now - seekProgressAt > TimeSpan.FromSeconds(4) || now - seekSince > TimeSpan.FromSeconds(25))
         {
-            Note($"Floor {floor}: no way to the group around {target.Name.TextValue}, back to the closest monster.");
+            Note($"Floor {floor}: no way to {target.Name.TextValue}, back to the closest monster.");
             seekSkip.Add(seekTarget);
             EndSeek();
             return false;
         }
-        SetStep(Phase.Exploring, $"Floor {floor}: to the group around {target.Name.TextValue}");
+        SetStep(Phase.Exploring, $"Floor {floor}: to {target.Name.TextValue}");
         watchSince = DateTime.MinValue;
         areaSince = DateTime.MinValue;
         Halt("pack", true);
         if (!Navmesh.Busy && !SafeNavBusy && safeWaitFor == null && now - seekWalkAt > TimeSpan.FromSeconds(1))
         {
             seekWalkAt = now;
-            SafeMoveTo(target.Position, "the group to pull", now, optional: true);
+            SafeMoveTo(target.Position, "the monster to pull", now, optional: true);
         }
         return true;
     }
 
     /// <summary>
-    /// The group worth walking to: two or more safe sleepers within 10 y of each other, scored by distance less
-    /// 12 y for every monster beyond the first. Null when the closest monster already has company (VBM walks into
-    /// that group anyway) or no group is within 25 y more than the closest monster.
+    /// The monster worth walking to instead of the closest one, VBM's pick. Scored by how far it is, less 12 y for every
+    /// sleeper with it when a tank takes packs (groups of two to its pull size), plus 0.6 of its distance from the Cairn
+    /// while the Cairn is closed (user: kill near the Cairn or on the way, so we're there when it opens). Only monsters
+    /// that are safe to take: never dangerous ones, Wraiths or Mimics, nor anything next to them, and for everyone but a
+    /// tank taking packs no more company than the plan's pull allows. Worth it only when it scores 10 y better than the
+    /// closest and is at most 30 y farther away.
     /// </summary>
-    private IBattleNpc? PickPack(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, out int size, out float nearest)
+    private IBattleNpc? PickSeek(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, out string why)
     {
-        size = 0;
-        nearest = 0;
+        why = string.Empty;
         var all = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable
                         && Math.Abs(n.Position.Y - player.Position.Y) < 6f && Vector3.Distance(n.Position, player.Position) < 70f)
             .ToList();
         if (all.Count < 2) return null;
+        var packs = TankPacks && Plan is { MaxPull: > 0 } && TankPullNow() >= 3;
+        var maxGroup = packs ? TankPullNow() : Math.Max(1, Plan?.MaxPull ?? 1);
+        var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
+        if (!packs && cairn == null) return null;
         bool Risky(IBattleNpc n) => Brain.IsDangerous(n.BaseId)
                                     || n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
                                     || n.Name.TextValue.Contains("Mimic", StringComparison.OrdinalIgnoreCase);
+        float Score(IBattleNpc n, int size)
+            => Vector3.Distance(n.Position, player.Position) - (packs ? 12f * (size - 1) : 0f)
+               + (cairn != null ? 0.6f * Vector3.Distance(n.Position, cairn.Position) : 0f);
+        List<IBattleNpc> Group(IBattleNpc n) => all.Where(o => Vector3.Distance(o.Position, n.Position) < PackRadius).ToList();
+
         var closest = all.OrderBy(n => Vector3.Distance(n.Position, player.Position)).First();
-        nearest = Vector3.Distance(closest.Position, player.Position);
         if (InFight(closest)) return null;
-        if (all.Count(o => o.GameObjectId != closest.GameObjectId && Vector3.Distance(o.Position, closest.Position) < PackRadius) > 0)
-            return null;
+        var nearest = Vector3.Distance(closest.Position, player.Position);
+        var closestScore = Score(closest, Group(closest).Count);
 
         IBattleNpc? best = null;
         var bestScore = float.MaxValue;
+        var bestSize = 0;
         foreach (var n in all)
         {
             if (seekSkip.Contains(n.GameObjectId) || InFight(n) || Risky(n) || n.GameObjectId == closest.GameObjectId) continue;
-            var group = all.Where(o => Vector3.Distance(o.Position, n.Position) < PackRadius).ToList();
-            if (group.Count < 2 || group.Count > TankPullNow() || group.Any(o => o.GameObjectId != n.GameObjectId && (Risky(o) || InFight(o)))) continue;
+            var group = Group(n);
+            if (group.Count > maxGroup || (packs && group.Count < 2)
+                || group.Any(o => o.GameObjectId != n.GameObjectId && (Risky(o) || InFight(o)))) continue;
             if (all.Any(o => Brain.IsDangerous(o.BaseId) && Vector3.Distance(o.Position, n.Position) < 12f + PackRadius / 2)) continue;
-            var dist = Vector3.Distance(n.Position, player.Position);
-            if (dist > nearest + 25f) continue;
-            var score = dist - 12f * (group.Count - 1);
-            if (score < bestScore) { bestScore = score; best = n; size = group.Count; }
+            if (Vector3.Distance(n.Position, player.Position) > nearest + 30f) continue;
+            var score = Score(n, group.Count);
+            if (score < bestScore) { bestScore = score; best = n; bestSize = group.Count; }
         }
+        if (best == null || bestScore > closestScore - 10f) return null;
+        var dist = Vector3.Distance(best.Position, player.Position);
+        var toCairn = cairn != null ? $", {Vector3.Distance(best.Position, cairn.Position):F0} y from the Cairn" : "";
+        why = bestSize >= 2
+            ? $"a group of {bestSize} asleep {dist:F0} y away{toCairn} (the closest monster is {nearest:F0} y away)"
+            : $"{best.Name.TextValue} {dist:F0} y away{toCairn}, on the way (the closest monster, {nearest:F0} y, is off it)";
         return best;
     }
 

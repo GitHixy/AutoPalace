@@ -32,6 +32,8 @@ public static class Changelog
             new(NoteKind.Fixed, "Every hornet in the fight shows its Final Sting countdown in the overlay, repeating every 22 seconds "
                 + "(some had none, and it vanished after the first sting). A boss's hornets (Spurge, Kirtimukha) count down "
                 + "to their own sting, about 26 seconds after they spawn."),
+            new(NoteKind.Improved, "While the Cairn is still closed, every job heads for the monsters near it or on the way there "
+                + "rather than just the closest one, so the walk is short once it opens. Tanks weigh it in when picking the next group."),
         ]),
         new("0.3.83", "More damage", [
             new(NoteKind.Improved, "Tanks pull four at once on any floor when HP is 85% or more and both big defensives are ready, "
