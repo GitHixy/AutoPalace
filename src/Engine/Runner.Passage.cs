@@ -21,8 +21,8 @@ public sealed partial class Runner
     private int passageEnemiesAtStart;
     private string passageEffects = string.Empty;
 
-    /// <summary>The most kills a Cairn has needed (6 seen; a floor needing more raises it).</summary>
-    public int CairnQuota { get; private set; } = 6;
+    /// <summary>The most kills a Cairn has needed (7 on floors 82 and 89, DRK; a floor needing more raises it).</summary>
+    public int CairnQuota { get; private set; } = 7;
 
     /// <summary>The fewest kills a Cairn has opened at (3).</summary>
     public const int CairnQuotaMin = 3;

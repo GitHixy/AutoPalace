@@ -165,8 +165,8 @@ public sealed class StatusOverlay
         // How close the Cairn is to opening.
         if (runner.PassageLine != null)
         {
-            // A notch per kill up to the most a Cairn has needed (6), lit kill by kill; the stretch from the third kill,
-            // where it can open (the quota is random, 3-6), is marked. Full and glowing once it's open.
+            // A notch per kill up to the most a Cairn has needed (7), lit kill by kill; the stretch from the third kill,
+            // where it can open (the quota is random, 3-7), is marked. Full and glowing once it's open.
             var open = runner.Snap.PassageActive;
             var quota = Math.Max(runner.CairnQuota, runner.CairnKills + 1);
             var kills = runner.CairnKills;
