@@ -19,6 +19,9 @@ public sealed partial class Runner
 
     public IReadOnlyList<SkillTimer> SkillTimers { get; private set; } = [];
 
+    /// <summary>Seconds from a boss hornet's spawn to its Final Sting cast (floor 120, six waves: 25-29).</summary>
+    private const double BossStingAt = 26;
+
     private void UpdateSkillTimers(DateTime now)
     {
         if (now - lastTimersAt < TimeSpan.FromSeconds(0.25)) return;
@@ -38,7 +41,10 @@ public sealed partial class Runner
             if (IsHornet(n))
             {
                 var since = SecondsInFight(n, now);
-                list.Add(new SkillTimer(n.Name.TextValue, "Final Sting", StingEvery - since % StingEvery, witchedNow));
+                // A boss's hornets (Spurge, Kirtimukha) keep another clock (user): on floor 120 (attempt 34) a pair came
+                // every 58 s and Final Sting started 25-29 s after the pair spawned, once (it dies of it).
+                var left = Snap.IsBossFloor ? BossStingAt - since : StingEvery - since % StingEvery;
+                if (left > -2) list.Add(new SkillTimer(n.Name.TextValue, "Final Sting", left, witchedNow));
                 continue;
             }
             var beast = Bestiary.Get(n.NameId, floor);
