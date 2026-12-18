@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T01:49:04+00:00",
+  "updated": "2026-12-18T02:03:24+00:00",
   "summary": {
-    "floorsPlayed": 2611,
-    "titleFloorsPlayed": 2574,
+    "floorsPlayed": 2615,
+    "titleFloorsPlayed": 2578,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 33,
-    "nextFloor": 21,
+    "nextFloor": 31,
     "bestFloor": 150,
     "goal": 200
   },
@@ -48,6 +48,15 @@
       "hoursPlayed": 20.9
     },
     {
+      "job": "WAR",
+      "role": "Tank",
+      "floors": 325,
+      "titleFloors": 325,
+      "deaths": 1,
+      "deepestFloor": 150,
+      "hoursPlayed": 15.0
+    },
+    {
       "job": "MCH",
       "role": "Ranged",
       "floors": 322,
@@ -55,15 +64,6 @@
       "deaths": 4,
       "deepestFloor": 128,
       "hoursPlayed": 10.7
-    },
-    {
-      "job": "WAR",
-      "role": "Tank",
-      "floors": 321,
-      "titleFloors": 321,
-      "deaths": 1,
-      "deepestFloor": 150,
-      "hoursPlayed": 14.8
     },
     {
       "job": "VPR",
@@ -146,23 +146,23 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 273,
+      "plays": 274,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 157.1,
-      "avgLowestHp": 0.602,
-      "emergencyHp": 0.39,
+      "avgSeconds": 157.4,
+      "avgLowestHp": 0.603,
+      "emergencyHp": 0.38,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 236,
+      "plays": 239,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 172.4,
-      "avgLowestHp": 0.659,
-      "emergencyHp": 0.4,
+      "avgSeconds": 172.8,
+      "avgLowestHp": 0.66,
+      "emergencyHp": 0.39,
       "favouriteStyle": "Careful"
     },
     {
@@ -603,9 +603,9 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 88,
+      "encounters": 91,
       "kills": 1,
-      "avgLowestHp": 0.767,
+      "avgLowestHp": 0.769,
       "deepestFloor": 35,
       "risky": true
     },
@@ -739,9 +739,9 @@
     },
     {
       "name": "Ningishzida",
-      "encounters": 19,
+      "encounters": 20,
       "kills": 0,
-      "avgLowestHp": 0.511,
+      "avgLowestHp": 0.529,
       "deepestFloor": 30,
       "risky": false
     },
@@ -855,7 +855,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1200,
+      "seen": 1204,
       "worst": 0.5,
       "average": 0.045
     },
@@ -921,9 +921,9 @@
     },
     {
       "name": "Heartburn",
-      "seen": 183,
+      "seen": 190,
       "worst": 0.298,
-      "average": 0.008
+      "average": 0.007
     },
     {
       "name": "Stone Gaze",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Packs that actually AoE",
+      "body": "Tank packs stay on with a dangerous monster on the floor and are always three so the AoE kicks in, and Witching is saved for bigger pulls."
+    },
     {
       "date": "2026-12-18",
       "title": "Tanks take the pack",

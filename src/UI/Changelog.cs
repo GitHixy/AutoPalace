@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.68", "Packs that actually AoE", [
+            new(NoteKind.Fixed, "Tank packs: a dangerous monster somewhere on the floor (nearly every floor) no longer turns them off, "
+                + "and they're always three: VBM's tank rotations only go AoE from three targets (the Warrior hadn't used one AoE "
+                + "move all run)."),
+            new(NoteKind.Fixed, "A tank taking packs uses Witching only on four or more, or three with HP under 60%, instead of on "
+                + "every pack."),
+        ]),
         new("0.3.67", "Tanks take the pack", [
             new(NoteKind.Improved, "Tanks on floors 1-50 take whole packs of up to three and AoE them instead of pulling one at a time "
                 + "(no pulling out, no pull-away). Past 50 the brain opens set after set, two at a time first, only after the set "

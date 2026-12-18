@@ -22,6 +22,8 @@ public sealed class PomanderContext
     public bool BossEngaged;
     /// <summary>A Raising is on us already (taken by the game, not used up by a KO yet).</summary>
     public bool RaisingArmed;
+    /// <summary>A tank taking packs on purpose (Runner.TankPacks): three on us is the plan, not an emergency.</summary>
+    public bool TankPacks;
     /// <summary>How long since our last Witching (MaxValue if never).</summary>
     public TimeSpan SinceWitching = TimeSpan.MaxValue;
     /// <summary>Enemies on us that the last Witching didn't catch (a new pack).</summary>
@@ -81,7 +83,10 @@ public static class PomanderPolicy
         // Floor 64 (attempt 9, MCH): six on us twelve seconds into the floor, none down in 21s; Witching
         // waited for the emergency HP, went off at 29% and two seconds too late. Three or more on us is
         // what it's for: frogs and imps right away, whatever the HP.
-        if (cfg.PomanderEmergency && c.InCombat && c.Aggro >= 3 && !p.IsBossFloor && WitchingReady())
+        // A tank taking packs (user: "the warrior uses too many Witchings this way"): only four or more, or three with
+        // the HP going (under 60%).
+        var bigPull = c.TankPacks ? c.Aggro >= 4 || (c.Aggro >= 3 && c.HpRatio < 0.6f) : c.Aggro >= 3;
+        if (cfg.PomanderEmergency && c.InCombat && bigPull && !p.IsBossFloor && WitchingReady())
             return (Pomander.Witching, $"{c.Aggro} enemies on us");
 
         // No Witching left for this pack past floor 100: Rage (the manticore kills most things in a couple of hits)

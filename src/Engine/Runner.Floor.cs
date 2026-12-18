@@ -364,9 +364,11 @@ public sealed unsafe partial class Runner
         }
 
         // Tanks up to floor 50 take whole packs of 2-3 and AoE them (user: one at a time was too slow for a tank, and
-        // they hold the hits); past 50 the brain opens set after set if the packs went well. Not near a dangerous
-        // monster, not when it's time to head for the Cairn.
-        if (TankPacks && !caution && !floorOverdue)
+        // they hold the hits); past 50 the brain opens set after set if the packs went well. Not when it's time
+        // to head for the Cairn.
+        // A dangerous monster somewhere on the floor (nearly every floor has one, user) doesn't change it: VBM's tank
+        // rotations only go AoE from three targets, so two at a time would still be single target.
+        if (TankPacks && !floorOverdue)
         {
             pull = Math.Max(pull, TankPackPull);
             if (!why.Contains(", tank: packs", StringComparison.Ordinal)) why += ", tank: packs";
@@ -1573,6 +1575,7 @@ public sealed unsafe partial class Runner
             DangerBuffsDone = dangerBuffsDone,
             BossEngaged = bossEngaged,
             RaisingArmed = raisingArmed,
+            TankPacks = TankPacks,
             FreshAggro = freshAggro,
             SinceWitching = pomanderLastUsed.TryGetValue(Pomander.Witching, out var wAt) ? now - wAt : TimeSpan.MaxValue,
             UsedThisFloor = usedThisFloor,
