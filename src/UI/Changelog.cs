@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.76", "No long walks after a boss", [
+            new(NoteKind.Improved, "After any boss, if the way to the next floor's Cairn isn't done in 20 seconds it leaves the duty "
+                + "instead (the set is banked) and comes back in from the save."),
+        ]),
         new("0.3.75", "Always the quick way out", [
             new(NoteKind.Improved, "After a boss that ends the trip it always leaves the duty a few seconds in, near exit or not."),
         ]),

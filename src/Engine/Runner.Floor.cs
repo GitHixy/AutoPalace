@@ -1548,6 +1548,16 @@ public sealed unsafe partial class Runner
 
         var d = GameActions.FlatDistance(exit.Position, GameActions.Player!.Position);
         SetStep(Phase.Exiting, $"Floor {floor}: to the exit ({d:F0} y)");
+        // User: "the intermediate bosses too, just leave". Walking to the Cairn here is usually a few seconds and quicker
+        // than leaving and queueing back in, so it's walked; still not there after 20s, the duty is left (the set is banked).
+        if (bossDefeated && now - exitSince > TimeSpan.FromSeconds(20) && GameActions.CanLeaveDuty() && !GameActions.InCombat && ActionReady(10))
+        {
+            Note($"Floor {floor}: the exit is taking too long ({d:F0} y), leaving the duty (the set is banked).");
+            if (!setCleared) OnSetCleared(floor);
+            if (Navmesh.Busy) Navmesh.Stop();
+            GameActions.LeaveDuty();
+            return;
+        }
         if (d > 2.0f)
         {
             if (!Navmesh.Busy && ActionReady(2))

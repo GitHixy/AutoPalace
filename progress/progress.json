@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T03:25:19+00:00",
+  "updated": "2026-12-18T03:26:38+00:00",
   "summary": {
-    "floorsPlayed": 2648,
-    "titleFloorsPlayed": 2611,
+    "floorsPlayed": 2649,
+    "titleFloorsPlayed": 2612,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -50,11 +50,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 358,
-      "titleFloors": 358,
+      "floors": 359,
+      "titleFloors": 359,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 16.3
+      "hoursPlayed": 16.4
     },
     {
       "job": "MCH",
@@ -190,11 +190,11 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 229,
+      "plays": 230,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 129.6,
-      "avgLowestHp": 0.737,
+      "avgSeconds": 129.5,
+      "avgLowestHp": 0.738,
       "emergencyHp": 0.34,
       "favouriteStyle": "Hunter"
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "No long walks after a boss",
+      "body": "After any boss, a walk to the next Cairn that takes more than 20 seconds turns into a quick exit and re-entry."
+    },
     {
       "date": "2026-12-18",
       "title": "Out the quick way",
