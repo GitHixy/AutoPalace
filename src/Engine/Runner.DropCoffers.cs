@@ -46,7 +46,9 @@ public sealed partial class Runner
             || GameActions.HasStatus(Ids.Transfigured) || !GameActions.Ready
             || behindSchedule || !(Plan?.OpenChests ?? false) || cairnCoffer != 0 || lureTarget != 0)
         {
-            EndDrop();
+            // Cut short (a monster jumped us on the way): not a try, it's gone back for afterwards (user: "we kill it and
+            // forget about the coffer").
+            EndDrop(retry: true);
             return false;
         }
 
@@ -143,8 +145,9 @@ public sealed partial class Runner
         return false;
     }
 
-    private void EndDrop()
+    private void EndDrop(bool retry = false)
     {
+        if (retry && dropGoing != 0) dropTried.Remove(dropGoing);
         if (dropGoing != 0 && !GameActions.InCombat) Navmesh.Stop();
         dropGoing = 0;
         Halt("dropped coffer", false);

@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.66", "Nothing kept for later when dying", [
+            new(NoteKind.Fixed, "Under half HP the last Pomander of Steel goes on any floor, and past floor 100 the last Rage is the "
+                + "last resort with two on us (or one under 40%), whatever was kept for 181-189: floor 128 (MCH) died at 25% against "
+                + "a Mimic, a Basilisk and an Urolith with both in the bag."),
+            new(NoteKind.Fixed, "A coffer we were walking to when a monster jumped us is gone back for after the fight, instead of "
+                + "being forgotten."),
+        ]),
         new("0.3.65", "No walking through traps", [
             new(NoteKind.Fixed, "When no trap-free way exists, AutoPalace no longer walks a path past several possible traps (floor 105: six "
                 + "of them, a landmine took 57% of our HP): VBM, which steers around them, gets another go. Only a path past one spot "

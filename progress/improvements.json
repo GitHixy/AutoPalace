@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Nothing kept for later when dying",
+    "body": "The last Steel and the last Rage are used when a fight is going wrong instead of being kept for later floors, and interrupted coffers are gone back for."
+  },
+  {
+    "date": "2026-12-18",
     "title": "No walking through traps",
     "body": "No more walking past several possible traps to reach the Cairn, and the overlay counts down the timed moves of the monsters we pulled."
   },

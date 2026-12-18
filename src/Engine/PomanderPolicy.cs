@@ -105,10 +105,17 @@ public static class PomanderPolicy
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
             // Any floor: floor 20 (attempt 31, MCH, 0.3.46) took 61% from Spurge, stayed without Steel because of a
             // "not below 31" cap, and died two Leafstorms later. On a boss even the last one goes.
-            if ((p.IsBossFloor ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && GameActions.BuffLeft(Ids.Steel, "Steel") <= 0)
+            // Under half, the last one goes on any floor: floor 128 (attempt 32, MCH) kept it "for the end of the set"
+            // and died at 25% with it in the bag.
+            if ((p.IsBossFloor || c.HpRatio < 0.5f ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && GameActions.BuffLeft(Ids.Steel, "Steel") <= 0)
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
-            // No Lust or Rage as a last resort: transformed we can't heal or drink a potion. Floor 96
-            // (attempt 10, DRG): Lust at 39% against three, dead 12s later; raised, Lust at 35%, dead again.
+            // Rage as the last resort past 100, whatever is kept for 181-189: the manticore ends the fight in a hit or two,
+            // and a run that dies here never sees 181. Floor 128 (attempt 32, MCH): a Mimic, a Basilisk and an Urolith,
+            // potions on recast, the one Rage "kept", dead at 25%. (Lust stays out: it doesn't end a fight that fast, floor
+            // 96, attempt 10, DRG.)
+            if (c.Kind == RunKind.Title && p.Floor > 100 && !p.IsBossFloor && rageWorks && Fresh(Pomander.Rage)
+                && (c.Aggro >= 2 || c.HpRatio < 0.4f) && c.Aggro >= 1)
+                return (Pomander.Rage, $"HP {c.HpRatio:P0} with {c.Aggro} on us: Rage to end it");
         }
 
         // ------------------------------------------------------------ cures

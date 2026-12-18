@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-17T23:45:29+00:00",
+  "updated": "2026-12-18T00:34:13+00:00",
   "summary": {
-    "floorsPlayed": 2564,
-    "titleFloorsPlayed": 2527,
-    "deaths": 29,
+    "floorsPlayed": 2582,
+    "titleFloorsPlayed": 2545,
+    "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
-    "riskyMonsters": 29,
-    "attacksMeasured": 126,
+    "riskyMonsters": 30,
+    "attacksMeasured": 128,
     "jobs": [
       "BRD",
       "DNC",
@@ -22,9 +22,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 32,
-    "nextFloor": 111,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -50,11 +50,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 304,
-      "titleFloors": 304,
-      "deaths": 3,
-      "deepestFloor": 115,
-      "hoursPlayed": 9.9
+      "floors": 322,
+      "titleFloors": 322,
+      "deaths": 4,
+      "deepestFloor": 128,
+      "hoursPlayed": 10.7
     },
     {
       "job": "WAR",
@@ -245,23 +245,23 @@
     {
       "from": 111,
       "to": 120,
-      "plays": 45,
+      "plays": 55,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 183.1,
-      "avgLowestHp": 0.726,
-      "emergencyHp": 0.61,
-      "favouriteStyle": "Hunter"
+      "avgSeconds": 181.3,
+      "avgLowestHp": 0.729,
+      "emergencyHp": 0.6,
+      "favouriteStyle": "Careful"
     },
     {
       "from": 121,
       "to": 130,
-      "plays": 30,
-      "deaths": 0,
+      "plays": 38,
+      "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 243.3,
-      "avgLowestHp": 0.696,
-      "emergencyHp": 0.42,
+      "avgSeconds": 221.6,
+      "avgLowestHp": 0.687,
+      "emergencyHp": 0.5,
       "favouriteStyle": "Careful"
     },
     {
@@ -288,6 +288,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-18",
+      "floor": 128,
+      "kind": "title",
+      "job": "MCH",
+      "killedBy": "Deep Palace Basilisk"
+    },
     {
       "date": "2026-12-17",
       "floor": 20,
@@ -455,13 +462,6 @@
       "kind": "title",
       "job": "PLD",
       "killedBy": "Palace Beetle"
-    },
-    {
-      "date": "2026-12-12",
-      "floor": 1,
-      "kind": "title",
-      "job": "PLD",
-      "killedBy": "Palace Sprite"
     }
   ],
   "monsters": [
@@ -507,9 +507,9 @@
     },
     {
       "name": "Kirtimukha",
-      "encounters": 2,
+      "encounters": 3,
       "kills": 1,
-      "avgLowestHp": 0.539,
+      "avgLowestHp": 0.6,
       "deepestFloor": 120,
       "risky": true
     },
@@ -527,14 +527,6 @@
       "kills": 1,
       "avgLowestHp": 0.658,
       "deepestFloor": 98,
-      "risky": true
-    },
-    {
-      "name": "Deep Palace Slime",
-      "encounters": 6,
-      "kills": 1,
-      "avgLowestHp": 0.658,
-      "deepestFloor": 116,
       "risky": true
     },
     {
@@ -559,6 +551,14 @@
       "kills": 1,
       "avgLowestHp": 0.672,
       "deepestFloor": 109,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Slime",
+      "encounters": 8,
+      "kills": 1,
+      "avgLowestHp": 0.675,
+      "deepestFloor": 116,
       "risky": true
     },
     {
@@ -610,8 +610,16 @@
       "risky": true
     },
     {
+      "name": "Deep Palace Basilisk",
+      "encounters": 11,
+      "kills": 1,
+      "avgLowestHp": 0.772,
+      "deepestFloor": 128,
+      "risky": true
+    },
+    {
       "name": "Mimic",
-      "encounters": 161,
+      "encounters": 165,
       "kills": 1,
       "avgLowestHp": 0.78,
       "deepestFloor": 148,
@@ -776,14 +784,6 @@
       "avgLowestHp": 0.611,
       "deepestFloor": 134,
       "risky": false
-    },
-    {
-      "name": "Ixtab",
-      "encounters": 20,
-      "kills": 0,
-      "avgLowestHp": 0.62,
-      "deepestFloor": 40,
-      "risky": false
     }
   ],
   "attacks": [
@@ -825,15 +825,15 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 143,
+      "seen": 152,
       "worst": 0.707,
-      "average": 0.043
+      "average": 0.041
     },
     {
       "name": "Infatuation",
-      "seen": 378,
+      "seen": 382,
       "worst": 0.69,
-      "average": 0.016
+      "average": 0.015
     },
     {
       "name": "Entropic Flame",
@@ -843,27 +843,27 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 56,
+      "seen": 59,
       "worst": 0.553,
       "average": 0.124
     },
     {
       "name": "Brackish Drop",
-      "seen": 177,
+      "seen": 211,
       "worst": 0.551,
       "average": 0.011
     },
     {
       "name": "Stone",
-      "seen": 1187,
+      "seen": 1200,
       "worst": 0.5,
       "average": 0.045
     },
     {
       "name": "Berserk",
-      "seen": 147,
+      "seen": 151,
       "worst": 0.468,
-      "average": 0.01
+      "average": 0.009
     },
     {
       "name": "Butterfly Float",
@@ -885,9 +885,9 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 45,
+      "seen": 50,
       "worst": 0.391,
-      "average": 0.017
+      "average": 0.026
     },
     {
       "name": "Shadow Flare",
@@ -914,6 +914,12 @@
       "average": 0.006
     },
     {
+      "name": "Blizzard",
+      "seen": 1412,
+      "worst": 0.312,
+      "average": 0.043
+    },
+    {
       "name": "Heartburn",
       "seen": 183,
       "worst": 0.298,
@@ -921,15 +927,9 @@
     },
     {
       "name": "Stone Gaze",
-      "seen": 218,
+      "seen": 221,
       "worst": 0.293,
-      "average": 0.005
-    },
-    {
-      "name": "Blizzard",
-      "seen": 1368,
-      "worst": 0.28,
-      "average": 0.043
+      "average": 0.006
     },
     {
       "name": "Abyss",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Nothing kept for later when dying",
+      "body": "The last Steel and the last Rage are used when a fight is going wrong instead of being kept for later floors, and interrupted coffers are gone back for."
+    },
     {
       "date": "2026-12-18",
       "title": "No walking through traps",
