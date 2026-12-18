@@ -260,6 +260,14 @@ public sealed unsafe partial class Runner
 
         disengages++;
         progressSince = now;
+        // Floor 71 (attempt 34, WAR): 23 minutes in one spot, no weaponskill at all, only our own defensives; every walk-off
+        // kicked a path and nothing moved. Cause unknown: write down everything that could explain it.
+        Plugin.Log.Info("Floor {Floor}: no progress on {Name}: {Dist:F1} y (hitbox {Hb:F1}, height {Dy:F1}), our statuses [{Statuses}], " +
+                        "VBM ai {Ai} preset {Preset}, navmesh busy {Busy}, halted {Halted}, dodge {Dodge}, gaze {Gaze}",
+            floor, target.Name.TextValue, Vector3.Distance(target.Position, player.Position), target.HitboxRadius,
+            target.Position.Y - player.Position.Y,
+            string.Join(", ", player.StatusList.Where(st => st.StatusId != 0).Select(st => $"{st.GameData.Value.Name.ExtractText()}#{st.StatusId}")),
+            Vbm.AiEnabled, Vbm.ActivePreset ?? "?", Navmesh.Busy, Halted, dodgeHeld, lookingAway);
 
         // Floor 72 (04:03, DRG): a Palace Wolf standing among possible-trap circles. VBM won't step into
         // them, stays out of melee range and never swings; walking off didn't shake it. Every other try,

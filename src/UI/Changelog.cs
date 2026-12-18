@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.79", "Beat the clock past 140", [
+            new(NoteKind.Improved, "Floors 141-199: a Pomander of Strength on every floor while two or more are left (the last stays for "
+                + "the boss). The WAR ran out of time on Tisiphone after 43 minutes on 141-149, three quarters of it fighting."),
+            new(NoteKind.Improved, "Tisiphone (150): the Fanatic Succubus is no longer chased, only the Zombies die first. She eats the "
+                + "Succubus for the HP it has left, so hitting her instead loses nothing and saves the running between dodges."),
+            new(NoteKind.Added, "A fight that makes no progress writes down distance, height, statuses and what VBM and vnavmesh are "
+                + "doing, to find out why the WAR stood still for 23 minutes on floor 71."),
+        ]),
         new("0.3.78", "Stand still and leave", [
             new(NoteKind.Improved, "After a boss it no longer starts walking to the exit while it waits to leave the duty."),
         ]),

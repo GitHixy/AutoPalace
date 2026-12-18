@@ -207,6 +207,14 @@ public static class PomanderPolicy
                 return (Pomander.Strength, "Dangerous monster nearby");
         }
 
+        // ------------------------------------------------------------ the clock past 140
+        // Attempt 33 (WAR) ran out of time on Tisiphone: 43 minutes for 141-149, three quarters of it fighting. Maygi:
+        // Strength is for catching up on time. Past 140, a Strength on every floor while two or more are left (the last
+        // is the boss's), as soon as the floor starts: every kill on it goes quicker.
+        if (c.Kind == RunKind.Title && p.Floor > 140 && !p.IsBossFloor && Spare(Pomander.Strength) && !Lasts(Pomander.Strength)
+            && p.Count(Pomander.Strength) >= 2)
+            return (Pomander.Strength, "Faster kills against the set clock");
+
         // ------------------------------------------------------------ the hoard
         // Intuition only where the game says a hoard is buried: none wasted on empty floors. Out of
         // combat, not with a dangerous monster around (the dig is a detour).

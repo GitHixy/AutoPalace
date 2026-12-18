@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-18T03:32:35+00:00",
+  "updated": "2026-12-18T11:34:15+00:00",
   "summary": {
-    "floorsPlayed": 2652,
-    "titleFloorsPlayed": 2615,
+    "floorsPlayed": 2806,
+    "titleFloorsPlayed": 2769,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
     "riskyMonsters": 30,
-    "attacksMeasured": 128,
+    "attacksMeasured": 131,
     "jobs": [
       "BRD",
       "DNC",
@@ -23,7 +23,7 @@
   },
   "titleRun": {
     "active": true,
-    "attempt": 33,
+    "attempt": 34,
     "nextFloor": 71,
     "bestFloor": 150,
     "goal": 200
@@ -39,6 +39,15 @@
       "hoursPlayed": 26.3
     },
     {
+      "job": "WAR",
+      "role": "Tank",
+      "floors": 516,
+      "titleFloors": 516,
+      "deaths": 1,
+      "deepestFloor": 150,
+      "hoursPlayed": 24.4
+    },
+    {
       "job": "PLD",
       "role": "Tank",
       "floors": 455,
@@ -46,15 +55,6 @@
       "deaths": 8,
       "deepestFloor": 100,
       "hoursPlayed": 20.9
-    },
-    {
-      "job": "WAR",
-      "role": "Tank",
-      "floors": 362,
-      "titleFloors": 362,
-      "deaths": 1,
-      "deepestFloor": 150,
-      "hoursPlayed": 16.5
     },
     {
       "job": "MCH",
@@ -124,166 +124,166 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 352,
+      "plays": 362,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 97.4,
-      "avgLowestHp": 0.84,
-      "emergencyHp": 0.32,
+      "avgSeconds": 97.2,
+      "avgLowestHp": 0.842,
+      "emergencyHp": 0.31,
       "favouriteStyle": "Steady"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 300,
+      "plays": 310,
       "deaths": 1,
       "timeouts": 0,
       "avgSeconds": 108.8,
-      "avgLowestHp": 0.736,
-      "emergencyHp": 0.36,
+      "avgLowestHp": 0.741,
+      "emergencyHp": 0.35,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 274,
+      "plays": 284,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 157.4,
-      "avgLowestHp": 0.603,
-      "emergencyHp": 0.38,
+      "avgSeconds": 156.7,
+      "avgLowestHp": 0.607,
+      "emergencyHp": 0.37,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 31,
       "to": 40,
-      "plays": 246,
+      "plays": 256,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 172.7,
-      "avgLowestHp": 0.664,
-      "emergencyHp": 0.39,
+      "avgSeconds": 172.6,
+      "avgLowestHp": 0.67,
+      "emergencyHp": 0.38,
       "favouriteStyle": "Careful"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 238,
+      "plays": 248,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 151.7,
-      "avgLowestHp": 0.683,
-      "emergencyHp": 0.33,
+      "avgSeconds": 151.4,
+      "avgLowestHp": 0.691,
+      "emergencyHp": 0.32,
       "favouriteStyle": "Careful"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 240,
+      "plays": 250,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 124.8,
-      "avgLowestHp": 0.756,
+      "avgSeconds": 124.6,
+      "avgLowestHp": 0.758,
       "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 233,
+      "plays": 243,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 129.2,
-      "avgLowestHp": 0.74,
-      "emergencyHp": 0.34,
+      "avgSeconds": 128.6,
+      "avgLowestHp": 0.746,
+      "emergencyHp": 0.33,
       "favouriteStyle": "Hunter"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 215,
+      "plays": 229,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 133.3,
-      "avgLowestHp": 0.753,
-      "emergencyHp": 0.39,
-      "favouriteStyle": "Careful"
+      "avgSeconds": 139.5,
+      "avgLowestHp": 0.757,
+      "emergencyHp": 0.41,
+      "favouriteStyle": "Hunter"
     },
     {
       "from": 81,
       "to": 90,
-      "plays": 199,
+      "plays": 209,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 138.1,
-      "avgLowestHp": 0.716,
-      "emergencyHp": 0.58,
+      "avgSeconds": 138.3,
+      "avgLowestHp": 0.725,
+      "emergencyHp": 0.57,
       "favouriteStyle": "Steady"
     },
     {
       "from": 91,
       "to": 100,
-      "plays": 145,
+      "plays": 155,
       "deaths": 10,
       "timeouts": 2,
-      "avgSeconds": 181.4,
-      "avgLowestHp": 0.602,
-      "emergencyHp": 0.64,
+      "avgSeconds": 186.4,
+      "avgLowestHp": 0.61,
+      "emergencyHp": 0.63,
       "favouriteStyle": "Steady"
     },
     {
       "from": 101,
       "to": 110,
-      "plays": 77,
+      "plays": 87,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 167.1,
-      "avgLowestHp": 0.587,
-      "emergencyHp": 0.63,
+      "avgSeconds": 165.4,
+      "avgLowestHp": 0.616,
+      "emergencyHp": 0.62,
       "favouriteStyle": "Careful"
     },
     {
       "from": 111,
       "to": 120,
-      "plays": 55,
+      "plays": 65,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 181.3,
-      "avgLowestHp": 0.729,
-      "emergencyHp": 0.6,
+      "avgSeconds": 192.0,
+      "avgLowestHp": 0.746,
+      "emergencyHp": 0.59,
       "favouriteStyle": "Careful"
     },
     {
       "from": 121,
       "to": 130,
-      "plays": 38,
+      "plays": 48,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 221.6,
-      "avgLowestHp": 0.687,
-      "emergencyHp": 0.5,
+      "avgSeconds": 230.6,
+      "avgLowestHp": 0.704,
+      "emergencyHp": 0.49,
       "favouriteStyle": "Careful"
     },
     {
       "from": 131,
       "to": 140,
-      "plays": 28,
+      "plays": 38,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 233.7,
-      "avgLowestHp": 0.662,
-      "emergencyHp": 0.54,
+      "avgSeconds": 227.6,
+      "avgLowestHp": 0.663,
+      "emergencyHp": 0.53,
       "favouriteStyle": "Careful"
     },
     {
       "from": 141,
       "to": 150,
-      "plays": 12,
+      "plays": 22,
       "deaths": 1,
-      "timeouts": 1,
-      "avgSeconds": 345.2,
-      "avgLowestHp": 0.432,
-      "emergencyHp": 0.55,
+      "timeouts": 2,
+      "avgSeconds": 352.2,
+      "avgLowestHp": 0.474,
+      "emergencyHp": 0.54,
       "favouriteStyle": "Careful"
     }
   ],
@@ -467,215 +467,215 @@
   "monsters": [
     {
       "name": "Nybeth Obdilord",
-      "encounters": 7,
+      "encounters": 8,
       "kills": 3,
-      "avgLowestHp": 0.243,
+      "avgLowestHp": 0.266,
       "deepestFloor": 100,
       "risky": true
     },
     {
       "name": "Palace Iron Corse",
-      "encounters": 45,
+      "encounters": 49,
       "kills": 2,
-      "avgLowestHp": 0.631,
+      "avgLowestHp": 0.648,
       "deepestFloor": 97,
       "risky": true
     },
     {
-      "name": "Deep Palace Manticore",
-      "encounters": 4,
-      "kills": 1,
-      "avgLowestHp": 0.464,
-      "deepestFloor": 143,
-      "risky": true
-    },
-    {
-      "name": "The Godmother",
-      "encounters": 15,
-      "kills": 1,
-      "avgLowestHp": 0.481,
-      "deepestFloor": 90,
-      "risky": true
-    },
-    {
       "name": "Spurge",
-      "encounters": 26,
+      "encounters": 27,
       "kills": 1,
-      "avgLowestHp": 0.497,
+      "avgLowestHp": 0.507,
       "deepestFloor": 20,
       "risky": true
     },
     {
-      "name": "Kirtimukha",
-      "encounters": 3,
+      "name": "The Godmother",
+      "encounters": 16,
       "kills": 1,
-      "avgLowestHp": 0.6,
-      "deepestFloor": 120,
+      "avgLowestHp": 0.509,
+      "deepestFloor": 90,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Manticore",
+      "encounters": 6,
+      "kills": 1,
+      "avgLowestHp": 0.593,
+      "deepestFloor": 143,
       "risky": true
     },
     {
       "name": "Gudanna",
-      "encounters": 19,
+      "encounters": 20,
       "kills": 1,
-      "avgLowestHp": 0.657,
+      "avgLowestHp": 0.669,
       "deepestFloor": 80,
       "risky": true
     },
     {
-      "name": "Palace Corse",
-      "encounters": 54,
+      "name": "Kirtimukha",
+      "encounters": 4,
       "kills": 1,
-      "avgLowestHp": 0.658,
+      "avgLowestHp": 0.678,
+      "deepestFloor": 120,
+      "risky": true
+    },
+    {
+      "name": "Palace Corse",
+      "encounters": 59,
+      "kills": 1,
+      "avgLowestHp": 0.679,
       "deepestFloor": 98,
       "risky": true
     },
     {
-      "name": "Palace Gourmand",
-      "encounters": 41,
+      "name": "Palace Knight",
+      "encounters": 56,
       "kills": 1,
-      "avgLowestHp": 0.668,
+      "avgLowestHp": 0.686,
       "deepestFloor": 99,
       "risky": true
     },
     {
-      "name": "Palace Knight",
-      "encounters": 53,
+      "name": "Palace Gourmand",
+      "encounters": 45,
       "kills": 1,
-      "avgLowestHp": 0.672,
+      "avgLowestHp": 0.687,
       "deepestFloor": 99,
       "risky": true
     },
     {
       "name": "Deep Palace Ladybug",
-      "encounters": 24,
+      "encounters": 27,
       "kills": 1,
-      "avgLowestHp": 0.672,
+      "avgLowestHp": 0.698,
+      "deepestFloor": 109,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Gaelicat",
+      "encounters": 17,
+      "kills": 1,
+      "avgLowestHp": 0.711,
       "deepestFloor": 109,
       "risky": true
     },
     {
       "name": "Deep Palace Slime",
-      "encounters": 8,
+      "encounters": 11,
       "kills": 1,
-      "avgLowestHp": 0.675,
+      "avgLowestHp": 0.713,
       "deepestFloor": 116,
       "risky": true
     },
     {
-      "name": "Deep Palace Gaelicat",
-      "encounters": 15,
-      "kills": 1,
-      "avgLowestHp": 0.678,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Monk",
-      "encounters": 8,
+      "encounters": 11,
       "kills": 1,
-      "avgLowestHp": 0.695,
+      "avgLowestHp": 0.714,
       "deepestFloor": 139,
       "risky": true
     },
     {
       "name": "Palace Marolith",
-      "encounters": 65,
+      "encounters": 68,
       "kills": 1,
-      "avgLowestHp": 0.712,
+      "avgLowestHp": 0.716,
       "deepestFloor": 29,
       "risky": true
     },
     {
       "name": "Palace Roselet",
-      "encounters": 64,
+      "encounters": 67,
       "kills": 1,
-      "avgLowestHp": 0.741,
+      "avgLowestHp": 0.75,
       "deepestFloor": 95,
       "risky": true
     },
     {
       "name": "Nightmare Catoblepas",
-      "encounters": 44,
+      "encounters": 45,
       "kills": 1,
-      "avgLowestHp": 0.748,
+      "avgLowestHp": 0.752,
       "deepestFloor": 37,
       "risky": true
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 91,
+      "encounters": 94,
       "kills": 1,
-      "avgLowestHp": 0.769,
+      "avgLowestHp": 0.774,
       "deepestFloor": 35,
       "risky": true
     },
     {
-      "name": "Deep Palace Basilisk",
-      "encounters": 11,
-      "kills": 1,
-      "avgLowestHp": 0.772,
-      "deepestFloor": 128,
-      "risky": true
-    },
-    {
       "name": "Mimic",
-      "encounters": 169,
+      "encounters": 177,
       "kills": 1,
-      "avgLowestHp": 0.778,
+      "avgLowestHp": 0.783,
       "deepestFloor": 148,
       "risky": true
     },
     {
       "name": "Palace Centaur",
-      "encounters": 77,
+      "encounters": 79,
       "kills": 1,
-      "avgLowestHp": 0.785,
+      "avgLowestHp": 0.787,
       "deepestFloor": 29,
       "risky": true
     },
     {
-      "name": "Palace Bandersnatch",
-      "encounters": 79,
+      "name": "Deep Palace Basilisk",
+      "encounters": 13,
       "kills": 1,
-      "avgLowestHp": 0.814,
+      "avgLowestHp": 0.791,
+      "deepestFloor": 128,
+      "risky": true
+    },
+    {
+      "name": "Palace Bandersnatch",
+      "encounters": 86,
+      "kills": 1,
+      "avgLowestHp": 0.823,
       "deepestFloor": 75,
       "risky": true
     },
     {
       "name": "Palace Eruca",
-      "encounters": 54,
+      "encounters": 58,
       "kills": 1,
-      "avgLowestHp": 0.818,
+      "avgLowestHp": 0.828,
       "deepestFloor": 89,
       "risky": true
     },
     {
       "name": "Palace Blade",
-      "encounters": 49,
+      "encounters": 50,
       "kills": 1,
-      "avgLowestHp": 0.878,
+      "avgLowestHp": 0.88,
       "deepestFloor": 66,
       "risky": true
     },
     {
       "name": "Palace Beetle",
-      "encounters": 101,
+      "encounters": 104,
       "kills": 1,
-      "avgLowestHp": 0.923,
+      "avgLowestHp": 0.924,
       "deepestFloor": 9,
       "risky": true
     },
     {
       "name": "Palace Ziz",
-      "encounters": 58,
+      "encounters": 59,
       "kills": 1,
-      "avgLowestHp": 0.932,
+      "avgLowestHp": 0.933,
       "deepestFloor": 4,
       "risky": true
     },
     {
       "name": "Palace Sprite",
-      "encounters": 60,
+      "encounters": 62,
       "kills": 1,
       "avgLowestHp": 0.963,
       "deepestFloor": 3,
@@ -683,25 +683,25 @@
     },
     {
       "name": "Iron Corse",
-      "encounters": 7,
+      "encounters": 8,
       "kills": 0,
-      "avgLowestHp": 0.285,
+      "avgLowestHp": 0.304,
       "deepestFloor": 100,
       "risky": true
     },
     {
       "name": "Bicephalic Corse",
-      "encounters": 7,
+      "encounters": 8,
       "kills": 0,
-      "avgLowestHp": 0.287,
+      "avgLowestHp": 0.305,
       "deepestFloor": 100,
       "risky": true
     },
     {
       "name": "Giant Corse",
-      "encounters": 7,
+      "encounters": 8,
       "kills": 0,
-      "avgLowestHp": 0.369,
+      "avgLowestHp": 0.376,
       "deepestFloor": 100,
       "risky": true
     },
@@ -714,35 +714,19 @@
       "risky": false
     },
     {
-      "name": "Deep Palace Demon",
-      "encounters": 4,
+      "name": "Ningishzida",
+      "encounters": 21,
       "kills": 0,
-      "avgLowestHp": 0.434,
-      "deepestFloor": 142,
+      "avgLowestHp": 0.531,
+      "deepestFloor": 30,
       "risky": false
     },
     {
-      "name": "Deep Palace Gargoyle",
+      "name": "Deep Palace Demon",
       "encounters": 6,
       "kills": 0,
-      "avgLowestHp": 0.466,
-      "deepestFloor": 145,
-      "risky": false
-    },
-    {
-      "name": "Deep Palace Succubus",
-      "encounters": 4,
-      "kills": 0,
-      "avgLowestHp": 0.503,
-      "deepestFloor": 149,
-      "risky": false
-    },
-    {
-      "name": "Ningishzida",
-      "encounters": 20,
-      "kills": 0,
-      "avgLowestHp": 0.529,
-      "deepestFloor": 30,
+      "avgLowestHp": 0.563,
+      "deepestFloor": 142,
       "risky": false
     },
     {
@@ -754,19 +738,19 @@
       "risky": false
     },
     {
-      "name": "Deep Palace Knight",
-      "encounters": 4,
+      "name": "Deep Palace Gargoyle",
+      "encounters": 9,
       "kills": 0,
-      "avgLowestHp": 0.574,
+      "avgLowestHp": 0.568,
       "deepestFloor": 145,
       "risky": false
     },
     {
-      "name": "Palace Deathgaze",
-      "encounters": 21,
+      "name": "Deep Palace Knight",
+      "encounters": 8,
       "kills": 0,
-      "avgLowestHp": 0.58,
-      "deepestFloor": 10,
+      "avgLowestHp": 0.574,
+      "deepestFloor": 146,
       "risky": false
     },
     {
@@ -778,10 +762,26 @@
       "risky": false
     },
     {
-      "name": "Deep Palace Gourmand",
+      "name": "Palace Deathgaze",
+      "encounters": 22,
+      "kills": 0,
+      "avgLowestHp": 0.591,
+      "deepestFloor": 10,
+      "risky": false
+    },
+    {
+      "name": "Deep Palace Taurus",
       "encounters": 6,
       "kills": 0,
-      "avgLowestHp": 0.611,
+      "avgLowestHp": 0.605,
+      "deepestFloor": 139,
+      "risky": false
+    },
+    {
+      "name": "Deep Palace Gourmand",
+      "encounters": 9,
+      "kills": 0,
+      "avgLowestHp": 0.622,
       "deepestFloor": 134,
       "risky": false
     }
@@ -789,156 +789,161 @@
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 46,
+      "seen": 50,
       "worst": 0.99,
-      "average": 0.121
+      "average": 0.112
     },
     {
       "name": "Massive Burst",
-      "seen": 28,
+      "seen": 30,
       "worst": 0.99,
-      "average": 0.279
+      "average": 0.261
     },
     {
       "name": "Charybdis",
-      "seen": 100,
+      "seen": 109,
       "worst": 0.973,
-      "average": 0.028
+      "average": 0.026
     },
     {
       "name": "Self-destruct",
-      "seen": 507,
+      "seen": 539,
       "worst": 0.959,
-      "average": 0.095
+      "average": 0.089
     },
     {
       "name": "Burst",
-      "seen": 69,
+      "seen": 73,
       "worst": 0.8,
-      "average": 0.037
+      "average": 0.035
     },
     {
       "name": "Ripper Claw",
-      "seen": 84,
+      "seen": 100,
       "worst": 0.732,
-      "average": 0.019
+      "average": 0.017
     },
     {
       "name": "Rotten Stench",
-      "seen": 157,
+      "seen": 181,
       "worst": 0.707,
-      "average": 0.04
+      "average": 0.035
     },
     {
       "name": "Infatuation",
-      "seen": 408,
+      "seen": 432,
       "worst": 0.69,
-      "average": 0.015
+      "average": 0.014
     },
     {
       "name": "Entropic Flame",
-      "seen": 79,
+      "seen": 85,
       "worst": 0.68,
-      "average": 0.02
+      "average": 0.019
     },
     {
       "name": "Leafstorm",
-      "seen": 61,
+      "seen": 70,
       "worst": 0.553,
-      "average": 0.124
+      "average": 0.115
     },
     {
       "name": "Brackish Drop",
-      "seen": 216,
+      "seen": 247,
       "worst": 0.551,
-      "average": 0.011
-    },
-    {
-      "name": "Stone",
-      "seen": 1243,
-      "worst": 0.5,
-      "average": 0.044
-    },
-    {
-      "name": "Berserk",
-      "seen": 153,
-      "worst": 0.468,
       "average": 0.01
     },
     {
+      "name": "Stone",
+      "seen": 1439,
+      "worst": 0.5,
+      "average": 0.043
+    },
+    {
+      "name": "Berserk",
+      "seen": 161,
+      "worst": 0.468,
+      "average": 0.009
+    },
+    {
+      "name": "Void Aero",
+      "seen": 24,
+      "worst": 0.434,
+      "average": 0.037
+    },
+    {
       "name": "Butterfly Float",
-      "seen": 136,
+      "seen": 169,
       "worst": 0.426,
-      "average": 0.044
+      "average": 0.04
     },
     {
       "name": "Shriek",
-      "seen": 252,
+      "seen": 266,
       "worst": 0.392,
       "average": 0.006
     },
     {
       "name": "Rhino Attack",
-      "seen": 162,
+      "seen": 169,
       "worst": 0.391,
-      "average": 0.074
+      "average": 0.071
     },
     {
       "name": "Labored Leap",
-      "seen": 51,
+      "seen": 58,
       "worst": 0.391,
-      "average": 0.025
+      "average": 0.022
+    },
+    {
+      "name": "Blood Rain",
+      "seen": 12,
+      "worst": 0.361,
+      "average": 0.282
+    },
+    {
+      "name": "Void Fire IV",
+      "seen": 97,
+      "worst": 0.359,
+      "average": 0.055
     },
     {
       "name": "Shadow Flare",
-      "seen": 33,
+      "seen": 35,
       "worst": 0.349,
-      "average": 0.145
+      "average": 0.143
     },
     {
       "name": "Catapult",
-      "seen": 172,
+      "seen": 225,
       "worst": 0.32,
-      "average": 0.03
+      "average": 0.032
     },
     {
       "name": "Mysterious Light",
-      "seen": 137,
+      "seen": 147,
       "worst": 0.317,
-      "average": 0.007
+      "average": 0.008
     },
     {
       "name": "Critical Bite",
-      "seen": 122,
+      "seen": 125,
       "worst": 0.313,
       "average": 0.006
     },
     {
       "name": "Blizzard",
-      "seen": 1529,
+      "seen": 1660,
       "worst": 0.312,
-      "average": 0.042
-    },
-    {
-      "name": "Heartburn",
-      "seen": 190,
-      "worst": 0.298,
-      "average": 0.007
-    },
-    {
-      "name": "Stone Gaze",
-      "seen": 226,
-      "worst": 0.293,
-      "average": 0.006
-    },
-    {
-      "name": "Abyss",
-      "seen": 138,
-      "worst": 0.275,
-      "average": 0.044
+      "average": 0.04
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Beat the clock past 140",
+      "body": "Strength on every floor past 140 and no more chasing Tisiphone's Succubus, after the Warrior reached floor 150 and ran out of time on the boss."
+    },
     {
       "date": "2026-12-18",
       "title": "Out after every boss",

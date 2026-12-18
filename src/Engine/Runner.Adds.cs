@@ -58,6 +58,11 @@ public sealed unsafe partial class Runner
         if (KillAddsFirstBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase)))
         {
             var name = n.Name.TextValue;
+            // Tisiphone (150): the Succubus is optional (Maygi): she eats it and gets back only the HP it has left, so
+            // every hit on it is a hit on her. Chasing it between dodges took most of the 17 minutes that ran the set's
+            // clock out (attempt 33, WAR). The Zombies still die first: one that grabs us roots us in the AoEs.
+            if (bossName.Contains("Tisiphone", StringComparison.OrdinalIgnoreCase)
+                && name.Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)) return -1;
             for (var i = 0; i < UrgentAdds.Length; i++)
                 if (name.Contains(UrgentAdds[i], StringComparison.OrdinalIgnoreCase))
                     return 10 + i;
