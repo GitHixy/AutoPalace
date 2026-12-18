@@ -28,6 +28,15 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.70", "Wraiths don't get to Scream", [
+            new(NoteKind.Fixed, "With a Wraith (or anything with Scream) in the fight, the tank's Interject waits for Scream "
+                + "instead of going on the Mimic's Infatuation, and Low Blow stuns Scream when Interject is on cooldown. Scream's "
+                + "Terror took every action away, pomanders included, in a pack of six and HP fell to 8% (floor 45)."),
+            new(NoteKind.Improved, "Holmgang and the other invulnerabilities go up only when the incoming hit could actually "
+                + "take what's left (or under 70% when the hit isn't known yet): Holmgang had gone up at 92% for Water."),
+            new(NoteKind.Improved, "Tank packs pause while Amnesia (abilities unavailable) is on and couldn't be cleansed: no "
+                + "packs without defensives."),
+        ]),
         new("0.3.69", "Tanks use their cooldowns", [
             new(NoteKind.Improved, "Tank defensives on every pack: Rampart with two or more on us (or a 30%+ hit, or one under 60%), "
                 + "the job's big one when Rampart is down and it gets worse, Reprisal with two or more in its reach, Thrill of "

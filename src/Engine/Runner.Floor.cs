@@ -113,6 +113,7 @@ public sealed unsafe partial class Runner
         RageFreely();
         UpdateSkillTimers(now);
         CloseNativeStatus(now);
+        WatchTankPacks();
         KnockbackGuard(now);
         HoldOffIceSpikes(now);
         BraceForBerserk(now);
@@ -382,7 +383,23 @@ public sealed unsafe partial class Runner
     private bool TankPacks => TankPackPull > 0;
 
     /// <summary>How many at once a tank takes here (Brain.TankPackPull: 3 on 1-50, past that what the brain has learned).</summary>
-    private int TankPackPull => GameActions.Role == "Tank" && !Snap.IsBossFloor ? Brain.TankPackPull(Snap.Floor) : 0;
+    /// Not under Amnesia (user): no Rampart, Reprisal or invulnerability to hold a pack with.
+    private int TankPackPull => GameActions.Role == "Tank" && !Snap.IsBossFloor && !GameActions.HasStatus(Ids.Amnesia)
+        ? Brain.TankPackPull(Snap.Floor) : 0;
+
+    private bool packsPlanned;
+
+    /// <summary>Re-plans when packs come or go mid-floor (Amnesia on or cleansed).</summary>
+    private void WatchTankPacks()
+    {
+        if (Plan == null || floor == 0) return;
+        var now = TankPacks;
+        if (now == packsPlanned) return;
+        packsPlanned = now;
+        Plan = MakePlan(Plan.Arm, caution, Plan.Why.Replace(", tank: packs", "", StringComparison.Ordinal));
+        ApplyPlan();
+        Plugin.Log.Info("Floor {Floor}: tank packs {State}", floor, now ? "on" : GameActions.HasStatus(Ids.Amnesia) ? "off (Amnesia: no abilities)" : "off");
+    }
 
     /// <summary>The level worth having on a floor: a few levels above it, up to the Palace cap.</summary>
     private static int WantedLevel(int floorNumber) => Math.Min(60, floorNumber + 5);

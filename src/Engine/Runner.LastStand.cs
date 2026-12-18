@@ -53,6 +53,17 @@ public sealed unsafe partial class Runner
         Note($"Floor {floor}: we died as {lastEnemyCastName} landed; next time the invulnerability goes up before it.");
     }
 
+    /// <summary>
+    /// Only when the hit could actually take what's left (user: Holmgang went up for Water at 92%, floor 38): its
+    /// measured share (here or by other installations) within 10% of the HP left, or, not measured, HP under 70%.
+    /// </summary>
+    private bool WorthInvuln(uint castId, string castName)
+    {
+        var hp = GameActions.HpRatio;
+        var share = Math.Max(Brain.ExpectedHit(castName), Learning.Bestiary.ExpectedShare(castId));
+        return share > 0 ? share >= hp - 0.1 : hp < 0.7f;
+    }
+
     private void LastStand(DateTime now)
     {
         if (!GameActions.InCombat || GameActions.IsDead) return;
@@ -72,7 +83,8 @@ public sealed unsafe partial class Runner
             if (lastEnemyCastName.Length == 0 || !lastEnemyCastName.Equals(ActionName(n.CastActionId)))
                 lastEnemyCastName = ActionName(n.CastActionId);
             if ((Config.DeadlyCasts.ContainsKey(n.CastActionId) || KnownDeadly(lastEnemyCastName) || LearnedLethal(lastEnemyCastName)
-                 || (Learning.Bestiary.ExpectedShare(n.CastActionId) is var book && book >= 0.5 && book >= GameActions.HpRatio - 0.02)) && n.TotalCastTime - n.CurrentCastTime < 2f)
+                 || (Learning.Bestiary.ExpectedShare(n.CastActionId) is var book && book >= 0.5 && book >= GameActions.HpRatio - 0.02)) && n.TotalCastTime - n.CurrentCastTime < 2f
+                && WorthInvuln(n.CastActionId, lastEnemyCastName))
                 deadly = n;
         }
 

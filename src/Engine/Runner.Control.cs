@@ -56,14 +56,43 @@ public sealed unsafe partial class Runner
             // Anything interruptible: the cast is lost for them, the 30s cooldown is all it costs us.
             // Floor 142 (attempt 21): Charybdis (90% of max HP) can be interrupted, but Interject had gone on
             // something harmless. With such a monster in the fight, only dangerous casts get the interrupt.
-            if (interrupt != 0 && (n.IsCastInterruptible || (book?.Interruptible ?? false))
-                && (dangerous || !InterruptReserved(n)) && TryControl(interrupt, n, name, "interrupt", now))
+            // Floor 45 (WAR): Interject went on the Mimic's Infatuation three times while two Nightmare Wraiths
+            // were in the pack; their Scream then landed (Terror: no actions, not even a pomander) and HP
+            // fell to 8%. With a Scream-caster in the fight, the interrupt waits for Scream unless the cast is worse.
+            var lockdown = IsLockdown(name, book);
+            var kept = !lockdown && hurts < 0.5 && LockdownInFight(n);
+            if (interrupt != 0 && (n.IsCastInterruptible || (book?.Interruptible ?? false)) && !kept
+                && (dangerous || lockdown || !InterruptReserved(n)) && TryControl(interrupt, n, name, "interrupt", now))
                 return;
 
-            // A dangerous cast of a monster that can be stunned: a stun ends it.
-            if (stun != 0 && dangerous && (beast?.Stun ?? false) && TryControl(stun, n, name, "stun", now))
+            // A dangerous cast of a monster that can be stunned: a stun ends it. Scream also gets the stun when
+            // the interrupt is on cooldown: if the stun doesn't take, 25s of Low Blow is all it cost.
+            if (stun != 0 && (dangerous || lockdown) && ((beast?.Stun ?? false) || lockdown) && TryControl(stun, n, name, "stun", now))
                 return;
         }
+    }
+
+    /// <summary>Casts that take our actions away (Terror): worse than most hits when a pack is on us.</summary>
+    private static readonly string[] LockdownCasts = ["Scream", "Terror"];
+
+    private static bool IsLockdown(string name, BeastAbility? book)
+        => LockdownCasts.Any(c => name.Equals(c, StringComparison.OrdinalIgnoreCase))
+           || (book?.Note.Contains("terror", StringComparison.OrdinalIgnoreCase) ?? false);
+
+    /// <summary>Another monster in the fight, within 30y, that can cast a lockdown (Wraiths' Scream).</summary>
+    private bool LockdownInFight(IBattleNpc caster)
+    {
+        var player = GameActions.Player;
+        if (player == null) return false;
+        foreach (var m in Plugin.ObjectTable.OfType<IBattleNpc>())
+        {
+            if (m.GameObjectId == caster.GameObjectId || !GameActions.IsEnemy(m) || m.IsDead) continue;
+            if ((m.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0) continue;
+            if (Vector3.Distance(m.Position, player.Position) > 30f) continue;
+            if (m.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)) return true;
+            if (Bestiary.Get(m.NameId, floor)?.Abilities.Any(a => IsLockdown(ActionName(a.ActionId), a)) ?? false) return true;
+        }
+        return false;
     }
 
     private bool TryControl(uint action, IBattleNpc target, string castName, string what, DateTime now)

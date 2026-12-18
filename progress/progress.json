@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T02:13:21+00:00",
+  "updated": "2026-12-18T02:36:40+00:00",
   "summary": {
-    "floorsPlayed": 2618,
-    "titleFloorsPlayed": 2581,
+    "floorsPlayed": 2626,
+    "titleFloorsPlayed": 2589,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 33,
-    "nextFloor": 31,
+    "nextFloor": 41,
     "bestFloor": 150,
     "goal": 200
   },
@@ -50,11 +50,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 328,
-      "titleFloors": 328,
+      "floors": 336,
+      "titleFloors": 336,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 15.1
+      "hoursPlayed": 15.5
     },
     {
       "job": "MCH",
@@ -157,22 +157,22 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 242,
+      "plays": 246,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 172.3,
-      "avgLowestHp": 0.663,
+      "avgSeconds": 172.7,
+      "avgLowestHp": 0.664,
       "emergencyHp": 0.39,
       "favouriteStyle": "Careful"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 228,
+      "plays": 232,
       "deaths": 0,
       "timeouts": 0,
       "avgSeconds": 151.9,
-      "avgLowestHp": 0.679,
+      "avgLowestHp": 0.682,
       "emergencyHp": 0.3,
       "favouriteStyle": "Careful"
     },
@@ -595,9 +595,9 @@
     },
     {
       "name": "Nightmare Catoblepas",
-      "encounters": 43,
+      "encounters": 44,
       "kills": 1,
-      "avgLowestHp": 0.747,
+      "avgLowestHp": 0.748,
       "deepestFloor": 37,
       "risky": true
     },
@@ -819,9 +819,9 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 82,
+      "seen": 84,
       "worst": 0.732,
-      "average": 0.02
+      "average": 0.019
     },
     {
       "name": "Rotten Stench",
@@ -831,15 +831,15 @@
     },
     {
       "name": "Infatuation",
-      "seen": 382,
+      "seen": 386,
       "worst": 0.69,
       "average": 0.015
     },
     {
       "name": "Entropic Flame",
-      "seen": 75,
+      "seen": 79,
       "worst": 0.68,
-      "average": 0.021
+      "average": 0.02
     },
     {
       "name": "Leafstorm",
@@ -855,7 +855,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1241,
+      "seen": 1243,
       "worst": 0.5,
       "average": 0.044
     },
@@ -891,9 +891,9 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 31,
+      "seen": 33,
       "worst": 0.349,
-      "average": 0.149
+      "average": 0.145
     },
     {
       "name": "Catapult",
@@ -915,7 +915,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1448,
+      "seen": 1469,
       "worst": 0.312,
       "average": 0.043
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Wraiths don't get to Scream",
+      "body": "Tanks save their interrupt for Scream when a Wraith is around and stun it if needed, Holmgang waits for a hit that could actually kill, and packs pause under Amnesia."
+    },
     {
       "date": "2026-12-18",
       "title": "Tanks use their cooldowns",
