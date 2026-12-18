@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.80", "Packs that gather", [
+            new(NoteKind.Improved, "Tanks taking packs walk straight through sleeping monsters instead of going round them or sneaking "
+                + "past, so a pack actually forms. Dangerous monsters and Wraiths are still gone round."),
+            new(NoteKind.Fixed, "Dodging a monster's AoE plans one path instead of a new one every tick: the walk out of the Palace "
+                + "Lion's Cry crawled. Cry counts as a wide one now (more room, Sprint if ready)."),
+            new(NoteKind.Improved, "Gudanna and Dendainsonne: Lust at 25% of the boss's HP, so the stacks are up before Ecliptic Meteor."),
+        ]),
         new("0.3.79", "Beat the clock past 140", [
             new(NoteKind.Improved, "Floors 141-199: a Pomander of Strength on every floor while two or more are left (the last stays for "
                 + "the boss). The WAR ran out of time on Tisiphone after 43 minutes on 141-149, three quarters of it fighting."),

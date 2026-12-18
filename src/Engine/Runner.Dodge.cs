@@ -20,6 +20,7 @@ public sealed unsafe partial class Runner
 {
     private bool dodgeHeld;
     private ulong dodgeCaster;
+    private Vector3 dodgeGoal;
 
     /// <summary>
     /// Moves the bestiary says to dodge, while the cast lasts: an untelegraphed cone aimed at us (get behind
@@ -61,7 +62,7 @@ public sealed unsafe partial class Runner
         else if (move.GetOut)
         {
             // Radius unknown: "huge" ones get more room.
-            var safe = caster.HitboxRadius + (move.Huge ? 13f : 9f);
+            var safe = caster.HitboxRadius + (HugeGetOut(caster, move) ? 13f : 9f);
             if (len >= safe) { HoldStill(); return; }
             goal = caster.Position + dir * (safe + 1f);
             how = "getting out of it";
@@ -74,20 +75,35 @@ public sealed unsafe partial class Runner
             how = "getting in close, the middle is safe";
         }
 
-        if (!dodgeHeld || dodgeCaster != caster.GameObjectId)
+        var fresh = !dodgeHeld || dodgeCaster != caster.GameObjectId;
+        if (fresh)
         {
             dodgeHeld = true;
             dodgeCaster = caster.GameObjectId;
             Vbm.Set("AIConfig", "ForbidMovement", "true");
             Note($"Floor {floor}: {ActionName(caster.CastActionId)} from the {caster.Name.TextValue}, {how}.");
+            // A wide one to run out of (Cry): Sprint, if it's off cooldown.
+            if (move.GetOut && HugeGetOut(caster, move) && GameActions.Sprint())
+                Plugin.Log.Debug("Floor {Floor}: sprint out of {Move}", floor, ActionName(caster.CastActionId));
         }
-        BossMoveTo(goal, 2f);
+        // User: the Palace Lion's Cry, "it struggles to get out and goes very slowly". A new path every tick restarted
+        // the walk each frame (vnavmesh plans, takes a step, gets a new goal): one path, renewed only when the goal moves
+        // or the walk stopped.
+        if (fresh || !Navmesh.Busy || Vector3.Distance(goal, dodgeGoal) > 2.5f)
+        {
+            dodgeGoal = goal;
+            BossMoveTo(goal, 2f);
+        }
 
         void HoldStill()
         {
             if (dodgeHeld && Navmesh.Busy) Navmesh.Stop();
         }
     }
+
+    /// <summary>A wide one to get out of: the note says so, or it's the Palace Lion's Cry (user: "the bot struggles to get out").</summary>
+    private static bool HugeGetOut(IBattleNpc caster, Learning.BeastAbility move)
+        => move.Huge || ActionName(caster.CastActionId).Equals("Cry", StringComparison.OrdinalIgnoreCase);
 
     private void EndDodge()
     {

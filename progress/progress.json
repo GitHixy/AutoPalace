@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T11:34:15+00:00",
+  "updated": "2026-12-18T11:48:49+00:00",
   "summary": {
-    "floorsPlayed": 2806,
-    "titleFloorsPlayed": 2769,
+    "floorsPlayed": 2812,
+    "titleFloorsPlayed": 2775,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -24,7 +24,7 @@
   "titleRun": {
     "active": true,
     "attempt": 34,
-    "nextFloor": 71,
+    "nextFloor": 81,
     "bestFloor": 150,
     "goal": 200
   },
@@ -41,11 +41,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 516,
-      "titleFloors": 516,
+      "floors": 522,
+      "titleFloors": 522,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 24.4
+      "hoursPlayed": 24.6
     },
     {
       "job": "PLD",
@@ -201,11 +201,11 @@
     {
       "from": 71,
       "to": 80,
-      "plays": 229,
+      "plays": 235,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.5,
-      "avgLowestHp": 0.757,
+      "avgSeconds": 139.6,
+      "avgLowestHp": 0.76,
       "emergencyHp": 0.41,
       "favouriteStyle": "Hunter"
     },
@@ -506,14 +506,6 @@
       "risky": true
     },
     {
-      "name": "Gudanna",
-      "encounters": 20,
-      "kills": 1,
-      "avgLowestHp": 0.669,
-      "deepestFloor": 80,
-      "risky": true
-    },
-    {
       "name": "Kirtimukha",
       "encounters": 4,
       "kills": 1,
@@ -527,6 +519,14 @@
       "kills": 1,
       "avgLowestHp": 0.679,
       "deepestFloor": 98,
+      "risky": true
+    },
+    {
+      "name": "Gudanna",
+      "encounters": 21,
+      "kills": 1,
+      "avgLowestHp": 0.681,
+      "deepestFloor": 80,
       "risky": true
     },
     {
@@ -635,9 +635,9 @@
     },
     {
       "name": "Palace Bandersnatch",
-      "encounters": 86,
+      "encounters": 87,
       "kills": 1,
-      "avgLowestHp": 0.823,
+      "avgLowestHp": 0.824,
       "deepestFloor": 75,
       "risky": true
     },
@@ -801,9 +801,9 @@
     },
     {
       "name": "Charybdis",
-      "seen": 109,
+      "seen": 115,
       "worst": 0.973,
-      "average": 0.026
+      "average": 0.025
     },
     {
       "name": "Self-destruct",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Packs that gather",
+      "body": "Tanks walk into sleeping monsters to build real packs, dodges out of wide AoEs like Cry no longer crawl, and Lust goes on Gudanna at 25%."
+    },
     {
       "date": "2026-12-18",
       "title": "Beat the clock past 140",
