@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Just turn around",
+    "body": "Gazes are handled with a short step that turns our back, not a run away, so the fight picks up right after."
+  },
+  {
+    "date": "2026-12-18",
     "title": "Quicker back on its feet",
     "body": "Stalls end in about 20 seconds instead of over a minute, tank packs open past floor 50 as intended, and the pack size no longer flaps during the GCD."
   },

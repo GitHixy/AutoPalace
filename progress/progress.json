@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T02:59:02+00:00",
+  "updated": "2026-12-18T03:08:24+00:00",
   "summary": {
-    "floorsPlayed": 2636,
-    "titleFloorsPlayed": 2599,
+    "floorsPlayed": 2641,
+    "titleFloorsPlayed": 2604,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -50,11 +50,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 346,
-      "titleFloors": 346,
+      "floors": 351,
+      "titleFloors": 351,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 15.9
+      "hoursPlayed": 16.1
     },
     {
       "job": "MCH",
@@ -179,11 +179,11 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 234,
+      "plays": 239,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 124.7,
-      "avgLowestHp": 0.751,
+      "avgSeconds": 124.6,
+      "avgLowestHp": 0.755,
       "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
@@ -903,9 +903,9 @@
     },
     {
       "name": "Mysterious Light",
-      "seen": 130,
+      "seen": 137,
       "worst": 0.317,
-      "average": 0.008
+      "average": 0.007
     },
     {
       "name": "Critical Bite",
@@ -915,7 +915,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1514,
+      "seen": 1529,
       "worst": 0.312,
       "average": 0.042
     },
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Just turn around",
+      "body": "Gazes are handled with a short step that turns our back, not a run away, so the fight picks up right after."
+    },
     {
       "date": "2026-12-18",
       "title": "Quicker back on its feet",

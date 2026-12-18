@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.73", "Just turn around", [
+            new(NoteKind.Improved, "Gazes (Palace Pot and the like): a short step away turns our back to the caster, instead of running "
+                + "five yards back. We stay in melee range for the fight right after."),
+        ]),
         new("0.3.72", "Quicker back on its feet", [
             new(NoteKind.Fixed, "The tank's pull size reads the real cooldowns of Rampart and the big defensive: it flapped between "
                 + "three and one every few seconds during the GCD."),

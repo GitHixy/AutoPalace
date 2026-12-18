@@ -92,9 +92,10 @@ public sealed unsafe partial class Runner
         away = Vector2.Normalize(away);
         var baseAngle = MathF.Atan2(away.X, away.Y);
         Vector3? goal = null;
-        // Any direction within ~80° of "straight away" still turns our back to it; shorter steps
-        // squeeze between trap spots. Walking even 1.5 y turns the character.
-        foreach (var len in new[] { 5f, 3f, 1.5f })
+        // Any direction within ~80° of "straight away" still turns our back to it. Walking even 1.5 y turns the
+        // character, and that's all a gaze needs (user, Palace Pot: "just turn around, no need to run that far back"):
+        // a short step keeps us next to the monster, in melee range for the fight right after.
+        foreach (var len in new[] { 1.5f, 1f })
         {
             foreach (var turn in new[] { 0f, 0.5f, -0.5f, 1.0f, -1.0f, 1.4f, -1.4f })
             {
