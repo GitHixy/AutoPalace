@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.72", "Quicker back on its feet", [
+            new(NoteKind.Fixed, "The tank's pull size reads the real cooldowns of Rampart and the big defensive: it flapped between "
+                + "three and one every few seconds during the GCD."),
+            new(NoteKind.Fixed, "Packs past floor 50 open after five good packed floors in the set before (older floors weigh a bit "
+                + "less, and five came to 4.9, just short)."),
+            new(NoteKind.Improved, "Faster out of a stall: two steps back instead of three, 5s apart, and after 20s near the same "
+                + "spot (was 45) it walks off, to the nearest monster when there's no Cairn or coffer to go to."),
+        ]),
         new("0.3.71", "Packs pull by pull", [
             new(NoteKind.Improved, "A tank's pack size adapts pull by pull: four on floors 1-50 with HP near full and Rampart plus "
                 + "the big defensive ready, three normally, one at a time under 60% HP or with both defensives on cooldown."),

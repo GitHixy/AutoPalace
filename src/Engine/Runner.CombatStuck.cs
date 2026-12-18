@@ -59,7 +59,8 @@ public sealed unsafe partial class Runner
             areaSince = now;
             return false;
         }
-        if (now - areaSince < TimeSpan.FromSeconds(45) || now - areaWalkAt < TimeSpan.FromSeconds(15)) return false;
+        // User (floor 54, WAR): "too slow to recover", 1:40 standing around after the hoard. 20s, not 45.
+        if (now - areaSince < TimeSpan.FromSeconds(20) || now - areaWalkAt < TimeSpan.FromSeconds(12)) return false;
         if (SafeNavBusy || now < selfWalkBlockedUntil) return false;
 
         areaWalkAt = now;

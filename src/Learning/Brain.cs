@@ -377,7 +377,8 @@ public sealed class Brain
         if (floor <= 0 || floor > 99) return 0;
         if (floor <= 50) return 3;
         var bracket = (floor - 1) / 10;
-        static bool Good(ArmStats? s, double hp) => s != null && s.N >= 5 && s.Deaths < 0.5 && s.AvgMinHp >= hp;
+        // N is a decayed weight (older floors count a bit less): five floors come to about 4.9, so 4.5 means "five".
+        static bool Good(ArmStats? s, double hp) => s != null && s.N >= 4.5 && s.Deaths < 0.5 && s.AvgMinHp >= hp;
         var here = Data.TankPacks.GetValueOrDefault(bracket);
         if (here != null && (here.Deaths >= 0.5 || (here.N >= 3 && here.AvgMinHp < 0.45))) return 0;
         // The set before must have been played with packs and gone well (floors 41-50 always are).

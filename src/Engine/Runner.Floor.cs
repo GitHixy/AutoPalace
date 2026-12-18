@@ -772,7 +772,7 @@ public sealed unsafe partial class Runner
     /// </summary>
     private bool TryBackOff(DateTime now, IPlayerCharacter player)
     {
-        if (backingOff || now - backOffAt < TimeSpan.FromSeconds(8) || backOffsInARow >= 3) return false;
+        if (backingOff || now - backOffAt < TimeSpan.FromSeconds(5) || backOffsInARow >= 2) return false;
 
         // Standing still in front of the monster VBM picked, out of a fight: VBM is stuck on its opener (floor 86, MCH:
         // pre-pull Reassemble refused over and over until the player pressed a skill). Open the fight ourselves.
@@ -1291,7 +1291,7 @@ public sealed unsafe partial class Runner
         if (now - watchSince >= TimeSpan.FromSeconds(5) && !GameActions.InCombat && TryBackOff(now, player))
             return;
         // Stepping back didn't help: often the possible-trap circles close the corridor off.
-        if (now - watchSince >= TimeSpan.FromSeconds(5) && !GameActions.InCombat && backOffsInARow >= 3 && TrapsMatter && TryUnblockTraps(now))
+        if (now - watchSince >= TimeSpan.FromSeconds(5) && !GameActions.InCombat && backOffsInARow >= 2 && TrapsMatter && TryUnblockTraps(now))
             return;
         if (now - watchSince < TimeSpan.FromSeconds(Config.StuckSeconds)) return;
 
@@ -1327,6 +1327,12 @@ public sealed unsafe partial class Runner
         foreach (var id in new[] { Ids.CairnOfPassage, Ids.GoldCoffer, Ids.SilverCoffer })
             if (GameActions.Nearest(id, targetableOnly: false) is { } o && Vector3.Distance(o.Position, from) > 8)
                 return o.Position;
+        // Nothing to walk to: the nearest monster still alive. VBM idle with nothing it wants to do (floor 54: all rooms
+        // "explored", the Cairn still closed) gets something to fight, and kills open the Cairn.
+        var mob = Plugin.ObjectTable.OfType<Dalamud.Game.ClientState.Objects.Types.IBattleNpc>()
+            .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && n.CurrentHp > 0 && Vector3.Distance(n.Position, from) > 8)
+            .OrderBy(n => Vector3.Distance(n.Position, from)).FirstOrDefault();
+        if (mob != null && Vector3.Distance(mob.Position, from) < 80) return mob.Position;
         var angle = Random.Shared.NextDouble() * Math.PI * 2;
         return from + new Vector3((float)Math.Cos(angle) * 8, 0, (float)Math.Sin(angle) * 8);
     }

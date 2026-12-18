@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-18T02:50:08+00:00",
+  "updated": "2026-12-18T02:59:02+00:00",
   "summary": {
-    "floorsPlayed": 2633,
-    "titleFloorsPlayed": 2596,
+    "floorsPlayed": 2636,
+    "titleFloorsPlayed": 2599,
     "deaths": 30,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -50,11 +50,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 343,
-      "titleFloors": 343,
+      "floors": 346,
+      "titleFloors": 346,
       "deaths": 1,
       "deepestFloor": 150,
-      "hoursPlayed": 15.8
+      "hoursPlayed": 15.9
     },
     {
       "job": "MCH",
@@ -179,11 +179,11 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 231,
+      "plays": 234,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 124.1,
-      "avgLowestHp": 0.749,
+      "avgSeconds": 124.7,
+      "avgLowestHp": 0.751,
       "emergencyHp": 0.3,
       "favouriteStyle": "Hunter"
     },
@@ -903,7 +903,7 @@
     },
     {
       "name": "Mysterious Light",
-      "seen": 129,
+      "seen": 130,
       "worst": 0.317,
       "average": 0.008
     },
@@ -915,9 +915,9 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1474,
+      "seen": 1514,
       "worst": 0.312,
-      "average": 0.043
+      "average": 0.042
     },
     {
       "name": "Heartburn",
@@ -939,6 +939,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-18",
+      "title": "Quicker back on its feet",
+      "body": "Stalls end in about 20 seconds instead of over a minute, tank packs open past floor 50 as intended, and the pack size no longer flaps during the GCD."
+    },
     {
       "date": "2026-12-18",
       "title": "Packs pull by pull",

@@ -118,7 +118,9 @@ public sealed unsafe partial class Runner
         if (pull == 0 || player == null || am == null) return pull;
         var (_, bigMit, bigStatus) = TankKit(player.ClassJob.RowId);
         bool Ready(uint action, uint status) => action != 0 && GameActions.Unlocked(action)
-            && (GameActions.HasStatus(status) || am->GetActionStatus(ActionType.Action, action, player.GameObjectId) == 0);
+            // The cooldown itself, not GetActionStatus: that one says "no" during every GCD and animation lock, and the
+            // pull flapped between three and one every few seconds (floor 55).
+            && (GameActions.HasStatus(status) || !am->IsRecastTimerActive(ActionType.Action, action));
         var rampart = Ready(Rampart, RampartStatus);
         var bigOne = Ready(bigMit, bigStatus);
         var hp = GameActions.HpRatio;
