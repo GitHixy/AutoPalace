@@ -145,14 +145,16 @@ public sealed class StatusOverlay
             ImGui.PopTextWrapPos();
         }
 
-        // How close the Cairn is to opening (the game gives progress, not a kill count: the kills left are estimated).
+        // How close the Cairn is to opening.
         if (runner.PassageLine != null)
         {
+            // A notch per kill the Cairn needs (the quota the last floor opened at), lit as the kills come in; full
+            // and glowing once it's open. The game gives stages, not a share (user: the % looked random).
             var open = runner.Snap.PassageActive;
-            // Just the progress (user: the kills-left estimate wasn't reliable).
-            var value = open ? "open" : $"{runner.Snap.PassageProgress * 100 / 11}%";
-            Theme.Gauge(FontAwesomeIcon.Dungeon, "Cairn", value, runner.Snap.PassageProgress / 11f, W,
-                open ? Theme.Good : Theme.Crystal, notches: 11, pulse: open);
+            var quota = Math.Max(runner.CairnQuota, runner.CairnKills + 1);
+            var kills = open ? quota : runner.CairnKills;
+            Theme.Gauge(FontAwesomeIcon.Dungeon, "Cairn", open ? "open" : $"{kills} kill{(kills == 1 ? "" : "s")}",
+                open ? 1f : Math.Min(kills / (float)quota, 0.95f), W, open ? Theme.Good : Theme.Crystal, notches: quota, pulse: open);
             ImGui.Dummy(new Vector2(0, 1));
         }
 

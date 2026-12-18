@@ -3,38 +3,42 @@ using System;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// How far the Cairn of Passage is from opening. The game doesn't say how many kills a floor needs, only the
-/// director's progress (0 up to 11, open at 11), which grows with every kill. Kills so far against the progress they
-/// made give the kills left, roughly. Each change is logged, to learn how the count really works.
+/// How far the Cairn of Passage is from opening. The director's progress isn't a share but a stage: 0, then 3, 5, 6,
+/// 7... one step per kill, and 11 (open) on the kill that reaches the floor's hidden quota (floors 19-24, attempt 35:
+/// four kills on 19, five on 21-24). So the gauge counts kills, against the quota the last floors opened at.
+/// Each change is logged.
 /// </summary>
 public sealed partial class Runner
 {
     private int passageSeen = -1;
     private int passageFloor;
+    private int passageKills;
+
+    /// <summary>Kills the last floor's Cairn needed (5 until one has opened: floors 21-24).</summary>
+    public int CairnQuota { get; private set; } = 5;
+
+    /// <summary>Kills counted toward this floor's Cairn, from the director's stage (0, 3, 5, 6, 7...).</summary>
+    public int CairnKills => passageKills;
+
+    private static int KillsAtStage(int stage) => stage <= 0 ? 0 : stage <= 3 ? 1 : stage - 3;
 
     private const int PassageOpen = 11;
 
     private void TrackPassage()
     {
         if (!Snap.InPalace || Snap.IsBossFloor || floor == 0) return;
-        if (passageFloor != floor) { passageFloor = floor; passageSeen = -1; }
+        if (passageFloor != floor) { passageFloor = floor; passageSeen = -1; passageKills = 0; }
         var p = Snap.PassageProgress;
         if (p == passageSeen) return;
+        // Opening: the kill that did it was one more than the last stage counted.
+        if (p >= PassageOpen && passageSeen >= 0 && passageSeen < PassageOpen)
+        {
+            CairnQuota = Math.Clamp(KillsAtStage(passageSeen) + 1, 1, 12);
+            passageKills = CairnQuota;
+        }
+        else if (p < PassageOpen) passageKills = KillsAtStage(p);
         passageSeen = p;
         Plugin.Log.Info("Floor {Floor}: Cairn progress {Progress}/{Open} after {Kills} kills", floor, p, PassageOpen, record?.Kills ?? 0);
-    }
-
-    /// <summary>Kills still needed to open the Cairn, estimated; null when there's nothing to go by yet.</summary>
-    public int? KillsToOpen
-    {
-        get
-        {
-            var p = Snap.PassageProgress;
-            var kills = record?.Kills ?? 0;
-            if (Snap.PassageActive) return 0;
-            if (p <= 0 || kills <= 0) return null;
-            return Math.Max(1, (int)Math.Ceiling((PassageOpen - p) * (double)kills / p));
-        }
     }
 
     /// <summary>For the overlay: the Cairn's state on this floor.</summary>
@@ -43,12 +47,7 @@ public sealed partial class Runner
         get
         {
             if (!Snap.InPalace || Snap.IsBossFloor || floor == 0) return null;
-            if (Snap.PassageActive) return "Cairn open";
-            var p = Snap.PassageProgress;
-            var left = KillsToOpen;
-            return left is { } k
-                ? $"Cairn {p * 100 / PassageOpen}% · about {k} kill{(k == 1 ? "" : "s")} left"
-                : $"Cairn {p * 100 / PassageOpen}%";
+            return Snap.PassageActive ? "Cairn open" : $"Cairn {passageKills} kills";
         }
     }
 }
