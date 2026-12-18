@@ -39,8 +39,8 @@ public static class Changelog
                 + "the floor's coffers, walk off and sometimes spend a Pomander of Sight or Safety (floors 43-49)."),
             new(NoteKind.Changed, "The tank stops pulling extra monsters in once the Cairn is open."),
             new(NoteKind.Changed, "Overlay: Raising ready sits in the buff row with Steel and Strength, not among the badges."),
-            new(NoteKind.Improved, "Dark Knight: Abyssal Drain is used as a heal. Right away on 3+ monsters, on 2 below 85% HP, on 1 below "
-                + "60%; on pack floors its recast is kept for the pack instead of going to Carve and Spit on a lone monster."),
+            new(NoteKind.Improved, "Dark Knight: Abyssal Drain is kept as a heal instead of going out (or its recast to Carve and Spit) at "
+                + "full HP: it drains below 55% HP with 2+ monsters on us, below 45% with one. Bosses keep VBM's own use."),
             new(NoteKind.Improved, "The Cairn gauge counts kills exactly: every monster moves the Cairn the same (kill 1, 2, 3 show as "
                 + "3, 5, 6, then +1 a kill), and the floor opens it at a hidden 3-6 kills."),
         ]),

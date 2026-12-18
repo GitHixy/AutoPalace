@@ -10,8 +10,7 @@ namespace AutoPalace.Engine;
 /// Dark Knight: Abyssal Drain is its only big AoE heal (a heal per target hit), and it shares its 60s recast with Carve
 /// and Spit. VBM's xan DRK only drains with 3+ targets after 10s of combat and spends the recast on Carve and Spit
 /// otherwise, whatever our HP (user: "the only big AoE way to get HP back, make sure it's used well"). So on its
-/// "Carve" track: drain at once on a pack or when HP is going down, and on pack floors keep the recast for the pack
-/// instead of spending it on a lone monster.
+/// "Carve" track the recast is kept as a heal, and the drain goes out when HP is low with monsters on us.
 /// </summary>
 public sealed partial class Runner
 {
@@ -34,11 +33,10 @@ public sealed partial class Runner
                 .Count(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && InFight(n)
                             && Vector3.Distance(n.Position, player.Position) < 20f);
             var hp = GameActions.HpRatio;
-            var packFloor = TankPacks && Plan is { MaxPull: >= 3 } && !Snap.IsBossFloor;
-            if (onUs >= 3) (want, why) = ("ForceDrain", $"{onUs} on us");
-            else if (onUs >= 2 && hp < 0.85f) (want, why) = ("ForceDrain", $"{onUs} on us at HP {hp:P0}");
-            else if (onUs >= 1 && hp < 0.6f) (want, why) = ("ForceDrain", $"HP {hp:P0}");
-            else if (packFloor) (want, why) = ("Delay", "kept for the pack");
+            // User: "under 40-50% in big packs": at high HP most of the heal is lost, so it's kept for when it counts.
+            if (onUs >= 2 && hp < 0.55f) (want, why) = ("ForceDrain", $"{onUs} on us at HP {hp:P0}");
+            else if (onUs >= 1 && hp < 0.45f) (want, why) = ("ForceDrain", $"HP {hp:P0}");
+            else if (!Snap.IsBossFloor) (want, why) = ("Delay", "kept as a heal");
         }
         if (want == drainMode) return;
         var ok = false;
