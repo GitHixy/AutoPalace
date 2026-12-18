@@ -146,8 +146,15 @@ public sealed class StatusOverlay
         }
 
         // How close the Cairn is to opening (the game gives progress, not a kill count: the kills left are estimated).
-        if (runner.PassageLine is { } passage)
-            ImGui.TextColored(runner.Snap.PassageActive ? Theme.Good : Theme.TextMuted, passage);
+        if (runner.PassageLine != null)
+        {
+            var open = runner.Snap.PassageActive;
+            var left = runner.KillsToOpen;
+            var value = open ? "open" : left is { } k ? $"~{k} kill{(k == 1 ? "" : "s")}" : "…";
+            Theme.Gauge(FontAwesomeIcon.Dungeon, "Cairn", value, runner.Snap.PassageProgress / 11f, W,
+                open ? Theme.Good : Theme.Crystal, notches: 11, pulse: open);
+            ImGui.Dummy(new Vector2(0, 1));
+        }
 
         // Countdowns on the monsters we pulled: blow-ups, enrages, draw-ins the bestiary times from the pull.
         foreach (var timer in runner.SkillTimers.Take(4))
@@ -228,8 +235,7 @@ public sealed class StatusOverlay
             list.Add(($"Danger: {danger}", Theme.Bad, true, "A monster the brain, the bestiary or the community flags as a killer is close."));
         if (runner.Snap.InPalace)
         {
-            if (runner.Snap.PassageActive)
-                list.Add(("Cairn open", Theme.Good, false, "The Cairn of Passage is lit: the way down is open."));
+            // The Cairn's own gauge says when it's open (user: the badge said it twice); boss floors have none.
             if (runner.StuckThisFloor > 0)
                 list.Add(($"Stuck x{runner.StuckThisFloor}", Theme.Warn, false, "Times the character got stuck on this floor and had to work its way out."));
             if (runner.Snap.RoomsTotal > 0)
@@ -272,8 +278,9 @@ public sealed class StatusOverlay
         ImGui.Dummy(new Vector2(0, 2));
         var left = TimeSpan.FromMinutes(60) - runner.SetTime;
         if (left < TimeSpan.Zero) left = TimeSpan.Zero;
-        var label = $"{left:mm\\:ss} left in this set";
-        Theme.Meter(Math.Clamp((float)(runner.SetTime.TotalMinutes / 60.0), 0f, 1f), W, 16, pace, label);
+        // Drains as the hour goes; a notch per floor; breathes once under ten minutes.
+        Theme.Gauge(FontAwesomeIcon.Hourglass, $"Set · floor {done + 1}/10", $"{left:mm\\:ss} left",
+            Math.Clamp((float)(left.TotalMinutes / 60.0), 0f, 1f), W, pace, notches: 10, pulse: left.TotalMinutes < 10);
 
         // Pomanders: a grid, count on top, name under it, empty ones dimmed.
         ImGui.Dummy(new Vector2(0, 2));

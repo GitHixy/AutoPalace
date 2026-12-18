@@ -1026,4 +1026,69 @@ public static class Theme
 
         ImGui.Dummy(new Vector2(width, height));
     }
+
+    /// <summary>
+    /// A rounded gauge for the overlay (the Cairn's progress, the set clock): a dark track with notches, a glossy fill
+    /// that brightens toward its head, a soft glow at the head, an icon and caption on the left and the value on the right.
+    /// <paramref name="pulse"/> makes the glow breathe (the Cairn open, the clock running out).
+    /// </summary>
+    public static void Gauge(FontAwesomeIcon icon, string caption, string value, float fraction, float width, Vector4 color,
+                             int notches = 0, bool pulse = false, float height = 18f)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var max = new Vector2(p.X + width, p.Y + height);
+        var r = height * 0.5f;
+        var f = Math.Clamp(fraction, 0f, 1f);
+        var t = (float)ImGui.GetTime();
+        var breathe = pulse ? 0.55f + 0.45f * MathF.Sin(t * 4f) : 0.6f;
+
+        // Track: dark, a hairline rim, a faint tint of the colour.
+        dl.AddRectFilled(p, max, U32(Panel, 0.95f), r);
+        dl.AddRectFilled(p, max, U32(color, 0.08f), r);
+        dl.AddRect(p, max, U32(color, 0.35f), r, ImDrawFlags.None, 1f);
+
+        if (f > 0.001f)
+        {
+            var headX = p.X + Math.Max(width * f, height);
+            var fillMax = new Vector2(headX, max.Y);
+            // Fill: base colour, a brighter band toward the head, a gloss strip on top.
+            dl.AddRectFilled(p, fillMax, U32(color, 0.75f), r);
+            var bandMin = new Vector2(Math.Max(p.X, headX - width * 0.35f), p.Y);
+            dl.AddRectFilledMultiColor(bandMin, new Vector2(headX - r, max.Y),
+                U32(Lighten(color, 0.2f), 0f), U32(Lighten(color, 0.35f), 0.55f),
+                U32(Lighten(color, 0.35f), 0.55f), U32(Lighten(color, 0.2f), 0f));
+            dl.AddRectFilled(new Vector2(p.X + 2, p.Y + 2), new Vector2(headX - 2, p.Y + height * 0.42f), U32(new Vector4(1, 1, 1, 1), 0.14f), r * 0.7f);
+            // Glow at the head.
+            var head = new Vector2(headX - r, p.Y + r);
+            dl.AddCircleFilled(head, r * 1.25f, U32(Lighten(color, 0.4f), 0.18f * breathe * 1.6f));
+            dl.AddCircleFilled(head, r * 0.55f, U32(Lighten(color, 0.6f), 0.55f + 0.35f * breathe));
+        }
+
+        // Notches: one per step (eleven for the Cairn, ten floors for the set).
+        for (var i = 1; i < notches; i++)
+        {
+            var x = p.X + width * i / notches;
+            dl.AddLine(new Vector2(x, p.Y + height * 0.3f), new Vector2(x, max.Y - height * 0.3f), U32(Ink, 0.55f), 1f);
+        }
+
+        // Caption on the left (with its icon), value on the right, both with a shadow so they read over the fill.
+        ImGui.PushFont(UiBuilder.IconFont);
+        var iconText = icon.ToIconString();
+        var iconSize = ImGui.CalcTextSize(iconText);
+        var iconPos = new Vector2(p.X + r * 0.8f, p.Y + (height - iconSize.Y) * 0.5f);
+        dl.AddText(iconPos + new Vector2(1, 1), U32(Ink, 0.8f), iconText);
+        dl.AddText(iconPos, U32(Text, 0.95f), iconText);
+        ImGui.PopFont();
+        var cs = ImGui.CalcTextSize(caption);
+        var capPos = new Vector2(iconPos.X + iconSize.X + 5, p.Y + (height - cs.Y) * 0.5f);
+        dl.AddText(capPos + new Vector2(1, 1), U32(Ink, 0.8f), caption);
+        dl.AddText(capPos, U32(Text, 0.95f), caption);
+        var vs = ImGui.CalcTextSize(value);
+        var valPos = new Vector2(max.X - vs.X - r * 0.8f, p.Y + (height - vs.Y) * 0.5f);
+        dl.AddText(valPos + new Vector2(1, 1), U32(Ink, 0.8f), value);
+        dl.AddText(valPos, U32(Lighten(color, 0.45f), 1f), value);
+
+        ImGui.Dummy(new Vector2(width, height));
+    }
 }
