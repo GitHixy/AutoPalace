@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.87", "Next up", [
+            new(NoteKind.Fixed, "A tank with five or more monsters on us uses Witching at once, whatever the HP (floor 134: two became "
+                + "eight with nothing pulled in, and Witching waited for the HP to drop)."),
+        ]),
         new("0.3.86", "Safer tank pulls, Kirtimukha, pomander cards", [
             new(NoteKind.Changed, "Overlay: pomander cards are taller, with a bigger icon and the name under it."),
             new(NoteKind.Changed, "The Cairn gauge has eight notches: floors 82, 89 and 96 needed 7 kills, floor 95 needed 8, and the 8th "

@@ -88,7 +88,9 @@ public static class PomanderPolicy
         // A tank taking packs holds them (user: "the warrior uses too many Witchings this way", "even 4+ needs the HP
         // going, it holds them"; 70/60% was too early): only once the HP is really going, under 50% with four or more,
         // under 40% with three.
-        var bigPull = c.TankPacks ? (c.Aggro >= 4 && c.HpRatio < 0.5f) || (c.Aggro >= 3 && c.HpRatio < 0.4f) : c.Aggro >= 3;
+        // But five or more is never a pack a tank chose (floor 134, attempt 35, DRK: two became four, then seven, then
+        // eight, with nothing pulled in; Witching waited for the HP and went in at seven, too late): at once.
+        var bigPull = c.TankPacks ? c.Aggro >= 5 || (c.Aggro >= 4 && c.HpRatio < 0.5f) || (c.Aggro >= 3 && c.HpRatio < 0.4f) : c.Aggro >= 3;
         if (cfg.PomanderEmergency && c.InCombat && bigPull && !p.IsBossFloor && WitchingReady())
             return (Pomander.Witching, $"{c.Aggro} enemies on us");
 
