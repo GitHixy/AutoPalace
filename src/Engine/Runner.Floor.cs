@@ -117,6 +117,7 @@ public sealed unsafe partial class Runner
         WatchTankPacks();
         TankGather(now);
         StatPotion(now);
+        ManageAbyssalDrain(now);
         UseLandmine(now);
         KnockbackGuard(now);
         HoldOffIceSpikes(now);

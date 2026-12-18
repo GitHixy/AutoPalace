@@ -231,6 +231,7 @@ public sealed partial class Runner : IDisposable
         Running = false;
         Vbm.UntameMultibox();
         EndWitchedFight();
+        EndDrainControl();
         Navmesh.Stop();
         SetWalking(false);
         ReleaseVbmHolds();
