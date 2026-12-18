@@ -149,8 +149,8 @@ public sealed class StatusOverlay
         if (runner.PassageLine != null)
         {
             var open = runner.Snap.PassageActive;
-            var left = runner.KillsToOpen;
-            var value = open ? "open" : left is { } k ? $"~{k} kill{(k == 1 ? "" : "s")}" : "…";
+            // Just the progress (user: the kills-left estimate wasn't reliable).
+            var value = open ? "open" : $"{runner.Snap.PassageProgress * 100 / 11}%";
             Theme.Gauge(FontAwesomeIcon.Dungeon, "Cairn", value, runner.Snap.PassageProgress / 11f, W,
                 open ? Theme.Good : Theme.Crystal, notches: 11, pulse: open);
             ImGui.Dummy(new Vector2(0, 1));

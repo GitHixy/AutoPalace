@@ -34,8 +34,8 @@ public static class Changelog
                 + "to their own sting, about 26 seconds after they spawn."),
             new(NoteKind.Improved, "While the Cairn is still closed, every job heads for the monsters near it or on the way there "
                 + "rather than just the closest one, so the walk is short once it opens. Tanks weigh it in when picking the next group."),
-            new(NoteKind.Added, "The overlay has a gauge for the Cairn: it fills with every kill, shows about how many kills are left "
-                + "(the game gives its progress, not a kill count) and glows once it's open. It replaces the \"Cairn open\" badge."),
+            new(NoteKind.Added, "The overlay has a gauge for the Cairn: it fills with every kill and glows once it's open. It replaces "
+                + "the \"Cairn open\" badge."),
             new(NoteKind.Changed, "The set clock in the overlay is a matching gauge that drains through the hour, a notch per floor, "
                 + "and pulses in the last ten minutes."),
         ]),
