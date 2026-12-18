@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-18T14:19:41+00:00",
+  "updated": "2026-12-18T15:17:38+00:00",
   "summary": {
-    "floorsPlayed": 2851,
-    "titleFloorsPlayed": 2814,
-    "deaths": 30,
+    "floorsPlayed": 2866,
+    "titleFloorsPlayed": 2829,
+    "deaths": 31,
     "deepestFloor": 150,
     "monstersKnown": 211,
-    "riskyMonsters": 29,
-    "attacksMeasured": 131,
+    "riskyMonsters": 30,
+    "attacksMeasured": 133,
     "jobs": [
       "BRD",
       "DNC",
@@ -22,9 +22,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 34,
-    "nextFloor": 111,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -41,11 +41,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 561,
-      "titleFloors": 561,
-      "deaths": 1,
+      "floors": 576,
+      "titleFloors": 576,
+      "deaths": 2,
       "deepestFloor": 150,
-      "hoursPlayed": 27.0
+      "hoursPlayed": 27.9
     },
     {
       "job": "PLD",
@@ -245,34 +245,34 @@
     {
       "from": 111,
       "to": 120,
-      "plays": 74,
+      "plays": 75,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 195.3,
-      "avgLowestHp": 0.741,
+      "avgSeconds": 200.2,
+      "avgLowestHp": 0.735,
       "emergencyHp": 0.62,
-      "favouriteStyle": "Careful"
+      "favouriteStyle": "Hunter"
     },
     {
       "from": 121,
       "to": 130,
-      "plays": 48,
+      "plays": 58,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 230.6,
-      "avgLowestHp": 0.704,
-      "emergencyHp": 0.49,
+      "avgSeconds": 230.1,
+      "avgLowestHp": 0.703,
+      "emergencyHp": 0.48,
       "favouriteStyle": "Careful"
     },
     {
       "from": 131,
       "to": 140,
-      "plays": 38,
-      "deaths": 1,
+      "plays": 42,
+      "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 227.6,
-      "avgLowestHp": 0.663,
-      "emergencyHp": 0.53,
+      "avgSeconds": 219.8,
+      "avgLowestHp": 0.636,
+      "emergencyHp": 0.61,
       "favouriteStyle": "Careful"
     },
     {
@@ -288,6 +288,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-18",
+      "floor": 134,
+      "kind": "title",
+      "job": "WAR",
+      "killedBy": "Deep Palace Guard"
+    },
     {
       "date": "2026-12-18",
       "floor": 128,
@@ -455,13 +462,6 @@
       "kind": "title",
       "job": "PLD",
       "killedBy": "Nightmare Ogre"
-    },
-    {
-      "date": "2026-12-12",
-      "floor": 6,
-      "kind": "title",
-      "job": "PLD",
-      "killedBy": "Palace Beetle"
     }
   ],
   "monsters": [
@@ -507,10 +507,18 @@
     },
     {
       "name": "Kirtimukha",
-      "encounters": 4,
+      "encounters": 5,
       "kills": 1,
-      "avgLowestHp": 0.678,
+      "avgLowestHp": 0.593,
       "deepestFloor": 120,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Guard",
+      "encounters": 11,
+      "kills": 1,
+      "avgLowestHp": 0.647,
+      "deepestFloor": 138,
       "risky": true
     },
     {
@@ -602,6 +610,14 @@
       "risky": true
     },
     {
+      "name": "Deep Palace Basilisk",
+      "encounters": 14,
+      "kills": 1,
+      "avgLowestHp": 0.76,
+      "deepestFloor": 128,
+      "risky": true
+    },
+    {
       "name": "Nightmare Ogre",
       "encounters": 94,
       "kills": 1,
@@ -611,7 +627,7 @@
     },
     {
       "name": "Mimic",
-      "encounters": 180,
+      "encounters": 181,
       "kills": 1,
       "avgLowestHp": 0.785,
       "deepestFloor": 148,
@@ -623,14 +639,6 @@
       "kills": 1,
       "avgLowestHp": 0.787,
       "deepestFloor": 29,
-      "risky": true
-    },
-    {
-      "name": "Deep Palace Basilisk",
-      "encounters": 13,
-      "kills": 1,
-      "avgLowestHp": 0.791,
-      "deepestFloor": 128,
       "risky": true
     },
     {
@@ -722,6 +730,14 @@
       "risky": false
     },
     {
+      "name": "Deep Palace Gourmand",
+      "encounters": 13,
+      "kills": 0,
+      "avgLowestHp": 0.563,
+      "deepestFloor": 134,
+      "risky": false
+    },
+    {
       "name": "Deep Palace Demon",
       "encounters": 6,
       "kills": 0,
@@ -768,22 +784,6 @@
       "avgLowestHp": 0.591,
       "deepestFloor": 10,
       "risky": false
-    },
-    {
-      "name": "Deep Palace Taurus",
-      "encounters": 6,
-      "kills": 0,
-      "avgLowestHp": 0.605,
-      "deepestFloor": 139,
-      "risky": false
-    },
-    {
-      "name": "Deep Palace Gourmand",
-      "encounters": 9,
-      "kills": 0,
-      "avgLowestHp": 0.622,
-      "deepestFloor": 134,
-      "risky": false
     }
   ],
   "attacks": [
@@ -825,13 +825,13 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 205,
+      "seen": 208,
       "worst": 0.707,
       "average": 0.031
     },
     {
       "name": "Infatuation",
-      "seen": 437,
+      "seen": 438,
       "worst": 0.69,
       "average": 0.014
     },
@@ -843,7 +843,7 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 78,
+      "seen": 80,
       "worst": 0.553,
       "average": 0.108
     },
@@ -855,13 +855,13 @@
     },
     {
       "name": "Stone",
-      "seen": 1531,
+      "seen": 1564,
       "worst": 0.5,
-      "average": 0.042
+      "average": 0.043
     },
     {
       "name": "Berserk",
-      "seen": 161,
+      "seen": 169,
       "worst": 0.468,
       "average": 0.009
     },
@@ -933,7 +933,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 1660,
+      "seen": 1694,
       "worst": 0.312,
       "average": 0.04
     }
