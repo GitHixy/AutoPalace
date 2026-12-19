@@ -122,7 +122,7 @@ public class LeaderboardWindow : Window
         => l.Floor >= 200 && !l.Died && !l.TimedOut ? "Necromancer: floor 200 cleared"
             : l.Died ? $"KO on floor {l.Floor}"
             : l.TimedOut ? $"time ran out on floor {l.Floor}"
-            : $"floor {l.Floor} reached";
+            : $"best floor reached: {l.Floor} (the run is still going, or was stopped without a KO)";
 
     private const int Columns = 5;
     private const int MaxJobs = 6;   // Melee, the longest column
@@ -184,7 +184,7 @@ public class LeaderboardWindow : Window
             var status = loading ? "Updating..." : error ?? (loadedAt != DateTime.MinValue
                 ? $"Updated {(DateTime.UtcNow - loadedAt).TotalMinutes:0} min ago"
                 : "");
-            ImGui.TextColored(error != null ? Theme.Warn : Theme.TextMuted, $"{status} · KO: died on that floor · time: the clock ran out · NEC: floor 200 cleared");
+            ImGui.TextColored(error != null ? Theme.Warn : Theme.TextMuted, $"{status} · KO: died there · time: clock ran out · NEC: 200 cleared · no label: best floor reached, run going on or stopped");
         }
     }
 
