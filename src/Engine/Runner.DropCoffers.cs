@@ -9,8 +9,8 @@ using Dalamud.Game.ClientState.Objects.Types;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Coffers with no monster around are always opened (user: "a calculated risk"): the bronze ones monsters drop
-/// (more of them under Fortune) and the ones on the map. VBM opens them most of the time; when one sits within
+/// Coffers monsters drop (more of them under Fortune), with no monster around, are always opened (user: "a calculated
+/// risk"); the floor's own coffers are left to VBM. VBM opens them most of the time; when one sits within
 /// reach and VBM isn't getting any closer to it, we walk over and open it ourselves. Not transformed (it can't be
 /// opened), not in a fight, not with a monster asleep around it or along the way, not when behind schedule,
 /// one try per coffer. Above floor 180 only the ones close by.
@@ -23,6 +23,8 @@ public sealed partial class Runner
     /// <summary>Per coffer: the closest we've been to it, and when that last got closer.</summary>
     private readonly Dictionary<ulong, (float Best, DateTime At)> dropCloser = [];
     private readonly HashSet<ulong> dropTried = [];
+    private readonly HashSet<ulong> cofferFirstSeen = [];
+    private readonly HashSet<ulong> droppedByMobs = [];
     private ulong dropGoing;
     private DateTime dropGoingSince = DateTime.MinValue;
     private DateTime dropInteractAt = DateTime.MinValue;
@@ -39,6 +41,8 @@ public sealed partial class Runner
             dropSeen.Clear();
             dropCloser.Clear();
             dropTried.Clear();
+            cofferFirstSeen.Clear();
+            droppedByMobs.Clear();
             EndDrop();
         }
         var player = GameActions.Player;
@@ -53,8 +57,18 @@ public sealed partial class Runner
         }
 
         var reach = Snap.Floor > 180 ? DropReachHigh : DropReach;
+        // Only coffers a monster dropped (user: "only the ones that fell from mobs, not the ones already on the floor"):
+        // one that turns up close to us during a fight or in the seconds after it. The floor's own coffers are VBM's.
+        foreach (var c in Plugin.ObjectTable.Where(IsCoffer))
+        {
+            if (!cofferFirstSeen.Add(c.GameObjectId)) continue;
+            var fresh = now - floorStart > TimeSpan.FromSeconds(6)
+                        && (GameActions.InCombat || (outOfCombatSince != DateTime.MinValue && now - outOfCombatSince < TimeSpan.FromSeconds(10)))
+                        && Vector3.Distance(c.Position, player.Position) < 15f;
+            if (fresh) droppedByMobs.Add(c.GameObjectId);
+        }
         var coffers = Plugin.ObjectTable
-            .Where(o => IsCoffer(o) && !SilverUseless(o) && Vector3.Distance(o.Position, player.Position) < reach)
+            .Where(o => IsCoffer(o) && droppedByMobs.Contains(o.GameObjectId) && !SilverUseless(o) && Vector3.Distance(o.Position, player.Position) < reach)
             .ToList();
         foreach (var c in coffers)
         {

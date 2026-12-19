@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-19",
+    "title": "Only dropped coffers",
+    "body": "AutoPalace only walks over to coffers that monsters dropped; the ones already on the floor are left to VBM."
+  },
+  {
+    "date": "2026-12-19",
     "title": "No pause carried onto a boss floor",
     "body": "A coffer walk started right before the Cairn could leave VBM paused into the next floor's boss fight. Exploring pauses now end with their floor and never survive on a boss floor."
   },

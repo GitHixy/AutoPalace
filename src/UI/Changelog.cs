@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.93", "Only dropped coffers", [
+            new(NoteKind.Changed, "The walk to coffers VBM leaves behind only goes for the ones monsters drop (turning up next to us "
+                + "during a fight or just after it); the floor's own coffers are left to VBM."),
+        ]),
         new("0.3.92", "No pause carried onto a boss floor", [
             new(NoteKind.Fixed, "A coffer walk started just before the Cairn kept VBM paused on the next floor: floor 80 was fought "
                 + "against Gudanna with VBM paused, and lost. Every pause that exploring makes (coffers, pack seeks, steps away from "

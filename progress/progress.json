@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T19:14:07+00:00",
+  "updated": "2026-12-19T19:16:09+00:00",
   "summary": {
     "floorsPlayed": 3500,
     "titleFloorsPlayed": 3463,
@@ -949,6 +949,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-19",
+      "title": "Only dropped coffers",
+      "body": "AutoPalace only walks over to coffers that monsters dropped; the ones already on the floor are left to VBM."
+    },
     {
       "date": "2026-12-19",
       "title": "No pause carried onto a boss floor",
