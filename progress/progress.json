@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-19T02:54:12+00:00",
+  "updated": "2026-12-19T03:06:07+00:00",
   "summary": {
-    "floorsPlayed": 3119,
-    "titleFloorsPlayed": 3082,
+    "floorsPlayed": 3122,
+    "titleFloorsPlayed": 3085,
     "deaths": 32,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -25,7 +25,7 @@
   "titleRun": {
     "active": true,
     "attempt": 36,
-    "nextFloor": 111,
+    "nextFloor": 121,
     "bestFloor": 150,
     "goal": 200
   },
@@ -69,11 +69,11 @@
     {
       "job": "DRK",
       "role": "Tank",
-      "floors": 253,
-      "titleFloors": 253,
+      "floors": 256,
+      "titleFloors": 256,
       "deaths": 1,
       "deepestFloor": 134,
-      "hoursPlayed": 11.3
+      "hoursPlayed": 11.6
     },
     {
       "job": "VPR",
@@ -255,22 +255,22 @@
     {
       "from": 111,
       "to": 120,
-      "plays": 94,
+      "plays": 95,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 205.4,
-      "avgLowestHp": 0.738,
-      "emergencyHp": 0.64,
+      "avgSeconds": 207.9,
+      "avgLowestHp": 0.733,
+      "emergencyHp": 0.63,
       "favouriteStyle": "Direct"
     },
     {
       "from": 121,
       "to": 130,
-      "plays": 68,
+      "plays": 70,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 237.3,
-      "avgLowestHp": 0.695,
+      "avgSeconds": 238.4,
+      "avgLowestHp": 0.7,
       "emergencyHp": 0.51,
       "favouriteStyle": "Direct"
     },
@@ -492,19 +492,19 @@
       "risky": true
     },
     {
+      "name": "Kirtimukha",
+      "encounters": 7,
+      "kills": 1,
+      "avgLowestHp": 0.484,
+      "deepestFloor": 120,
+      "risky": true
+    },
+    {
       "name": "The Godmother",
       "encounters": 19,
       "kills": 1,
       "avgLowestHp": 0.509,
       "deepestFloor": 90,
-      "risky": true
-    },
-    {
-      "name": "Kirtimukha",
-      "encounters": 6,
-      "kills": 1,
-      "avgLowestHp": 0.52,
-      "deepestFloor": 120,
       "risky": true
     },
     {
@@ -835,13 +835,13 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 259,
+      "seen": 265,
       "worst": 0.707,
       "average": 0.025
     },
     {
       "name": "Acid Mist",
-      "seen": 109,
+      "seen": 112,
       "worst": 0.7,
       "average": 0.007
     },
@@ -859,9 +859,9 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 98,
+      "seen": 101,
       "worst": 0.553,
-      "average": 0.095
+      "average": 0.093
     },
     {
       "name": "Brackish Drop",
@@ -949,6 +949,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-19",
+      "title": "Shared tuning, Kirtimukha, Cairn walks",
+      "body": "Each set's emergency HP and a tank's pack size now blend your own runs with what other players learned (downloaded every two hours). With the Cairn open VBM goes straight back to it once nothing is on us, walks avoid waking sleeping monsters, and a tank on Kirtimukha always leaves the second hornet of each pair."
+    },
     {
       "date": "2026-12-19",
       "title": "Ah Puch, leaderboards, title run only",

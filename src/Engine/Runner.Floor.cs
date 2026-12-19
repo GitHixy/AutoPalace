@@ -287,6 +287,8 @@ public sealed unsafe partial class Runner
             Floor = newFloor,
             Arm = arm.Id,
             Aetherpool = Campaign.Aetherpool(Config),
+            PackPull = TankPackPull,
+            EmergencyHp = Math.Round(Brain.Tuning(Snap.Bracket).EmergencyHp, 3),
         };
         mapRecorder.Begin();
         EndSeek();
@@ -385,7 +387,8 @@ public sealed unsafe partial class Runner
             Tag(ref why, "packs");
         }
 
-        var emergency = Run?.Kind == RunKind.Title ? tune.EmergencyHp : Math.Max(0.3, tune.EmergencyHp - 0.05);
+        var shared = Brain.EmergencyHp(Snap.Bracket);
+        var emergency = Run?.Kind == RunKind.Title ? shared : Math.Max(0.3, shared - 0.05);
         return new FloorPlan(arm, clear, pull, OpenChests: !floorOverdue, FullClear: false, caution, emergency, why);
     }
 

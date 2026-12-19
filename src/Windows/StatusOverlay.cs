@@ -498,8 +498,8 @@ public sealed class StatusOverlay
                 w => Theme.Tile(FontAwesomeIcon.Brain, name, s.N < 0.5 ? $"{set} · first try" : $"{set} · {s.N:F0} fl · {s.Deaths:F0} KO",
                     s.Deaths >= 0.5 ? Theme.Bad : Theme.Crystal, w, meter: s.N < 0.5 ? null : (float)s.AvgMinHp,
                     tip: s.N < 0.5 ? $"{name}: not played on {set} yet." : $"{name} on {set}: {s.N:F0} floors, lowest HP {s.AvgMinHp:P0} on average (the bar), {s.Deaths:F0} KO."),
-                w => Theme.Tile(FontAwesomeIcon.Heartbeat, $"{tune.EmergencyHp:P0}", "emergency HP", Theme.Warn, w, meter: (float)tune.EmergencyHp,
-                    tip: "Emergency pomanders go up below this HP (learned per set)."));
+                w => Theme.Tile(FontAwesomeIcon.Heartbeat, $"{brain.EmergencyHp(runner.Snap.Bracket):P0}", "emergency HP", Theme.Warn, w, meter: (float)brain.EmergencyHp(runner.Snap.Bracket),
+                    tip: "Emergency pomanders go up below this HP: learned per set on your runs, blended with what other players learned."));
         }
 
         ImGui.Dummy(new Vector2(0, 1));

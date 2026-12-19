@@ -17,6 +17,10 @@ public sealed class FloorRecord
     public bool Caution { get; set; }
     /// <summary>A tank taking whole packs on this floor (Runner.TankPacks), for the brain to judge.</summary>
     public bool Packs { get; set; }
+    /// <summary>The tank pull size the brain planned for this floor (0: one at a time), shared as the community's tankPacks.</summary>
+    public int PackPull { get; set; }
+    /// <summary>The emergency HP the brain had tuned for this set when the floor began, shared as the community's tuning.</summary>
+    public double EmergencyHp { get; set; }
     public double Seconds { get; set; }
     public float MinHp { get; set; } = 1f;
     public bool Died { get; set; }

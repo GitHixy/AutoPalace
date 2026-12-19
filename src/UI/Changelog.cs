@@ -28,7 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
-        new("0.3.88", "Next up", [
+        new("0.3.88", "Shared tuning, Kirtimukha, Cairn walks", [
+            new(NoteKind.Added, "The emergency HP (when emergency pomanders go up) and a tank's pack size are now shared: every set "
+                + "blends what you learned on your own runs with what other players learned. Theirs weighs like ten floors and "
+                + "yours like the floors you played there, so a new player starts from the community and an experienced one "
+                + "keeps to its own."),
+            new(NoteKind.Changed, "Shared knowledge is downloaded every two hours (was four)."),
             new(NoteKind.Fixed, "With the Cairn open, a fight that ends no longer leaves VBM hunting the next monster in the room: its mode "
                 + "goes back to the Cairn as soon as nothing is on us (floor 119: it walked over to two Seedlings instead of the Cairn)."),
             new(NoteKind.Changed, "Kirtimukha (120) with a tank: one hornet of each pair dies, the other is always left to its Final "

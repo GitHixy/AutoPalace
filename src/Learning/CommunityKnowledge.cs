@@ -11,7 +11,7 @@ namespace AutoPalace.Learning;
 /// <summary>
 /// What every AutoPalace installation learned, summed up by the plugin site (api/autopalace/knowledge):
 /// casts that hurt, monsters that kill, how each play style fares per role and set, how long each set takes.
-/// Downloaded at start and every few hours, kept in community.json for offline starts.
+/// Downloaded at start and every two hours (user), kept in community.json for offline starts.
 ///
 /// Never trusted over what this installation saw itself: the site only publishes what several different
 /// installations agree on (one vote per installation, the median of the votes), and here it only ever adds
@@ -21,7 +21,7 @@ public static class CommunityKnowledge
 {
     private const string Endpoint = "https://githixypluginffxiv.vercel.app/api/autopalace/knowledge";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
-    private static readonly TimeSpan Every = TimeSpan.FromHours(4);
+    private static readonly TimeSpan Every = TimeSpan.FromHours(2);
 
     public sealed class Hit
     {
@@ -57,6 +57,22 @@ public static class CommunityKnowledge
         public double BossSeconds { get; set; }
     }
 
+    /// <summary>The emergency HP the installations tuned for a set (median of each one's latest).</summary>
+    public sealed class Tune
+    {
+        public int Installs { get; set; }
+        public double EmergencyHp { get; set; }
+    }
+
+    /// <summary>How the floors tanks played taking whole packs went in a set.</summary>
+    public sealed class PackVote
+    {
+        public int Installs { get; set; }
+        public int N { get; set; }
+        public int Deaths { get; set; }
+        public double MinHp { get; set; } = 1;
+    }
+
     public sealed class Data
     {
         public DateTime Updated { get; set; }
@@ -66,6 +82,8 @@ public static class CommunityKnowledge
         public Dictionary<string, Mob> Mobs { get; set; } = new();
         public List<ArmVote> Arms { get; set; } = [];
         public Dictionary<string, Pace> Pace { get; set; } = new();
+        public Dictionary<string, Tune> Tuning { get; set; } = new();
+        public Dictionary<string, PackVote> TankPacks { get; set; } = new();
     }
 
     private static Data data = new();
@@ -75,7 +93,7 @@ public static class CommunityKnowledge
     public static DateTime Updated => data.Updated;
     public static string Summary => data.Updated == default
         ? "Not downloaded yet."
-        : $"{data.Hits.Count} casts ({data.SetHits.Count} sets), {data.Mobs.Count} monsters, {data.Arms.Count} styles, {data.Pace.Count} sets (as of {data.Updated.ToLocalTime():g}).";
+        : $"{data.Hits.Count} casts ({data.SetHits.Count} sets), {data.Mobs.Count} monsters, {data.Arms.Count} styles, {data.Pace.Count} sets, {data.Tuning.Count} tunings, {data.TankPacks.Count} pack sets (as of {data.Updated.ToLocalTime():g}).";
 
     public static void Start(string directory)
     {
@@ -160,6 +178,19 @@ public static class CommunityKnowledge
             SumMinHp = vote.MinHp * n,
         };
     }
+
+    /// <summary>The emergency HP other installations tuned for this set, when three or more agree; null otherwise.</summary>
+    public static double? EmergencyHp(int bracket)
+        => data.Tuning.TryGetValue(bracket.ToString(), out var t) && t.Installs >= 3 && t.EmergencyHp is >= 0.2 and <= 0.7
+            ? t.EmergencyHp
+            : null;
+
+    /// <summary>How the other installations' tank packs went in this set: death rate and median low HP, once three
+    /// installations and ten packed floors are in; null before.</summary>
+    public static (double DeathRate, double MinHp)? PackFigures(int bracket)
+        => data.TankPacks.TryGetValue(bracket.ToString(), out var p) && p.Installs >= 3 && p.N >= 10
+            ? ((double)p.Deaths / p.N, Math.Clamp(p.MinHp, 0, 1))
+            : null;
 
     /// <summary>How long a floor and the boss of this set (bracket 0 = floors 1-10) take on a good title run, if known.</summary>
     public static (double Floor, double Boss)? SetPace(int bracket)

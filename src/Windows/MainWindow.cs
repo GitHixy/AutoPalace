@@ -384,7 +384,7 @@ public sealed class MainWindow : Window
                 ImGui.TableNextColumn();
                 ImGui.TextColored(Theme.Text, $"{b * 10 + 1}-{b * 10 + 10}");
                 ImGui.TableNextColumn();
-                ImGui.TextColored(Theme.TextMuted, $"{brain.Tuning(b).EmergencyHp:P0}");
+                ImGui.TextColored(Theme.TextMuted, $"{brain.EmergencyHp(b):P0}");
                 foreach (var a in Brain.Arms)
                 {
                     ImGui.TableNextColumn();

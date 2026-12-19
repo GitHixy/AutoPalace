@@ -178,6 +178,27 @@ public sealed class Brain
         return t;
     }
 
+    /// <summary>Weight of the community's figures: like this many floors of our own (as for the play styles).</summary>
+    private const double CommunityWeight = 10;
+
+    /// <summary>Floors of our own played in a set, every role.</summary>
+    private double FloorsIn(int bracket)
+        => Data.Arms.Where(kv => kv.Key.EndsWith($":{bracket}", StringComparison.Ordinal)).Sum(kv => kv.Value.Values.Sum(s => s.N));
+
+    /// <summary>
+    /// The emergency HP to play with in a set: ours and the other installations' blended (user: "an average with what it
+    /// learned on its own runs"). Theirs weighs like ten floors, ours like the floors we played there: a new installation
+    /// starts from the community, one with a lot of floors keeps to its own. Tuning(b).EmergencyHp stays ours alone (it is
+    /// what we send, so the community figure isn't an echo of itself).
+    /// </summary>
+    public double EmergencyHp(int bracket)
+    {
+        var own = Tuning(bracket).EmergencyHp;
+        if (CommunityKnowledge.EmergencyHp(bracket) is not { } shared) return own;
+        var n = FloorsIn(bracket);
+        return Math.Clamp((own * n + shared * CommunityWeight) / (n + CommunityWeight), 0.3, 0.65);
+    }
+
     public ArmStats Stats(string context, string arm)
     {
         if (!Data.Arms.TryGetValue(context, out var arms))
@@ -387,10 +408,21 @@ public sealed class Brain
     public int TankPackPull(int floor)
     {
         if (floor <= 0 || floor > 199 || floor % 10 == 0) return 0;
-        var here = Data.TankPacks.GetValueOrDefault((floor - 1) / 10);
-        if (here == null) return 3;
-        if (here.Deaths >= 1.5) return 0;
-        if (here.Deaths >= 0.5 || (here.N >= 3 && here.AvgMinHp < 0.45)) return 2;
+        var bracket = (floor - 1) / 10;
+        var here = Data.TankPacks.GetValueOrDefault(bracket);
+        // Our packs here and the other installations' blended: theirs count like ten floors, at their death rate and
+        // median low (user: an average with our own). Neither: the default.
+        double n = here?.N ?? 0, deaths = here?.Deaths ?? 0, sumMinHp = here?.SumMinHp ?? 0;
+        if (CommunityKnowledge.PackFigures(bracket) is { } c)
+        {
+            n += CommunityWeight;
+            deaths += c.DeathRate * CommunityWeight;
+            sumMinHp += c.MinHp * CommunityWeight;
+        }
+        if (n <= 0) return 3;
+        var avgMinHp = sumMinHp / n;
+        if (deaths >= 1.5) return 0;
+        if (deaths >= 0.5 || (n >= 3 && avgMinHp < 0.45)) return 2;
         return 3;
     }
 
