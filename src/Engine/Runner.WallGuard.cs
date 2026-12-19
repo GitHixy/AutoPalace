@@ -74,7 +74,9 @@ public sealed partial class Runner
             backOffAt = now;
             backOffFrom = pos;
             Halt("back-off", true);
-            ClearTarget();
+            // In a fight (our own walk running into the wall) the target stays: VBM picks the fight up again from there.
+            if (!GameActions.InCombat) ClearTarget();
+            if (Navmesh.Busy) Navmesh.Stop();
             Navmesh.MoveTo(goal);
             watchPos = pos;
             watchSince = now;
