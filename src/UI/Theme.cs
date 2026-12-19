@@ -576,14 +576,16 @@ public static class Theme
     }
 
     /// <summary>A rounded pill used for counts, tags and states.</summary>
-    public static void Badge(string label, Vector4 color, bool filled = false)
+    /// <summary>A pill badge; <paramref name="minWidth"/> keeps a live value from changing its width (the text is centred).</summary>
+    public static void Badge(string label, Vector4 color, bool filled = false, float minWidth = 0f)
     {
         var dl = ImGui.GetWindowDrawList();
         var p = ImGui.GetCursorScreenPos();
         var ts = ImGui.CalcTextSize(label);
-        var padX = 7f;
         var padY = 2.5f;
-        var max = new Vector2(p.X + ts.X + padX * 2, p.Y + ts.Y + padY * 2);
+        var width = Math.Max(ts.X + 14f, minWidth);
+        var padX = (width - ts.X) * 0.5f;
+        var max = new Vector2(p.X + width, p.Y + ts.Y + padY * 2);
         var r = (max.Y - p.Y) * 0.5f;
 
         dl.AddRectFilled(p, max, U32(color, filled ? 0.85f : 0.16f), r);

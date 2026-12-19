@@ -323,6 +323,19 @@ public sealed class StatusOverlay
     private static void Badges(Runner runner)
     {
         var list = new List<(string Label, Vector4 Color, bool Filled, string Tip)>();
+        // AntiStuck first, always there and always the same width (user: "first, like VBM's, so it never moves"): the
+        // nearest wall live from the game's collision, filled while stepping away from one.
+        var wall = runner.NearestWall;
+        {
+            var stepping = DateTime.UtcNow - runner.LastWallEscape < TimeSpan.FromSeconds(3);
+            var near = wall < 0 ? Theme.TextMuted : wall < 1f ? Theme.Bad : wall < 3f ? Theme.Warn : Theme.Good;
+            var value = wall < 0 ? " -- " : wall >= 10f ? " 10+ " : $" {wall:0.0} ";
+            var count = runner.WallEscapesThisFloor + runner.StuckThisFloor;
+            list.Add(($"AntiStuck{value}y", stepping ? Theme.Warn : near, stepping,
+                "The nearest wall around the character, from the game's collision (16 directions, up to 10 y). Pressed against a wall "
+                + "for 1.5 s, AutoPalace steps a few yards to the most open side (the badge fills while it does)."
+                + (count > 0 ? $" This floor: {count} time{(count == 1 ? "" : "s")} out of a wall or a stuck spot." : string.Empty)));
+        }
         var halts = runner.HaltReasons;
         if (halts.Count > 0)
         {
@@ -350,21 +363,7 @@ public sealed class StatusOverlay
         if (runner.Snap.InPalace)
         {
             // The Cairn's own gauge says when it's open (user: the badge said it twice); boss floors have none.
-            // AntiStuck (user): the nearest wall, live, from the game's own collision; filled while stepping away from one.
-            var wall = runner.NearestWall;
-            if (wall >= 0)
-            {
-                var stepping = DateTime.UtcNow - runner.LastWallEscape < TimeSpan.FromSeconds(3);
-                var near = wall < 1f ? Theme.Bad : wall < 3f ? Theme.Warn : Theme.Good;
-                var count = runner.WallEscapesThisFloor + runner.StuckThisFloor;
-                var label = stepping ? "AntiStuck: stepping out" : $"AntiStuck {(wall >= 10f ? "10+" : wall.ToString("0.0"))} y";
-                if (count > 0) label += $" · x{count}";
-                list.Add((label, stepping ? Theme.Warn : near, stepping,
-                    "The nearest wall around the character, from the game's collision (16 directions, up to 10 y). Pressed against a wall "
-                    + "for 1.5 s, AutoPalace steps a few yards to the most open side. The count is this floor's walls stepped away from "
-                    + "and times it got stuck and worked its way out."));
-            }
-            else if (runner.StuckThisFloor > 0)
+            if (wall < 0 && runner.StuckThisFloor > 0)
                 list.Add(($"Stuck x{runner.StuckThisFloor}", Theme.Warn, false, "Times the character got stuck on this floor and had to work its way out."));
             if (runner.Snap.RoomsTotal > 0)
                 list.Add(($"Map {runner.Snap.RoomsRevealed}/{runner.Snap.RoomsTotal}", Theme.TextMuted, false,
@@ -373,15 +372,18 @@ public sealed class StatusOverlay
 
         var avail = W;
         var first = true;
+        // The AntiStuck badge (first) is as wide as its widest value, so nothing after it moves.
+        var pinned = ImGui.CalcTextSize("AntiStuck 00.0 y").X + 14;
         foreach (var (label, color, filled, tip) in list)
         {
-            var width = ImGui.CalcTextSize(label).X + 14;
+            var min = label.StartsWith("AntiStuck", StringComparison.Ordinal) ? pinned : 0f;
+            var width = Math.Max(ImGui.CalcTextSize(label).X + 14, min);
             if (!first)
             {
                 if (avail - width - 6 > 0) ImGui.SameLine(0, 6);
                 else avail = W;
             }
-            Theme.Badge(label, color, filled);
+            Theme.Badge(label, color, filled, min);
             if (ImGui.IsItemHovered()) Theme.Tooltip(tip);
             avail -= width + 6;
             first = false;
