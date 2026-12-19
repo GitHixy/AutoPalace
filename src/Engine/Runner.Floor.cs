@@ -1138,9 +1138,6 @@ public sealed unsafe partial class Runner
                 Say($"Floor {bossFloor} cleared solo. The title is yours!");
                 return;
             }
-            var need = Campaign.RequiredAetherpool(Config, t.NextFloor);
-            if (Config.FarmAetherpool && Campaign.Aetherpool(Config) < need)
-                Note($"Floors {t.NextFloor}+ want aetherpool +{need}: leaving to farm, the save is kept.");
         }
         else
         {
@@ -1155,8 +1152,7 @@ public sealed unsafe partial class Runner
         if (stopWhenOutside || Config.StopAfterSet) return true;
         if (Run?.Kind != RunKind.Title) return true;
         var t = Config.TitleRun;
-        if (t.NextFloor > Config.GoalFloor) return true;
-        return Config.FarmAetherpool && Campaign.Aetherpool(Config) < Campaign.RequiredAetherpool(Config, t.NextFloor);
+        return t.NextFloor > Config.GoalFloor;
     }
 
     // ------------------------------------------------------------------ exploring

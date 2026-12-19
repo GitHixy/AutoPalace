@@ -63,24 +63,11 @@ public sealed class Configuration
     /// <summary>Save slot (0 or 1) used for the title run.</summary>
     public int TitleSlot { get; set; }
 
-    /// <summary>Save slot (0 or 1) used for practice and aetherpool farming. Reset freely.</summary>
+    /// <summary>The other save slot: no longer played (no practice or farming sets), only recognised when started inside it.</summary>
     public int FarmSlot { get; set; } = 1;
 
-    /// <summary>Farm floors 51-60 until the aetherpool reaches what the next floors need.</summary>
-    public bool FarmAetherpool { get; set; } = true;
-
-    /// <summary>Practice sets to play before the very first title attempt, so the brain has data.</summary>
-    /// <remarks>No longer used: warm-up sets were dropped in 0.3.52.</remarks>
-    public int WarmupSets { get; set; }
-
-    /// <summary>Practice sets played so far (counts toward <see cref="WarmupSets"/>).</summary>
+    /// <summary>Practice sets played so far (only a run picked up inside the other slot is one now).</summary>
     public int PracticeSetsPlayed { get; set; }
-
-    /// <summary>Aetherpool (arm and armour) wanted before floors 51-100.</summary>
-    public int AetherpoolFor51 { get; set; } = 30;
-
-    /// <summary>Aetherpool wanted before floors 101-200.</summary>
-    public int AetherpoolFor101 { get; set; } = 99;
 
     public TitleRunState TitleRun { get; set; } = new();
 
@@ -185,9 +172,6 @@ public sealed class Configuration
         if (FarmSlot == TitleSlot)
             FarmSlot = 1 - TitleSlot;
 
-        WarmupSets = Math.Clamp(WarmupSets, 0, 50);
-        AetherpoolFor51 = Math.Clamp(AetherpoolFor51, 0, 99);
-        AetherpoolFor101 = Math.Clamp(AetherpoolFor101, 0, 99);
         MinSustainingPotions = Math.Clamp(MinSustainingPotions, 0, 999);
         RequiredSustainingPotions = Math.Clamp(RequiredSustainingPotions, 0, MinSustainingPotions);
         PotionTarget = Math.Clamp(PotionTarget, MinSustainingPotions, 999);

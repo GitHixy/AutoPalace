@@ -101,9 +101,9 @@ public sealed class MainWindow : Window
 
         if (confirmSlots && !Config.SlotsConfirmed)
         {
-            Theme.Callout(FontAwesomeIcon.ExclamationTriangle, "Both save slots are AutoPalace's",
-                $"Slot {Config.TitleSlot + 1} holds the title run and slot {Config.FarmSlot + 1} is for practice. AutoPalace resets them "
-                + "when it needs a fresh start, so anything saved there now will be lost. You can swap them in Settings.", Theme.Warn);
+            Theme.Callout(FontAwesomeIcon.ExclamationTriangle, $"Save slot {Config.TitleSlot + 1} is AutoPalace's",
+                $"Slot {Config.TitleSlot + 1} holds the title run. AutoPalace resets it when a new attempt starts, so anything "
+                + "saved there now will be lost. You can pick the other slot in Settings.", Theme.Warn);
             if (Theme.PrimaryButton("I understand, start"))
             {
                 Config.SlotsConfirmed = true;
@@ -362,8 +362,9 @@ public sealed class MainWindow : Window
     private void DrawBrain()
     {
         var brain = Runner.Brain;
-        ImGui.TextWrapped("AutoPalace learns from every floor it plays. Practice runs try different ways of playing; "
-                          + "the title run only uses what has proven safe. Nothing leaves your computer.");
+        ImGui.TextWrapped("AutoPalace learns from every floor it plays. It keeps to what has proven safe, and tries a faster "
+                          + "style only after a clean floor at full health, never on a boss floor. Anonymous figures (floors, deaths, "
+                          + "hits) are shared with every player unless you turn it off in Settings.");
         ImGui.Spacing();
 
         var role = GameActions.Role;
@@ -443,13 +444,6 @@ public sealed class MainWindow : Window
             Changed();
         }
 
-        var farm = Config.FarmAetherpool;
-        if (Theme.ToggleRow("Farm aetherpool first", ref farm, "Plays floors 51-60 until the aetherpool is good enough for the next floors of the title run."))
-        { Config.FarmAetherpool = farm; Changed(); }
-        var ap51 = Config.AetherpoolFor51;
-        if (Theme.SliderInt("Aetherpool for floors 51-100", ref ap51, 0, 99)) { Config.AetherpoolFor51 = ap51; Changed(); }
-        var ap101 = Config.AetherpoolFor101;
-        if (Theme.SliderInt("Aetherpool for floors 101-200", ref ap101, 0, 99)) { Config.AetherpoolFor101 = ap101; Changed(); }
         var dig = Config.DigHoard;
         if (Theme.ToggleRow("Dig up the Accursed Hoard", ref dig,
                 "When a Pomander of Intuition shows the hoard, walk there (around the traps) and dig it up before the Cairn. Skipped with fewer than 3 free inventory slots, on boss floors, and after 45s."))

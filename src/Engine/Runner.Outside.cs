@@ -128,16 +128,15 @@ public sealed unsafe partial class Runner
         if (queuedSince == DateTime.MinValue && saveMode == SaveMenuMode.None && UpdateShopping(now))
             return;
 
-        // Not enough potions for a run where every death is final: earn potsherds on a practice set instead.
+        // Not enough potions for a run where every death is final (the shopping above already spent the potsherds):
+        // stop and say so (user: no practice sets any more to earn them).
         if (Run.Kind == RunKind.Title && saveMode == SaveMenuMode.None)
         {
             var potions = GameActions.ItemCount(Ids.SustainingPotion);
             if (potions < Config.RequiredSustainingPotions)
             {
-                var start = Config.Floor51Unlocked == false ? 1 : 51;
-                Run = new PlannedRun(RunKind.Practice, Config.FarmSlot, start, ResetFirst: true,
-                    $"Only {potions} Sustaining Potions: a practice set on floors {start}-{start + 9} to earn potsherds first");
-                Note(Run.Reason);
+                Stop($"only {potions} Sustaining Potions, {Config.RequiredSustainingPotions} needed to start a title set");
+                return;
             }
         }
 

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-19T02:09:08+00:00",
+  "updated": "2026-12-19T02:10:32+00:00",
   "summary": {
-    "floorsPlayed": 3106,
-    "titleFloorsPlayed": 3069,
+    "floorsPlayed": 3107,
+    "titleFloorsPlayed": 3070,
     "deaths": 32,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -78,8 +78,8 @@
     {
       "job": "DRK",
       "role": "Tank",
-      "floors": 240,
-      "titleFloors": 240,
+      "floors": 241,
+      "titleFloors": 241,
       "deaths": 1,
       "deepestFloor": 134,
       "hoursPlayed": 10.6
@@ -244,11 +244,11 @@
     {
       "from": 101,
       "to": 110,
-      "plays": 113,
+      "plays": 114,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 175.9,
-      "avgLowestHp": 0.64,
+      "avgSeconds": 175.7,
+      "avgLowestHp": 0.642,
       "emergencyHp": 0.6,
       "favouriteStyle": "Direct"
     },
@@ -588,19 +588,19 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Ladybug",
-      "encounters": 33,
-      "kills": 1,
-      "avgLowestHp": 0.723,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
       "name": "Palace Marolith",
       "encounters": 74,
       "kills": 1,
       "avgLowestHp": 0.731,
       "deepestFloor": 29,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Ladybug",
+      "encounters": 34,
+      "kills": 1,
+      "avgLowestHp": 0.731,
+      "deepestFloor": 109,
       "risky": true
     },
     {
@@ -889,7 +889,7 @@
     },
     {
       "name": "Shriek",
-      "seen": 320,
+      "seen": 321,
       "worst": 0.392,
       "average": 0.006
     },

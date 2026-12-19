@@ -43,6 +43,9 @@ public static class Changelog
                 + "line is short tags: proven / trial, level cap, danger near, behind time, overdue, 101+: Cairn only, packs."),
             new(NoteKind.Changed, "Settings: \"Careful experiments on the title run\" and \"Experiment on practice runs\" are gone (always on), "
                 + "and so is the \"practice uses slot 2\" note."),
+            new(NoteKind.Changed, "Only the title run is played now: no more practice sets to farm aetherpool or potsherds. With fewer "
+                + "Sustaining Potions than the minimum to start a set it stops and says so. The farming setting and the aetherpool "
+                + "sliders are gone, and only the title run's save slot is used."),
             new(NoteKind.Added, "The floor maps now record the monsters that join a fight on their own: how far away they were, "
                 + "whether they were wandering, and when. The log says it too (\"... joined the fight on its own from 18y away\")."),
         ]),

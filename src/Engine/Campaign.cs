@@ -24,14 +24,6 @@ public static class Campaign
 {
     public static int Aetherpool(Configuration c) => Math.Min(c.AetherpoolArm, c.AetherpoolArmor);
 
-    /// <summary>Aetherpool wanted before playing the set that starts at <paramref name="floor"/>.</summary>
-    public static int RequiredAetherpool(Configuration c, int floor) => floor switch
-    {
-        >= 101 => c.AetherpoolFor101,
-        >= 51 => c.AetherpoolFor51,
-        _ => 0,
-    };
-
     /// <summary>Null when the campaign is over.</summary>
     public static PlannedRun? Next(Configuration c)
     {
@@ -39,20 +31,7 @@ public static class Campaign
         if (title.Active && title.NextFloor > c.GoalFloor)
             return null;
 
-        var nextTitleFloor = title.Active ? title.NextFloor : 1;
-        var ap = Aetherpool(c);
-        var needAp = RequiredAetherpool(c, nextTitleFloor);
-
-        // No warm-up sets any more (user: useless now): the brain starts from the community's knowledge.
-        var farm = c.FarmAetherpool && ap < needAp;
-
-        if (farm)
-        {
-            var start = c.Floor51Unlocked == false ? 1 : 51;
-            var reason = $"Aetherpool +{ap}, floors {nextTitleFloor}+ want +{needAp}: farming floors {start}-{start + 9}";
-            return new PlannedRun(RunKind.Practice, c.FarmSlot, start, ResetFirst: true, reason);
-        }
-
+        // Only the title run (user): no warm-up sets, no aetherpool or potsherd farming. The aetherpool grows on the way.
         return title.Active
             ? new PlannedRun(RunKind.Title, c.TitleSlot, title.NextFloor, ResetFirst: false, $"Title run: continuing from floor {title.NextFloor}")
             : new PlannedRun(RunKind.Title, c.TitleSlot, 1, ResetFirst: true, $"Title run: attempt {title.Attempts + 1}, starting from floor 1");
