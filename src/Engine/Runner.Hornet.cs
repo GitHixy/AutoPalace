@@ -40,7 +40,10 @@ public sealed partial class Runner
     private void KeepFromHornets(DateTime now)
     {
         var player = GameActions.Player;
-        if (player == null || GameActions.IsDead || Snap.IsBossFloor || !GameActions.InCombat
+        // Spurge (floor 20) too, for everyone but a tank: its hornets' Final Sting killed 9 in 30 days (community),
+        // 60-70% of max HP each time, about 36 s after they joined, with nobody stepping out (boss floors were skipped).
+        var spurge = Snap.IsBossFloor && floor == 20 && GameActions.Role != "Tank";
+        if (player == null || GameActions.IsDead || (Snap.IsBossFloor && !spurge) || !GameActions.InCombat
             || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld)
         { EndHornet(); return; }
 
@@ -77,6 +80,8 @@ public sealed partial class Runner
             // Every job: out of reach from 3s before each 22s mark to 2s after, fighting normally in between.
             var into = (now - hornetSince[hornet.GameObjectId]).TotalSeconds % StingEvery;
             keepAway = into >= StingEvery - 3 || into <= 2;
+            // A sting lands for 60-70% of max HP if it reaches us: above that before each mark.
+            if (into >= StingEvery - 6 && GameActions.HpRatio < 0.75f) TryPotion(now, "Final Sting due");
         }
         else if (sacrifice != null)
         {

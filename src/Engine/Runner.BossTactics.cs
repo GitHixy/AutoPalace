@@ -219,7 +219,7 @@ public sealed unsafe partial class Runner
             // take a few seconds to build, and they should be up before the Meteor cast starts.
             if (hp <= 0.25f && Has(Pomander.Lust)) pick = (Pomander.Lust, "Lust for the burn before Ecliptic Meteor");
         }
-        else if (Named("Spurge") || Named("Kirtimukha"))
+        else if (Named("Kirtimukha"))
         {
             // Hornets: Final Sting can't be dodged and Witching doesn't take; Lust melts them and the boss.
             if (enemies.Any(n => n.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase) && n.CurrentHp > 0) && Has(Pomander.Lust))
@@ -228,6 +228,11 @@ public sealed unsafe partial class Runner
         else if (Named("Ah Puch"))
         {
             if (Has(Pomander.Resolution)) pick = (Pomander.Resolution, "Resolution on Ah Puch (with Strength and Steel)");
+        }
+        else if (Named("Spurge"))
+        {
+            // No Lust on Spurge (floor 20): transformed, nobody steps out of the hornets' reach or drinks, and Final Sting
+            // takes 60-70%. Community, 45 days: 8 deaths in 150 fights with the Lust, 1 in 85 without.
         }
         else if (Named("Godfather"))
         {
