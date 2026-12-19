@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-19",
+    "title": "AntiStuck badge first",
+    "body": "The AntiStuck badge now leads the overlay's badges with a fixed width, so nothing after it moves."
+  },
+  {
+    "date": "2026-12-19",
     "title": "AntiStuck: walls and trap circles",
     "body": "The game's own collision now tells AutoPalace where the walls are: pressed against one, it steps to the most open side in a second and a half, and its own short walks never aim inside a wall. After a Pomander of Sight only the real traps block the way, and the overlay shows the nearest wall live in an AntiStuck badge."
   },

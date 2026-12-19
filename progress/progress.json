@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-19T18:21:18+00:00",
+  "updated": "2026-12-19T18:24:09+00:00",
   "summary": {
-    "floorsPlayed": 3471,
-    "titleFloorsPlayed": 3434,
+    "floorsPlayed": 3473,
+    "titleFloorsPlayed": 3436,
     "deaths": 35,
     "deepestFloor": 150,
     "monstersKnown": 212,
@@ -69,11 +69,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 453,
-      "titleFloors": 453,
+      "floors": 455,
+      "titleFloors": 455,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 15.5
+      "hoursPlayed": 15.6
     },
     {
       "job": "VPR",
@@ -189,11 +189,11 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 301,
+      "plays": 303,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 122.6,
-      "avgLowestHp": 0.782,
+      "avgSeconds": 122.4,
+      "avgLowestHp": 0.783,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -949,6 +949,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-19",
+      "title": "AntiStuck badge first",
+      "body": "The AntiStuck badge now leads the overlay's badges with a fixed width, so nothing after it moves."
+    },
     {
       "date": "2026-12-19",
       "title": "AntiStuck: walls and trap circles",

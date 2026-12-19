@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.91", "AntiStuck badge first", [
+            new(NoteKind.Changed, "The AntiStuck badge is the overlay's first badge, always there and always the same width, so the "
+                + "badges after it never move; how many times it got out of a wall on this floor is in its tooltip."),
+        ]),
         new("0.3.90", "AntiStuck: walls and trap circles", [
             new(NoteKind.Added, "AntiStuck: the game's own collision, sixteen rays around the character. Pressed against a wall for 1.5 s "
                 + "(was 5), it steps a few yards to the most open side, towards the Cairn when it's open, never across a possible "
