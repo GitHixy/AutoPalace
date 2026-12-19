@@ -28,7 +28,7 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
-        new("0.3.87", "Next up", [
+        new("0.3.87", "Ah Puch, leaderboards, title run only", [
             new(NoteKind.Fixed, "A tank with five or more monsters on us uses Witching at once, whatever the HP (floor 134: two became "
                 + "eight with nothing pulled in, and Witching waited for the HP to drop)."),
             new(NoteKind.Fixed, "Ah Puch (140) and Ixtab (40): when the boss casts Scream with an add still up, the add's Tornado "

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T02:25:03+00:00",
+  "updated": "2026-12-19T02:25:18+00:00",
   "summary": {
     "floorsPlayed": 3111,
     "titleFloorsPlayed": 3074,
@@ -949,6 +949,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-19",
+      "title": "Ah Puch, leaderboards, title run only",
+      "body": "Tanks brace for the Tornado that follows Ah Puch's and Ixtab's Scream when an add is still up (5 tank deaths in 23 Ah Puch fights), use Witching at once with five or more on them, and keep their packs unless a monster that really breaks them is in the fight. Tisiphone's Zombies are no longer chased. The maps record monsters that join a fight on their own. The overlay has a Leaderboards window, shorter play-style names, and no longer jumps in height; only the title run is played now."
+    },
     {
       "date": "2026-12-18",
       "title": "Safer tank pulls past 100",
