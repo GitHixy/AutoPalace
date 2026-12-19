@@ -106,4 +106,33 @@ public sealed unsafe partial class Runner
     /// <summary>A cast we know would take at least what we have left.</summary>
     private bool LearnedLethal(string castName)
         => Brain.ExpectedHit(castName) is var e && e >= 0.5 && e >= GameActions.HpRatio - 0.02;
+
+    /// <summary>
+    /// Ixtab (40) and Ah Puch (140): an add still up when the boss's Scream lands uses Tornado, 72-100% of max HP
+    /// (community: 5 tank deaths in 23 Ah Puch fights, every one with Tornado; Maygi on Ixtab: "the adds will use
+    /// Tornado, which will most likely one shot you"). Scream also brings Fear: no actions once it lands, so whatever
+    /// goes up for the Tornado goes up during the Scream cast. The add's name, or null.
+    /// </summary>
+    private string? ScreamWithAddUp(out float castLeft)
+    {
+        castLeft = 99f;
+        if (!Snap.IsBossFloor) return null;
+        var player = GameActions.Player;
+        if (player == null) return null;
+        IBattleNpc? screamer = null;
+        string? add = null;
+        foreach (var n in Plugin.ObjectTable.OfType<IBattleNpc>())
+        {
+            if (!GameActions.IsEnemy(n) || n.IsDead || n.CurrentHp == 0) continue;
+            if (Vector3.Distance(n.Position, player.Position) > 45f) continue;
+            if (n.IsCasting && n.CastActionId != 0 && ActionName(n.CastActionId).Equals("Scream", StringComparison.OrdinalIgnoreCase)
+                && (n.GameObjectId == bossActorId || n.Name.TextValue.Contains("Ixtab", StringComparison.OrdinalIgnoreCase)
+                    || n.Name.TextValue.Contains("Ah Puch", StringComparison.OrdinalIgnoreCase)))
+                screamer = n;
+            else if (n.GameObjectId != bossActorId) add = n.Name.TextValue;
+        }
+        if (screamer == null || add == null) return null;
+        castLeft = screamer.TotalCastTime - screamer.CurrentCastTime;
+        return add;
+    }
 }

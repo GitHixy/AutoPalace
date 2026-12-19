@@ -31,6 +31,9 @@ public static class Changelog
         new("0.3.87", "Next up", [
             new(NoteKind.Fixed, "A tank with five or more monsters on us uses Witching at once, whatever the HP (floor 134: two became "
                 + "eight with nothing pulled in, and Witching waited for the HP to drop)."),
+            new(NoteKind.Fixed, "Ah Puch (140) and Ixtab (40): when the boss casts Scream with an add still up, the add's Tornado "
+                + "follows (72-100% of max HP) while Scream's Fear stops every action. Tanks now put their defensives and, if needed, "
+                + "the invulnerability up during the Scream cast (community data: 5 tank deaths in 23 Ah Puch fights, all to Tornado)."),
         ]),
         new("0.3.86", "Safer tank pulls, Kirtimukha, pomander cards", [
             new(NoteKind.Changed, "Overlay: pomander cards are taller, with a bigger icon and the name under it."),

@@ -98,7 +98,24 @@ public sealed unsafe partial class Runner
                 deadly = n;
         }
 
-        if (deadly == null && GameActions.HpRatio >= 0.2f) return;
+        // Scream with an add up: the add's Tornado (72-100% of max HP) follows under Fear, when nothing can be used.
+        // The invulnerability goes up in the last two seconds of the Scream cast, unless the defensives already
+        // up leave the Tornado short of what we have.
+        string? tornadoNote = null;
+        if (deadly == null && ScreamWithAddUp(out var screamLeft) is { } tornadoAdd && screamLeft < 2f)
+        {
+            var share = 0.9;
+            if (player0.ClassJob.Value.Role == 1)
+            {
+                var (_, _, bigStatus) = TankKit(player0.ClassJob.RowId);
+                if (GameActions.HasStatus(RampartStatus)) share *= 0.8;
+                if (bigStatus != 0 && GameActions.HasStatus(bigStatus)) share *= 0.7;
+            }
+            if (share >= GameActions.HpRatio - 0.1)
+                tornadoNote = $"Floor {floor}: Scream with {tornadoAdd} still up, its Tornado follows under Fear: invulnerability up now.";
+        }
+
+        if (deadly == null && tornadoNote == null && GameActions.HpRatio >= 0.2f) return;
         if (now - lastStandAt < TimeSpan.FromSeconds(3)) return;
         var player = GameActions.Player;
         if (player == null) return;
@@ -108,7 +125,8 @@ public sealed unsafe partial class Runner
         if (am == null || am->GetActionStatus(ActionType.Action, action) != 0) return;
         lastStandAt = now;
         if (am->UseAction(ActionType.Action, action, player.GameObjectId))
-            Note(deadly != null
+            Note(tornadoNote != null ? tornadoNote
+                : deadly != null
                 ? $"Floor {floor}: {ActionName(deadly.CastActionId)} is about to land, invulnerability up."
                 : $"Floor {floor}: HP {GameActions.HpRatio:P0}, last stand: invulnerability up.");
     }
