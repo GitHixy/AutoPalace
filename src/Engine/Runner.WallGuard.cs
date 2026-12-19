@@ -20,11 +20,20 @@ public sealed partial class Runner
     private DateTime lastWallEscape = DateTime.MinValue;
     private int wallEscapes;
     private Vector3 wallEscapeFrom;
+    private int wallProbeFloor = -1;
 
     /// <summary>True when it started a step away from a wall.</summary>
     private bool WallGuard(DateTime now, IPlayerCharacter player)
     {
         var pos = player.Position;
+        // Once a floor, the room around us in the log: proof the collision rays see the walls.
+        if (wallProbeFloor != floor)
+        {
+            wallProbeFloor = floor;
+            var rays = Walls.Around(pos, null, 30f);
+            Plugin.Log.Info("Floor {Floor}: wall rays from the start, room {Min:F1}-{Max:F1} y over 16 directions",
+                floor, rays.Min(r => r.Room), rays.Max(r => r.Room));
+        }
         if (backingOff || lookingAway || holdingForRecovery || pinnedOnCairn || dodgeHeld || player.IsCasting
             || (GameActions.InCombat && !Navmesh.Busy))
         {
