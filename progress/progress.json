@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-19T17:36:42+00:00",
+  "updated": "2026-12-19T18:21:18+00:00",
   "summary": {
-    "floorsPlayed": 3450,
-    "titleFloorsPlayed": 3413,
+    "floorsPlayed": 3471,
+    "titleFloorsPlayed": 3434,
     "deaths": 35,
     "deepestFloor": 150,
     "monstersKnown": 212,
@@ -25,7 +25,7 @@
   "titleRun": {
     "active": true,
     "attempt": 40,
-    "nextFloor": 31,
+    "nextFloor": 51,
     "bestFloor": 150,
     "goal": 200
   },
@@ -69,11 +69,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 432,
-      "titleFloors": 432,
+      "floors": 453,
+      "titleFloors": 453,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 14.8
+      "hoursPlayed": 15.5
     },
     {
       "job": "VPR",
@@ -167,33 +167,33 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 306,
+      "plays": 316,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 175.5,
-      "avgLowestHp": 0.696,
-      "emergencyHp": 0.33,
+      "avgSeconds": 173.9,
+      "avgLowestHp": 0.698,
+      "emergencyHp": 0.32,
       "favouriteStyle": "Direct"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 298,
+      "plays": 308,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 150.7,
-      "avgLowestHp": 0.716,
+      "avgSeconds": 149.7,
+      "avgLowestHp": 0.72,
       "emergencyHp": 0.3,
       "favouriteStyle": "Direct"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 300,
+      "plays": 301,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 122.7,
-      "avgLowestHp": 0.781,
+      "avgSeconds": 122.6,
+      "avgLowestHp": 0.782,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -621,9 +621,9 @@
     },
     {
       "name": "Nightmare Catoblepas",
-      "encounters": 52,
+      "encounters": 54,
       "kills": 1,
-      "avgLowestHp": 0.776,
+      "avgLowestHp": 0.774,
       "deepestFloor": 37,
       "risky": true
     },
@@ -637,9 +637,9 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 114,
+      "encounters": 117,
       "kills": 1,
-      "avgLowestHp": 0.791,
+      "avgLowestHp": 0.793,
       "deepestFloor": 35,
       "risky": true
     },
@@ -829,7 +829,7 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 117,
+      "seen": 119,
       "worst": 0.732,
       "average": 0.015
     },
@@ -853,7 +853,7 @@
     },
     {
       "name": "Entropic Flame",
-      "seen": 109,
+      "seen": 111,
       "worst": 0.68,
       "average": 0.016
     },
@@ -871,7 +871,7 @@
     },
     {
       "name": "Stone",
-      "seen": 2014,
+      "seen": 2020,
       "worst": 0.5,
       "average": 0.04
     },
@@ -925,9 +925,9 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 45,
+      "seen": 46,
       "worst": 0.349,
-      "average": 0.131
+      "average": 0.132
     },
     {
       "name": "Catapult",
@@ -949,6 +949,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-19",
+      "title": "AntiStuck: walls and trap circles",
+      "body": "The game's own collision now tells AutoPalace where the walls are: pressed against one, it steps to the most open side in a second and a half, and its own short walks never aim inside a wall. After a Pomander of Sight only the real traps block the way, and the overlay shows the nearest wall live in an AntiStuck badge."
+    },
     {
       "date": "2026-12-19",
       "title": "Unstuck walks, boss potions, Nybeth and Spurge",

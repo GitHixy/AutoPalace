@@ -350,7 +350,21 @@ public sealed class StatusOverlay
         if (runner.Snap.InPalace)
         {
             // The Cairn's own gauge says when it's open (user: the badge said it twice); boss floors have none.
-            if (runner.StuckThisFloor > 0)
+            // AntiStuck (user): the nearest wall, live, from the game's own collision; filled while stepping away from one.
+            var wall = runner.NearestWall;
+            if (wall >= 0)
+            {
+                var stepping = DateTime.UtcNow - runner.LastWallEscape < TimeSpan.FromSeconds(3);
+                var near = wall < 1f ? Theme.Bad : wall < 3f ? Theme.Warn : Theme.Good;
+                var count = runner.WallEscapesThisFloor + runner.StuckThisFloor;
+                var label = stepping ? "AntiStuck: stepping out" : $"AntiStuck {(wall >= 10f ? "10+" : wall.ToString("0.0"))} y";
+                if (count > 0) label += $" · x{count}";
+                list.Add((label, stepping ? Theme.Warn : near, stepping,
+                    "The nearest wall around the character, from the game's collision (16 directions, up to 10 y). Pressed against a wall "
+                    + "for 1.5 s, AutoPalace steps a few yards to the most open side. The count is this floor's walls stepped away from "
+                    + "and times it got stuck and worked its way out."));
+            }
+            else if (runner.StuckThisFloor > 0)
                 list.Add(($"Stuck x{runner.StuckThisFloor}", Theme.Warn, false, "Times the character got stuck on this floor and had to work its way out."));
             if (runner.Snap.RoomsTotal > 0)
                 list.Add(($"Map {runner.Snap.RoomsRevealed}/{runner.Snap.RoomsTotal}", Theme.TextMuted, false,

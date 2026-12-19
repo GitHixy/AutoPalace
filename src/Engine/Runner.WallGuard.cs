@@ -22,6 +22,33 @@ public sealed partial class Runner
     private Vector3 wallEscapeFrom;
     private int wallProbeFloor = -1;
 
+    private DateTime wallReadAt = DateTime.MinValue;
+    private float wallRead = -1f;
+    private int wallEscapesFloor = -1;
+
+    /// <summary>Wall escapes on this floor (the overlay's AntiStuck badge).</summary>
+    public int WallEscapesThisFloor { get; private set; }
+
+    /// <summary>When the last step away from a wall started.</summary>
+    public DateTime LastWallEscape => lastWallEscape;
+
+    /// <summary>
+    /// For the overlay: the nearest wall around the character (16 rays, up to 10 y), read again every quarter second.
+    /// Negative outside the Palace.
+    /// </summary>
+    public float NearestWall
+    {
+        get
+        {
+            var now = DateTime.UtcNow;
+            if (now - wallReadAt < TimeSpan.FromSeconds(0.25)) return wallRead;
+            wallReadAt = now;
+            var player = GameActions.Player;
+            wallRead = player == null || !Snap.InPalace ? -1f : Walls.Around(player.Position, null, 10f).Min(r => r.Room);
+            return wallRead;
+        }
+    }
+
     /// <summary>True when it started a step away from a wall.</summary>
     private bool WallGuard(DateTime now, IPlayerCharacter player)
     {
@@ -57,6 +84,7 @@ public sealed partial class Runner
         if (ahead > 1f) return false;
 
         // The same wall again and again: a wider step each time.
+        if (wallEscapesFloor != floor) { wallEscapesFloor = floor; WallEscapesThisFloor = 0; }
         wallEscapes = now - lastWallEscape < TimeSpan.FromSeconds(30) && Vector3.Distance(pos, wallEscapeFrom) < 8f ? wallEscapes + 1 : 0;
         lastWallEscape = now;
         wallEscapeFrom = pos;
@@ -80,6 +108,7 @@ public sealed partial class Runner
             Navmesh.MoveTo(goal);
             watchPos = pos;
             watchSince = now;
+            WallEscapesThisFloor++;
             Plugin.Log.Info("Floor {Floor}: wall {Ahead:F1} y ahead and not moving, stepping {Step:F1} y to the open side ({Room:F0} y of room, try {Try})",
                 floor, ahead, Vector3.Distance(pos, goal), room, wallEscapes + 1);
             return true;

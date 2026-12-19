@@ -28,6 +28,18 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.90", "AntiStuck: walls and trap circles", [
+            new(NoteKind.Added, "AntiStuck: the game's own collision, sixteen rays around the character. Pressed against a wall for 1.5 s "
+                + "(was 5), it steps a few yards to the most open side, towards the Cairn when it's open, never across a possible "
+                + "trap, a wider step each time the same wall comes back. Stepping back and walking off when stuck never aim inside "
+                + "a wall or a pillar any more."),
+            new(NoteKind.Added, "The overlay's AntiStuck badge: the nearest wall live (green, amber under 3 y, red under 1 y), "
+                + "\"stepping out\" while it steps away from one, and how many times on this floor."),
+            new(NoteKind.Fixed, "After a Pomander of Sight only the traps it shows count for our own walks: the possible-trap "
+                + "circles kept every way closed (floor 35: 13 minutes in a 5-yard box with the Sight already used)."),
+            new(NoteKind.Fixed, "A potion drunk during an animation lock is queued by the game: it was logged as refused. It now "
+                + "counts as drunk, and a real refusal logs the potions' recast (15 s)."),
+        ]),
         new("0.3.89", "Unstuck walks, boss potions, Nybeth and Spurge", [
             new(NoteKind.Fixed, "Stuck twice at the same spot (VBM steering for a monster it can't reach): that monster is skipped for the "
                 + "floor and we walk to the next safe one ourselves, or to the Cairn if it's open. Floor 133 lost seven minutes to "
