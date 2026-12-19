@@ -599,7 +599,7 @@ public sealed unsafe partial class Runner
         string? refused = GameActions.ItemCount(Ids.SustainingPotion) <= 0 ? "none left"
             : GameActions.ItemsBlocked ? "items blocked (Item Penalty)"
             : !GameActions.FreeToUseItem() ? null   // busy for a moment: tried again next frame
-            : !GameActions.UseItem(Ids.SustainingPotion) ? $"the game refused it (recast status {GameActions.ItemStatus(Ids.SustainingPotion)})"
+            : !GameActions.UseItem(Ids.SustainingPotion) ? $"the game refused it (recast status {GameActions.ItemStatus(Ids.SustainingPotion)}, ready in {GameActions.ItemRecastLeft(Ids.SustainingPotion):F0}s)"
             : string.Empty;
         if (refused == null) return false;
         if (refused.Length > 0)

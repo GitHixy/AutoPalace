@@ -84,6 +84,12 @@ public sealed unsafe partial class Runner
         // Every other boss: adds always die before we go back to the boss (the user's rule, after
         // Nybeth's Corses wore us down on floor 100). The ones already on us first, then the rest.
         var player = GameActions.Player;
+        // Nybeth with a tank: no walking off after each Corse. Tanks took 635 s on floor 100 against 290 s for the
+        // other roles (community, 30 days) and died in 8 of 63 fights; floor 100 (0.3.88, DRK, twice): 10 minutes of
+        // "getting on the Corse" and 75-81 kills. The Corses come to the tank anyway: they die once they're in reach,
+        // where the job's area attacks hit Nybeth too.
+        if (player != null && GameActions.Role == "Tank" && bossName.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)
+            && Vector3.Distance(n.Position, player.Position) > 6f + n.HitboxRadius) return -1;
         if (player != null && n.TargetObjectId == player.GameObjectId) return 30;
         if (player != null && Vector3.Distance(n.Position, player.Position) < 30f) return 31;
         return -1;

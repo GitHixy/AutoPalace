@@ -370,6 +370,16 @@ public static unsafe class GameActions
         return am->GetActionStatus(ActionType.Item, hq ? itemId + 1_000_000 : itemId);
     }
 
+    /// <summary>Seconds until an item's recast is over (0 when ready).</summary>
+    public static float ItemRecastLeft(uint itemId)
+    {
+        var am = ActionManager.Instance();
+        if (am == null) return 0f;
+        var hq = InventoryManager.Instance()->GetInventoryItemCount(itemId, true) > 0;
+        var id = hq ? itemId + 1_000_000 : itemId;
+        return Math.Max(0f, am->GetRecastTime(ActionType.Item, id) - am->GetRecastTimeElapsed(ActionType.Item, id));
+    }
+
     /// <summary>
     /// Uses an item the way right-click > Use does (sacks, coffers and other "open me" items, which
     /// the action manager turns down even with a clean status).

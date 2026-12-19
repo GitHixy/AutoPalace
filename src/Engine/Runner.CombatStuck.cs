@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Numerics;
 using AutoPalace.Game;
+using AutoPalace.Learning;
 using Dalamud.Game.ClientState.Objects.Types;
 
 namespace AutoPalace.Engine;
@@ -81,6 +82,18 @@ public sealed unsafe partial class Runner
             ApplyPlan();
             Note($"Floor {floor}: stuck near the same spot, leaving the coffers alone on this floor.");
         }
+        // The same spot again (floor 133, 0.3.88, DRK: seven minutes of walking off and back, VBM steering for a
+        // Mummy it couldn't path to, and the set's clock ran out on floor 140): walk to another monster ourselves.
+        var again = now - lastStuckAt < TimeSpan.FromSeconds(90) && Vector3.Distance(pos, lastStuckAnchor) < 12f;
+        stuckRepeats = again ? stuckRepeats + 1 : 0;
+        lastStuckAt = now;
+        lastStuckAnchor = pos;
+        if (stuckRepeats >= 1 && WalkToAnotherMonster(now, pos))
+        {
+            areaSince = now;
+            areaAnchor = pos;
+            return true;
+        }
         var goal = PickNudgeTarget(pos);
         if (goal is not { } g) return false;
         Halt("combat-walk", true);
@@ -93,10 +106,66 @@ public sealed unsafe partial class Runner
         return true;
     }
 
+    private Vector3 lastStuckAnchor;
+    private DateTime lastStuckAt = DateTime.MinValue;
+    private int stuckRepeats;
+    private int stuckSkipFloor;
+    private readonly System.Collections.Generic.HashSet<ulong> stuckSkip = [];
+
+    /// <summary>
+    /// Stuck at the same spot twice: VBM's monster (the closest one, as far as we can tell) is out of its reach. That one
+    /// is skipped from now on and the next closest that is safe to wake gets walked to on the real route, with VBM held
+    /// until something wakes. With the Cairn open, the Cairn instead.
+    /// </summary>
+    private bool WalkToAnotherMonster(DateTime now, Vector3 pos)
+    {
+        if (stuckSkipFloor != floor) { stuckSkipFloor = floor; stuckSkip.Clear(); }
+        Vector3 goal;
+        string what;
+        var cairn = Snap.PassageActive ? GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false) : null;
+        if (cairn != null)
+        {
+            goal = cairn.Position;
+            what = "the Cairn";
+        }
+        else
+        {
+            var all = Plugin.ObjectTable.OfType<IBattleNpc>()
+                .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.IsTargetable
+                            && Vector3.Distance(n.Position, pos) < 80f && !stuckSkip.Contains(n.GameObjectId))
+                .OrderBy(n => Vector3.Distance(n.Position, pos))
+                .ToList();
+            if (all.Count == 0) return false;
+            stuckSkip.Add(all[0].GameObjectId);
+            var next = all.Skip(1).FirstOrDefault(n => !Brain.IsDangerous(n.BaseId) && !Bestiary.IsDangerous(n.NameId, floor)
+                                                       && !n.Name.TextValue.Contains("Mimic", StringComparison.OrdinalIgnoreCase)
+                                                       && !n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase));
+            if (next == null) return false;
+            goal = next.Position;
+            what = $"{next.Name.TextValue} ({Vector3.Distance(next.Position, pos):F0} y; {all[0].Name.TextValue} looks out of reach)";
+        }
+        Halt("combat-walk", true);
+        combatWalkUntil = now + TimeSpan.FromSeconds(25);
+        combatWalkStarted = now;
+        escapeWalk = true;
+        if (!SafeMoveTo(goal, what, now, optional: true))
+        {
+            combatWalkUntil = DateTime.MinValue;
+            escapeWalk = false;
+            Halt("combat-walk", false);
+            return false;
+        }
+        Note($"Floor {floor}: stuck at the same spot again, walking to {what} myself.");
+        return true;
+    }
+
+    private bool escapeWalk;
+
     private void ResetCombatStuck()
     {
         areaSince = DateTime.MinValue;
         if (combatWalkUntil != DateTime.MinValue) Halt("combat-walk", false);
+        escapeWalk = false;
         combatWatchSince = DateTime.MinValue;
         combatWalkUntil = DateTime.MinValue;
         combatWalks = 0;
@@ -117,12 +186,15 @@ public sealed unsafe partial class Runner
         // Walking the route to the target: give it a few seconds, then VBM again.
         if (combatWalkUntil != DateTime.MinValue)
         {
+            // Walking to another monster: once something is on us, the fight is VBM's.
+            if (escapeWalk && inCombat) combatWalkUntil = now;
             if (now < combatWalkUntil && (Navmesh.Busy || SafeNavBusy || now - combatWalkStarted < TimeSpan.FromSeconds(2)))
             {
                 watchSince = DateTime.MinValue;
                 return true;
             }
             combatWalkUntil = DateTime.MinValue;
+            escapeWalk = false;
             if (Navmesh.Busy) Navmesh.Stop();
             Halt("combat-walk", false);
             combatWatchSince = now;
