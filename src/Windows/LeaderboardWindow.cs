@@ -118,12 +118,6 @@ public class LeaderboardWindow : Window
         return ownTag;
     }
 
-    private static string RunEnd(Leader l)
-        => l.Floor >= 200 && !l.Died && !l.TimedOut ? "Necromancer: floor 200 cleared"
-            : l.Died ? $"KO on floor {l.Floor}"
-            : l.TimedOut ? $"time ran out on floor {l.Floor}"
-            : $"best floor reached: {l.Floor} (the run is still going, or was stopped without a KO)";
-
     private const int Columns = 5;
     private const int MaxJobs = 6;   // Melee, the longest column
 
@@ -184,7 +178,7 @@ public class LeaderboardWindow : Window
             var status = loading ? "Updating..." : error ?? (loadedAt != DateTime.MinValue
                 ? $"Updated {(DateTime.UtcNow - loadedAt).TotalMinutes:0} min ago"
                 : "");
-            ImGui.TextColored(error != null ? Theme.Warn : Theme.TextMuted, $"{status} · KO: died there · time: clock ran out · NEC: 200 cleared · no label: best floor reached, run going on or stopped");
+            ImGui.TextColored(error != null ? Theme.Warn : Theme.TextMuted, $"{status} · each player's deepest floor on the job, and the day it was reached");
         }
     }
 
@@ -210,16 +204,19 @@ public class LeaderboardWindow : Window
                 dl.AddText(new Vector2(p.X + 7, y), Theme.U32(medal), $"#{l.Rank}");
                 var you = l.Tag == me;
                 dl.AddText(new Vector2(p.X + 7 + Line * 1.5f, y), Theme.U32(you ? Theme.Good : Theme.TextMuted), you ? "You" : l.Tag);
-                // Only what the reports say for sure (user): KO, the clock, floor 200 cleared. Otherwise just the floor (a run
-                // still going and one that was stopped look the same in the data).
-                var mark = l.Died ? "KO" : l.TimedOut ? "time" : l.Floor >= 200 ? "NEC" : "";
-                var right = mark.Length > 0 ? $"{l.Floor}  {mark}" : $"{l.Floor}";
-                var rw = ImGui.CalcTextSize(right).X;
-                dl.AddText(new Vector2(p.X + width - rw - 7, y),
-                    Theme.U32(l.Died ? Theme.TextMuted : l.TimedOut ? Theme.Warn : l.Floor >= 200 ? Medals[0] : Theme.Text), right);
+                // No labels on how the run ended (user): the reports can't always tell. The floor reached and the day.
+                var floorText = $"F{l.Floor}";
+                var fw = ImGui.CalcTextSize(floorText).X;
+                dl.AddText(new Vector2(p.X + width - fw - 7, y), Theme.U32(l.Floor >= 200 ? Medals[0] : Theme.Text), floorText);
+                if (l.Date != DateTime.MinValue)
+                {
+                    var dateText = l.Date.ToLocalTime().ToString("d MMM");
+                    var dw = ImGui.CalcTextSize(dateText).X;
+                    dl.AddText(new Vector2(p.X + width - fw - dw - 14, y), Theme.U32(Theme.TextMuted, 0.75f), dateText);
+                }
                 if (ImGui.IsMouseHoveringRect(new Vector2(p.X, y), new Vector2(p.X + width, y + RowH)))
-                    ImGui.SetTooltip($"#{l.Rank} · {(you ? "you" : $"player {l.Tag}")} · {RunEnd(l)}"
-                                     + (l.Date != DateTime.MinValue ? $" · {l.Date.ToLocalTime():d MMM}" : "") + $" · v{l.Version}");
+                    ImGui.SetTooltip($"#{l.Rank} · {(you ? "you" : $"player {l.Tag}")} · floor {l.Floor}"
+                                     + (l.Date != DateTime.MinValue ? $" · {l.Date.ToLocalTime():d MMM yyyy}" : "") + $" · v{l.Version}");
             }
             y += RowH;
         }
