@@ -128,6 +128,10 @@ public static class CommunityKnowledge
         return data.Hits.TryGetValue(castName, out var h) && h.Installs >= 3 ? Math.Clamp(h.Share, 0, 1) : 0;
     }
 
+    /// <summary>For a tank's packs: three or more installations died with it, and it leaves them low (median under 60%).</summary>
+    public static bool BreaksPacks(uint baseId)
+        => data.Mobs.TryGetValue(baseId.ToString(), out var m) && m.KilledInstalls >= 3 && m.MinHp < 0.6;
+
     /// <summary>A monster at least two other installations died with, or that leaves most of them under 40% HP.</summary>
     public static bool IsDangerous(uint baseId)
         => data.Mobs.TryGetValue(baseId.ToString(), out var m) && (m.KilledInstalls >= 2 || (m.Installs >= 3 && m.MinHp < 0.4));

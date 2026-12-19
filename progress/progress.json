@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-19T02:10:32+00:00",
+  "updated": "2026-12-19T02:25:03+00:00",
   "summary": {
-    "floorsPlayed": 3107,
-    "titleFloorsPlayed": 3070,
+    "floorsPlayed": 3111,
+    "titleFloorsPlayed": 3074,
     "deaths": 32,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -25,7 +25,7 @@
   "titleRun": {
     "active": true,
     "attempt": 36,
-    "nextFloor": 101,
+    "nextFloor": 111,
     "bestFloor": 150,
     "goal": 200
   },
@@ -78,11 +78,11 @@
     {
       "job": "DRK",
       "role": "Tank",
-      "floors": 241,
-      "titleFloors": 241,
+      "floors": 245,
+      "titleFloors": 245,
       "deaths": 1,
       "deepestFloor": 134,
-      "hoursPlayed": 10.6
+      "hoursPlayed": 10.9
     },
     {
       "job": "RPR",
@@ -244,22 +244,22 @@
     {
       "from": 101,
       "to": 110,
-      "plays": 114,
+      "plays": 117,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 175.7,
-      "avgLowestHp": 0.642,
-      "emergencyHp": 0.6,
+      "avgSeconds": 176.0,
+      "avgLowestHp": 0.648,
+      "emergencyHp": 0.59,
       "favouriteStyle": "Direct"
     },
     {
       "from": 111,
       "to": 120,
-      "plays": 85,
+      "plays": 86,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 207.0,
-      "avgLowestHp": 0.726,
+      "avgSeconds": 206.8,
+      "avgLowestHp": 0.728,
       "emergencyHp": 0.64,
       "favouriteStyle": "Clear"
     },
@@ -564,14 +564,6 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Gaelicat",
-      "encounters": 21,
-      "kills": 1,
-      "avgLowestHp": 0.714,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Monk",
       "encounters": 11,
       "kills": 1,
@@ -588,6 +580,14 @@
       "risky": true
     },
     {
+      "name": "Deep Palace Gaelicat",
+      "encounters": 22,
+      "kills": 1,
+      "avgLowestHp": 0.722,
+      "deepestFloor": 109,
+      "risky": true
+    },
+    {
       "name": "Palace Marolith",
       "encounters": 74,
       "kills": 1,
@@ -596,19 +596,19 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Ladybug",
-      "encounters": 34,
-      "kills": 1,
-      "avgLowestHp": 0.731,
-      "deepestFloor": 109,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Slime",
       "encounters": 17,
       "kills": 1,
       "avgLowestHp": 0.732,
       "deepestFloor": 116,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Ladybug",
+      "encounters": 35,
+      "kills": 1,
+      "avgLowestHp": 0.737,
+      "deepestFloor": 109,
       "risky": true
     },
     {
@@ -865,7 +865,7 @@
     },
     {
       "name": "Stone",
-      "seen": 1722,
+      "seen": 1744,
       "worst": 0.5,
       "average": 0.041
     },
@@ -889,19 +889,19 @@
     },
     {
       "name": "Shriek",
-      "seen": 321,
+      "seen": 322,
       "worst": 0.392,
       "average": 0.006
     },
     {
       "name": "Rhino Attack",
-      "seen": 194,
+      "seen": 196,
       "worst": 0.391,
       "average": 0.066
     },
     {
       "name": "Labored Leap",
-      "seen": 78,
+      "seen": 79,
       "worst": 0.391,
       "average": 0.017
     },

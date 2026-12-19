@@ -173,7 +173,7 @@ public sealed unsafe partial class Runner
         // A dangerous monster already on us (floor 132: an Ahriman's Level 5 Petrify gazes kept us turned away while an
         // Ogre pulled in on top took us to 49%): that one alone, nothing more pulled in until it's dead.
         var danger = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0
-                                                                                && InFight(n) && Brain.IsDangerous(n.BaseId));
+                                                                                && InFight(n) && Brain.BreaksPacks(n.BaseId));
         // Floor 128 (attempt 35, DRK): Item Penalty on the floor and a berserk Centaur on us, and two more were pulled in
         // at 60-75%: HP 16%, then 1%, Living Dead the only thing left. No potions to fall back on, or a monster hitting
         // half again as hard: one at a time.

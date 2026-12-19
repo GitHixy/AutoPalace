@@ -71,6 +71,13 @@ public sealed class StatusOverlay
 
     private readonly Plugin plugin;
     private float contentHeight = 320f;
+    /// <summary>
+    /// Room kept above the buttons (user: the overlay went up and down as badges and the hornets' timers came and went):
+    /// it grows at once, and shrinks only after the content has stayed shorter for a while.
+    /// </summary>
+    private float bodyHeight;
+    private DateTime shorterSince = DateTime.MinValue;
+    private const double ShrinkAfterSeconds = 6;
 
     public StatusOverlay(Plugin plugin)
     {
@@ -104,6 +111,14 @@ public sealed class StatusOverlay
             if (runner.Snap.InPalace) Now(runner);
             else Line(runner.Step, Theme.Text);
             Learning(runner);
+            var body = ImGui.GetCursorPosY();
+            var now = DateTime.UtcNow;
+            if (body >= bodyHeight - 0.5f) { bodyHeight = body; shorterSince = DateTime.MinValue; }
+            else if (shorterSince == DateTime.MinValue) shorterSince = now;
+            else if ((now - shorterSince).TotalSeconds >= ShrinkAfterSeconds) { bodyHeight = body; shorterSince = DateTime.MinValue; }
+            var gap = bodyHeight - body - ImGui.GetStyle().ItemSpacing.Y;
+            if (gap > 0.5f) ImGui.Dummy(new Vector2(0, gap));
+            else if (bodyHeight > body) ImGui.SetCursorPosY(bodyHeight);
             Footer(runner, cfg);
             contentHeight = ImGui.GetCursorPosY() + ImGui.GetStyle().WindowPadding.Y;
         }

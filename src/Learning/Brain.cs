@@ -66,6 +66,13 @@ public sealed class MobStats
     public double Danger => Encounters == 0 ? 0 : Math.Clamp(Deaths * 0.6 / Math.Max(1, Encounters) * 3 + (1 - AvgMinHp) * 0.8, 0, 1);
 
     [JsonIgnore] public bool IsDangerous => (Deaths > 0) || (Encounters >= 2 && AvgMinHp < 0.4);
+
+    /// <summary>
+    /// Bad enough to stop a tank's packs while it's in the fight: one death in fifteen meetings or more often, or under
+    /// half HP on average. IsDangerous (any death ever) was 30 monsters, the Palace Sprite included (1 in 66, 96% HP on
+    /// average), and the pull fell to one at a time as soon as nearly any pack was touched (user: "4, then 0 on contact").
+    /// </summary>
+    [JsonIgnore] public bool BreaksPacks => (Deaths > 0 && Encounters <= Deaths * 15) || (Encounters >= 3 && AvgMinHp < 0.5);
 }
 
 /// <summary>How hard one enemy cast hit us, as a share of max HP, measured each time it went off.</summary>
@@ -405,6 +412,9 @@ public sealed class Brain
         => Math.Max(Data.Hits.TryGetValue(castName, out var h) ? h.Expect : 0, CommunityKnowledge.ExpectedHit(castName));
 
     public MobStats? Mob(uint baseId) => Data.Mobs.GetValueOrDefault(baseId);
+
+    /// <summary>A monster that stops a tank's packs while it's in the fight (see MobStats.BreaksPacks).</summary>
+    public bool BreaksPacks(uint baseId) => (Data.Mobs.TryGetValue(baseId, out var m) && m.BreaksPacks) || CommunityKnowledge.BreaksPacks(baseId);
 
     public bool IsDangerous(uint baseId) => (Data.Mobs.TryGetValue(baseId, out var m) && m.IsDangerous) || CommunityKnowledge.IsDangerous(baseId);
 

@@ -46,6 +46,11 @@ public static class Changelog
             new(NoteKind.Changed, "Only the title run is played now: no more practice sets to farm aetherpool or potsherds. With fewer "
                 + "Sustaining Potions than the minimum to start a set it stops and says so. The farming setting and the aetherpool "
                 + "sliders are gone, and only the title run's save slot is used."),
+            new(NoteKind.Fixed, "Tank packs: the pull no longer drops to one at a time as soon as a pack is touched. Only a monster "
+                + "that really breaks packs does it now (one death in fifteen meetings, or under half HP on average, or three players "
+                + "killed); before, any monster that had ever killed us once counted, the Palace Sprite included."),
+            new(NoteKind.Improved, "Overlay: it no longer jumps up and down as badges and timers come and go. It grows at once and "
+                + "shrinks only after six seconds, with the buttons kept at the bottom."),
             new(NoteKind.Added, "The floor maps now record the monsters that join a fight on their own: how far away they were, "
                 + "whether they were wandering, and when. The log says it too (\"... joined the fight on its own from 18y away\")."),
         ]),
