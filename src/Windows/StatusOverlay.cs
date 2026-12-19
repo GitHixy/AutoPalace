@@ -507,5 +507,12 @@ public sealed class StatusOverlay
         else if (Theme.GhostButton("After this set")) runner.StopAfterSet();
         ImGui.SameLine();
         if (Theme.GhostButton("Settings")) plugin.MainWindow.IsOpen = true;
+        // Bottom right (user): each job's three best runs (plugin only, not on the site).
+        const string lb = "Leaderboards";
+        var lbWidth = ImGui.CalcTextSize(lb).X + ImGui.GetStyle().FramePadding.X * 2f;
+        ImGui.SameLine();
+        var right = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - lbWidth;
+        if (right > ImGui.GetCursorPosX()) ImGui.SetCursorPosX(right);
+        if (Theme.GhostButton(lb, tint: Theme.Gold)) plugin.LeaderboardWindow.Show();
     }
 }

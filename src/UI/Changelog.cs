@@ -36,6 +36,8 @@ public static class Changelog
                 + "the invulnerability up during the Scream cast (community data: 5 tank deaths in 23 Ah Puch fights, all to Tornado)."),
             new(NoteKind.Changed, "Tisiphone (150): her Zombies are no longer chased across the room. One dies once it reaches us, "
                 + "the rest are left to her Blood Rain, and the time goes on the boss (fights took 15-20 minutes)."),
+            new(NoteKind.Added, "Overlay: a Leaderboards button (bottom right) with each job's three best title runs from every "
+                + "player, one per player and anonymous; yours is marked \"You\". Jobs with no runs say \"No data\"."),
             new(NoteKind.Added, "The floor maps now record the monsters that join a fight on their own: how far away they were, "
                 + "whether they were wandering, and when. The log says it too (\"... joined the fight on its own from 18y away\")."),
         ]),

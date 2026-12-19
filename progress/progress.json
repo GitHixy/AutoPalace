@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-19T01:06:29+00:00",
+  "updated": "2026-12-19T01:24:43+00:00",
   "summary": {
-    "floorsPlayed": 3089,
-    "titleFloorsPlayed": 3052,
+    "floorsPlayed": 3096,
+    "titleFloorsPlayed": 3059,
     "deaths": 32,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -25,7 +25,7 @@
   "titleRun": {
     "active": true,
     "attempt": 36,
-    "nextFloor": 81,
+    "nextFloor": 91,
     "bestFloor": 150,
     "goal": 200
   },
@@ -78,11 +78,11 @@
     {
       "job": "DRK",
       "role": "Tank",
-      "floors": 223,
-      "titleFloors": 223,
+      "floors": 230,
+      "titleFloors": 230,
       "deaths": 1,
       "deepestFloor": 134,
-      "hoursPlayed": 9.5
+      "hoursPlayed": 9.9
     },
     {
       "job": "RPR",
@@ -222,22 +222,22 @@
     {
       "from": 81,
       "to": 90,
-      "plays": 238,
+      "plays": 239,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 139.8,
-      "avgLowestHp": 0.742,
-      "emergencyHp": 0.55,
+      "avgSeconds": 140.5,
+      "avgLowestHp": 0.739,
+      "emergencyHp": 0.54,
       "favouriteStyle": "Steady"
     },
     {
       "from": 91,
       "to": 100,
-      "plays": 175,
+      "plays": 181,
       "deaths": 10,
       "timeouts": 2,
-      "avgSeconds": 192.3,
-      "avgLowestHp": 0.63,
+      "avgSeconds": 191.7,
+      "avgLowestHp": 0.636,
       "emergencyHp": 0.61,
       "favouriteStyle": "Steady"
     },
@@ -485,10 +485,18 @@
     },
     {
       "name": "Palace Iron Corse",
-      "encounters": 56,
+      "encounters": 58,
       "kills": 2,
-      "avgLowestHp": 0.678,
+      "avgLowestHp": 0.683,
       "deepestFloor": 97,
+      "risky": true
+    },
+    {
+      "name": "The Godmother",
+      "encounters": 19,
+      "kills": 1,
+      "avgLowestHp": 0.509,
+      "deepestFloor": 90,
       "risky": true
     },
     {
@@ -497,14 +505,6 @@
       "kills": 1,
       "avgLowestHp": 0.52,
       "deepestFloor": 120,
-      "risky": true
-    },
-    {
-      "name": "The Godmother",
-      "encounters": 18,
-      "kills": 1,
-      "avgLowestHp": 0.526,
-      "deepestFloor": 90,
       "risky": true
     },
     {
@@ -532,19 +532,19 @@
       "risky": true
     },
     {
-      "name": "Palace Corse",
-      "encounters": 66,
-      "kills": 1,
-      "avgLowestHp": 0.694,
-      "deepestFloor": 98,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Ogre",
       "encounters": 23,
       "kills": 1,
       "avgLowestHp": 0.695,
       "deepestFloor": 135,
+      "risky": true
+    },
+    {
+      "name": "Palace Corse",
+      "encounters": 68,
+      "kills": 1,
+      "avgLowestHp": 0.699,
+      "deepestFloor": 98,
       "risky": true
     },
     {
@@ -557,15 +557,15 @@
     },
     {
       "name": "Palace Gourmand",
-      "encounters": 53,
+      "encounters": 54,
       "kills": 1,
-      "avgLowestHp": 0.708,
+      "avgLowestHp": 0.706,
       "deepestFloor": 99,
       "risky": true
     },
     {
       "name": "Palace Knight",
-      "encounters": 64,
+      "encounters": 66,
       "kills": 1,
       "avgLowestHp": 0.713,
       "deepestFloor": 99,
@@ -612,14 +612,6 @@
       "risky": true
     },
     {
-      "name": "Palace Roselet",
-      "encounters": 74,
-      "kills": 1,
-      "avgLowestHp": 0.763,
-      "deepestFloor": 95,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Basilisk",
       "encounters": 17,
       "kills": 1,
@@ -633,6 +625,14 @@
       "kills": 1,
       "avgLowestHp": 0.766,
       "deepestFloor": 37,
+      "risky": true
+    },
+    {
+      "name": "Palace Roselet",
+      "encounters": 77,
+      "kills": 1,
+      "avgLowestHp": 0.769,
+      "deepestFloor": 95,
       "risky": true
     },
     {
@@ -799,15 +799,15 @@
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 61,
+      "seen": 62,
       "worst": 0.99,
-      "average": 0.097
+      "average": 0.096
     },
     {
       "name": "Massive Burst",
-      "seen": 37,
+      "seen": 38,
       "worst": 0.99,
-      "average": 0.221
+      "average": 0.215
     },
     {
       "name": "Charybdis",
@@ -817,9 +817,9 @@
     },
     {
       "name": "Self-destruct",
-      "seen": 674,
+      "seen": 682,
       "worst": 0.959,
-      "average": 0.079
+      "average": 0.078
     },
     {
       "name": "Burst",
@@ -889,7 +889,7 @@
     },
     {
       "name": "Shriek",
-      "seen": 298,
+      "seen": 303,
       "worst": 0.392,
       "average": 0.005
     },
