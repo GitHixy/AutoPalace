@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-19",
+    "title": "Unstuck walks, boss potions, Nybeth and Spurge",
+    "body": "Stuck twice at the same spot, the bot walks to another monster itself instead of letting VBM run at one it can't reach. Boss fights keep the potion for when HP really drops, a tank stays on Nybeth instead of chasing each Corse, and Spurge is fought without Lust, stepping out of the hornets' Final Sting."
+  },
+  {
+    "date": "2026-12-19",
     "title": "Shared tuning, Kirtimukha, Cairn walks",
     "body": "Each set's emergency HP and a tank's pack size now blend your own runs with what other players learned (downloaded every two hours). With the Cairn open VBM goes straight back to it once nothing is on us, walks avoid waking sleeping monsters, and a tank on Kirtimukha always leaves the second hornet of each pair."
   },

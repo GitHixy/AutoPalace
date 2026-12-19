@@ -28,6 +28,18 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.89", "Unstuck walks, boss potions, Nybeth and Spurge", [
+            new(NoteKind.Fixed, "Stuck twice at the same spot (VBM steering for a monster it can't reach): that monster is skipped for the "
+                + "floor and we walk to the next safe one ourselves, or to the Cairn if it's open. Floor 133 lost seven minutes to "
+                + "this and the set ran out of time on 140."),
+            new(NoteKind.Fixed, "Boss fights: the potion that keeps the regen going is drunk under 80% HP, not 97%. Kept on its recast "
+                + "all fight, it couldn't be drunk at 42%, 25% and 10% against Nybeth (floor 100, twice)."),
+            new(NoteKind.Changed, "Nybeth with a tank: the boss stays the target and Corses die once they're in reach, no walking after "
+                + "each one (tanks took 635 s there against 290 s for the other roles)."),
+            new(NoteKind.Fixed, "Spurge (20): no Lust (8 deaths in 150 fights with it, 1 in 85 without), and every role but a tank "
+                + "steps out of the hornets' reach before each Final Sting on the boss floor too."),
+            new(NoteKind.Added, "A potion before a hornet's Final Sting when HP is under 75%, and a refused potion now logs when it's ready again."),
+        ]),
         new("0.3.88", "Shared tuning, Kirtimukha, Cairn walks", [
             new(NoteKind.Added, "The emergency HP (when emergency pomanders go up) and a tank's pack size are now shared: every set "
                 + "blends what you learned on your own runs with what other players learned. Theirs weighs like ten floors and "

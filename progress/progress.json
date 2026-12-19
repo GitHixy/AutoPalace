@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T13:23:10+00:00",
+  "updated": "2026-12-19T13:25:05+00:00",
   "summary": {
     "floorsPlayed": 3340,
     "titleFloorsPlayed": 3303,
@@ -949,6 +949,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-19",
+      "title": "Unstuck walks, boss potions, Nybeth and Spurge",
+      "body": "Stuck twice at the same spot, the bot walks to another monster itself instead of letting VBM run at one it can't reach. Boss fights keep the potion for when HP really drops, a tank stays on Nybeth instead of chasing each Corse, and Spurge is fought without Lust, stepping out of the hornets' Final Sting."
+    },
     {
       "date": "2026-12-19",
       "title": "Shared tuning, Kirtimukha, Cairn walks",
