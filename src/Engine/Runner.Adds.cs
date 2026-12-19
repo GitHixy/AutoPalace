@@ -92,24 +92,27 @@ public sealed unsafe partial class Runner
     private DateTime lastHornetCall = DateTime.MinValue;
     private bool lastHornetSafe = true;
 
-    /// <summary>Whether a tank can leave this hornet to its Final Sting: HP at 85%+ and Rampart or the big defensive ready
-    /// before the sting lands (its clock, 26 s from the spawn).</summary>
+    /// <summary>
+    /// Whether a tank leaves this hornet to its Final Sting. User: one hornet a wave dies, the other is always left. Floor
+    /// 120 (0.3.87, DRK): "no defensive ready" sent us after the second one too, the sting landed anyway (70%) and the
+    /// time went off the boss. Only HP too low to take the sting (70% of max HP past 100) puts it on the kill list, and
+    /// then it stays there. The defensives still go up on the sting's clock (TankMitigation).
+    /// </summary>
     private readonly System.Collections.Generic.HashSet<ulong> hornetsToKill = [];
+    private const float HornetStingShare = 0.7f;
 
     private bool SecondHornetSafe(IBattleNpc hornet)
     {
-        // Once one is on the kill list it stays there: no stopping halfway because HP came back up.
         if (hornetsToKill.Contains(hornet.GameObjectId)) return false;
         var now = DateTime.UtcNow;
-        var left = (float)Math.Max(0, 26 - SecondsInFight(hornet, now)) - 1f;
-        var safe = GameActions.HpRatio >= 0.85f && TankMitReadyWithin(left);
+        var safe = GameActions.HpRatio >= HornetStingShare + 0.08f;
         if (!safe) hornetsToKill.Add(hornet.GameObjectId);
         if (safe != lastHornetSafe && now - lastHornetCall > TimeSpan.FromSeconds(5))
         {
             lastHornetCall = now;
             lastHornetSafe = safe;
-            Note(safe ? $"Floor {floor}: leaving the second hornet to its Final Sting (HP {GameActions.HpRatio:P0}, a defensive ready)."
-                      : $"Floor {floor}: killing both hornets (HP {GameActions.HpRatio:P0}{(TankMitReadyWithin(left) ? "" : ", no defensive for the sting")}).");
+            Note(safe ? $"Floor {floor}: leaving the second hornet to its Final Sting (HP {GameActions.HpRatio:P0})."
+                      : $"Floor {floor}: killing both hornets (HP {GameActions.HpRatio:P0}: the sting would take the rest).");
         }
         return safe;
     }

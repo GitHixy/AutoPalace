@@ -31,6 +31,9 @@ public static class Changelog
         new("0.3.88", "Next up", [
             new(NoteKind.Fixed, "With the Cairn open, a fight that ends no longer leaves VBM hunting the next monster in the room: its mode "
                 + "goes back to the Cairn as soon as nothing is on us (floor 119: it walked over to two Seedlings instead of the Cairn)."),
+            new(NoteKind.Changed, "Kirtimukha (120) with a tank: one hornet of each pair dies, the other is always left to its Final "
+                + "Sting; only HP under 78% (the sting takes 70%) sends us after it too. Waiting for a defensive to be ready sent us "
+                + "after both, and the sting landed anyway."),
             new(NoteKind.Improved, "With no trap-free way somewhere, a way past one possible trap spot that wakes no sleeping monster is "
                 + "taken before leaving it to VBM, which walks right past them."),
         ]),

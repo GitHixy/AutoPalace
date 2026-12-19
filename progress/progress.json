@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T02:52:43+00:00",
+  "updated": "2026-12-19T02:54:12+00:00",
   "summary": {
     "floorsPlayed": 3119,
     "titleFloorsPlayed": 3082,
@@ -7,7 +7,7 @@
     "deepestFloor": 150,
     "monstersKnown": 211,
     "riskyMonsters": 29,
-    "attacksMeasured": 133,
+    "attacksMeasured": 134,
     "jobs": [
       "BRD",
       "DNC",
@@ -835,9 +835,15 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 253,
+      "seen": 259,
       "worst": 0.707,
-      "average": 0.026
+      "average": 0.025
+    },
+    {
+      "name": "Acid Mist",
+      "seen": 109,
+      "worst": 0.7,
+      "average": 0.007
     },
     {
       "name": "Infatuation",
@@ -853,7 +859,7 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 97,
+      "seen": 98,
       "worst": 0.553,
       "average": 0.095
     },
@@ -940,12 +946,6 @@
       "seen": 145,
       "worst": 0.313,
       "average": 0.005
-    },
-    {
-      "name": "Blizzard",
-      "seen": 1979,
-      "worst": 0.312,
-      "average": 0.037
     }
   ],
   "improvements": [
