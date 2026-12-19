@@ -63,6 +63,12 @@ public sealed unsafe partial class Runner
             // clock out (attempt 33, WAR). The Zombies still die first: one that grabs us roots us in the AoEs.
             if (bossName.Contains("Tisiphone", StringComparison.OrdinalIgnoreCase)
                 && name.Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)) return -1;
+            // Her Zombies (user: "try ignoring them"): 60-78 kills and 15-20 minutes a fight (community, 0.3.30-0.3.86),
+            // about 40 s of every 110 s cycle off the boss, walking to each one as it spawns; Blood Rain kills whatever is
+            // left. They walk to us anyway: one dies once it is close (it would pin us in the AoEs), not before.
+            if (bossName.Contains("Tisiphone", StringComparison.OrdinalIgnoreCase)
+                && name.Contains("Fanatic Zombie", StringComparison.OrdinalIgnoreCase)
+                && GameActions.Player is { } me && Vector3.Distance(n.Position, me.Position) > 8f + n.HitboxRadius) return -1;
             // Kirtimukha (120) with a tank (user): one hornet dies, the other is left to its Final Sting, which a tank
             // takes and which kills the hornet itself; every other second goes on the boss.
             // Only while the sting is safe to take (attempt 35, DRK: 70% of max HP a wave, down to 18-30% each time): HP

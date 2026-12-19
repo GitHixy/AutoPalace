@@ -993,6 +993,7 @@ public sealed unsafe partial class Runner
         if (now - lastScan < TimeSpan.FromMilliseconds(250)) return;
         lastScan = now;
         mapRecorder.Tick(player);
+        while (mapRecorder.TakeJoinNote() is { } joined) Note($"Floor {floor}: {joined}");
 
         var seen = new HashSet<ulong>();
         var dangerNear = false;

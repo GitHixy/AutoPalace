@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T01:02:50+00:00",
+  "updated": "2026-12-19T01:06:29+00:00",
   "summary": {
     "floorsPlayed": 3089,
     "titleFloorsPlayed": 3052,
@@ -799,15 +799,15 @@
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 57,
+      "seen": 61,
       "worst": 0.99,
-      "average": 0.103
+      "average": 0.097
     },
     {
       "name": "Massive Burst",
-      "seen": 35,
+      "seen": 37,
       "worst": 0.99,
-      "average": 0.232
+      "average": 0.221
     },
     {
       "name": "Charybdis",
@@ -817,15 +817,15 @@
     },
     {
       "name": "Self-destruct",
-      "seen": 642,
+      "seen": 674,
       "worst": 0.959,
-      "average": 0.083
+      "average": 0.079
     },
     {
       "name": "Burst",
-      "seen": 85,
+      "seen": 90,
       "worst": 0.8,
-      "average": 0.031
+      "average": 0.038
     },
     {
       "name": "Ripper Claw",

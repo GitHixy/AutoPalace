@@ -34,6 +34,10 @@ public static class Changelog
             new(NoteKind.Fixed, "Ah Puch (140) and Ixtab (40): when the boss casts Scream with an add still up, the add's Tornado "
                 + "follows (72-100% of max HP) while Scream's Fear stops every action. Tanks now put their defensives and, if needed, "
                 + "the invulnerability up during the Scream cast (community data: 5 tank deaths in 23 Ah Puch fights, all to Tornado)."),
+            new(NoteKind.Changed, "Tisiphone (150): her Zombies are no longer chased across the room. One dies once it reaches us, "
+                + "the rest are left to her Blood Rain, and the time goes on the boss (fights took 15-20 minutes)."),
+            new(NoteKind.Added, "The floor maps now record the monsters that join a fight on their own: how far away they were, "
+                + "whether they were wandering, and when. The log says it too (\"... joined the fight on its own from 18y away\")."),
         ]),
         new("0.3.86", "Safer tank pulls, Kirtimukha, pomander cards", [
             new(NoteKind.Changed, "Overlay: pomander cards are taller, with a bigger icon and the name under it."),

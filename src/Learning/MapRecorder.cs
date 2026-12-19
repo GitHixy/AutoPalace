@@ -34,6 +34,12 @@ public sealed class FloorMap
     public List<float[]> O { get; set; } = [];
     /// <summary>The director's coffers: [type, room].</summary>
     public List<int[]> C { get; set; } = [];
+    /// <summary>
+    /// Monsters that came into a fight we were already in, without being our target: [nameId, how far from us it was
+    /// just before (y), how far it had wandered before, seconds into the fight, how many were on us already, seconds
+    /// since the floor began]. Floor 134 (attempts 34 and 35): two became eight with nothing pulled in.
+    /// </summary>
+    public List<float[]> J { get; set; } = [];
 }
 
 public sealed unsafe class MapRecorder
@@ -48,6 +54,13 @@ public sealed unsafe class MapRecorder
     private readonly Dictionary<int, float[]> boxes = [];
     private readonly Dictionary<ulong, (uint NameId, float X, float Z, float Sec, float Wander, bool Fought)> mobs = [];
     private readonly Dictionary<ulong, (uint BaseId, float X, float Z)> objects = [];
+    /// <summary>Where each monster last stood out of combat, and how far from us.</summary>
+    private readonly Dictionary<ulong, float> freeDist = [];
+    private DateTime? fightSince;
+    private readonly Queue<string> joinNotes = new();
+
+    /// <summary>A line for the log for each monster that joined a fight on its own since the last call.</summary>
+    public string? TakeJoinNote() => joinNotes.Count > 0 ? joinNotes.Dequeue() : null;
 
     public void Begin()
     {
@@ -58,6 +71,9 @@ public sealed unsafe class MapRecorder
         boxes.Clear();
         mobs.Clear();
         objects.Clear();
+        freeDist.Clear();
+        fightSince = null;
+        joinNotes.Clear();
     }
 
     /// <summary>A few times a second while on a floor.</summary>
@@ -110,12 +126,32 @@ public sealed unsafe class MapRecorder
 
     private void Objects(IGameObject player, float sec)
     {
+        var now = DateTime.UtcNow;
+        if (!GameActions.InCombat) fightSince = null;
+        else fightSince ??= now;
+        var onUs = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => GameActions.IsEnemy(n) && !n.IsDead
+            && n.TargetObjectId == player.GameObjectId && (n.StatusFlags & StatusFlags.InCombat) != 0);
+        var ourTarget = (player as ICharacter)?.TargetObjectId ?? 0;
         foreach (var o in Plugin.ObjectTable)
         {
             if (o is IBattleNpc npc)
             {
                 if (!GameActions.IsEnemy(npc) || npc.IsDead || npc.NameId == 0) continue;
                 var fought = npc.TargetObjectId == player.GameObjectId && (npc.StatusFlags & StatusFlags.InCombat) != 0;
+                var dx = npc.Position.X - player.Position.X;
+                var dz = npc.Position.Z - player.Position.Z;
+                if ((npc.StatusFlags & StatusFlags.InCombat) == 0) freeDist[npc.GameObjectId] = MathF.Sqrt(dx * dx + dz * dz);
+                else if (fought && freeDist.TryGetValue(npc.GameObjectId, out var was) && fightSince is { } since
+                         && now - since > TimeSpan.FromSeconds(2) && npc.GameObjectId != ourTarget && onUs >= 2 && map!.J.Count < 40)
+                {
+                    // Seen out of combat before, now on us in the middle of a fight we didn't pull it into.
+                    freeDist.Remove(npc.GameObjectId);
+                    var wandered = mobs.TryGetValue(npc.GameObjectId, out var seenAt) ? seenAt.Wander : 0f;
+                    var into = (float)(now - since).TotalSeconds;
+                    map.J.Add([npc.NameId, MathF.Round(was, 1), MathF.Round(wandered, 1), MathF.Round(into), onUs - 1, MathF.Round(sec)]);
+                    joinNotes.Enqueue($"{npc.Name.TextValue} joined the fight on its own from {was:0}y away "
+                                      + $"({(wandered > 4f ? $"it had wandered {wandered:0}y" : "it hadn't moved")}), {into:0}s in, {onUs - 1} already on us.");
+                }
                 if (mobs.TryGetValue(npc.GameObjectId, out var e))
                 {
                     // How far it moved from where we first saw it, before any fight: a patrol, not a sleeper.
