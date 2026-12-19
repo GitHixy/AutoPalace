@@ -596,10 +596,12 @@ public sealed unsafe partial class Runner
     {
         if (now - lastPotion < TimeSpan.FromSeconds(3)) return false;
         // Floors 131 and 138 (attempt 27): dead after 40s+ under 30% with no potion and no word why.
+        // Ready before the call and its recast started right after: queued, so drunk.
+        var readyBefore = GameActions.ItemStatus(Ids.SustainingPotion) == 0;
         string? refused = GameActions.ItemCount(Ids.SustainingPotion) <= 0 ? "none left"
             : GameActions.ItemsBlocked ? "items blocked (Item Penalty)"
             : !GameActions.FreeToUseItem() ? null   // busy for a moment: tried again next frame
-            : !GameActions.UseItem(Ids.SustainingPotion) && !GameActions.ItemJustUsed(Ids.SustainingPotion) ? $"the game refused it (recast status {GameActions.ItemStatus(Ids.SustainingPotion)}, {GameActions.ItemRecastInfo(Ids.SustainingPotion)})"
+            : !GameActions.UseItem(Ids.SustainingPotion) && !(readyBefore && GameActions.ItemJustUsed(Ids.SustainingPotion)) ? $"the game refused it (recast status {GameActions.ItemStatus(Ids.SustainingPotion)}, {GameActions.ItemRecastInfo(Ids.SustainingPotion)})"
             : string.Empty;
         if (refused == null) return false;
         if (refused.Length > 0)
