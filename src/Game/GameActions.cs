@@ -377,7 +377,24 @@ public static unsafe class GameActions
         if (am == null) return 0f;
         var hq = InventoryManager.Instance()->GetInventoryItemCount(itemId, true) > 0;
         var id = hq ? itemId + 1_000_000 : itemId;
-        return Math.Max(0f, am->GetRecastTime(ActionType.Item, id) - am->GetRecastTimeElapsed(ActionType.Item, id));
+        // Items keep their recast in a recast group (58, the potions'): the per-action elapsed time read 0 every time
+        // ("ready in 15s" while ready, 0.3.89), the group's own detail doesn't.
+        var group = am->GetRecastGroup((int)ActionType.Item, id);
+        var detail = group >= 0 ? am->GetRecastGroupDetail(group) : null;
+        if (detail == null || !detail->IsActive) return 0f;
+        return Math.Max(0f, detail->Total - detail->Elapsed);
+    }
+
+    /// <summary>The potions' recast group, for the log: "group N, X of Y s".</summary>
+    public static string ItemRecastInfo(uint itemId)
+    {
+        var am = ActionManager.Instance();
+        if (am == null) return "no action manager";
+        var hq = InventoryManager.Instance()->GetInventoryItemCount(itemId, true) > 0;
+        var id = hq ? itemId + 1_000_000 : itemId;
+        var group = am->GetRecastGroup((int)ActionType.Item, id);
+        var detail = group >= 0 ? am->GetRecastGroupDetail(group) : null;
+        return detail == null ? $"group {group}" : $"group {group}, {(detail->IsActive ? $"{detail->Elapsed:F0} of {detail->Total:F0}s" : "idle")}, animation lock {am->AnimationLock:F1}s";
     }
 
     /// <summary>
