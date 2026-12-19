@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-19T02:25:18+00:00",
+  "updated": "2026-12-19T02:52:43+00:00",
   "summary": {
-    "floorsPlayed": 3111,
-    "titleFloorsPlayed": 3074,
+    "floorsPlayed": 3119,
+    "titleFloorsPlayed": 3082,
     "deaths": 32,
     "deepestFloor": 150,
     "monstersKnown": 211,
@@ -67,6 +67,15 @@
       "hoursPlayed": 10.7
     },
     {
+      "job": "DRK",
+      "role": "Tank",
+      "floors": 253,
+      "titleFloors": 253,
+      "deaths": 1,
+      "deepestFloor": 134,
+      "hoursPlayed": 11.3
+    },
+    {
       "job": "VPR",
       "role": "Melee",
       "floors": 245,
@@ -74,15 +83,6 @@
       "deaths": 2,
       "deepestFloor": 138,
       "hoursPlayed": 9.0
-    },
-    {
-      "job": "DRK",
-      "role": "Tank",
-      "floors": 245,
-      "titleFloors": 245,
-      "deaths": 1,
-      "deepestFloor": 134,
-      "hoursPlayed": 10.9
     },
     {
       "job": "RPR",
@@ -255,13 +255,13 @@
     {
       "from": 111,
       "to": 120,
-      "plays": 86,
+      "plays": 94,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 206.8,
-      "avgLowestHp": 0.728,
+      "avgSeconds": 205.4,
+      "avgLowestHp": 0.738,
       "emergencyHp": 0.64,
-      "favouriteStyle": "Clear"
+      "favouriteStyle": "Direct"
     },
     {
       "from": 121,
@@ -596,19 +596,19 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Slime",
-      "encounters": 17,
-      "kills": 1,
-      "avgLowestHp": 0.732,
-      "deepestFloor": 116,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Ladybug",
       "encounters": 35,
       "kills": 1,
       "avgLowestHp": 0.737,
       "deepestFloor": 109,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Slime",
+      "encounters": 20,
+      "kills": 1,
+      "avgLowestHp": 0.743,
+      "deepestFloor": 116,
       "risky": true
     },
     {
@@ -835,7 +835,7 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 244,
+      "seen": 253,
       "worst": 0.707,
       "average": 0.026
     },
@@ -853,19 +853,19 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 93,
+      "seen": 97,
       "worst": 0.553,
-      "average": 0.099
+      "average": 0.095
     },
     {
       "name": "Brackish Drop",
-      "seen": 334,
+      "seen": 373,
       "worst": 0.551,
       "average": 0.009
     },
     {
       "name": "Stone",
-      "seen": 1744,
+      "seen": 1795,
       "worst": 0.5,
       "average": 0.041
     },
@@ -901,7 +901,7 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 79,
+      "seen": 81,
       "worst": 0.391,
       "average": 0.017
     },

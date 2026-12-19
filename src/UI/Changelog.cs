@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.88", "Next up", [
+            new(NoteKind.Fixed, "With the Cairn open, a fight that ends no longer leaves VBM hunting the next monster in the room: its mode "
+                + "goes back to the Cairn as soon as nothing is on us (floor 119: it walked over to two Seedlings instead of the Cairn)."),
+            new(NoteKind.Improved, "With no trap-free way somewhere, a way past one possible trap spot that wakes no sleeping monster is "
+                + "taken before leaving it to VBM, which walks right past them."),
+        ]),
         new("0.3.87", "Ah Puch, leaderboards, title run only", [
             new(NoteKind.Fixed, "A tank with five or more monsters on us uses Witching at once, whatever the HP (floor 134: two became "
                 + "eight with nothing pulled in, and Witching waited for the HP to drop)."),
