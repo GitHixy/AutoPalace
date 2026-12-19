@@ -122,11 +122,13 @@ public sealed class Brain
 {
     public static readonly Arm[] Arms =
     [
-        new("careful", "Careful: straight for the exit", ClearMode.Passage, 0, 0),
-        new("steady", "Steady: level up, then the exit", ClearMode.Leveling, 0, 1),
-        new("hunter", "Hunter: clear what's nearby", ClearMode.All, 0, 2),
-        new("pull2", "Pull two at a time", ClearMode.All, 2, 3),
-        new("pull3", "Pull three at a time", ClearMode.All, 3, 4),
+        // Short name before the colon (the overlay's pill), what it does after (user: shorter and precise). The ids stay:
+        // the brain and the community data are keyed by them.
+        new("careful", "Direct: only what opens the Cairn", ClearMode.Passage, 0, 0),
+        new("steady", "Level: level up, then the Cairn", ClearMode.Leveling, 0, 1),
+        new("hunter", "Clear: everything nearby", ClearMode.All, 0, 2),
+        new("pull2", "Pull 2: two at a time", ClearMode.All, 2, 3),
+        new("pull3", "Pull 3: three at a time", ClearMode.All, 3, 4),
     ];
 
     private readonly string path;

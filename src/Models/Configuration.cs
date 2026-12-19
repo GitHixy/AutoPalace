@@ -119,15 +119,6 @@ public sealed class Configuration
     /// <summary>Seconds without moving (out of combat) before the watchdog steps in.</summary>
     public int StuckSeconds { get; set; } = 20;
 
-    /// <summary>Let the brain try new strategies on practice runs.</summary>
-    public bool ExploreOnPractice { get; set; } = true;
-
-    /// <summary>
-    /// On the title run, where nothing is proven yet, let the brain carefully try faster play styles
-    /// (never the riskiest, only after a clean floor and with full health).
-    /// </summary>
-    public bool ExploreOnTitle { get; set; } = true;
-
     /// <summary>After a Pomander of Intuition shows the Accursed Hoard, go dig it up before the Cairn.</summary>
     public bool DigHoard { get; set; } = true;
 

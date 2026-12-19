@@ -442,8 +442,6 @@ public sealed class MainWindow : Window
             Config.FarmSlot = 1 - title;
             Changed();
         }
-        ImGui.SameLine();
-        ImGui.TextColored(Theme.TextFaint, $"practice uses slot {Config.FarmSlot + 1}");
 
         var farm = Config.FarmAetherpool;
         if (Theme.ToggleRow("Farm aetherpool first", ref farm, "Plays floors 51-60 until the aetherpool is good enough for the next floors of the title run."))
@@ -452,13 +450,6 @@ public sealed class MainWindow : Window
         if (Theme.SliderInt("Aetherpool for floors 51-100", ref ap51, 0, 99)) { Config.AetherpoolFor51 = ap51; Changed(); }
         var ap101 = Config.AetherpoolFor101;
         if (Theme.SliderInt("Aetherpool for floors 101-200", ref ap101, 0, 99)) { Config.AetherpoolFor101 = ap101; Changed(); }
-        var explore = Config.ExploreOnPractice;
-        if (Theme.ToggleRow("Experiment on practice runs", ref explore, "Lets the brain try bolder play styles where a knock-out costs nothing."))
-        { Config.ExploreOnPractice = explore; Changed(); }
-        var exploreTitle = Config.ExploreOnTitle;
-        if (Theme.ToggleRow("Careful experiments on the title run", ref exploreTitle,
-                "Lets the brain try faster play styles (clear nearby, pull two) on the title run, but only after a clean floor, at full health, never on boss floors. Off = always the safest known style."))
-        { Config.ExploreOnTitle = exploreTitle; Changed(); }
         var dig = Config.DigHoard;
         if (Theme.ToggleRow("Dig up the Accursed Hoard", ref dig,
                 "When a Pomander of Intuition shows the hoard, walk there (around the traps) and dig it up before the Cairn. Skipped with fewer than 3 free inventory slots, on boss floors, and after 45s."))

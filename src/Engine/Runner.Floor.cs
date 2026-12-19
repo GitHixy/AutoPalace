@@ -261,21 +261,22 @@ public sealed unsafe partial class Runner
         exitSince = DateTime.MinValue;
         outOfCombatSince = DateTime.MinValue;
 
-        var explore = Run!.Kind == RunKind.Practice && Config.ExploreOnPractice;
+        // Farm sets (aetherpool, potsherds) try styles; the title run tries a faster one only carefully (always on now).
+        var explore = Run!.Kind == RunKind.Practice;
         // Title run: nothing proven for this bracket yet means "Steady" forever, and Steady data only.
         // After a clean floor, at full health, off the boss floors, carefully try something faster.
         // From floor 51 the title run never plays "Pull two/three at a time": its last three non-boss deaths
         // (64 MCH, 96 and 75 DRG) were all "Pull two", picked as an experiment, three on us with nothing
         // left in the bag. Title floors past 50 so far: pull2 52 floors 3 deaths; hunter 58, careful 53: none.
         var deep = Run.Kind == RunKind.Title && newFloor > 50;
-        var guarded = !explore && Run.Kind == RunKind.Title && Config.ExploreOnTitle && !lastFloorRough
+        var guarded = !explore && Run.Kind == RunKind.Title && !lastFloorRough
                       && !Snap.IsBossFloor && GameActions.HpRatio >= 0.8f;
         var arm = guarded
             ? Brain.ChooseGuarded(GameActions.Role, Snap.Bracket)
             : Brain.Choose(GameActions.Role, Snap.Bracket, explore);
         if (deep && arm.Risk >= 3) arm = Brain.DefaultArm(Snap.Bracket);
         Plan = MakePlan(arm, caution: false,
-            why: explore ? "exploring (practice)" : guarded ? "careful experiment (title)" : "best known");
+            why: explore ? "farm set" : guarded ? "trial" : "proven");
         ApplyPlan();
 
         record = new FloorRecord
@@ -312,7 +313,7 @@ public sealed unsafe partial class Runner
             plugin.ConfigService.Save();
         }
 
-        var tweak = Plan.Clear != arm.Clear ? $" Clearing: {Plan.Clear} ({Plan.Why.TrimStart(' ', ',')})" : string.Empty;
+        var tweak = Plan.Clear != arm.Clear ? $" Clearing: {Plan.Clear} ({Plan.Why.TrimStart(' ', '·')})" : string.Empty;
         // Once per change, not every floor: the same plan with only the level moving said nothing new
         // (user: "level N is enough" over and over).
         var planKey = System.Text.RegularExpressions.Regex.Replace($"{Plan.Arm.Label}|{Snap.IsBossFloor}|{tweak}", @"level \d+", "level");
@@ -342,27 +343,26 @@ public sealed unsafe partial class Runner
         {
             clear = ClearMode.Passage;
             // Once (a re-plan passes the old reason back in), and at the cap it's just the cap.
-            var note = atCap ? ", level cap" : $", level {level} is enough";
-            if (!why.Contains(note, StringComparison.Ordinal)) why += note;
+            Tag(ref why, atCap ? "level cap" : $"level {level} ok");
         }
 
         if (caution)
         {
             pull = 0;
             if (atCap) clear = ClearMode.Passage;
-            if (!why.Contains(", dangerous monster around", StringComparison.Ordinal)) why += ", dangerous monster around";
+            Tag(ref why, "danger near");
         }
         if (behindSchedule)
         {
             pull = 0;
             clear = atCap ? ClearMode.Passage : ClearMode.Leveling;
-            if (!why.Contains(", running out of time", StringComparison.Ordinal)) why += ", running out of time";
+            Tag(ref why, "behind time");
         }
         if (floorOverdue)
         {
             pull = 0;
             clear = ClearMode.Passage;
-            if (!why.Contains(", long on this floor", StringComparison.Ordinal)) why += ", long on this floor";
+            Tag(ref why, "overdue");
         }
 
         // Past floor 100 on the title run: nothing left to level, every extra fight is a risk and the set
@@ -371,7 +371,7 @@ public sealed unsafe partial class Runner
         {
             clear = ClearMode.Passage;
             pull = 0;
-            if (!why.Contains(", past 100: straight for the Cairn", StringComparison.Ordinal)) why += ", past 100: straight for the Cairn";
+            Tag(ref why, "101+: Cairn only");
         }
 
         // Tanks up to floor 50 take whole packs of 2-3 and AoE them (user: one at a time was too slow for a tank, and
@@ -382,11 +382,21 @@ public sealed unsafe partial class Runner
         if (TankPacks && !floorOverdue)
         {
             pull = Math.Max(pull, TankPackPull);
-            if (!why.Contains(", tank: packs", StringComparison.Ordinal)) why += ", tank: packs";
+            Tag(ref why, "packs");
         }
 
         var emergency = Run?.Kind == RunKind.Title ? tune.EmergencyHp : Math.Max(0.3, tune.EmergencyHp - 0.05);
         return new FloorPlan(arm, clear, pull, OpenChests: !floorOverdue, FullClear: false, caution, emergency, why);
+    }
+
+    /// <summary>
+    /// The plan's reason is short tags joined by " · " (user: shorter and precise): proven / trial / farm set, then
+    /// level cap or "level N ok", danger near, behind time, overdue, "101+: Cairn only", packs. Each once.
+    /// </summary>
+    private static void Tag(ref string why, string tag)
+    {
+        var t = " · " + tag;
+        if (!why.Contains(t, StringComparison.Ordinal)) why += t;
     }
 
     /// <summary>A tank taking packs here instead of one at a time.</summary>
@@ -406,7 +416,7 @@ public sealed unsafe partial class Runner
         var now = TankPacks;
         if (now == packsPlanned) return;
         packsPlanned = now;
-        Plan = MakePlan(Plan.Arm, caution, Plan.Why.Replace(", tank: packs", "", StringComparison.Ordinal));
+        Plan = MakePlan(Plan.Arm, caution, Plan.Why.Replace(" · packs", "", StringComparison.Ordinal));
         ApplyPlan();
         Plugin.Log.Info("Floor {Floor}: tank packs {State}", floor, now ? "on" : GameActions.HasStatus(Ids.Amnesia) ? "off (Amnesia: no abilities)" : "off");
     }

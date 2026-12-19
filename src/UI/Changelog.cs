@@ -39,6 +39,10 @@ public static class Changelog
             new(NoteKind.Added, "Overlay: a Leaderboards button (bottom right) with each job's three best title runs from every "
                 + "player, one per player and anonymous; yours is marked \"You\". Jobs with no runs say \"No data\". A fixed-size window that "
                 + "shows everything at once, with a refresh button on the right of the header."),
+            new(NoteKind.Changed, "Shorter play-style names: Direct (only what opens the Cairn), Level, Clear, Pull 2, Pull 3. The plan "
+                + "line is short tags: proven / trial, level cap, danger near, behind time, overdue, 101+: Cairn only, packs."),
+            new(NoteKind.Changed, "Settings: \"Careful experiments on the title run\" and \"Experiment on practice runs\" are gone (always on), "
+                + "and so is the \"practice uses slot 2\" note."),
             new(NoteKind.Added, "The floor maps now record the monsters that join a fight on their own: how far away they were, "
                 + "whether they were wandering, and when. The log says it too (\"... joined the fight on its own from 18y away\")."),
         ]),

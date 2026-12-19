@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA = Path(os.environ.get("APPDATA", "")) / "XIVLauncher" / "pluginConfigs" / "AutoPalace"
-ARM_NAMES = {"careful": "Careful", "steady": "Steady", "hunter": "Hunter", "pull2": "Pull two", "pull3": "Pull three"}
+ARM_NAMES = {"careful": "Direct", "steady": "Level", "hunter": "Clear", "pull2": "Pull 2", "pull3": "Pull 3"}
 
 
 def load_json(path, default):
