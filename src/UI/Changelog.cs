@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.92", "No pause carried onto a boss floor", [
+            new(NoteKind.Fixed, "A coffer walk started just before the Cairn kept VBM paused on the next floor: floor 80 was fought "
+                + "against Gudanna with VBM paused, and lost. Every pause that exploring makes (coffers, pack seeks, steps away from "
+                + "walls, walks out of a stuck spot, lures) now ends with its floor, and none survives on a boss floor."),
+        ]),
         new("0.3.91", "AntiStuck badge first", [
             new(NoteKind.Changed, "The AntiStuck badge is the overlay's first badge, always there and always the same width, so the "
                 + "badges after it never move; how many times it got out of a wall on this floor is in its tooltip."),

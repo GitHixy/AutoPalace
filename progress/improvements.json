@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-19",
+    "title": "No pause carried onto a boss floor",
+    "body": "A coffer walk started right before the Cairn could leave VBM paused into the next floor's boss fight. Exploring pauses now end with their floor and never survive on a boss floor."
+  },
+  {
+    "date": "2026-12-19",
     "title": "AntiStuck badge first",
     "body": "The AntiStuck badge now leads the overlay's badges with a fixed width, so nothing after it moves."
   },

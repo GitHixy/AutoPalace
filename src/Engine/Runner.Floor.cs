@@ -203,6 +203,14 @@ public sealed unsafe partial class Runner
         onCairnAt = DateTime.MinValue;
         cairnCommitted = false;
         ResetCairnCoffers();
+        // Nothing the last floor's exploring paused VBM for carries over: floor 80 (0.3.91, DRK) was fought against
+        // Gudanna with VBM paused by a coffer walk from floor 79 (its code doesn't run on boss floors to end it).
+        EndDrop();
+        EndSeek();
+        EndBackOff();
+        ResetCombatStuck();
+        EndRangedHold();
+        ReleaseExploringHalts("new floor");
         trapHintsOffUntil = DateTime.MinValue;
         trapUnblocks = 0;
         ResetSafeNav();
@@ -928,6 +936,17 @@ public sealed unsafe partial class Runner
         }
     }
 
+    /// <summary>What only exploring pauses VBM for: none of it may outlive its floor, nor run on a boss floor.</summary>
+    private static readonly string[] ExploringHalts = ["back-off", "coffer", "combat-walk", "dropped coffer", "landmine", "lure", "pack", "ranged pull"];
+
+    private void ReleaseExploringHalts(string why)
+    {
+        var stale = ExploringHalts.Where(halts.Contains).ToList();
+        if (stale.Count == 0) return;
+        Plugin.Log.Info("Floor {Floor}: VBM was still paused for {Halts}, letting it go ({Why})", floor, string.Join(", ", stale), why);
+        foreach (var h in stale) Halt(h, false);
+    }
+
     /// <summary>On Stop: never leave VBM unable to move.</summary>
     private void ReleaseVbmHolds()
     {
@@ -1377,6 +1396,8 @@ public sealed unsafe partial class Runner
 
     private void UpdateBoss(DateTime now)
     {
+        // A boss floor never keeps an exploring pause (a coffer walk, a pack seek...): VBM fights the boss.
+        ReleaseExploringHalts("boss floor");
         if (GameActions.InCombat)
         {
             bossEngaged = true;

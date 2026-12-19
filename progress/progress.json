@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-19T18:24:09+00:00",
+  "updated": "2026-12-19T19:14:07+00:00",
   "summary": {
-    "floorsPlayed": 3473,
-    "titleFloorsPlayed": 3436,
-    "deaths": 35,
+    "floorsPlayed": 3500,
+    "titleFloorsPlayed": 3463,
+    "deaths": 36,
     "deepestFloor": 150,
-    "monstersKnown": 212,
+    "monstersKnown": 213,
     "riskyMonsters": 32,
     "attacksMeasured": 135,
     "jobs": [
@@ -23,9 +23,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 40,
-    "nextFloor": 51,
+    "nextFloor": 1,
     "bestFloor": 150,
     "goal": 200
   },
@@ -49,6 +49,15 @@
       "hoursPlayed": 27.9
     },
     {
+      "job": "MCH",
+      "role": "Ranged",
+      "floors": 482,
+      "titleFloors": 482,
+      "deaths": 6,
+      "deepestFloor": 128,
+      "hoursPlayed": 16.4
+    },
+    {
       "job": "DRK",
       "role": "Tank",
       "floors": 474,
@@ -65,15 +74,6 @@
       "deaths": 8,
       "deepestFloor": 100,
       "hoursPlayed": 20.9
-    },
-    {
-      "job": "MCH",
-      "role": "Ranged",
-      "floors": 455,
-      "titleFloors": 455,
-      "deaths": 5,
-      "deepestFloor": 128,
-      "hoursPlayed": 15.6
     },
     {
       "job": "VPR",
@@ -189,34 +189,34 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 303,
+      "plays": 310,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 122.4,
-      "avgLowestHp": 0.783,
+      "avgSeconds": 121.9,
+      "avgLowestHp": 0.785,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 293,
+      "plays": 303,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 131.7,
-      "avgLowestHp": 0.768,
+      "avgSeconds": 130.7,
+      "avgLowestHp": 0.769,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 285,
-      "deaths": 3,
+      "plays": 295,
+      "deaths": 4,
       "timeouts": 0,
-      "avgSeconds": 138.3,
-      "avgLowestHp": 0.783,
-      "emergencyHp": 0.44,
+      "avgSeconds": 137.5,
+      "avgLowestHp": 0.782,
+      "emergencyHp": 0.52,
       "favouriteStyle": "Clear"
     },
     {
@@ -298,6 +298,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-19",
+      "floor": 80,
+      "kind": "title",
+      "job": "MCH",
+      "killedBy": "Gudanna"
+    },
     {
       "date": "2026-12-19",
       "floor": 80,
@@ -465,13 +472,6 @@
       "kind": "title",
       "job": "DRG",
       "killedBy": "Palace Eruca"
-    },
-    {
-      "date": "2026-12-14",
-      "floor": 75,
-      "kind": "title",
-      "job": "DRG",
-      "killedBy": "Palace Bandersnatch"
     }
   ],
   "monsters": [
@@ -485,9 +485,9 @@
     },
     {
       "name": "Gudanna",
-      "encounters": 26,
-      "kills": 2,
-      "avgLowestHp": 0.694,
+      "encounters": 27,
+      "kills": 3,
+      "avgLowestHp": 0.673,
       "deepestFloor": 80,
       "risky": true
     },
@@ -653,7 +653,7 @@
     },
     {
       "name": "Mimic",
-      "encounters": 220,
+      "encounters": 221,
       "kills": 1,
       "avgLowestHp": 0.81,
       "deepestFloor": 148,
@@ -669,17 +669,17 @@
     },
     {
       "name": "Palace Bandersnatch",
-      "encounters": 107,
+      "encounters": 110,
       "kills": 1,
-      "avgLowestHp": 0.846,
+      "avgLowestHp": 0.848,
       "deepestFloor": 75,
       "risky": true
     },
     {
       "name": "Palace Blade",
-      "encounters": 57,
+      "encounters": 58,
       "kills": 1,
-      "avgLowestHp": 0.887,
+      "avgLowestHp": 0.889,
       "deepestFloor": 66,
       "risky": true
     },
@@ -811,9 +811,9 @@
     },
     {
       "name": "Charybdis",
-      "seen": 141,
+      "seen": 142,
       "worst": 0.973,
-      "average": 0.021
+      "average": 0.022
     },
     {
       "name": "Self-destruct",
@@ -847,7 +847,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 554,
+      "seen": 562,
       "worst": 0.69,
       "average": 0.012
     },
@@ -937,18 +937,23 @@
     },
     {
       "name": "Mysterious Light",
-      "seen": 180,
+      "seen": 183,
       "worst": 0.317,
       "average": 0.007
     },
     {
       "name": "Critical Bite",
-      "seen": 168,
+      "seen": 175,
       "worst": 0.313,
       "average": 0.005
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-19",
+      "title": "No pause carried onto a boss floor",
+      "body": "A coffer walk started right before the Cairn could leave VBM paused into the next floor's boss fight. Exploring pauses now end with their floor and never survive on a boss floor."
+    },
     {
       "date": "2026-12-19",
       "title": "AntiStuck badge first",
