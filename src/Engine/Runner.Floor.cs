@@ -828,7 +828,11 @@ public sealed unsafe partial class Runner
         foreach (var turn in new[] { 0.35f, -0.35f, 0.9f, -0.9f, 1.57f, -1.57f, 2.3f, -2.3f })
         {
             var a = r + turn * flip;
-            var candidate = player.Position + new Vector3(MathF.Sin(a), 0, MathF.Cos(a)) * 4.5f;
+            var way = new Vector3(MathF.Sin(a), 0, MathF.Cos(a));
+            // Not into a wall or a pillar: as far as the room allows, up to 4.5 y, and at least 2.
+            var room = Walls.Clearance(player.Position, way, 5.3f);
+            if (room < 2.8f) continue;
+            var candidate = player.Position + way * Math.Min(4.5f, room - 0.8f);
             if (StraightLineClear(player.Position, candidate))
             {
                 found = candidate;
@@ -1305,6 +1309,7 @@ public sealed unsafe partial class Runner
         // Asleep or stunned isn't stuck: start the clock again once we can move.
         if (GameActions.Incapacitated) { watchSince = DateTime.MinValue; return; }
 
+        if (WallGuard(now, player)) return;
         if (AreaStuck(now, player.Position)) return;
 
         if (watchSince == DateTime.MinValue || Vector3.Distance(player.Position, watchPos) > 1.5f)
@@ -1359,8 +1364,9 @@ public sealed unsafe partial class Runner
             .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && n.CurrentHp > 0 && Vector3.Distance(n.Position, from) > 8)
             .OrderBy(n => Vector3.Distance(n.Position, from)).FirstOrDefault();
         if (mob != null && Vector3.Distance(mob.Position, from) < 80) return mob.Position;
-        var angle = Random.Shared.NextDouble() * Math.PI * 2;
-        return from + new Vector3((float)Math.Cos(angle) * 8, 0, (float)Math.Sin(angle) * 8);
+        // Nothing at all: the most open way (a random one walked into walls).
+        var (dir, room) = Walls.Openest(from, null, 10f);
+        return from + dir * Math.Max(2f, Math.Min(8f, room - 1f));
     }
 
     // ------------------------------------------------------------------ boss

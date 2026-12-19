@@ -1,0 +1,79 @@
+using System;
+using System.Linq;
+using System.Numerics;
+using Dalamud.Game.ClientState.Objects.Enums;
+using AutoPalace.Game;
+using Dalamud.Game.ClientState.Objects.SubKinds;
+
+namespace AutoPalace.Engine;
+
+/// <summary>
+/// Running into a wall, caught in a second and a half, not five: the game's collision says a wall is right in front
+/// (under a yard) and the character hasn't moved. Sixteen rays find where the room is, and vnavmesh walks a few yards
+/// that way (towards the Cairn when it's open, otherwise away from the wall), never across a possible trap. Users saw the
+/// character walking into walls for minutes with our own walks (combat-walk, vnavmesh) running.
+/// </summary>
+public sealed partial class Runner
+{
+    private Vector3 wallPos;
+    private DateTime wallSince = DateTime.MinValue;
+    private DateTime lastWallEscape = DateTime.MinValue;
+    private int wallEscapes;
+    private Vector3 wallEscapeFrom;
+
+    /// <summary>True when it started a step away from a wall.</summary>
+    private bool WallGuard(DateTime now, IPlayerCharacter player)
+    {
+        var pos = player.Position;
+        if (backingOff || lookingAway || holdingForRecovery || pinnedOnCairn || dodgeHeld || player.IsCasting
+            || (GameActions.InCombat && !Navmesh.Busy))
+        {
+            wallSince = DateTime.MinValue;
+            return false;
+        }
+        if (wallSince == DateTime.MinValue || Vector3.Distance(pos, wallPos) > 0.3f)
+        {
+            wallPos = pos;
+            wallSince = now;
+            return false;
+        }
+        if (now - wallSince < TimeSpan.FromSeconds(1.5) || now - lastWallEscape < TimeSpan.FromSeconds(3)) return false;
+
+        // Opening a coffer or standing at the Cairn, the exit or the hoard: meant to stand there.
+        if (Plugin.ObjectTable.Any(o => o.ObjectKind is ObjectKind.Treasure or ObjectKind.EventObj
+                                        && Vector3.Distance(o.Position, pos) < 3f))
+            return false;
+        var facing = new Vector3(MathF.Sin(player.Rotation), 0, MathF.Cos(player.Rotation));
+        var ahead = Walls.Clearance(pos, facing, 3f);
+        if (ahead > 1f) return false;
+
+        // The same wall again and again: a wider step each time.
+        wallEscapes = now - lastWallEscape < TimeSpan.FromSeconds(30) && Vector3.Distance(pos, wallEscapeFrom) < 8f ? wallEscapes + 1 : 0;
+        lastWallEscape = now;
+        wallEscapeFrom = pos;
+        wallSince = now;
+
+        var cairn = Snap.PassageActive ? GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false) : null;
+        var prefer = cairn != null ? cairn.Position - pos : -facing;
+        var reach = 5f + 2f * Math.Min(wallEscapes, 3);
+        foreach (var (dir, room) in Walls.Around(pos, prefer, reach + 1f))
+        {
+            if (room < 2.5f || Vector3.Dot(dir, facing) > 0.7f) continue;
+            var goal = pos + dir * Math.Min(reach, room - 0.8f);
+            if (!StraightLineClear(pos, goal) || !Navmesh.OnMesh(goal)) continue;
+            backingOff = true;
+            backOffAt = now;
+            backOffFrom = pos;
+            Halt("back-off", true);
+            ClearTarget();
+            Navmesh.MoveTo(goal);
+            watchPos = pos;
+            watchSince = now;
+            Plugin.Log.Info("Floor {Floor}: wall {Ahead:F1} y ahead and not moving, stepping {Step:F1} y to the open side ({Room:F0} y of room, try {Try})",
+                floor, ahead, Vector3.Distance(pos, goal), room, wallEscapes + 1);
+            return true;
+        }
+        Plugin.Log.Debug("Floor {Floor}: wall {Ahead:F1} y ahead, no open side without a possible trap", floor, ahead);
+        return false;
+    }
+}

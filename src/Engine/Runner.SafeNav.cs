@@ -44,6 +44,11 @@ public sealed unsafe partial class Runner
 
     private List<Vector3> TrapSpots()
     {
+        // After a Sight the real traps are on show: only those count. Palantir's possible spots kept every way closed
+        // (floor 35, 0.3.89, DRK: Sight used to get out, 13 minutes boxed in a 5-yard box, "the only ways to the Cairn
+        // pass 4 possible traps" while VBM had already dropped them).
+        if (pomanderTookEffect.Contains(Pomander.Sight))
+            return Plugin.ObjectTable.Where(o => Ids.Traps.Contains(o.BaseId)).Select(o => o.Position).ToList();
         if (trapSpotsFloor == floor) return trapSpots;
         trapSpotsFloor = floor;
         try
