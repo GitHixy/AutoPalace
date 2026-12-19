@@ -385,6 +385,22 @@ public static unsafe class GameActions
         return Math.Max(0f, detail->Total - detail->Elapsed);
     }
 
+    /// <summary>
+    /// The item's recast started in the last second: the game took it. Used during an animation lock, it's queued, the call
+    /// answers false and the status reads 582 right after (floor 37, 0.3.90: "refused", recast "0 of 15s"); 108 potions left
+    /// the bag on attempt 38 against 27 logged as drunk.
+    /// </summary>
+    public static bool ItemJustUsed(uint itemId)
+    {
+        var am = ActionManager.Instance();
+        if (am == null) return false;
+        var hq = InventoryManager.Instance()->GetInventoryItemCount(itemId, true) > 0;
+        var id = hq ? itemId + 1_000_000 : itemId;
+        var group = am->GetRecastGroup((int)ActionType.Item, id);
+        var detail = group >= 0 ? am->GetRecastGroupDetail(group) : null;
+        return detail != null && detail->IsActive && detail->Elapsed < 1f;
+    }
+
     /// <summary>The potions' recast group, for the log: "group N, X of Y s".</summary>
     public static string ItemRecastInfo(uint itemId)
     {
