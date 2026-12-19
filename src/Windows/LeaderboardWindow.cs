@@ -39,7 +39,7 @@ public class LeaderboardWindow : Window
         new(0.79f, 0.54f, 0.35f, 1f), // bronze
     ];
 
-    private sealed record Leader(string Job, int Rank, string Tag, int Floor, bool Died, bool TimedOut, DateTime Date, string Version, bool Practice);
+    private sealed record Leader(string Job, int Rank, string Tag, int Floor, bool Died, bool TimedOut, DateTime Date, string Version, bool Practice, bool Live);
 
     private readonly Plugin plugin;
     private Dictionary<string, List<Leader>>? byJob;
@@ -91,7 +91,8 @@ public class LeaderboardWindow : Window
                         e.GetProperty("timedOut").GetBoolean(),
                         e.TryGetProperty("date", out var d) && d.TryGetDateTime(out var dt) ? dt : DateTime.MinValue,
                         e.GetProperty("version").GetString() ?? "",
-                        e.TryGetProperty("practice", out var pr) && pr.ValueKind == JsonValueKind.True));
+                        e.TryGetProperty("practice", out var pr) && pr.ValueKind == JsonValueKind.True,
+                        e.TryGetProperty("live", out var lv) && lv.ValueKind == JsonValueKind.True));
                 byJob = list.GroupBy(l => l.Job).ToDictionary(g => g.Key, g => g.OrderBy(l => l.Rank).ToList());
                 loadedAt = DateTime.UtcNow;
             }
@@ -121,7 +122,8 @@ public class LeaderboardWindow : Window
         => l.Floor >= 200 && !l.Died && !l.TimedOut ? "Necromancer: floor 200 cleared"
             : l.Died ? $"KO on floor {l.Floor}"
             : l.TimedOut ? $"time ran out on floor {l.Floor}"
-            : $"reached floor {l.Floor}";
+            : l.Live ? $"still going, on floor {l.Floor}"
+            : $"stopped on floor {l.Floor} (no KO)";
 
     private const int Columns = 5;
     private const int MaxJobs = 6;   // Melee, the longest column
@@ -183,7 +185,7 @@ public class LeaderboardWindow : Window
             var status = loading ? "Updating..." : error ?? (loadedAt != DateTime.MinValue
                 ? $"Updated {(DateTime.UtcNow - loadedAt).TotalMinutes:0} min ago"
                 : "");
-            ImGui.TextColored(error != null ? Theme.Warn : Theme.TextMuted, status);
+            ImGui.TextColored(error != null ? Theme.Warn : Theme.TextMuted, $"{status} · KO: died there · live: still going · end: stopped, no KO · time: clock ran out");
         }
     }
 
@@ -209,11 +211,12 @@ public class LeaderboardWindow : Window
                 dl.AddText(new Vector2(p.X + 7, y), Theme.U32(medal), $"#{l.Rank}");
                 var you = l.Tag == me;
                 dl.AddText(new Vector2(p.X + 7 + Line * 1.5f, y), Theme.U32(you ? Theme.Good : Theme.TextMuted), you ? "You" : l.Tag);
-                var mark = l.Died ? "KO" : l.TimedOut ? "time" : l.Floor >= 200 ? "NEC" : "up";
+                // KO: died there. time: the set's clock ran out. live: still going. end: stopped without a KO.
+                var mark = l.Died ? "KO" : l.TimedOut ? "time" : l.Floor >= 200 ? "NEC" : l.Live ? "live" : "end";
                 var right = $"{l.Floor}  {mark}";
                 var rw = ImGui.CalcTextSize(right).X;
                 dl.AddText(new Vector2(p.X + width - rw - 7, y),
-                    Theme.U32(l.Died ? Theme.TextMuted : l.TimedOut ? Theme.Warn : Theme.Good), right);
+                    Theme.U32(l.Died || !l.Live && !l.TimedOut && l.Floor < 200 ? Theme.TextMuted : l.TimedOut ? Theme.Warn : Theme.Good), right);
                 if (ImGui.IsMouseHoveringRect(new Vector2(p.X, y), new Vector2(p.X + width, y + RowH)))
                     ImGui.SetTooltip($"#{l.Rank} · {(you ? "you" : $"player {l.Tag}")} · {RunEnd(l)}"
                                      + (l.Date != DateTime.MinValue ? $" · {l.Date.ToLocalTime():d MMM}" : "") + $" · v{l.Version}");
