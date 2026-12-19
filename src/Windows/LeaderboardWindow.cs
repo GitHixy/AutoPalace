@@ -133,7 +133,7 @@ public class LeaderboardWindow : Window
         var pad = ImGui.GetStyle().WindowPadding;
         var titleBar = ImGui.GetFrameHeight();
         var content = new Vector2(Columns * ColW + (Columns - 1) * Gap,
-            40f + 14f + Line + MaxJobs * (CardH(3) + 5f) + Line * 1.6f);
+            40f + 14f + Line + MaxJobs * (CardH(3) + 5f) + 4f);
         ImGui.SetWindowSize(content + pad * 2f + new Vector2(0, titleBar), ImGuiCond.Always);
 
         var headerTop = ImGui.GetCursorScreenPos();
@@ -144,6 +144,16 @@ public class LeaderboardWindow : Window
         if (Theme.IconButton("##lbRefresh", loading ? FontAwesomeIcon.Hourglass : FontAwesomeIcon.SyncAlt,
                 loading ? "Loading..." : "Refresh", size: 28f) && !loading)
             Load();
+        // When it was fetched, to the left of the button.
+        using (new Theme.FontScale(0.8f))
+        {
+            var status = loading ? "Updating..." : error ?? (loadedAt != DateTime.MinValue
+                ? $"Updated {(DateTime.UtcNow - loadedAt).TotalMinutes:0} min ago"
+                : "");
+            var sw = ImGui.CalcTextSize(status).X;
+            ImGui.GetWindowDrawList().AddText(new Vector2(headerTop.X + content.X - 28f - 8f - sw, headerTop.Y + 6f + (28f - ImGui.GetTextLineHeight()) * 0.5f),
+                Theme.U32(error != null ? Theme.Warn : Theme.TextMuted), status);
+        }
         ImGui.SetCursorScreenPos(after);
 
         if (byJob == null)
@@ -172,14 +182,8 @@ public class LeaderboardWindow : Window
             }
             bottom = Math.Max(bottom, y);
         }
-        ImGui.SetCursorScreenPos(new Vector2(top.X, bottom + 4f));
-        using (new Theme.FontScale(0.8f))
-        {
-            var status = loading ? "Updating..." : error ?? (loadedAt != DateTime.MinValue
-                ? $"Updated {(DateTime.UtcNow - loadedAt).TotalMinutes:0} min ago"
-                : "");
-            ImGui.TextColored(error != null ? Theme.Warn : Theme.TextMuted, $"{status} · each player's deepest floor on the job, and the day it was reached");
-        }
+        ImGui.SetCursorScreenPos(new Vector2(top.X, bottom));
+        ImGui.Dummy(new Vector2(content.X, 1f));
     }
 
     private static void JobCard(Vector2 p, string job, List<Leader> top, string me, float width)
@@ -205,18 +209,15 @@ public class LeaderboardWindow : Window
                 var you = l.Tag == me;
                 dl.AddText(new Vector2(p.X + 7 + Line * 1.5f, y), Theme.U32(you ? Theme.Good : Theme.TextMuted), you ? "You" : l.Tag);
                 // No labels on how the run ended (user): the reports can't always tell. The floor reached and the day.
-                var floorText = $"F{l.Floor}";
+                var floorText = $"{l.Floor}";
                 var fw = ImGui.CalcTextSize(floorText).X;
                 dl.AddText(new Vector2(p.X + width - fw - 7, y), Theme.U32(l.Floor >= 200 ? Medals[0] : Theme.Text), floorText);
                 if (l.Date != DateTime.MinValue)
                 {
-                    var dateText = l.Date.ToLocalTime().ToString("d MMM");
+                    var dateText = l.Date.ToLocalTime().ToString("d MMM yyyy");
                     var dw = ImGui.CalcTextSize(dateText).X;
                     dl.AddText(new Vector2(p.X + width - fw - dw - 14, y), Theme.U32(Theme.TextMuted, 0.75f), dateText);
                 }
-                if (ImGui.IsMouseHoveringRect(new Vector2(p.X, y), new Vector2(p.X + width, y + RowH)))
-                    ImGui.SetTooltip($"#{l.Rank} · {(you ? "you" : $"player {l.Tag}")} · floor {l.Floor}"
-                                     + (l.Date != DateTime.MinValue ? $" · {l.Date.ToLocalTime():d MMM yyyy}" : "") + $" · v{l.Version}");
             }
             y += RowH;
         }
