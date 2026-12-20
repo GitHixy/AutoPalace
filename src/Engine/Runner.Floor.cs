@@ -476,9 +476,11 @@ public sealed unsafe partial class Runner
             return false;
         }
 
-        // A healer's own heal out of combat (Paladin: Clemency) beats standing around, and works with
-        // Item Penalty or no natural regen.
-        if (GameActions.HpRatio < RecoverBelowHp() && SelfHeal(now))
+        // A healer's own heal out of combat (and Paladin's Clemency) beats standing around, and works with
+        // Item Penalty or no natural regen. Once started it heals on up to the goal, not just past the threshold.
+        var healTo = CanSelfHeal ? (holdingForRecovery ? RecoverGoalHp(now) : RecoverBelowHp() + 0.1f) : RecoverBelowHp();
+        var cleanse = GameActions.ShortDebuff(60) is { } cd && SelfCleanse(now, cd.Id);
+        if (cleanse || (GameActions.HpRatio < healTo && SelfHeal(now)))
         {
             if (!holdingForRecovery)
             {
@@ -488,7 +490,7 @@ public sealed unsafe partial class Runner
                 if (Navmesh.Busy) Navmesh.Stop();
                 Halt("recovery", true);
             }
-            SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: healing up (HP {GameActions.HpRatio:P0})");
+            SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, cleanse ? $"Floor {floor}: Esuna" : $"Floor {floor}: healing up (HP {GameActions.HpRatio:P0})");
             watchSince = DateTime.MinValue;
             areaSince = DateTime.MinValue;
             combatWatchSince = DateTime.MinValue;
@@ -626,22 +628,62 @@ public sealed unsafe partial class Runner
         return true;
     }
 
-    /// <summary>Out of combat, a job's own single-target heal on ourselves. Paladin only for now (Clemency, level 58).</summary>
+    /// <summary>
+    /// Out of combat, a job's own heal on ourselves instead of standing around: Paladin (Clemency), Dancer
+    /// (Curing Waltz) and every healer (Cure II / Cure, Physick, Benefic II / Benefic, Diagnosis). Healers
+    /// cast Esuna first on a debuff it can take off.
+    /// </summary>
     private unsafe bool SelfHeal(DateTime now)
     {
         if (GameActions.InCombat || now - selfHealAt < TimeSpan.FromSeconds(3)) return false;
         var player = GameActions.Player;
         if (player == null || player.IsCasting) return player?.IsCasting == true && now - selfHealAt < TimeSpan.FromSeconds(4);
-        // Paladin: Clemency (MP). Dancer: Curing Waltz (no MP, 60s recast).
-        uint action = player.ClassJob.RowId == 19 && player.Level >= 58 ? 3541u
-                    : player.ClassJob.RowId == 38 && player.Level >= 52 ? 16015u : 0u;
-        if (action == 0 || (action == 3541u && player.CurrentMp < 2000)) return false;
         var am = FFXIVClientStructs.FFXIV.Client.Game.ActionManager.Instance();
-        if (am == null || am->GetActionStatus(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId) != 0) return false;
+        if (am == null) return false;
+        foreach (var action in SelfHealActions(player.ClassJob.RowId))
+        {
+            if (action == 3541u && player.CurrentMp < 2000) continue;   // Clemency: keep MP for the fights
+            if (am->GetActionStatus(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId) != 0) continue;
+            if (Navmesh.Busy) Navmesh.Stop();
+            if (!am->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId)) continue;
+            selfHealAt = now;
+            Plugin.Log.Debug("Floor {Floor}: self-heal {Action} at HP {Hp:P0}", floor, action, GameActions.HpRatio);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Best first; the game's own check skips what isn't learned yet or lacks MP.</summary>
+    private static uint[] SelfHealActions(uint job) => job switch
+    {
+        19 => [3541u],              // Paladin: Clemency
+        38 => [16015u],             // Dancer: Curing Waltz
+        6 or 24 => [135u, 120u],    // Conjurer / White Mage: Cure II, Cure
+        26 or 28 => [190u],         // Arcanist / Scholar: Physick
+        33 => [3610u, 3594u],       // Astrologian: Benefic II, Benefic
+        40 => [24284u],             // Sage: Diagnosis
+        _ => [],
+    };
+
+    /// <summary>Paladin, Dancer and healers heal themselves out of combat (<see cref="SelfHeal"/>).</summary>
+    private static bool CanSelfHeal => GameActions.Player is { } p && SelfHealActions(p.ClassJob.RowId).Length > 0;
+
+    /// <summary>A healer's Esuna on a short debuff it can take off (poison, slow, silence...).</summary>
+    private unsafe bool SelfCleanse(DateTime now, uint statusId)
+    {
+        if (GameActions.InCombat || GameActions.Role != "Healer" || now - selfHealAt < TimeSpan.FromSeconds(3)) return false;
+        var player = GameActions.Player;
+        if (player == null) return false;
+        if (player.IsCasting) return now - selfHealAt < TimeSpan.FromSeconds(4);
+        var status = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>().GetRowOrDefault(statusId);
+        if (status is not { CanDispel: true }) return false;
+        var am = FFXIVClientStructs.FFXIV.Client.Game.ActionManager.Instance();
+        const uint esuna = 7568u;
+        if (am == null || am->GetActionStatus(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, esuna, player.GameObjectId) != 0) return false;
         if (Navmesh.Busy) Navmesh.Stop();
-        if (!am->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, action, player.GameObjectId)) return false;
+        if (!am->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.Action, esuna, player.GameObjectId)) return false;
         selfHealAt = now;
-        Plugin.Log.Debug("Floor {Floor}: self-heal {Action} at HP {Hp:P0}", floor, action, GameActions.HpRatio);
+        Plugin.Log.Debug("Floor {Floor}: Esuna on status {Status}", floor, statusId);
         return true;
     }
 

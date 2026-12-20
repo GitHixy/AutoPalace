@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-20T22:17:20+00:00",
+  "updated": "2026-12-20T22:34:18+00:00",
   "summary": {
-    "floorsPlayed": 3673,
-    "titleFloorsPlayed": 3636,
+    "floorsPlayed": 3678,
+    "titleFloorsPlayed": 3641,
     "deaths": 37,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -26,7 +26,7 @@
   "titleRun": {
     "active": true,
     "attempt": 42,
-    "nextFloor": 11,
+    "nextFloor": 21,
     "bestFloor": 155,
     "goal": 200
   },
@@ -133,11 +133,11 @@
     {
       "job": "AST",
       "role": "Healer",
-      "floors": 18,
-      "titleFloors": 18,
+      "floors": 23,
+      "titleFloors": 23,
       "deaths": 0,
-      "deepestFloor": 18,
-      "hoursPlayed": 0.6
+      "deepestFloor": 23,
+      "hoursPlayed": 0.9
     }
   ],
   "sets": [
@@ -155,21 +155,21 @@
     {
       "from": 11,
       "to": 20,
-      "plays": 388,
+      "plays": 390,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 110.7,
-      "avgLowestHp": 0.763,
+      "avgSeconds": 110.9,
+      "avgLowestHp": 0.762,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 354,
+      "plays": 357,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 156.1,
+      "avgSeconds": 156.3,
       "avgLowestHp": 0.645,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
@@ -546,9 +546,9 @@
     },
     {
       "name": "Spurge",
-      "encounters": 34,
+      "encounters": 35,
       "kills": 1,
-      "avgLowestHp": 0.548,
+      "avgLowestHp": 0.549,
       "deepestFloor": 20,
       "risky": true
     },
@@ -856,13 +856,13 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 307,
+      "seen": 313,
       "worst": 0.707,
       "average": 0.021
     },
     {
       "name": "Acid Mist",
-      "seen": 128,
+      "seen": 131,
       "worst": 0.7,
       "average": 0.006
     },
@@ -880,9 +880,9 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 116,
+      "seen": 119,
       "worst": 0.553,
-      "average": 0.095
+      "average": 0.096
     },
     {
       "name": "Brackish Drop",
@@ -933,6 +933,12 @@
       "average": 0.015
     },
     {
+      "name": "Iron Justice",
+      "seen": 180,
+      "worst": 0.385,
+      "average": 0.011
+    },
+    {
       "name": "Blood Rain",
       "seen": 22,
       "worst": 0.361,
@@ -961,12 +967,6 @@
       "seen": 198,
       "worst": 0.317,
       "average": 0.009
-    },
-    {
-      "name": "Critical Bite",
-      "seen": 181,
-      "worst": 0.313,
-      "average": 0.005
     }
   ],
   "improvements": [

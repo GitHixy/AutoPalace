@@ -343,7 +343,7 @@ public static unsafe class GameActions
     /// The first crippling status on the player that runs out within <paramref name="maxSeconds"/>
     /// (name, seconds left). Silence only counts for casters and healers.
     /// </summary>
-    public static (string Name, float Left)? ShortDebuff(float maxSeconds)
+    public static (string Name, float Left, uint Id)? ShortDebuff(float maxSeconds)
     {
         var p = Player;
         if (p == null) return null;
@@ -357,7 +357,7 @@ public static unsafe class GameActions
                             || (spells && string.Equals(name, "Silence", StringComparison.OrdinalIgnoreCase));
             if (!crippling) continue;
             var shown = s.GameData.ValueNullable?.Name.ExtractText() ?? name;
-            return (shown, s.RemainingTime);
+            return (shown, s.RemainingTime, s.StatusId);
         }
         return null;
     }
