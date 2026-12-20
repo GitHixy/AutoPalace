@@ -705,7 +705,7 @@ public sealed unsafe partial class Runner
         if (current == null || current.IsDead || !GameActions.IsEnemy(current))
         {
             Plugin.TargetManager.Target = attacker;
-            Plugin.Log.Debug("Floor {Floor}: fighting back against {Name}", floor, attacker.Name.TextValue);
+            Plugin.Log.Debug("Floor {Floor}: fighting back against {Name}", floor, attacker.En());
         }
     }
 
@@ -811,10 +811,10 @@ public sealed unsafe partial class Runner
             if (GameActions.FirstStrike(picked, out var strikeStatus))
             {
                 backOffAt = now;
-                Note($"Floor {floor}: standing in front of {picked.Name.TextValue} without attacking, opening the fight myself.");
+                Note($"Floor {floor}: standing in front of {picked.En()} without attacking, opening the fight myself.");
                 return true;
             }
-            Plugin.Log.Debug("Floor {Floor}: couldn't open on {Name} myself (status {Status})", floor, picked.Name.TextValue, strikeStatus);
+            Plugin.Log.Debug("Floor {Floor}: couldn't open on {Name} myself (status {Status})", floor, picked.En(), strikeStatus);
         }
 
         // Stuck again where the last step back started, with possible-trap circles all around:
@@ -1057,7 +1057,7 @@ public sealed unsafe partial class Runner
             {
                 seen.Add(npc.GameObjectId);
                 engagedIds.Add(npc.GameObjectId);
-                var name = npc.Name.TextValue;
+                var name = npc.En();
                 engaged[npc.BaseId] = engaged.TryGetValue(npc.BaseId, out var e)
                     ? (name, Math.Min(e.MinHp, hp))
                     : (name, hp);
@@ -1065,7 +1065,7 @@ public sealed unsafe partial class Runner
             else if (npc.IsTargetable && (Brain.IsDangerous(npc.BaseId) || IsBuffedSasquatch(npc) || Learning.Bestiary.IsDangerous(npc.NameId, floor)) && Vector3.Distance(npc.Position, player.Position) < 40)
             {
                 dangerNear = true;
-                dangerName = npc.Name.TextValue;
+                dangerName = npc.En();
             }
         }
         // Gone from the table while engaged: killed out of sight or despawned; count it.
@@ -1504,12 +1504,12 @@ public sealed unsafe partial class Runner
         {
             bossActorId = boss.GameObjectId;
             bossBaseId = boss.BaseId;
-            if (!manualBossHanded) HandOverBoss(boss.Name.TextValue);
-            SetStep(Phase.Boss, $"Floor {floor}: your turn, {boss.Name.TextValue} is waiting");
+            if (!manualBossHanded) HandOverBoss(boss.En());
+            SetStep(Phase.Boss, $"Floor {floor}: your turn, {boss.En()} is waiting");
             return;
         }
 
-        SetStep(Phase.Boss, $"Floor {floor}: pulling {boss.Name.TextValue}");
+        SetStep(Phase.Boss, $"Floor {floor}: pulling {boss.En()}");
         Plugin.TargetManager.Target = boss;
         bossActorId = boss.GameObjectId;
         bossBaseId = boss.BaseId;

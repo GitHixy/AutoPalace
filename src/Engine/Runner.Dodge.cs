@@ -81,7 +81,7 @@ public sealed unsafe partial class Runner
             dodgeHeld = true;
             dodgeCaster = caster.GameObjectId;
             Vbm.Set("AIConfig", "ForbidMovement", "true");
-            Note($"Floor {floor}: {ActionName(caster.CastActionId)} from the {caster.Name.TextValue}, {how}.");
+            Note($"Floor {floor}: {ActionName(caster.CastActionId)} from the {caster.En()}, {how}.");
             // A wide one to run out of (Cry): Sprint, if it's off cooldown.
             if (move.GetOut && HugeGetOut(caster, move) && GameActions.Sprint())
                 Plugin.Log.Debug("Floor {Floor}: sprint out of {Move}", floor, ActionName(caster.CastActionId));
@@ -309,7 +309,7 @@ public sealed unsafe partial class Runner
         }
         dragsThisFloor++;
         LastDragFromTrail = trail.Contains(onMesh);
-        Note($"Floor {floor}: fighting next to {near.Count} sleeping {(near.Count == 1 ? "monster" : "monsters")} ({string.Join(", ", near.Select(n => n.Name.TextValue).Distinct())}), pulling ours {Vector3.Distance(player.Position, onMesh):F0}y away from them{(LastDragFromTrail ? ", back the way we came" : "")}.");
+        Note($"Floor {floor}: fighting next to {near.Count} sleeping {(near.Count == 1 ? "monster" : "monsters")} ({string.Join(", ", near.Select(n => n.En()).Distinct())}), pulling ours {Vector3.Distance(player.Position, onMesh):F0}y away from them{(LastDragFromTrail ? ", back the way we came" : "")}.");
     }
 
     private bool LastDragFromTrail;
@@ -388,7 +388,7 @@ public sealed unsafe partial class Runner
             EndDrag();
             return false;
         }
-        Note($"Floor {floor}: {mob.Name.TextValue} pulled from range, backing off {Vector3.Distance(player.Position, g):F0}y and letting it come.");
+        Note($"Floor {floor}: {mob.En()} pulled from range, backing off {Vector3.Distance(player.Position, g):F0}y and letting it come.");
         return true;
     }
 
@@ -428,7 +428,7 @@ public sealed unsafe partial class Runner
     /// <summary>Wraiths (Scream: Terror, no actions) alive within the radius, asleep or already on us.</summary>
     private static int WraithsAround(Vector3 at, float radius)
         => Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => GameActions.IsEnemy(n) && !n.IsDead
-            && n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
+            && n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
             && Vector3.Distance(n.Position, at) <= radius);
 
     private void EndDrag()

@@ -44,7 +44,7 @@ public sealed partial class Runner
                 // A boss's hornets (Spurge, Kirtimukha) keep another clock (user): on floor 120 (attempt 34) a pair came
                 // every 58 s and Final Sting started 25-29 s after the pair spawned, once (it dies of it).
                 var left = Snap.IsBossFloor ? BossStingAt - since : StingEvery - since % StingEvery;
-                if (left > -2) list.Add(new SkillTimer(n.Name.TextValue, "Final Sting", left, witchedNow));
+                if (left > -2) list.Add(new SkillTimer(n.En(), "Final Sting", left, witchedNow));
                 continue;
             }
             var beast = Bestiary.Get(n.NameId, floor);
@@ -56,7 +56,7 @@ public sealed partial class Runner
                 var left = a.AfterPullSeconds - into;
                 if (left < -2) continue;
                 var skill = a.ActionId != 0 ? ActionName(a.ActionId) : "";
-                list.Add(new SkillTimer(n.Name.TextValue, skill.Length > 0 ? skill : "its timed move", left, witched));
+                list.Add(new SkillTimer(n.En(), skill.Length > 0 ? skill : "its timed move", left, witched));
             }
         }
         SkillTimers = list.OrderBy(t => t.Left).ToList();

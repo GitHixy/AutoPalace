@@ -62,8 +62,8 @@ public sealed partial class Runner
             || fight.Sum(n => n.MaxHp > 0 ? (float)n.CurrentHp / n.MaxHp : 0) < 1.2f) return;
         var traps = Plugin.ObjectTable.Where(o => Ids.Traps.Contains(o.BaseId)).ToList();
         var pick = traps
-            .Where(o => (o.BaseId == LandmineTrap || o.Name.TextValue.Contains("landmine", StringComparison.OrdinalIgnoreCase))
-                        && !o.Name.TextValue.Contains("trap", StringComparison.OrdinalIgnoreCase) && Math.Abs(o.Position.Y - player.Position.Y) < 2f
+            .Where(o => (o.BaseId == LandmineTrap || o.En().Contains("landmine", StringComparison.OrdinalIgnoreCase))
+                        && !o.En().Contains("trap", StringComparison.OrdinalIgnoreCase) && Math.Abs(o.Position.Y - player.Position.Y) < 2f
                         && Vector3.Distance(o.Position, player.Position) < 15f
                         && !traps.Any(t => t.GameObjectId != o.GameObjectId && NearSegment(t.Position, player.Position, o.Position, 3f)))
             .OrderBy(o => Vector3.Distance(o.Position, player.Position))

@@ -78,7 +78,7 @@ public sealed unsafe partial class Runner
     /// <summary>Douse leaves a puddle that hastes (and on 170 buffs) the boss: lead it out (Maygi).</summary>
     private void LeadOutOfDouse(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
-        var name = boss.Name.TextValue;
+        var name = boss.En();
         if (!name.Contains("Yaquaru", StringComparison.OrdinalIgnoreCase) && !name.Contains("Yulunggu", StringComparison.OrdinalIgnoreCase)) return;
         if (boss.IsCasting && ActionName(boss.CastActionId).Equals("Douse", StringComparison.OrdinalIgnoreCase))
         {
@@ -106,7 +106,7 @@ public sealed unsafe partial class Runner
     /// <summary>Under ~17% its autos between Ecliptic Meteors can finish us: not a tank, don't stand in front.</summary>
     private void OutOfMeteorFront(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
-        var name = boss.Name.TextValue;
+        var name = boss.En();
         if (!name.Contains("Gudanna", StringComparison.OrdinalIgnoreCase) && !name.Contains("Dendainsonne", StringComparison.OrdinalIgnoreCase)) return;
         if (GameActions.Role == "Tank" || boss.MaxHp == 0 || (float)boss.CurrentHp / boss.MaxHp > 0.18f) return;
         if (now - meteorMoveAt < TimeSpan.FromSeconds(2) || Navmesh.Busy) return;
@@ -162,7 +162,7 @@ public sealed unsafe partial class Runner
         if (FFXIVClientStructs.FFXIV.Client.Game.StatusManager.ExecuteStatusOff(Ids.Transfigured))
             Note(low
                 ? $"Floor {floor}: HP {GameActions.HpRatio:P0} while transformed, back to normal form to heal."
-                : $"Floor {floor}: {stacks} stacks on {boss.Name.TextValue}, back to normal form so we can heal.");
+                : $"Floor {floor}: {stacks} stacks on {boss.En()}, back to normal form so we can heal.");
     }
 
     private static readonly System.Collections.Generic.Dictionary<uint, bool> vulnerabilityIds = [];
@@ -170,7 +170,7 @@ public sealed unsafe partial class Runner
     private static bool IsVulnerabilityUp(uint statusId)
     {
         if (vulnerabilityIds.TryGetValue(statusId, out var yes)) return yes;
-        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>().GetRowOrDefault(statusId)?.Name.ExtractText() ?? string.Empty;
+        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English).GetRowOrDefault(statusId)?.Name.ExtractText() ?? string.Empty;
         yes = name.Contains("Vulnerability Up", StringComparison.OrdinalIgnoreCase);
         vulnerabilityIds[statusId] = yes;
         return yes;
@@ -188,7 +188,7 @@ public sealed unsafe partial class Runner
     {
         if (!Config.AutoPomanders || now - lastBossPom < TimeSpan.FromSeconds(3)) return;
         if (GameActions.HasStatus(Ids.Transfigured) || GameActions.HasStatus(Ids.ItemPenalty)) return;
-        var name = boss.Name.TextValue;
+        var name = boss.En();
         var hp = boss.MaxHp > 0 ? (float)boss.CurrentHp / boss.MaxHp : 1f;
         bool Has(Pomander x) => Snap.Count(x) > 0 && !usedThisFloor.Contains(x);
         bool Named(string s) => name.Contains(s, StringComparison.OrdinalIgnoreCase);
@@ -198,7 +198,7 @@ public sealed unsafe partial class Runner
         if (Named("Nybeth"))
         {
             // Adds come back unless Resolution's Heavenly Judge hits their corpses.
-            var corpses = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => n.IsDead && n.Name.TextValue.Contains("Corse", StringComparison.OrdinalIgnoreCase)
+            var corpses = Plugin.ObjectTable.OfType<IBattleNpc>().Count(n => n.IsDead && n.En().Contains("Corse", StringComparison.OrdinalIgnoreCase)
                                                                              && Vector3.Distance(n.Position, player.Position) < 30f);
             // Guides (moegamer: three Resolution for 100, one per wave at ~90/63/39%; Icy Veins solo MCH: Lust early
             // for the vulnerability stacks on Nybeth). Heavenly Judge kills the wave and, again on the corpses, keeps
@@ -222,7 +222,7 @@ public sealed unsafe partial class Runner
         else if (Named("Kirtimukha"))
         {
             // Hornets: Final Sting can't be dodged and Witching doesn't take; Lust melts them and the boss.
-            if (enemies.Any(n => n.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase) && n.CurrentHp > 0) && Has(Pomander.Lust))
+            if (enemies.Any(n => n.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase) && n.CurrentHp > 0) && Has(Pomander.Lust))
                 pick = (Pomander.Lust, "Hornets up: Lust");
         }
         else if (Named("Ah Puch"))
@@ -276,11 +276,11 @@ public sealed unsafe partial class Runner
             if (now - nybethJudgeSince > TimeSpan.FromSeconds(5)) nybethJudgeSince = DateTime.MinValue;
             return;
         }
-        if (!boss.Name.TextValue.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return;
+        if (!boss.En().Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return;
         var addsUp = enemies.Any(n => n.GameObjectId != boss.GameObjectId && n.IsTargetable && n.CurrentHp > 0);
         if (addsUp || now - lastCorpseJudge < TimeSpan.FromSeconds(3)) return;
         var corpses = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(n => n.IsDead && n.Name.TextValue.Contains("Corse", StringComparison.OrdinalIgnoreCase)
+            .Where(n => n.IsDead && n.En().Contains("Corse", StringComparison.OrdinalIgnoreCase)
                         && Vector3.Distance(n.Position, player.Position) < 25f)
             .ToList();
         if (corpses.Count > 0 && corpsesJudged < 3)
@@ -313,7 +313,7 @@ public sealed unsafe partial class Runner
 
         // Gudanna: under ~20% the Meteor is next, top up early (potion cooldown is 15s+).
         // Gudanna: Ecliptic Meteor at 17%; Dendainsonne: again and again from 15%, every 9-10s.
-        var bossName = boss.Name.TextValue;
+        var bossName = boss.En();
         var meteorBoss = bossName.Contains("Gudanna", StringComparison.OrdinalIgnoreCase)
                          || bossName.Contains("Dendainsonne", StringComparison.OrdinalIgnoreCase);
         if (meteorBoss && boss.MaxHp > 0 && (float)boss.CurrentHp / boss.MaxHp < 0.22f && hp < 0.88f)
@@ -337,9 +337,9 @@ public sealed unsafe partial class Runner
         System.Collections.Generic.List<IBattleNpc> enemies, IBattleNpc boss)
     {
         // The Godmother: push the blue Giddy Bomb. The Godfather (190) is the reverse: push the red Lava Bomb.
-        var pushName = PushBombName(boss.Name.TextValue);
+        var pushName = PushBombName(boss.En());
         var bomb = enemies.FirstOrDefault(n => n.IsTargetable && n.CurrentHp > 0
-                                               && n.Name.TextValue.Contains(pushName, StringComparison.OrdinalIgnoreCase));
+                                               && n.En().Contains(pushName, StringComparison.OrdinalIgnoreCase));
         if (bomb == null || bomb.GameObjectId == boss.GameObjectId) { EndBombPush(); return false; }
 
         // Something big on its way (floor 90, attempt 21: a Self-destruct for 96% of max HP landed while
@@ -352,7 +352,7 @@ public sealed unsafe partial class Runner
         if (big != null)
         {
             if (pushingBomb)
-                Note($"Floor {floor}: {big.Name.TextValue} is casting {ActionName(big.CastActionId)}, leaving the {pushName} to VBM.");
+                Note($"Floor {floor}: {big.En()} is casting {ActionName(big.CastActionId)}, leaving the {pushName} to VBM.");
             EndBombPush();
             return false;
         }
@@ -387,7 +387,7 @@ public sealed unsafe partial class Runner
         if (!pushingBomb)
         {
             pushingBomb = true;
-            Note($"Floor {floor}: {pushName} up, pushing it into {boss.Name.TextValue} to stun them.");
+            Note($"Floor {floor}: {pushName} up, pushing it into {boss.En()} to stun them.");
         }
 
         if (!behind)
@@ -441,7 +441,7 @@ public sealed unsafe partial class Runner
     /// <summary>Nybeth: the boss is the target (adds come back), and right on him when Doom is cast.</summary>
     private void HugNybeth(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
-        if (!boss.Name.TextValue.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return;
+        if (!boss.En().Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return;
         var doom = boss.IsCasting && ActionName(boss.CastActionId).Equals("Doom", StringComparison.OrdinalIgnoreCase);
         // The boss is the target only when no add is up (FocusPriorityAdds picks those) or Doom is coming.
         if ((doom || chaseId == 0 && !AddsUp(player, boss))
@@ -453,7 +453,7 @@ public sealed unsafe partial class Runner
         if (doom && Vector3.Distance(player.Position, boss.Position) > boss.HitboxRadius + 1.5f && !Navmesh.Busy)
         {
             BossMoveTo(boss.Position);
-            Note($"Floor {floor}: Doom coming, getting right on {boss.Name.TextValue}.");
+            Note($"Floor {floor}: Doom coming, getting right on {boss.En()}.");
         }
     }
 }

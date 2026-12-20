@@ -34,7 +34,7 @@ public sealed partial class Runner
             if (Vector3.Distance(n.Position, from) > 70f) continue;
             // A tank taking packs wants them awake (user: "packs often stops to kill one at a time"): only the monsters
             // that are dangerous, or Wraiths (one at a time), are still gone round.
-            if (TankPacks && !Brain.IsDangerous(n.BaseId) && !n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)) continue;
+            if (TankPacks && !Brain.IsDangerous(n.BaseId) && !n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)) continue;
             var aggro = Bestiary.Get(n.NameId, floor)?.Aggro ?? "Proximity";
             var zone = new AggroZone(n, n.Position, n.HitboxRadius + AggroReach, aggro == "Sight");
             // Where we're going or where we stand is already in it: nothing to go round.

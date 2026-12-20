@@ -10,7 +10,8 @@ namespace AutoPalace.Engine;
 /// <summary>
 /// Running into a wall, caught in a second and a half, not five: the game's collision says a wall is right in front
 /// (under a yard) and the character hasn't moved. Sixteen rays find where the room is, and vnavmesh walks a few yards
-/// that way (towards the Cairn when it's open, otherwise away from the wall), never across a possible trap. Users saw the
+/// that way (towards the Cairn when it's open, otherwise away from the wall), never across a possible trap; the third time
+/// at the same spot it walks to another monster instead. Users saw the
 /// character walking into walls for minutes with our own walks (combat-walk, vnavmesh) running.
 /// </summary>
 public sealed partial class Runner
@@ -21,6 +22,8 @@ public sealed partial class Runner
     private int wallEscapes;
     private Vector3 wallEscapeFrom;
     private int wallProbeFloor = -1;
+    private DateTime wallRestUntil = DateTime.MinValue;
+    private Vector3 wallRestAt;
 
     private DateTime wallReadAt = DateTime.MinValue;
     private float wallRead = -1f;
@@ -83,16 +86,29 @@ public sealed partial class Runner
         var ahead = Walls.Clearance(pos, facing, 3f);
         if (ahead > 1f) return false;
 
-        // The same wall again and again: a wider step each time.
         if (wallEscapesFloor != floor) { wallEscapesFloor = floor; WallEscapesThisFloor = 0; }
-        wallEscapes = now - lastWallEscape < TimeSpan.FromSeconds(30) && Vector3.Distance(pos, wallEscapeFrom) < 8f ? wallEscapes + 1 : 0;
+        // The same wall again: VBM walks straight back to it after each step. 0.3.91-0.3.93 kept stepping (5-9 y back
+        // through a doorway, VBM back in, every 5 s): 22 floors of up to 48 minutes on 10 installations, and the steps
+        // were long enough to keep the stuck watch from ever firing. Two steps at the same spot, then VBM's monster is
+        // skipped and we walk to another one (or the Cairn); the wall guard rests at that spot for a minute.
+        if (now < wallRestUntil && Vector3.Distance(pos, wallRestAt) < 15f) return false;
+        var again = now - lastWallEscape < TimeSpan.FromSeconds(45) && Vector3.Distance(pos, wallEscapeFrom) < 15f;
+        wallEscapes = again ? wallEscapes + 1 : 0;
         lastWallEscape = now;
-        wallEscapeFrom = pos;
+        if (!again) wallEscapeFrom = pos;
         wallSince = now;
+        if (wallEscapes >= 2)
+        {
+            wallRestUntil = now + TimeSpan.FromSeconds(60);
+            wallRestAt = pos;
+            wallEscapes = 0;
+            Note($"Floor {floor}: the same wall three times, VBM keeps going back to it: walking somewhere else myself.");
+            return WalkToAnotherMonster(now, pos);
+        }
 
         var cairn = Snap.PassageActive ? GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false) : null;
         var prefer = cairn != null ? cairn.Position - pos : -facing;
-        var reach = 5f + 2f * Math.Min(wallEscapes, 3);
+        var reach = 5f;
         foreach (var (dir, room) in Walls.Around(pos, prefer, reach + 1f))
         {
             if (room < 2.5f || Vector3.Dot(dir, facing) > 0.7f) continue;
@@ -106,8 +122,6 @@ public sealed partial class Runner
             if (!GameActions.InCombat) ClearTarget();
             if (Navmesh.Busy) Navmesh.Stop();
             Navmesh.MoveTo(goal);
-            watchPos = pos;
-            watchSince = now;
             WallEscapesThisFloor++;
             Plugin.Log.Info("Floor {Floor}: wall {Ahead:F1} y ahead and not moving, stepping {Step:F1} y to the open side ({Room:F0} y of room, try {Try})",
                 floor, ahead, Vector3.Distance(pos, goal), room, wallEscapes + 1);

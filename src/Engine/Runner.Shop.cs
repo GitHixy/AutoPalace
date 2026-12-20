@@ -172,7 +172,7 @@ public sealed unsafe partial class Runner
         }
 
         if (Navmesh.Busy) Navmesh.Stop();
-        SetStep(Phase.Travelling, $"Talking to {vendor!.Name.TextValue}");
+        SetStep(Phase.Travelling, $"Talking to {vendor!.En()}");
         if (!GameActions.Occupied && GameActions.Ready && !GameActions.InCombat && ActionReady(2.5))
             GameActions.Interact(vendor);
         return true;

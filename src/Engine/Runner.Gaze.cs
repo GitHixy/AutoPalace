@@ -103,7 +103,7 @@ public sealed unsafe partial class Runner
             if (spot is { } behind)
             {
                 Navmesh.MoveTo(behind);
-                Note($"Floor {floor}: {caster.Name.TextValue} is casting {ActionName(caster.CastActionId)} (a cone in front of it), getting behind it ({left:F1}s).");
+                Note($"Floor {floor}: {caster.En()} is casting {ActionName(caster.CastActionId)} (a cone in front of it), getting behind it ({left:F1}s).");
                 return;
             }
         }
@@ -135,13 +135,13 @@ public sealed unsafe partial class Runner
         if (goal is { } g)
         {
             Navmesh.MoveTo(g);
-            Note($"Floor {floor}: {caster.Name.TextValue} is casting a gaze, turning away ({left:F1}s).");
+            Note($"Floor {floor}: {caster.En()} is casting a gaze, turning away ({left:F1}s).");
         }
         else
         {
             // No clean step anywhere: turn on the spot instead, back to the caster.
             ((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)player.Address)->SetRotation(baseAngle);
-            Note($"Floor {floor}: {caster.Name.TextValue} is casting a gaze; no trap-free way to step away, turning on the spot.");
+            Note($"Floor {floor}: {caster.En()} is casting a gaze; no trap-free way to step away, turning on the spot.");
         }
     }
 

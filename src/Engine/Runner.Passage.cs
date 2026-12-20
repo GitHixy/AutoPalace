@@ -1,3 +1,4 @@
+using AutoPalace.Game;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,7 +41,7 @@ public sealed partial class Runner
     private readonly List<(string Name, uint BaseId, DateTime At)> killsSinceStep = [];
 
     private void NoteKill(Dalamud.Game.ClientState.Objects.Types.IBattleNpc npc, DateTime now)
-        => killsSinceStep.Add((npc.Name.TextValue, npc.BaseId, now));
+        => killsSinceStep.Add((npc.En(), npc.BaseId, now));
 
     private void TrackPassage()
     {

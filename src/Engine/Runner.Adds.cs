@@ -51,13 +51,13 @@ public sealed unsafe partial class Runner
     {
         if (IgnoreAddsBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase))) return -1;
         // The bomb that gets pushed into the boss isn't killed: PushGiddyBomb handles it.
-        if (bossName.Length > 0 && n.Name.TextValue.Contains(PushBombName(bossName), StringComparison.OrdinalIgnoreCase)) return -1;
+        if (bossName.Length > 0 && n.En().Contains(PushBombName(bossName), StringComparison.OrdinalIgnoreCase)) return -1;
         var bomb = AddRank(n);
         if (bomb >= 0) return bomb;
         if (n.GameObjectId == bossId) return -1;
         if (KillAddsFirstBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase)))
         {
-            var name = n.Name.TextValue;
+            var name = n.En();
             // Tisiphone (150): the Succubus is optional (Maygi): she eats it and gets back only the HP it has left, so
             // every hit on it is a hit on her. Chasing it between dodges took most of the 17 minutes that ran the set's
             // clock out (attempt 33, WAR). The Zombies still die first: one that grabs us roots us in the AoEs.
@@ -129,7 +129,7 @@ public sealed unsafe partial class Runner
     private ulong KirtimukhaHornetToKill()
     {
         var hornets = Plugin.ObjectTable.OfType<IBattleNpc>()
-            .Where(h => GameActions.IsEnemy(h) && !h.IsDead && h.CurrentHp > 0 && h.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase))
+            .Where(h => GameActions.IsEnemy(h) && !h.IsDead && h.CurrentHp > 0 && h.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase))
             .ToList();
         if (hornets.Count < 2) return 0;
         var held = hornets.FirstOrDefault(h => h.GameObjectId == heldAddId);
@@ -138,7 +138,7 @@ public sealed unsafe partial class Runner
 
     private static int AddRank(IBattleNpc n)
     {
-        var name = n.Name.TextValue;
+        var name = n.En();
         for (var i = 0; i < PriorityAdds.Length; i++)
             if (name.Contains(PriorityAdds[i], StringComparison.OrdinalIgnoreCase))
                 return i;
@@ -160,7 +160,7 @@ public sealed unsafe partial class Runner
                         && Vector3.Distance(n.Position, player.Position) < 45f)
             .ToList();
         var boss = near.FirstOrDefault(n => n.GameObjectId == bossActorId) ?? near.OrderByDescending(n => n.MaxHp).FirstOrDefault();
-        var bossName = boss?.Name.TextValue ?? string.Empty;
+        var bossName = boss?.En() ?? string.Empty;
         lastBossName = bossName;
         // Doom: the only safe place is on Nybeth, adds wait (HugNybeth walks us there).
         if (boss != null && boss.IsCasting && ActionName(boss.CastActionId).Equals("Doom", StringComparison.OrdinalIgnoreCase))
@@ -178,7 +178,7 @@ public sealed unsafe partial class Runner
         var add = ranked.Select(x => x.Npc).FirstOrDefault();
         // Kirtimukha's last hornet is left to sting itself to death: the target stays on the boss, not VBM's nearest.
         if (add == null && boss != null && bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
-            && near.Any(n => n.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase)))
+            && near.Any(n => n.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase)))
         {
             EndAddChase();
             HoldAddFocus(true);
@@ -197,7 +197,7 @@ public sealed unsafe partial class Runner
         if (Plugin.TargetManager.Target?.GameObjectId != add.GameObjectId)
             Plugin.TargetManager.Target = add;
         if (addsAnnounced.Add(add.GameObjectId))
-            Note($"Floor {floor}: {add.Name.TextValue} up, killing it first.");
+            Note($"Floor {floor}: {add.En()} up, killing it first.");
         ChaseAdd(now, player, add);
     }
 
@@ -221,8 +221,8 @@ public sealed unsafe partial class Runner
     {
         if (GameActions.Role is not ("Tank" or "Melee")) { EndAddChase(); return; }
         // The Giddy Bomb has its own spot (behind it, to knock it into the Godmother): don't fight PushGiddyBomb.
-        if (add.Name.TextValue.Contains("Giddy Bomb", StringComparison.OrdinalIgnoreCase)
-            || lastBossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) && add.Name.TextValue.Contains("Lava Bomb", StringComparison.OrdinalIgnoreCase))
+        if (add.En().Contains("Giddy Bomb", StringComparison.OrdinalIgnoreCase)
+            || lastBossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) && add.En().Contains("Lava Bomb", StringComparison.OrdinalIgnoreCase))
         { EndAddChase(); return; }
 
         // Floor 140 (attempt 21, WAR): held on a Follower, Entropic Flame (a 3s line VBM would have
@@ -240,7 +240,7 @@ public sealed unsafe partial class Runner
                 chaseHeld = false;
                 Navmesh.Stop();
                 if (!Halted) Vbm.Set("AIConfig", "ForbidMovement", "false");
-                Note($"Floor {floor}: {ActionName(heavy.CastActionId)} coming, letting VBM dodge before going back to the {add.Name.TextValue}.");
+                Note($"Floor {floor}: {ActionName(heavy.CastActionId)} coming, letting VBM dodge before going back to the {add.En()}.");
             }
             return;
         }
@@ -260,7 +260,7 @@ public sealed unsafe partial class Runner
         {
             chaseHeld = true;
             Vbm.Set("AIConfig", "ForbidMovement", "true");
-            Note($"Floor {floor}: getting on the {add.Name.TextValue}.");
+            Note($"Floor {floor}: getting on the {add.En()}.");
         }
 
         // Melee range is 3y from the edge of the target's hitbox; aim a bit inside it.

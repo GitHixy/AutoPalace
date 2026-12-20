@@ -48,7 +48,7 @@ public sealed unsafe partial class Runner
                 GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.TargetObjectId != player.GameObjectId
                 && n.GameObjectId != going && n.GameObjectId != lureTarget
                 && Vector3.Distance(n.Position, player.Position) < 14f + n.HitboxRadius
-                && (SoundAggro.Any(s => floor >= s.From && floor <= s.To && n.Name.TextValue.Contains(s.Name, StringComparison.OrdinalIgnoreCase))
+                && (SoundAggro.Any(s => floor >= s.From && floor <= s.To && n.En().Contains(s.Name, StringComparison.OrdinalIgnoreCase))
                     || Learning.Bestiary.Get(n.NameId, floor)?.Aggro == "Sound"));
         }
         SetWalking(want);
@@ -74,7 +74,7 @@ public sealed unsafe partial class Runner
 
     private static bool IsBuffedSasquatch(IBattleNpc n)
     {
-        if (!n.Name.TextValue.Contains("Sasquatch", StringComparison.OrdinalIgnoreCase)) return false;
+        if (!n.En().Contains("Sasquatch", StringComparison.OrdinalIgnoreCase)) return false;
         var sheet = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English);
         return n.StatusList.Any(st => st.StatusId != 0
                                       && (sheet.GetRowOrDefault(st.StatusId)?.Name.ExtractText() ?? "").Contains("Banana", StringComparison.OrdinalIgnoreCase));

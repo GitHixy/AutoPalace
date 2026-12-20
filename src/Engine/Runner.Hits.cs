@@ -79,7 +79,7 @@ public sealed unsafe partial class Runner
         var player = GameActions.Player!;
         var near = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => GameActions.IsEnemy(n) && Vector3.Distance(n.Position, player.Position) < 30f)
-            .Select(n => $"{n.Name.TextValue}{(n.IsDead ? " (dead)" : string.Empty)} {n.CurrentHp * 100 / Math.Max(1u, n.MaxHp)}%")
+            .Select(n => $"{n.En()}{(n.IsDead ? " (dead)" : string.Empty)} {n.CurrentHp * 100 / Math.Max(1u, n.MaxHp)}%")
             .ToList();
         Note($"Floor {floor}: lost {(before - lastScanHp) * 100:F0}% HP in one go with no cast seen (near: {(near.Count > 0 ? string.Join(", ", near) : "nobody")}).");
     }
@@ -126,10 +126,10 @@ public sealed unsafe partial class Runner
             if (!GameActions.IsEnemy(n) || n.IsDead || n.CurrentHp == 0) continue;
             if (Vector3.Distance(n.Position, player.Position) > 45f) continue;
             if (n.IsCasting && n.CastActionId != 0 && ActionName(n.CastActionId).Equals("Scream", StringComparison.OrdinalIgnoreCase)
-                && (n.GameObjectId == bossActorId || n.Name.TextValue.Contains("Ixtab", StringComparison.OrdinalIgnoreCase)
-                    || n.Name.TextValue.Contains("Ah Puch", StringComparison.OrdinalIgnoreCase)))
+                && (n.GameObjectId == bossActorId || n.En().Contains("Ixtab", StringComparison.OrdinalIgnoreCase)
+                    || n.En().Contains("Ah Puch", StringComparison.OrdinalIgnoreCase)))
                 screamer = n;
-            else if (n.GameObjectId != bossActorId) add = n.Name.TextValue;
+            else if (n.GameObjectId != bossActorId) add = n.En();
         }
         if (screamer == null || add == null) return null;
         castLeft = screamer.TotalCastTime - screamer.CurrentCastTime;

@@ -31,8 +31,8 @@ public sealed partial class Runner
 
     private const double StingEvery = 22;
 
-    private static bool IsHornet(IBattleNpc n) => n.Name.TextValue.Contains("Hornet", StringComparison.OrdinalIgnoreCase);
-    private static bool IsCentaur(IBattleNpc n) => n.Name.TextValue.Contains("Centaur", StringComparison.OrdinalIgnoreCase);
+    private static bool IsHornet(IBattleNpc n) => n.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase);
+    private static bool IsCentaur(IBattleNpc n) => n.En().Contains("Centaur", StringComparison.OrdinalIgnoreCase);
 
     private static bool InFight(IBattleNpc n)
         => (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) != 0;
@@ -75,7 +75,7 @@ public sealed partial class Runner
                     Plugin.TargetManager.Target = hornet;
             }
             if (hornetsAnnounced.Add(hornet.GameObjectId))
-                Note($"Floor {floor}: {hornet.Name.TextValue} in the fight (Final Sting every {StingEvery:0}s): killing it first, "
+                Note($"Floor {floor}: {hornet.En()} in the fight (Final Sting every {StingEvery:0}s): killing it first, "
                      + "stepping out around each sting.");
             // Every job: out of reach from 3s before each 22s mark to 2s after, fighting normally in between.
             var into = (now - hornetSince[hornet.GameObjectId]).TotalSeconds % StingEvery;
@@ -151,7 +151,7 @@ public sealed partial class Runner
     private static bool IsBerserkStatus(uint statusId)
     {
         if (berserkIds.TryGetValue(statusId, out var yes)) return yes;
-        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>().GetRowOrDefault(statusId)?.Name.ExtractText() ?? string.Empty;
+        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English).GetRowOrDefault(statusId)?.Name.ExtractText() ?? string.Empty;
         yes = name.Contains("Berserk", StringComparison.OrdinalIgnoreCase) || name.Contains("Physical Damage Up", StringComparison.OrdinalIgnoreCase);
         berserkIds[statusId] = yes;
         return yes;
@@ -173,7 +173,7 @@ public sealed partial class Runner
         if (centaur == null) return;
         lastBerserkTry = now;
         if (berserkAnnounced.Add(centaur.GameObjectId))
-            Note($"Floor {floor}: {centaur.Name.TextValue} went berserk (+50% physical damage, 20s): bracing.");
+            Note($"Floor {floor}: {centaur.En()} went berserk (+50% physical damage, 20s): bracing.");
 
         var am = ActionManager.Instance();
         if (am == null) return;
@@ -183,6 +183,6 @@ public sealed partial class Runner
         else if (role == 2 && am->GetActionStatus(ActionType.Action, 7549, centaur.GameObjectId) == 0)
             am->UseAction(ActionType.Action, 7549, centaur.GameObjectId);                   // Feint
         if (GameActions.HpRatio < 0.67f && centaur.TargetObjectId == player.GameObjectId)
-            TryPotion(now, $"{centaur.Name.TextValue} is berserk");
+            TryPotion(now, $"{centaur.En()} is berserk");
     }
 }

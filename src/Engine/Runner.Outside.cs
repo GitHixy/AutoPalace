@@ -325,7 +325,7 @@ public sealed unsafe partial class Runner
                 hallLoggedAt = now;
                 var around = string.Join(", ", Plugin.ObjectTable
                     .Where(o => o.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.EventObj && o.IsTargetable)
-                    .Take(12).Select(o => $"{o.Name.TextValue}#{o.BaseId}"));
+                    .Take(12).Select(o => $"{o.En()}#{o.BaseId}"));
                 Plugin.Log.Warning("Can't teleport in territory {Territory} and no Exit found. Objects: {Objects}", GameActions.Territory, around);
             }
             return false;
@@ -347,7 +347,7 @@ public sealed unsafe partial class Runner
         else if (GameActions.Ready && !GameActions.Occupied && ActionReady(3))
         {
             Navmesh.Stop();
-            Plugin.Log.Info("Leaving the hall through {Name} ({Id}) in territory {Territory}", exit.Name.TextValue, exit.BaseId, GameActions.Territory);
+            Plugin.Log.Info("Leaving the hall through {Name} ({Id}) in territory {Territory}", exit.En(), exit.BaseId, GameActions.Territory);
             GameActions.Interact(exit);
         }
         return true;

@@ -67,7 +67,7 @@ public sealed unsafe partial class Runner
             var into = SecondsInFight(n, now);
             if (into < blow.AfterPullSeconds - 4 || into > blow.AfterPullSeconds + 3) continue;
             if (sacrificeAnnounced.Add(n.GameObjectId))
-                Note($"Floor {floor}: {n.Name.TextValue} blows itself up {blow.AfterPullSeconds}s into the fight, stepping out of reach.");
+                Note($"Floor {floor}: {n.En()} blows itself up {blow.AfterPullSeconds}s into the fight, stepping out of reach.");
             return n;
         }
         return null;
@@ -93,7 +93,7 @@ public sealed unsafe partial class Runner
                 if (am->GetActionStatus(ActionType.Action, id, player.GameObjectId) != 0) continue;
                 lastKnockbackGuard = now;
                 if (am->UseAction(ActionType.Action, id, player.GameObjectId))
-                    Note($"Floor {floor}: {n.Name.TextValue}'s {ActionName(pull.ActionId)} is due, {(id == 7548 ? "Arm's Length" : "Surecast")} up.");
+                    Note($"Floor {floor}: {n.En()}'s {ActionName(pull.ActionId)} is due, {(id == 7548 ? "Arm's Length" : "Surecast")} up.");
                 return;
             }
         }
@@ -136,16 +136,16 @@ public sealed unsafe partial class Runner
         if (Plugin.TargetManager.Target?.GameObjectId != due.GameObjectId)
             Plugin.TargetManager.Target = due;
         if (blowUpAnnounced.Add(due.GameObjectId))
-            Note($"Floor {floor}: {due.Name.TextValue} blows itself up {blow.AfterPullSeconds}s into the fight: killing it first.");
+            Note($"Floor {floor}: {due.En()} blows itself up {blow.AfterPullSeconds}s into the fight: killing it first.");
 
         var hp = due.MaxHp > 0 ? (float)due.CurrentHp / due.MaxHp : 1f;
         if (left > 10 || hp < 0.2f || !Config.AutoPomanders) return;
         if (Snap.Count(Pomander.Witching) > 0 && !(Bestiary.Get(due.NameId, floor)?.WitchingImmune ?? false)
             && UsePomanderTracked(Pomander.Witching, now))
-            Note($"Floor {floor}: {due.Name.TextValue} at {hp:P0} with {left:0}s to go: Witching, a frog can't blow itself up.");
+            Note($"Floor {floor}: {due.En()} at {hp:P0} with {left:0}s to go: Witching, a frog can't blow itself up.");
         else if (Snap.Count(Pomander.Rage) > 0 && !GameActions.HasStatus(Ids.KnockbackPenalty) && GameActions.HpRatio >= 0.3f
                  && UsePomanderTracked(Pomander.Rage, now))
-            Note($"Floor {floor}: {due.Name.TextValue} at {hp:P0} with {left:0}s to go: Rage to finish it.");
+            Note($"Floor {floor}: {due.En()} at {hp:P0} with {left:0}s to go: Rage to finish it.");
     }
 
     private void EndBlowUpFocus()
@@ -204,7 +204,7 @@ public sealed unsafe partial class Runner
         {
             iceSpikesHeld = true;
             Halt("ice spikes", true);
-            Note($"Floor {floor}: {spiked[0].Name.TextValue} put up Ice Spikes, holding off until they're gone.");
+            Note($"Floor {floor}: {spiked[0].En()} put up Ice Spikes, holding off until they're gone.");
         }
         if (Plugin.TargetManager.Target != null) ClearTarget();
     }

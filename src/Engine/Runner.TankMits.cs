@@ -180,9 +180,9 @@ public sealed unsafe partial class Runner
         var berserk = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0
                                                                                  && InFight(n) && n.StatusList.Any(st => st.StatusId != 0 && IsBerserkStatus(st.StatusId)));
         if (hp < 0.6f) { pull = 0; why = $"HP {hp:P0}"; }
-        else if (danger != null) { pull = 0; why = $"{danger.Name.TextValue} in the fight"; }
+        else if (danger != null) { pull = 0; why = $"{danger.En()} in the fight"; }
         else if (GameActions.ItemsBlocked || GameActions.HasStatus(Ids.ItemPenalty)) { pull = 0; why = "Item Penalty: no potions"; }
-        else if (berserk != null) { pull = 0; why = $"{berserk.Name.TextValue} is berserk"; }
+        else if (berserk != null) { pull = 0; why = $"{berserk.En()} is berserk"; }
         // With only one of the two big defensives left, a pull on top only from high HP.
         else if (!(rampart && bigOne) && hp < 0.85f && GameActions.InCombat) { pull = 0; why = $"HP {hp:P0} with a defensive on cooldown"; }
         else if (!rampart && !bigOne && GameActions.Unlocked(Rampart)) { pull = 0; why = "defensives on cooldown"; }
@@ -242,8 +242,8 @@ public sealed unsafe partial class Runner
             var sleepers = enemies
                 .Where(n => n.IsTargetable && !InFight(n) && (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0
                             && !Brain.IsDangerous(n.BaseId)
-                            && !n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
-                            && !n.Name.TextValue.Contains("Mimic", StringComparison.OrdinalIgnoreCase)
+                            && !n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
+                            && !n.En().Contains("Mimic", StringComparison.OrdinalIgnoreCase)
                             // Not out of a group with something dangerous in it: the pull could bring that along.
                             && !enemies.Any(o => o.GameObjectId != n.GameObjectId && Brain.IsDangerous(o.BaseId)
                                                  && Vector3.Distance(o.Position, n.Position) < 12f))
@@ -260,8 +260,8 @@ public sealed unsafe partial class Runner
                         near == null
                             ? "no safe sleeper left; unsafe: " + string.Join(", ", enemies.Where(n => !InFight(n) && n.IsTargetable)
                                 .OrderBy(n => Vector3.Distance(n.Position, player.Position)).Take(4)
-                                .Select(n => $"{n.Name.TextValue} {Vector3.Distance(n.Position, player.Position):F0}y{(Brain.IsDangerous(n.BaseId) ? " dangerous" : "")}"))
-                            : $"nearest safe sleeper {near.Name.TextValue} {Vector3.Distance(near.Position, player.Position):F0} y");
+                                .Select(n => $"{n.En()} {Vector3.Distance(n.Position, player.Position):F0}y{(Brain.IsDangerous(n.BaseId) ? " dangerous" : "")}"))
+                            : $"nearest safe sleeper {near.En()} {Vector3.Distance(near.Position, player.Position):F0} y");
                 }
                 return;
             }
@@ -272,10 +272,10 @@ public sealed unsafe partial class Runner
         if (GameActions.RangedPull(next, out var status))
         {
             gatherId = 0;
-            Note($"Floor {floor}: {onUs} on us, pulling {next.Name.TextValue} in too ({Vector3.Distance(next.Position, player.Position):F0} y).");
+            Note($"Floor {floor}: {onUs} on us, pulling {next.En()} in too ({Vector3.Distance(next.Position, player.Position):F0} y).");
         }
         else if (now >= gatherUntil.AddMilliseconds(-250))
-            Plugin.Log.Debug("Floor {Floor}: couldn't pull {Name} into the pack (status {Status})", floor, next.Name.TextValue, status);
+            Plugin.Log.Debug("Floor {Floor}: couldn't pull {Name} into the pack (status {Status})", floor, next.En(), status);
     }
 
     private static bool TryTankAction(ActionManager* am, uint action, ulong target)

@@ -35,7 +35,7 @@ public sealed unsafe partial class Runner
         foreach (var o in Plugin.ObjectTable)
         {
             if (o.BaseId != Ids.AccursedHoard
-                && !o.Name.TextValue.Contains("Accursed Hoard", StringComparison.OrdinalIgnoreCase)) continue;
+                && !o.En().Contains("Accursed Hoard", StringComparison.OrdinalIgnoreCase)) continue;
             var d = GameActions.FlatDistance(o.Position, player.Position);
             if (d < bestDist)
             {

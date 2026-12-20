@@ -64,12 +64,12 @@ public sealed partial class Runner
         if (d < seekBest - 1f) { seekBest = d; seekProgressAt = now; }
         if (now - seekProgressAt > TimeSpan.FromSeconds(4) || now - seekSince > TimeSpan.FromSeconds(25))
         {
-            Note($"Floor {floor}: no way to {target.Name.TextValue}, back to the closest monster.");
+            Note($"Floor {floor}: no way to {target.En()}, back to the closest monster.");
             seekSkip.Add(seekTarget);
             EndSeek();
             return false;
         }
-        SetStep(Phase.Exploring, $"Floor {floor}: to {target.Name.TextValue}");
+        SetStep(Phase.Exploring, $"Floor {floor}: to {target.En()}");
         watchSince = DateTime.MinValue;
         areaSince = DateTime.MinValue;
         Halt("pack", true);
@@ -102,8 +102,8 @@ public sealed partial class Runner
         var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
         if (!packs && cairn == null) return null;
         bool Risky(IBattleNpc n) => Brain.IsDangerous(n.BaseId)
-                                    || n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
-                                    || n.Name.TextValue.Contains("Mimic", StringComparison.OrdinalIgnoreCase);
+                                    || n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
+                                    || n.En().Contains("Mimic", StringComparison.OrdinalIgnoreCase);
         float Score(IBattleNpc n, int size)
             => Vector3.Distance(n.Position, player.Position) - (packs ? 12f * (size - 1) : 0f)
                + (cairn != null ? 0.6f * Vector3.Distance(n.Position, cairn.Position) : 0f);
@@ -133,7 +133,7 @@ public sealed partial class Runner
         var toCairn = cairn != null ? $", {Vector3.Distance(best.Position, cairn.Position):F0} y from the Cairn" : "";
         why = bestSize >= 2
             ? $"a group of {bestSize} asleep {dist:F0} y away{toCairn} (the closest monster is {nearest:F0} y away)"
-            : $"{best.Name.TextValue} {dist:F0} y away{toCairn}, on the way (the closest monster, {nearest:F0} y, is off it)";
+            : $"{best.En()} {dist:F0} y away{toCairn}, on the way (the closest monster, {nearest:F0} y, is off it)";
         return best;
     }
 

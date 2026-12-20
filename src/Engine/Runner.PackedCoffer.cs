@@ -185,10 +185,10 @@ public sealed partial class Runner
             lureShots = 0;
             lureShotAt = DateTime.MinValue;
             lureCloser = 0f;
-            Note($"Floor {floor}: {guard.Name.TextValue} ({why}): pulling it out on its own from range.");
+            Note($"Floor {floor}: {guard.En()} ({why}): pulling it out on its own from range.");
         }
 
-        SetStep(Phase.Exploring, $"Floor {floor}: pulling {guard.Name.TextValue} out of the group");
+        SetStep(Phase.Exploring, $"Floor {floor}: pulling {guard.En()} out of the group");
         watchSince = DateTime.MinValue;
         areaSince = DateTime.MinValue;
 
@@ -201,12 +201,12 @@ public sealed partial class Runner
         if (lureAtSpotSince == DateTime.MinValue && (reachToGuard > pullReach || !clearHere))
         {
             if (!clearHere && reachToGuard <= pullReach)
-                return Fail($"no spot to pull {guard.Name.TextValue} from without waking the others");
+                return Fail($"no spot to pull {guard.En()} from without waking the others");
             // Walk toward it along the real path (round walls and traps) until it's in reach.
             if (reachToGuard < lureBest - 1f) { lureBest = reachToGuard; lureProgressAt = now; }
             // Give up sooner (user: the pull wasted time): 3.5s without getting closer, 20s in all.
             if (now - lureProgressAt > TimeSpan.FromSeconds(3.5) || now - lureSince > TimeSpan.FromSeconds(20))
-                return Fail($"no way to get {guard.Name.TextValue} in reach");
+                return Fail($"no way to get {guard.En()} in reach");
             Halt("lure", true);
             // Floors 35-38 (attempt 30, GNB): every path to the monster crossed a possible trap, the optional walk gave
             // up, and we re-planned 44 times in 9s standing still. We only need to get closer: the path up to the trap.
@@ -249,12 +249,12 @@ public sealed partial class Runner
             if (now - lureAtSpotSince > TimeSpan.FromSeconds(0.5) && now - lureShotAt > TimeSpan.FromSeconds(1.5))
             {
                 if (lureShots >= 4)
-                    return Fail($"the ranged attack wouldn't land on {guard.Name.TextValue}");
+                    return Fail($"the ranged attack wouldn't land on {guard.En()}");
                 lureShotAt = now;
                 lureShots++;
                 var shot = GameActions.RangedPull(guard, out var status);
                 Plugin.Log.Debug("Floor {Floor}: ranged pull on {Name} at {Dist:F0} y: {Result}, status {Status} ({Job})",
-                    floor, guard.Name.TextValue, reachToGuard, shot ? "sent" : "refused", status, GameActions.JobAbbreviation);
+                    floor, guard.En(), reachToGuard, shot ? "sent" : "refused", status, GameActions.JobAbbreviation);
                 // Ready (status 0) and still turned down: no line of sight from here (floors 32, 36, 39: three refusals
                 // each, then VBM walked in). A few yards closer, along the path, and again.
                 if (!shot && status == 0 && GameActions.RangedPullReach - 1f - lureCloser > 10f)
@@ -278,7 +278,7 @@ public sealed partial class Runner
             Plugin.TargetManager.Target = guard;
         // Nothing landed in 8s (no line of sight from here).
         if (now - lureAtSpotSince > TimeSpan.FromSeconds(5))
-            return Fail($"{guard.Name.TextValue} couldn't be hit from out here");
+            return Fail($"{guard.En()} couldn't be hit from out here");
         return LureState.Busy;
 
         LureState Fail(string what)

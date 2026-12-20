@@ -268,7 +268,8 @@ public static unsafe class GameActions
         status = uint.MaxValue;
         if (!actionIdsByName.TryGetValue(name, out var ids))
         {
-            ids = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>()
+            // English rows: on a Japanese client the localized names never matched "Heavenly Judge".
+            ids = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Action>(Dalamud.Game.ClientLanguage.English)
                 .Where(r => r.Name.ExtractText().Equals(name, StringComparison.OrdinalIgnoreCase))
                 .Select(r => r.RowId).ToArray();
             actionIdsByName[name] = ids;

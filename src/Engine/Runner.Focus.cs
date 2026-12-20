@@ -79,8 +79,8 @@ public sealed partial class Runner
                 lastRetargetNote = now;
                 var other = Plugin.TargetManager.Target;
                 Plugin.Log.Debug("Floor {Floor}: target moved to {Other} {OtherId:X} ({Dist:F1} y) by someone else, back on {Name} {Id:X} ({BestDist:F1} y); VBM preset {Preset}",
-                    floor, other?.Name.TextValue ?? "nothing", other?.GameObjectId ?? 0,
-                    other == null ? 0 : Vector3.Distance(other.Position, player!.Position), best.Npc.Name.TextValue, best.Npc.GameObjectId,
+                    floor, other?.En() ?? "nothing", other?.GameObjectId ?? 0,
+                    other == null ? 0 : Vector3.Distance(other.Position, player!.Position), best.Npc.En(), best.Npc.GameObjectId,
                     Vector3.Distance(best.Npc.Position, player!.Position), Vbm.ActivePreset ?? "?");
             }
             Plugin.TargetManager.Target = best.Npc;
@@ -88,8 +88,8 @@ public sealed partial class Runner
         if (focusPick != best.Npc.GameObjectId)
         {
             focusPick = best.Npc.GameObjectId;
-            Plugin.Log.Debug("Floor {Floor}: {Count} on us, target {Name} ({Score:F0}; {Others})", floor, fight.Count, best.Npc.Name.TextValue,
-                best.Score, string.Join(", ", scored.Where(x => x.Npc.GameObjectId != best.Npc.GameObjectId).Select(x => $"{x.Npc.Name.TextValue} {x.Score:F0}")));
+            Plugin.Log.Debug("Floor {Floor}: {Count} on us, target {Name} ({Score:F0}; {Others})", floor, fight.Count, best.Npc.En(),
+                best.Score, string.Join(", ", scored.Where(x => x.Npc.GameObjectId != best.Npc.GameObjectId).Select(x => $"{x.Npc.En()} {x.Score:F0}")));
         }
     }
 

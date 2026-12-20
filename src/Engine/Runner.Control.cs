@@ -93,7 +93,7 @@ public sealed unsafe partial class Runner
             if (m.GameObjectId == caster.GameObjectId || !GameActions.IsEnemy(m) || m.IsDead) continue;
             if ((m.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) == 0) continue;
             if (Vector3.Distance(m.Position, player.Position) > 30f) continue;
-            if (m.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)) return true;
+            if (m.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)) return true;
             if (Bestiary.Get(m.NameId, floor)?.Abilities.Any(a => IsLockdown(ActionName(a.ActionId), a)) ?? false) return true;
         }
         return false;
@@ -109,7 +109,7 @@ public sealed unsafe partial class Runner
         if (!am->UseAction(ActionType.Action, action, target.GameObjectId)) return false;
         lastControl = now;
         lastControlledId = target.GameObjectId;
-        Note($"Floor {floor}: {ActionName(action)} on {target.Name.TextValue} ({what} {castName}).");
+        Note($"Floor {floor}: {ActionName(action)} on {target.En()} ({what} {castName}).");
         return true;
     }
 }

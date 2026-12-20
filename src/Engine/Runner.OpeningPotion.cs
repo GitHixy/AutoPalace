@@ -57,7 +57,7 @@ public sealed partial class Runner
         var dangerous = onUs.FirstOrDefault(n => !openedWithPotion.Contains(n.GameObjectId)
                                                  && (Brain.IsDangerous(n.BaseId) || Bestiary.IsDangerous(n.NameId, floor)));
         if (dangerous == null) return;
-        var why = $"{dangerous.Name.TextValue} is dangerous";
+        var why = $"{dangerous.En()} is dangerous";
 
         // Already regenerating from the last one: this fight is covered.
         if (GameActions.HasStatus(PotionRegen)) { foreach (var n in onUs) openedWithPotion.Add(n.GameObjectId); return; }

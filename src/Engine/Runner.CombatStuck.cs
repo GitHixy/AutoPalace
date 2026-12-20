@@ -62,7 +62,8 @@ public sealed unsafe partial class Runner
             areaSince = DateTime.MinValue;
             return false;
         }
-        if (areaSince == DateTime.MinValue || Vector3.Distance(pos, areaAnchor) > 6f)
+        // 10 y, not 6: going back and forth through a doorway (5-9 y each way) is still the same spot.
+        if (areaSince == DateTime.MinValue || Vector3.Distance(pos, areaAnchor) > 10f)
         {
             areaAnchor = pos;
             areaSince = now;
@@ -138,11 +139,11 @@ public sealed unsafe partial class Runner
             if (all.Count == 0) return false;
             stuckSkip.Add(all[0].GameObjectId);
             var next = all.Skip(1).FirstOrDefault(n => !Brain.IsDangerous(n.BaseId) && !Bestiary.IsDangerous(n.NameId, floor)
-                                                       && !n.Name.TextValue.Contains("Mimic", StringComparison.OrdinalIgnoreCase)
-                                                       && !n.Name.TextValue.EndsWith("Wraith", StringComparison.OrdinalIgnoreCase));
+                                                       && !n.En().Contains("Mimic", StringComparison.OrdinalIgnoreCase)
+                                                       && !n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase));
             if (next == null) return false;
             goal = next.Position;
-            what = $"{next.Name.TextValue} ({Vector3.Distance(next.Position, pos):F0} y; {all[0].Name.TextValue} looks out of reach)";
+            what = $"{next.En()} ({Vector3.Distance(next.Position, pos):F0} y; {all[0].En()} looks out of reach)";
         }
         Halt("combat-walk", true);
         combatWalkUntil = now + TimeSpan.FromSeconds(25);
@@ -236,7 +237,7 @@ public sealed unsafe partial class Runner
             if (awake != null)
             {
                 Plugin.TargetManager.Target = awake;
-                Plugin.Log.Debug("Floor {Floor}: target {Old} is asleep, on {New} instead", floor, target.Name.TextValue, awake.Name.TextValue);
+                Plugin.Log.Debug("Floor {Floor}: target {Old} is asleep, on {New} instead", floor, target.En(), awake.En());
                 combatWatchSince = now;
                 combatWatchPos = player.Position;
                 return false;
@@ -260,7 +261,7 @@ public sealed unsafe partial class Runner
             {
                 Plugin.TargetManager.Target = closer;
                 Plugin.Log.Debug("Floor {Floor}: target {Old} is {Dist:F0} y off, on {New} instead (closer, in the fight)",
-                    floor, target.Name.TextValue, dist, closer.Name.TextValue);
+                    floor, target.En(), dist, closer.En());
                 combatWatchSince = now;
                 combatWatchPos = player.Position;
                 return false;
@@ -273,7 +274,7 @@ public sealed unsafe partial class Runner
                 if (now - lastFarTargetNote > TimeSpan.FromSeconds(20))
                 {
                     lastFarTargetNote = now;
-                    Note($"Floor {floor}: {target.Name.TextValue} is {dist:F0} y off with {sleepers} asleep around it: waiting for it to come, not walking into them.");
+                    Note($"Floor {floor}: {target.En()} is {dist:F0} y off with {sleepers} asleep around it: waiting for it to come, not walking into them.");
                 }
                 combatWatchSince = now;
                 combatWatchPos = player.Position;
@@ -303,13 +304,13 @@ public sealed unsafe partial class Runner
             rangedPulls++; // a refused one counts too: twice, then the walk
             if (!pulled)
                 Plugin.Log.Debug("Floor {Floor}: ranged pull on {Name} at {Dist:F0} y refused, status {Status} (job {Job}, role {Role})",
-                    floor, target.Name.TextValue, dist, pullStatus, GameActions.JobAbbreviation, GameActions.Role);
+                    floor, target.En(), dist, pullStatus, GameActions.JobAbbreviation, GameActions.Role);
             if (pulled)
             {
                 combatWatchSince = now;
                 combatWatchPos = player.Position;
                 watchSince = DateTime.MinValue;
-                Note($"Floor {floor}: {target.Name.TextValue} is {dist:F0} y away, pulling it with a ranged attack instead of walking over the traps.");
+                Note($"Floor {floor}: {target.En()} is {dist:F0} y away, pulling it with a ranged attack instead of walking over the traps.");
                 return true;
             }
         }
@@ -324,7 +325,7 @@ public sealed unsafe partial class Runner
             combatWalks++;
             combatWatchSince = now;
             combatWatchPos = player.Position;
-            Note($"Floor {floor}: {target.Name.TextValue} is past the possible-trap circles, using a Pomander of Sight so VBM can see the real ones.");
+            Note($"Floor {floor}: {target.En()} is past the possible-trap circles, using a Pomander of Sight so VBM can see the real ones.");
             return true;
         }
 
@@ -333,7 +334,7 @@ public sealed unsafe partial class Runner
         combatWalks++;
         if (TrapsMatter)
         {
-            if (!SafeMoveTo(target.Position, target.Name.TextValue, now, optional: true)) return false;
+            if (!SafeMoveTo(target.Position, target.En(), now, optional: true)) return false;
             combatWalkUntil = now + TimeSpan.FromSeconds(6);
             combatWalkStarted = now;
             Halt("combat-walk", true);
@@ -346,7 +347,7 @@ public sealed unsafe partial class Runner
             Navmesh.MoveTo(target.Position);
         }
         watchSince = DateTime.MinValue;
-        Note($"Floor {floor}: stuck {dist:F0} y from {target.Name.TextValue}{(inCombat ? " in a fight" : string.Empty)}, walking the way round ({combatWalks}).");
+        Note($"Floor {floor}: stuck {dist:F0} y from {target.En()}{(inCombat ? " in a fight" : string.Empty)}, walking the way round ({combatWalks}).");
         return true;
     }
 
@@ -378,7 +379,7 @@ public sealed unsafe partial class Runner
         // kicked a path and nothing moved. Cause unknown: write down everything that could explain it.
         Plugin.Log.Info("Floor {Floor}: no progress on {Name}: {Dist:F1} y (hitbox {Hb:F1}, height {Dy:F1}), our statuses [{Statuses}], " +
                         "VBM ai {Ai} preset {Preset}, navmesh busy {Busy}, halted {Halted}, dodge {Dodge}, gaze {Gaze}",
-            floor, target.Name.TextValue, Vector3.Distance(target.Position, player.Position), target.HitboxRadius,
+            floor, target.En(), Vector3.Distance(target.Position, player.Position), target.HitboxRadius,
             target.Position.Y - player.Position.Y,
             string.Join(", ", player.StatusList.Where(st => st.StatusId != 0).Select(st => $"{st.GameData.Value.Name.ExtractText()}#{st.StatusId}")),
             Vbm.AiEnabled, Vbm.ActivePreset ?? "?", Navmesh.Busy, Halted, dodgeHeld, lookingAway);
@@ -391,7 +392,7 @@ public sealed unsafe partial class Runner
         {
             trapHintsOffUntil = now + TimeSpan.FromSeconds(10);
             UpdateTrapAvoidance(now);
-            Note($"Floor {floor}: {target.Name.TextValue}'s HP hasn't moved in 45s and it stands among trap circles: ignoring them for 10s to get to it ({disengages}).");
+            Note($"Floor {floor}: {target.En()}'s HP hasn't moved in 45s and it stands among trap circles: ignoring them for 10s to get to it ({disengages}).");
             return false;
         }
 
@@ -400,7 +401,7 @@ public sealed unsafe partial class Runner
         combatWalkUntil = now + TimeSpan.FromSeconds(12);
         combatWalkStarted = now;
         var started = TrapsMatter ? SafeMoveTo(goal, "away from a fight going nowhere", now, optional: true) : Navmesh.MoveTo(goal) || true;
-        Note($"Floor {floor}: {target.Name.TextValue}'s HP hasn't moved in 45s, walking off so it gives up ({disengages}){(started ? string.Empty : ", no clean way")}.");
+        Note($"Floor {floor}: {target.En()}'s HP hasn't moved in 45s, walking off so it gives up ({disengages}){(started ? string.Empty : ", no clean way")}.");
         if (!started)
         {
             combatWalkUntil = DateTime.MinValue;

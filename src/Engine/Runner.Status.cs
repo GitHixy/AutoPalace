@@ -40,7 +40,7 @@ public sealed partial class Runner
     public bool RaisingReady => raisingArmed;
 
     /// <summary>The monster AutoPalace holds VBM on with two or more around (Focus preset), or null.</summary>
-    public string? HeldTarget => focusPreset && Plugin.TargetManager.Target is { } t ? t.Name.TextValue : null;
+    public string? HeldTarget => focusPreset && Plugin.TargetManager.Target is { } t ? t.En() : null;
 
     /// <summary>What's working for us on this floor: pomander effects and the hoard (log text).</summary>
     public List<string> FloorEffects() => FloorEffectList().Select(e => e.Text).ToList();
