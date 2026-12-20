@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-20",
+    "title": "Tanks stay on Nybeth",
+    "body": "A tank on floor 100 keeps Nybeth as its target and lets its area attacks deal with the Corses, instead of killing each one first while Nybeth raises more."
+  },
+  {
+    "date": "2026-12-20",
     "title": "No doorway ping-pong, every client language",
     "body": "AntiStuck stops stepping back and forth through a doorway and walks somewhere else after two tries at the same spot. Every tactic now works on Japanese, French and German clients, Kirtimukha's second hornet is left only from 90% HP, and a full debug log is kept next to autopalace.log."
   },

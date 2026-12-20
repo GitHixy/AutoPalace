@@ -28,6 +28,11 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.95", "Tanks stay on Nybeth", [
+            new(NoteKind.Changed, "Nybeth (100) with a tank: Nybeth stays the target and the Corses fall to the job's area attacks, "
+                + "none targeted on its own; Resolution still takes the waves. Tanks took 817 s there (380 s for the other roles) "
+                + "killing 70 Corses a fight against 21, while Nybeth kept raising more."),
+        ]),
         new("0.3.94", "No doorway ping-pong, every client language", [
             new(NoteKind.Fixed, "AntiStuck no longer goes back and forth through a doorway: VBM walked straight back to the same wall "
                 + "after each step, every 5 s, for up to 48 minutes a floor (0.3.91-0.3.93, 22 floors on 10 installations). After two "

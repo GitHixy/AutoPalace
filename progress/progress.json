@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-20T22:01:34+00:00",
+  "updated": "2026-12-20T22:06:35+00:00",
   "summary": {
-    "floorsPlayed": 3666,
-    "titleFloorsPlayed": 3629,
+    "floorsPlayed": 3669,
+    "titleFloorsPlayed": 3632,
     "deaths": 37,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -133,10 +133,10 @@
     {
       "job": "AST",
       "role": "Healer",
-      "floors": 11,
-      "titleFloors": 11,
+      "floors": 14,
+      "titleFloors": 14,
       "deaths": 0,
-      "deepestFloor": 11,
+      "deepestFloor": 14,
       "hoursPlayed": 0.4
     }
   ],
@@ -155,11 +155,11 @@
     {
       "from": 11,
       "to": 20,
-      "plays": 381,
+      "plays": 384,
       "deaths": 1,
       "timeouts": 0,
       "avgSeconds": 110.2,
-      "avgLowestHp": 0.761,
+      "avgLowestHp": 0.762,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -928,7 +928,7 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 96,
+      "seen": 98,
       "worst": 0.391,
       "average": 0.015
     },
@@ -970,6 +970,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-20",
+      "title": "Tanks stay on Nybeth",
+      "body": "A tank on floor 100 keeps Nybeth as its target and lets its area attacks deal with the Corses, instead of killing each one first while Nybeth raises more."
+    },
     {
       "date": "2026-12-20",
       "title": "No doorway ping-pong, every client language",

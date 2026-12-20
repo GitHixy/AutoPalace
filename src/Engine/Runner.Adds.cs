@@ -88,8 +88,9 @@ public sealed unsafe partial class Runner
         // other roles (community, 30 days) and died in 8 of 63 fights; floor 100 (0.3.88, DRK, twice): 10 minutes of
         // "getting on the Corse" and 75-81 kills. The Corses come to the tank anyway: they die once they're in reach,
         // where the job's area attacks hit Nybeth too.
-        if (player != null && GameActions.Role == "Tank" && bossName.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)
-            && Vector3.Distance(n.Position, player.Position) > 6f + n.HitboxRadius) return -1;
+        // User (0.3.94): a tank never targets them, it stays on Nybeth and its area attacks take the Corses down (0.3.93: tanks
+        // still 817 s there against 380 s for the other roles, 70 Corse kills against 21, Nybeth raising more all along).
+        if (GameActions.Role == "Tank" && bossName.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return -1;
         if (player != null && n.TargetObjectId == player.GameObjectId) return 30;
         if (player != null && Vector3.Distance(n.Position, player.Position) < 30f) return 31;
         return -1;
@@ -177,8 +178,13 @@ public sealed unsafe partial class Runner
             .ToList();
         var add = ranked.Select(x => x.Npc).FirstOrDefault();
         // Kirtimukha's last hornet is left to sting itself to death: the target stays on the boss, not VBM's nearest.
-        if (add == null && boss != null && bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
-            && near.Any(n => n.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase)))
+        // Nybeth with a tank (user): the same, Nybeth stays the target with Corses around, except under Resolution (VBM aims
+        // Heavenly Judge at the wave).
+        var nybethTank = bossName.Contains("Nybeth", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
+                         && !GameActions.HasStatus(Ids.Transfigured)
+                         && near.Any(n => n.GameObjectId != boss!.GameObjectId);
+        if (add == null && boss != null && (nybethTank || (bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
+            && near.Any(n => n.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase)))))
         {
             EndAddChase();
             HoldAddFocus(true);
