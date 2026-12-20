@@ -61,8 +61,9 @@ public sealed partial class Runner
         {
             wallProbeFloor = floor;
             var rays = Walls.Around(pos, null, 30f);
-            Plugin.Log.Info("Floor {Floor}: wall rays from the start, room {Min:F1}-{Max:F1} y over 16 directions",
-                floor, rays.Min(r => r.Room), rays.Max(r => r.Room));
+            var sweeps = rays.Select(r => Walls.SweepClearance(pos, r.Dir, 30f)).ToList();
+            Plugin.Log.Info("Floor {Floor}: wall rays from the start, room {Min:F1}-{Max:F1} y over 16 directions (swept sphere {SMin:F1}-{SMax:F1} y)",
+                floor, rays.Min(r => r.Room), rays.Max(r => r.Room), sweeps.Min(), sweeps.Max());
         }
         if (backingOff || lookingAway || holdingForRecovery || pinnedOnCairn || dodgeHeld || player.IsCasting
             || (GameActions.InCombat && !Navmesh.Busy))
@@ -83,7 +84,8 @@ public sealed partial class Runner
                                         && Vector3.Distance(o.Position, pos) < 3f))
             return false;
         var facing = new Vector3(MathF.Sin(player.Rotation), 0, MathF.Cos(player.Rotation));
-        var ahead = Walls.Clearance(pos, facing, 3f);
+        // Ray and swept sphere: the sphere also sees the corner the character rubs against beside the ray.
+        var ahead = Walls.BodyClearance(pos, facing, 3f);
         if (ahead > 1f) return false;
 
         if (wallEscapesFloor != floor) { wallEscapesFloor = floor; WallEscapesThisFloor = 0; }
@@ -112,7 +114,10 @@ public sealed partial class Runner
         foreach (var (dir, room) in Walls.Around(pos, prefer, reach + 1f))
         {
             if (room < 2.5f || Vector3.Dot(dir, facing) > 0.7f) continue;
-            var goal = pos + dir * Math.Min(reach, room - 0.8f);
+            // The ray said open; the swept sphere (the body's width) has the last word on a pillar's edge.
+            var body = Walls.SweepClearance(pos, dir, reach + 1f);
+            if (body < 2.5f) continue;
+            var goal = pos + dir * Math.Min(reach, Math.Min(room, body) - 0.8f);
             if (!StraightLineClear(pos, goal) || !Navmesh.OnMesh(goal)) continue;
             backingOff = true;
             backOffAt = now;

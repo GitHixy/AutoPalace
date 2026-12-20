@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-20",
+    "title": "Healers heal themselves",
+    "body": "Out of combat, healers and Paladin recover with their own heals (and Esuna) instead of waiting for HP. AntiStuck also sweeps a body-wide sphere, so pillar edges and door frames are seen."
+  },
+  {
+    "date": "2026-12-20",
     "title": "Run plan",
     "body": "Plan a session ahead: so many title runs with each job, in order, then wait, close the game or shut down the PC. The overlay shows which run of the plan is being played."
   },

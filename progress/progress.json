@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-20T22:34:18+00:00",
+  "updated": "2026-12-20T22:43:19+00:00",
   "summary": {
-    "floorsPlayed": 3678,
-    "titleFloorsPlayed": 3641,
+    "floorsPlayed": 3680,
+    "titleFloorsPlayed": 3643,
     "deaths": 37,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -133,11 +133,11 @@
     {
       "job": "AST",
       "role": "Healer",
-      "floors": 23,
-      "titleFloors": 23,
+      "floors": 25,
+      "titleFloors": 25,
       "deaths": 0,
-      "deepestFloor": 23,
-      "hoursPlayed": 0.9
+      "deepestFloor": 25,
+      "hoursPlayed": 1.0
     }
   ],
   "sets": [
@@ -166,11 +166,11 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 357,
+      "plays": 359,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 156.3,
-      "avgLowestHp": 0.645,
+      "avgSeconds": 157.1,
+      "avgLowestHp": 0.644,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -809,11 +809,11 @@
       "risky": false
     },
     {
-      "name": "Ningishzida",
-      "encounters": 28,
+      "name": "Ishgardian Pikeman",
+      "encounters": 3,
       "kills": 0,
-      "avgLowestHp": 0.58,
-      "deepestFloor": 30,
+      "avgLowestHp": 0.571,
+      "deepestFloor": 26,
       "risky": false
     }
   ],
@@ -970,6 +970,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-20",
+      "title": "Healers heal themselves",
+      "body": "Out of combat, healers and Paladin recover with their own heals (and Esuna) instead of waiting for HP. AntiStuck also sweeps a body-wide sphere, so pillar edges and door frames are seen."
+    },
     {
       "date": "2026-12-20",
       "title": "Run plan",

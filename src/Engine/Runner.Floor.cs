@@ -882,7 +882,7 @@ public sealed unsafe partial class Runner
             var a = r + turn * flip;
             var way = new Vector3(MathF.Sin(a), 0, MathF.Cos(a));
             // Not into a wall or a pillar: as far as the room allows, up to 4.5 y, and at least 2.
-            var room = Walls.Clearance(player.Position, way, 5.3f);
+            var room = Walls.BodyClearance(player.Position, way, 5.3f);
             if (room < 2.8f) continue;
             var candidate = player.Position + way * Math.Min(4.5f, room - 0.8f);
             if (StraightLineClear(player.Position, candidate))

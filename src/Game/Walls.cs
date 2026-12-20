@@ -40,6 +40,35 @@ public static class Walls
     }
 
     /// <summary>
+    /// Like <see cref="Clearance"/>, but a sphere swept along the way instead of a thin ray: it also catches the
+    /// edge of a pillar or a door frame the ray slips past while the character's body doesn't. Falls back to the ray.
+    /// </summary>
+    public static float SweepClearance(Vector3 from, Vector3 dir, float max)
+    {
+        dir.Y = 0;
+        if (dir.LengthSquared() < 1e-6f) return max;
+        dir = Vector3.Normalize(dir);
+        try
+        {
+            var origin = from + new Vector3(0, Chest, 0);
+            if (BGCollisionModule.SweepSphereMaterialFilter(origin, dir, out var hit, max))
+            {
+                var d = hit.Point - origin;
+                d.Y = 0;
+                return Math.Min(max, d.Length());
+            }
+            return max;
+        }
+        catch
+        {
+            return Clearance(from, dir, max);
+        }
+    }
+
+    /// <summary>The tighter of the ray and the sweep.</summary>
+    public static float BodyClearance(Vector3 from, Vector3 dir, float max) => Math.Min(Clearance(from, dir, max), SweepClearance(from, dir, max));
+
+    /// <summary>
     /// Sixteen rays around <paramref name="from"/>, best first: the room in each direction (up to <paramref name="max"/>),
     /// plus a bonus for pointing the way of <paramref name="prefer"/>.
     /// </summary>
@@ -66,6 +95,6 @@ public static class Walls
         var d = to - from;
         d.Y = 0;
         var len = d.Length();
-        return len < 0.1f || Clearance(from, d, len + margin) >= len + margin - 0.01f;
+        return len < 0.1f || BodyClearance(from, d, len + margin) >= len + margin - 0.01f;
     }
 }

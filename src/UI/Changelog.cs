@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.97", "Healers heal themselves", [
+            new(NoteKind.Changed, "Out of combat, healers heal themselves with their own spells instead of standing still waiting for HP: "
+                + "Cure II / Cure, Physick, Benefic II / Benefic, Diagnosis (Paladin: Clemency, Dancer: Curing Waltz). They heal "
+                + "up to the recovery goal, before any potion on floors with no natural regen."),
+            new(NoteKind.Added, "Healers cast Esuna on a short debuff it can take off before the next pull."),
+            new(NoteKind.Improved, "AntiStuck also sweeps a sphere the width of a body, not just a thin ray: the edge of a pillar or a "
+                + "door frame the ray slipped past is seen, and steps away from a wall never aim at one."),
+        ]),
         new("0.3.96", "Run plan", [
             new(NoteKind.Added, "Run plan (Settings > After a lost title run > Follow my run plan): a list of jobs with how many title "
                 + "runs each plays, in order, then what to do at the end: wait outside, close the game, or close it and shut down "
