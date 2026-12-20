@@ -527,6 +527,21 @@ public sealed class StatusOverlay
     {
         if (runner.StopPending)
             Theme.Badge(runner.StopAtFloor > 0 ? $"Stops after floor {runner.StopAtFloor}" : "Stops after this set", Theme.Warn, filled: true);
+        // The run plan (user): where it stands, and what comes at its end.
+        if (runner.PlanProgress is { } plan)
+        {
+            if (runner.StopPending) ImGui.SameLine(0, 6);
+            var end = cfg.PlanEnd switch
+            {
+                Models.AfterDeathAction.ShutDownPc => "then PC off",
+                Models.AfterDeathAction.CloseGame => "then game closed",
+                _ => "then wait",
+            };
+            Theme.Badge($"Plan: {plan} · {end}", Theme.Crystal);
+            if (ImGui.IsItemHovered())
+                Theme.Tooltip("Your run plan (Settings > After a lost title run): each lost run counts one, the next job's gear set "
+                              + "goes on when a line is done, and the last step comes after the last run.");
+        }
         Theme.HairLine();
         ImGui.Dummy(new Vector2(0, 2));
         if (Theme.DangerButton("Stop")) runner.Stop("you pressed Stop");

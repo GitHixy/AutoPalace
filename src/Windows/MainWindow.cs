@@ -563,7 +563,81 @@ public sealed class MainWindow : Window
         "Stop and wait outside the Palace",
         "Close the game",
         "Close the game and shut down the PC",
+        "Follow my run plan",
     ];
+
+    private static readonly string[] PlanEndLabels = ["Stop and wait outside", "Close the game", "Close the game and shut down the PC"];
+    private static readonly AfterDeathAction[] PlanEnds = [AfterDeathAction.StayOutside, AfterDeathAction.CloseGame, AfterDeathAction.ShutDownPc];
+
+    /// <summary>The run plan (user): job lines with their number of runs, in order, then what to do at the end.</summary>
+    private void DrawRunPlan()
+    {
+        var plan = Config.RunPlan;
+        var jobs = Runner.JobsWithGearsets();
+        var remove = -1;
+        for (var i = 0; i < plan.Count; i++)
+        {
+            var step = plan[i];
+            ImGui.PushID($"plan{i}");
+            var current = i == Config.PlanStepIndex;
+            ImGui.TextColored(current ? Theme.Gold : Theme.TextFaint, $"{i + 1}.");
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(150);
+            if (ImGui.BeginCombo("##job", step.JobId == 0 ? "Pick a job" : Runner.JobLabel(step.JobId)))
+            {
+                foreach (var j in jobs)
+                    if (ImGui.Selectable(Runner.JobLabel(j), j == step.JobId)) { step.JobId = j; Changed(); }
+                ImGui.EndCombo();
+            }
+            ImGui.SameLine();
+            var runs = step.Runs;
+            ImGui.SetNextItemWidth(90);
+            if (ImGui.InputInt("##runs", ref runs)) { step.Runs = Math.Clamp(runs, 1, 99); Changed(); }
+            ImGui.SameLine();
+            ImGui.TextColored(Theme.TextMuted, step.Runs == 1 ? "run" : "runs");
+            ImGui.SameLine();
+            if (Theme.GhostButton("Remove")) remove = i;
+            if (current && Config.PlanRunsDone > 0)
+            {
+                ImGui.SameLine();
+                ImGui.TextColored(Theme.TextFaint, $"{Config.PlanRunsDone} played");
+            }
+            ImGui.PopID();
+        }
+        if (remove >= 0)
+        {
+            plan.RemoveAt(remove);
+            if (Config.PlanStepIndex > remove) Config.PlanStepIndex--;
+            else if (Config.PlanStepIndex == remove) Config.PlanRunsDone = 0;
+            Changed();
+        }
+        if (Theme.GhostButton("Add a job"))
+        {
+            plan.Add(new PlanStep { JobId = plan.Count == 0 ? Runner.CurrentJobId : 0, Runs = 1 });
+            Changed();
+        }
+        ImGui.SameLine();
+        if (Theme.GhostButton("Start the plan over"))
+        {
+            Config.PlanStepIndex = 0;
+            Config.PlanRunsDone = 0;
+            Changed();
+        }
+
+        ImGui.TextColored(Theme.TextMuted, "Then");
+        ImGui.SameLine();
+        var end = Math.Max(0, Array.IndexOf(PlanEnds, Config.PlanEnd));
+        ImGui.SetNextItemWidth(280);
+        if (ImGui.BeginCombo("##planend", PlanEndLabels[end]))
+        {
+            for (var i = 0; i < PlanEndLabels.Length; i++)
+                if (ImGui.Selectable(PlanEndLabels[i], i == end)) { Config.PlanEnd = PlanEnds[i]; Changed(); }
+            ImGui.EndCombo();
+        }
+        if (Runner.PlanProgress is { } progress)
+            ImGui.TextColored(Theme.Gold, $"Now: {progress}");
+        if (jobs.Count == 0) ImGui.TextColored(Theme.Warn, "No gear sets found: each job of the plan needs one.");
+    }
 
     private void DrawAfterDeath()
     {
@@ -577,6 +651,8 @@ public sealed class MainWindow : Window
                 if (ImGui.Selectable(AfterDeathLabels[i], i == current)) { Config.AfterDeath = (AfterDeathAction)i; Changed(); }
             ImGui.EndCombo();
         }
+
+        if (Config.AfterDeath == AfterDeathAction.FollowPlan) DrawRunPlan();
 
         if (Config.AfterDeath == AfterDeathAction.RetryOtherJob)
         {
@@ -601,6 +677,8 @@ public sealed class MainWindow : Window
             AfterDeathAction.RetryOtherJob => "Back outside, changes gear set, then starts a new attempt from floor 1.",
             AfterDeathAction.StayOutside => "Leaves the Palace and stops. Press Start for the next attempt.",
             AfterDeathAction.CloseGame => "Leaves the Palace, then closes the game after 30 seconds (cancel button in this window).",
+            AfterDeathAction.FollowPlan => "The run in progress is the plan's current one. Each lost run counts one; when a line is done "
+                + "it changes to the next job's gear set and starts again from floor 1. After the last run, the step under 'Then'.",
             _ => "Leaves the Palace, closes the game after 30 seconds and shuts Windows down after 90 (cancel button in this window, or 'shutdown /a').",
         };
         ImGui.TextColored(Theme.TextFaint, help);

@@ -26,6 +26,15 @@ public enum AfterDeathAction
     CloseGame,
     /// <summary>Close the game and shut the PC down.</summary>
     ShutDownPc,
+    /// <summary>Follow the run plan: so many runs per job, then the plan's last step.</summary>
+    FollowPlan,
+}
+
+/// <summary>One line of the run plan: a job and how many title runs it plays.</summary>
+public sealed class PlanStep
+{
+    public uint JobId { get; set; }
+    public int Runs { get; set; } = 1;
 }
 
 /// <summary>Progress of the real (title) run, kept between sessions.</summary>
@@ -90,6 +99,19 @@ public sealed class Configuration
 
     /// <summary>The job for <see cref="AfterDeathAction.RetryOtherJob"/> (ClassJob id).</summary>
     public uint AfterDeathJobId { get; set; }
+
+    /// <summary>
+    /// The run plan (user: "5 runs with 3 different jobs, then close the client or shut down the PC"): played in order,
+    /// each lost title run counts one for the current line.
+    /// </summary>
+    public List<PlanStep> RunPlan { get; set; } = [];
+
+    /// <summary>What happens once every run of the plan is played: wait outside, close the game or shut down the PC.</summary>
+    public AfterDeathAction PlanEnd { get; set; } = AfterDeathAction.StayOutside;
+
+    /// <summary>The plan line in progress and the runs it has played (lost) so far.</summary>
+    public int PlanStepIndex { get; set; }
+    public int PlanRunsDone { get; set; }
 
     /// <summary>Warn when fewer Sustaining Potions than this are in the bags.</summary>
     public int MinSustainingPotions { get; set; } = 20;

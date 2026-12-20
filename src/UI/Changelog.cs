@@ -28,6 +28,12 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.96", "Run plan", [
+            new(NoteKind.Added, "Run plan (Settings > After a lost title run > Follow my run plan): a list of jobs with how many title "
+                + "runs each plays, in order, then what to do at the end: wait outside, close the game, or close it and shut down "
+                + "the PC. Each lost run counts one; when a line is done the next job's gear set goes on and a new attempt starts "
+                + "from floor 1. The overlay shows where the plan stands."),
+        ]),
         new("0.3.95", "Tanks stay on Nybeth", [
             new(NoteKind.Changed, "Nybeth (100) with a tank: Nybeth stays the target and the Corses fall to the job's area attacks, "
                 + "none targeted on its own; Resolution still takes the waves. Tanks took 817 s there (380 s for the other roles) "

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using AutoPalace.Game;
 using AutoPalace.Models;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
@@ -24,7 +25,69 @@ public sealed partial class Runner
     public static readonly uint[] PalaceJobs = [19, 21, 32, 37, 24, 28, 33, 40, 20, 22, 30, 34, 39, 41, 23, 31, 38, 25, 27, 35, 42];
 
     /// <summary>Called from RecordDeath on a title run.</summary>
-    private void OnTitleLost() => titleLostPending = true;
+    private void OnTitleLost()
+    {
+        titleLostPending = true;
+        planCounted = false;
+    }
+
+    /// <summary>The lost run has been counted against the plan (once per loss).</summary>
+    private bool planCounted;
+
+    /// <summary>For the settings and the overlay: "run 2 of 5 · WAR 1 of 2", or null without a plan.</summary>
+    public string? PlanProgress
+    {
+        get
+        {
+            var plan = Config.RunPlan;
+            if (Config.AfterDeath != AfterDeathAction.FollowPlan || plan.Count == 0) return null;
+            var total = plan.Sum(p => Math.Max(1, p.Runs));
+            var done = plan.Take(Config.PlanStepIndex).Sum(p => Math.Max(1, p.Runs)) + Config.PlanRunsDone;
+            if (Config.PlanStepIndex >= plan.Count) return $"plan done ({total} runs)";
+            var step = plan[Config.PlanStepIndex];
+            return $"run {Math.Min(done + 1, total)} of {total} · {JobName(step.JobId)} {Config.PlanRunsDone + 1} of {Math.Max(1, step.Runs)}";
+        }
+    }
+
+    /// <summary>Outside after a lost run with a plan: count it, change job when the line is done, or end the plan.</summary>
+    private bool FollowPlan(DateTime now)
+    {
+        var plan = Config.RunPlan;
+        if (!planCounted)
+        {
+            planCounted = true;
+            Config.PlanRunsDone++;
+            while (Config.PlanStepIndex < plan.Count && Config.PlanRunsDone >= Math.Max(1, plan[Config.PlanStepIndex].Runs))
+            {
+                Config.PlanStepIndex++;
+                Config.PlanRunsDone = 0;
+            }
+            plugin.ConfigService.Save();
+        }
+        if (Config.PlanStepIndex >= plan.Count)
+        {
+            // Every run played: the plan's last step, and the plan starts over next time.
+            titleLostPending = false;
+            Config.PlanStepIndex = 0;
+            Config.PlanRunsDone = 0;
+            plugin.ConfigService.Save();
+            Note($"Run plan done ({plan.Sum(p => Math.Max(1, p.Runs))} runs).");
+            if (Config.PlanEnd is AfterDeathAction.CloseGame or AfterDeathAction.ShutDownPc)
+                BeginClosing(Config.PlanEnd == AfterDeathAction.ShutDownPc);
+            else
+            {
+                Say("Run plan done: staying outside the Palace.");
+                Stop("run plan done, waiting outside", quiet: true);
+            }
+            return true;
+        }
+        var job = plan[Config.PlanStepIndex].JobId;
+        if (job != 0 && GameActions.JobId != job) return SwitchJob(now, job);
+        titleLostPending = false;
+        gearsetTries = 0;
+        Note($"Run plan: {PlanProgress}.");
+        return false;
+    }
 
     /// <summary>Outside, after a lost title run: carry out the chosen follow-up. True while it holds the runner.</summary>
     private bool UpdateAfterDeath(DateTime now)
@@ -43,6 +106,9 @@ public sealed partial class Runner
                 titleLostPending = false;
                 BeginClosing(Config.AfterDeath == AfterDeathAction.ShutDownPc);
                 return true;
+
+            case AfterDeathAction.FollowPlan when Config.RunPlan.Count > 0:
+                return FollowPlan(now);
 
             case AfterDeathAction.RetryOtherJob when Config.AfterDeathJobId != 0 && GameActions.JobId != Config.AfterDeathJobId:
                 return SwitchJob(now, Config.AfterDeathJobId);
@@ -108,6 +174,9 @@ public sealed partial class Runner
     }
 
     public static string JobLabel(uint jobId) => JobName(jobId);
+
+    /// <summary>The job the character is on now (0 when unknown).</summary>
+    public static uint CurrentJobId => GameActions.JobId;
 
     // ------------------------------------------------------------------ closing the game / the PC
 

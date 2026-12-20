@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-20",
+    "title": "Run plan",
+    "body": "Plan a session ahead: so many title runs with each job, in order, then wait, close the game or shut down the PC. The overlay shows which run of the plan is being played."
+  },
+  {
+    "date": "2026-12-20",
     "title": "Tanks stay on Nybeth",
     "body": "A tank on floor 100 keeps Nybeth as its target and lets its area attacks deal with the Corses, instead of killing each one first while Nybeth raises more."
   },
