@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-20",
+    "title": "No doorway ping-pong, every client language",
+    "body": "AntiStuck stops stepping back and forth through a doorway and walks somewhere else after two tries at the same spot. Every tactic now works on Japanese, French and German clients, Kirtimukha's second hornet is left only from 90% HP, and a full debug log is kept next to autopalace.log."
+  },
+  {
     "date": "2026-12-19",
     "title": "Only dropped coffers",
     "body": "AutoPalace only walks over to coffers that monsters dropped; the ones already on the floor are left to VBM."

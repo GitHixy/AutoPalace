@@ -28,6 +28,18 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.94", "No doorway ping-pong, every client language", [
+            new(NoteKind.Fixed, "AntiStuck no longer goes back and forth through a doorway: VBM walked straight back to the same wall "
+                + "after each step, every 5 s, for up to 48 minutes a floor (0.3.91-0.3.93, 22 floors on 10 installations). After two "
+                + "steps at the same spot it walks to another monster (or the Cairn) and leaves that spot alone for a minute; the "
+                + "stuck watch also counts 10 y as the same spot."),
+            new(NoteKind.Fixed, "Japanese, French and German clients: every tactic matched English names (Nybeth, Corses, hornets, "
+                + "Mimics...) and none fired there. Monster, status and action names are now read in English on every client."),
+            new(NoteKind.Changed, "Kirtimukha with a tank: the second hornet is left only from 90% HP. Its Final Sting took 70% with "
+                + "Rampart, Reprisal and Vengeance up (98% to 27%)."),
+            new(NoteKind.Added, "autopalace-debug.log, next to autopalace.log: every AutoPalace line, details included. dalamud.log "
+                + "fills its 100 MB in a few hours with other plugins' lines and a night's details were lost."),
+        ]),
         new("0.3.93", "Only dropped coffers", [
             new(NoteKind.Changed, "The walk to coffers VBM leaves behind only goes for the ones monsters drop (turning up next to us "
                 + "during a fight or just after it); the floor's own coffers are left to VBM."),
