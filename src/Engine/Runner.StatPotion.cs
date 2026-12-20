@@ -52,7 +52,13 @@ public sealed unsafe partial class Runner
             noStatPotionSaid = true;
             return;
         }
-        if (GameActions.ItemStatus(potion) != 0) return; // its cooldown, shared with the Max-Potions
+        var status = GameActions.ItemStatus(potion);
+        if (status != 0)
+        {
+            // Floor 100 (0.3.93, WAR): ready since 27 minutes, drunk 9 minutes into Nybeth; the reason goes in the debug log.
+            Plugin.Log.Debug("Floor {Floor}: {Name} not drunk ({Why}): status {Status}, {Recast}", floor, name, why, status, GameActions.ItemRecastInfo(potion));
+            return;
+        }
         if (GameActions.UseItem(potion))
             Note($"Floor {floor}: {name} ({why}).");
     }

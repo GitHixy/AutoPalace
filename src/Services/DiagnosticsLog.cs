@@ -85,7 +85,7 @@ public sealed class DiagnosticsLog
         }
 
         var entry = new LogEntry(DateTime.Now, level, Render(template, args), ex is null ? null : Describe(ex));
-        if (level != LogLevel.Debug) Mirror(entry);
+        Mirror(entry);
         lock (gate)
         {
             if (entries.Count >= Capacity)
@@ -96,6 +96,7 @@ public sealed class DiagnosticsLog
     }
 
     private string? mirrorPath;
+    private string? debugPath;
     private readonly object mirrorGate = new();
 
     /// <summary>
@@ -109,18 +110,27 @@ public sealed class DiagnosticsLog
             lock (mirrorGate)
             {
                 mirrorPath ??= System.IO.Path.Combine(Plugin.PluginInterface.ConfigDirectory.FullName, "autopalace.log");
-                var info = new System.IO.FileInfo(mirrorPath);
-                if (info.Exists && info.Length > 20 * 1024 * 1024)
-                    System.IO.File.Move(mirrorPath, mirrorPath + ".old", overwrite: true);
-                var tag = e.Level switch { LogLevel.Warning => "WRN", LogLevel.Error => "ERR", _ => "INF" };
-                System.IO.File.AppendAllText(mirrorPath,
-                    $"{e.Time:yyyy-MM-dd HH:mm:ss.fff zzz} [{tag}] [AutoPalace] {e.Message}{(e.Exception is null ? string.Empty : " | " + e.Exception)}\n");
+                debugPath ??= System.IO.Path.Combine(Plugin.PluginInterface.ConfigDirectory.FullName, "autopalace-debug.log");
+                var tag = e.Level switch { LogLevel.Debug => "DBG", LogLevel.Warning => "WRN", LogLevel.Error => "ERR", _ => "INF" };
+                var line = $"{e.Time:yyyy-MM-dd HH:mm:ss.fff zzz} [{tag}] [AutoPalace] {e.Message}{(e.Exception is null ? string.Empty : " | " + e.Exception)}\n";
+                // Everything, debug included, in its own file: dalamud.log fills its 100 MB in a few hours with other
+                // plugins' lines (17 MB in 40 minutes), and a night's walks and halts were gone (floor 45, 0.3.93).
+                Append(debugPath, line, 30);
+                if (e.Level != LogLevel.Debug) Append(mirrorPath, line, 20);
             }
         }
         catch
         {
             // Never let the log break the bot.
         }
+    }
+
+    private static void Append(string path, string line, int megabytes)
+    {
+        var info = new System.IO.FileInfo(path);
+        if (info.Exists && info.Length > megabytes * 1024L * 1024L)
+            System.IO.File.Move(path, path + ".old", overwrite: true);
+        System.IO.File.AppendAllText(path, line);
     }
 
     /// <summary>Fills Serilog-style {Named} placeholders positionally, the way Serilog does.</summary>

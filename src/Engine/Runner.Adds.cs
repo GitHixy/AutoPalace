@@ -111,7 +111,9 @@ public sealed unsafe partial class Runner
     {
         if (hornetsToKill.Contains(hornet.GameObjectId)) return false;
         var now = DateTime.UtcNow;
-        var safe = GameActions.HpRatio >= HornetStingShare + 0.08f;
+        // The sting ignores defensives: 70% with Rampart, Reprisal and Vengeance up (floor 120, 0.3.93, WAR: 98% -> 27%, then
+        // 17% with Holmgang). 90% leaves a fifth of the bar after it.
+        var safe = GameActions.HpRatio >= HornetStingShare + 0.2f;
         if (!safe) hornetsToKill.Add(hornet.GameObjectId);
         if (safe != lastHornetSafe && now - lastHornetCall > TimeSpan.FromSeconds(5))
         {
