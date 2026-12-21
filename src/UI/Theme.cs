@@ -1164,7 +1164,7 @@ public static class Theme
         var dl = ImGui.GetWindowDrawList();
         var p = ImGui.GetCursorScreenPos();
         var line = ImGui.GetTextLineHeight();
-        // User: "nice, but you can't see a thing": a bigger icon, a name under it, then the pips.
+        // Readable at a glance: a big icon, the name under it, then the pips.
         var h = line * 2.35f + 12f;
         var max2 = new Vector2(p.X + width, p.Y + h);
         var have = count > 0;

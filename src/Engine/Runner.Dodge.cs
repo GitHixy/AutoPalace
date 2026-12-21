@@ -85,7 +85,7 @@ public sealed unsafe partial class Runner
             if (move.GetOut && HugeGetOut(caster, move) && GameActions.Sprint())
                 Plugin.Log.Debug("Floor {Floor}: sprint out of {Move}", floor, ActionName(caster.CastActionId));
         }
-        // User: the Palace Lion's Cry, "it struggles to get out and goes very slowly". A new path every tick restarted
+        // Getting out of a wide one (the Palace Lion's Cry) went very slowly: a new path every tick restarted
         // the walk each frame (vnavmesh plans, takes a step, gets a new goal): one path, renewed only when the goal moves
         // or the walk stopped.
         if (fresh || !Navmesh.Busy || Vector3.Distance(goal, dodgeGoal) > 2.5f)

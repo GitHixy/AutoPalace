@@ -33,7 +33,7 @@ public sealed partial class Runner
                 .Count(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && InFight(n)
                             && Vector3.Distance(n.Position, player.Position) < 20f);
             var hp = GameActions.HpRatio;
-            // User: "under 40-50% in big packs": at high HP most of the heal is lost, so it's kept for when it counts.
+            // Under about half HP with two or more on us: at high HP most of the heal is lost, so it's kept for when it counts.
             if (onUs >= 2 && hp < 0.55f) (want, why) = ("ForceDrain", $"{onUs} on us at HP {hp:P0}");
             else if (onUs >= 1 && hp < 0.45f) (want, why) = ("ForceDrain", $"HP {hp:P0}");
             else if (!Snap.IsBossFloor) (want, why) = ("Delay", "kept as a heal");
