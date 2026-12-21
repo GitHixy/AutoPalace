@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T03:18:48+00:00",
+  "updated": "2026-12-21T03:19:08+00:00",
   "summary": {
     "floorsPlayed": 3758,
     "titleFloorsPlayed": 3721,
@@ -970,6 +970,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-21",
+      "title": "Through the traps when there's no other way",
+      "body": "When every way to the next monster or the Cairn passes possible traps, a healthy character below floor 100 now takes the path past the fewest of them instead of stalling."
+    },
     {
       "date": "2026-12-21",
       "title": "Nybeth's Resolutions",

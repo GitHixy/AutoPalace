@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-21",
+    "title": "Through the traps when there's no other way",
+    "body": "When every way to the next monster or the Cairn passes possible traps, a healthy character below floor 100 now takes the path past the fewest of them instead of stalling."
+  },
+  {
+    "date": "2026-12-21",
     "title": "Nybeth's Resolutions",
     "body": "Resolutions on floor 100 were being cancelled two seconds in by the Lust rule, leaving the Corse waves up. Fixed, and Heavenly Judge is now aimed at the Corses by AutoPalace. A Pomander of Rage speeds up the kills when a set's hour runs short."
   },

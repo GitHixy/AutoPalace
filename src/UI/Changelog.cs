@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.100", "Through the traps when there's no other way", [
+            new(NoteKind.Changed, "No trap-free way and VBM can't find one either: up to floor 100 and with 80%+ HP, the path past "
+                + "the fewest possible traps (up to three) is walked instead of handing back to VBM over and over. Past 100 still one."),
+        ]),
         new("0.3.99", "Nybeth's Resolutions", [
             new(NoteKind.Fixed, "Nybeth (100): every Resolution was dropped 2 s in, because the opening Lust's 5 stacks were still on "
                 + "the boss and the rule that ends Lust at 5 stacks didn't check which transformation was on. The Corse waves stayed "
