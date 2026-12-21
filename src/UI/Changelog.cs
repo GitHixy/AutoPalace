@@ -28,6 +28,22 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.98", "Community atlas", [
+            new(NoteKind.Added, "Community atlas: every floor played by every installation is summed up per set of ten floors (where "
+                + "monsters stand, where the Cairn appears), downloaded for the set you're on and refreshed every two hours."),
+            new(NoteKind.Added, "Header badge, left of the floor: Known xN / Seen xN / New floor, how many times the community "
+                + "recorded this floor's layout."),
+            new(NoteKind.Fixed, "Routes through a corridor the floor doesn't have: every planned path is checked against the game's "
+                + "own walls and refused when it runs into one (vnavmesh knows every corridor a floor could have)."),
+            new(NoteKind.Improved, "The next monster is picked by the way there: one behind a wall counts as farther away. A way "
+                + "refused (traps, a wall) gives it up at once instead of standing still for 25 s."),
+            new(NoteKind.Added, "The Cairn's room is read from the floor's map from the start; while the Cairn isn't in sight its "
+                + "direction steers which monsters we kill on the way."),
+            new(NoteKind.Added, "Nothing in sight and the Cairn closed: off to where monsters usually stand, from the atlas."),
+            new(NoteKind.Fixed, "With the Cairn open, no more pulling monsters away from a guarded coffer."),
+            new(NoteKind.Changed, "The walk to the next monster shows as \"next monster\" (it said \"pack\" on every job)."),
+            new(NoteKind.Added, "Echo Drops end a trap's Silence instead of waiting it out."),
+        ]),
         new("0.3.97", "Healers heal themselves", [
             new(NoteKind.Changed, "Out of combat, healers heal themselves with their own spells instead of standing still waiting for HP: "
                 + "Cure II / Cure, Physick, Benefic II / Benefic, Diagnosis (Paladin: Clemency, Dancer: Curing Waltz). They heal "

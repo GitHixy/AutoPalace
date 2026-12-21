@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-21T01:08:59+00:00",
+  "updated": "2026-12-21T01:09:23+00:00",
   "summary": {
-    "floorsPlayed": 3725,
-    "titleFloorsPlayed": 3688,
+    "floorsPlayed": 3726,
+    "titleFloorsPlayed": 3689,
     "deaths": 37,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -133,10 +133,10 @@
     {
       "job": "AST",
       "role": "Healer",
-      "floors": 70,
-      "titleFloors": 70,
+      "floors": 71,
+      "titleFloors": 71,
       "deaths": 0,
-      "deepestFloor": 70,
+      "deepestFloor": 71,
       "hoursPlayed": 3.4
     }
   ],
@@ -221,11 +221,11 @@
     {
       "from": 71,
       "to": 80,
-      "plays": 305,
+      "plays": 306,
       "deaths": 4,
       "timeouts": 0,
       "avgSeconds": 137.4,
-      "avgLowestHp": 0.786,
+      "avgLowestHp": 0.785,
       "emergencyHp": 0.51,
       "favouriteStyle": "Clear"
     },
@@ -970,6 +970,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-21",
+      "title": "Community atlas",
+      "body": "Every floor played by everyone now feeds a live atlas: where monsters stand, where the Cairn appears. Routes through corridors a floor doesn't have are refused, the Cairn's room is known from the start, and the header shows whether the floor is already known."
+    },
     {
       "date": "2026-12-20",
       "title": "Healers heal themselves",
