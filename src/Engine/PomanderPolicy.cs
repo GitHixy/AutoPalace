@@ -33,6 +33,8 @@ public sealed class PomanderContext
     public bool HoardSensed;
     /// <summary>The set clock runs late: behind schedule, or past 100 more than 4.2 minutes a floor so far.</summary>
     public bool SetLate;
+    /// <summary>25 minutes or less left in the set with floors still to go, or behind schedule: Rage for the kills.</summary>
+    public bool RageForTime;
 }
 
 /// <summary>
@@ -102,6 +104,14 @@ public static class PomanderPolicy
             && !WitchingReady() && (c.Aggro >= 3 || (c.Aggro >= 2 && c.HpRatio < 0.75f)) && c.HpRatio >= 0.5f
             && rageWorks && Fresh(Pomander.Rage) && (p.Count(Pomander.Rage) >= 2 || p.Floor >= 181))
             return (Pomander.Rage, $"{c.Aggro} enemies on us and no Witching: Rage");
+
+        // The set's hour running out (user: from 25 minutes left, any floor): a Rage one-shots the kills the Cairn still wants. Healthy (no healing while
+        // transformed), the Cairn still closed, a fight on. One Rage stays in the bag under 100, two past it (187-189
+        // want them).
+        if (c.InCombat && c.Kind == RunKind.Title && c.RageForTime && !p.IsBossFloor && !p.PassageActive && c.Aggro >= 1
+            && c.HpRatio >= 0.6f && rageWorks && Fresh(Pomander.Rage)
+            && p.Count(Pomander.Rage) >= (p.Floor >= 181 ? 1 : p.Floor > 100 ? 3 : 2))
+            return (Pomander.Rage, "the set's clock is running out: Rage for the kills");
 
         // ------------------------------------------------------------ emergencies
         if (cfg.PomanderEmergency && c.InCombat && c.HpRatio < c.Plan.EmergencyHp)

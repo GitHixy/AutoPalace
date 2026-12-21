@@ -145,6 +145,11 @@ public sealed unsafe partial class Runner
     private void LeaveTransformation(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
         if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
+        // Lust only. Floor 100 (0.3.98, SGE and AST): the opening Lust's 5 stacks were still on Nybeth, so every
+        // Resolution was dropped 2 s in, before a single Heavenly Judge (user: "burns through the Resolutions without
+        // getting rid of the adds"). Resolution ends itself in JudgeCorpses once the wave is down.
+        // (Under 40% HP any transformation still goes: LeaveTransformationWhenLow, every tick.)
+        if (CurrentTransformation != Pomander.Lust) return;
         // Only Void Fire II's Vulnerability Up counts: floor 120 (attempt 24, RPR) read the Reaper's own Death's
         // Design as "10 stacks" and dropped Lust two seconds in, with both hornets still up.
         var stacks = boss.StatusList
@@ -277,8 +282,24 @@ public sealed unsafe partial class Runner
             return;
         }
         if (!boss.En().Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return;
+        var living = enemies.Where(n => n.GameObjectId != boss.GameObjectId && n.IsTargetable && n.CurrentHp > 0
+                                         && n.En().Contains("Corse", StringComparison.OrdinalIgnoreCase)
+                                         && Vector3.Distance(n.Position, player.Position) < 25f).ToList();
         var addsUp = enemies.Any(n => n.GameObjectId != boss.GameObjectId && n.IsTargetable && n.CurrentHp > 0);
-        if (addsUp || now - lastCorpseJudge < TimeSpan.FromSeconds(3)) return;
+        if (now - lastCorpseJudge < TimeSpan.FromSeconds(2.5)) return;
+        // The living wave first, aimed by us: left to VBM, the Resolutions ran out with the Corses still up (user, SGE,
+        // 0.3.98: "burns through the Resolutions without getting rid of the adds, surviving on Kardia and potions").
+        if (living.Count > 0)
+        {
+            lastCorpseJudge = now;
+            var target = living.OrderByDescending(c => living.Count(o => Vector3.Distance(o.Position, c.Position) < 6f)).First();
+            var hit = living.Count(o => Vector3.Distance(o.Position, target.Position) < 6f);
+            if (GameActions.UseActionAt("Heavenly Judge", target.Position, out var st))
+                Note($"Floor {floor}: Heavenly Judge on {hit} of {living.Count} Corses.");
+            else Plugin.Log.Debug("Floor {Floor}: Heavenly Judge on the Corses refused, status {Status}", floor, st);
+            return;
+        }
+        if (addsUp) return;
         var corpses = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => n.IsDead && n.En().Contains("Corse", StringComparison.OrdinalIgnoreCase)
                         && Vector3.Distance(n.Position, player.Position) < 25f)

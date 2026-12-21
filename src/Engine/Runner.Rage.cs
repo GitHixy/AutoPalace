@@ -25,6 +25,20 @@ public sealed partial class Runner
         }
     }
 
+    /// <summary>Which transformation we're in: the last one taken, while transformed. Null when not transformed.</summary>
+    private Pomander? CurrentTransformation
+    {
+        get
+        {
+            if (!GameActions.HasStatus(Ids.Transfigured)) return null;
+            Pomander? last = null;
+            var when = DateTime.MinValue;
+            foreach (var p in new[] { Pomander.Rage, Pomander.Lust, Pomander.Resolution })
+                if (pomanderLastUsed.TryGetValue(p, out var at) && at > when) { when = at; last = p; }
+            return last;
+        }
+    }
+
     private void RageFreely()
     {
         var on = Raging && !Snap.IsBossFloor;

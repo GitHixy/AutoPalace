@@ -28,6 +28,15 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.99", "Nybeth's Resolutions", [
+            new(NoteKind.Fixed, "Nybeth (100): every Resolution was dropped 2 s in, because the opening Lust's 5 stacks were still on "
+                + "the boss and the rule that ends Lust at 5 stacks didn't check which transformation was on. The Corse waves stayed "
+                + "up. Only Lust ends on the stacks now."),
+            new(NoteKind.Improved, "Nybeth under Resolution: Heavenly Judge is aimed by AutoPalace at the thickest group of live Corses, "
+                + "then at the corpses so they stay down, then back to normal form."),
+            new(NoteKind.Added, "From 25 minutes left in a set (or behind schedule), with two or more floors before the boss: a "
+                + "Pomander of Rage for the kills the Cairn still wants (healthy only; one kept under 100, two past it)."),
+        ]),
         new("0.3.98", "Community atlas", [
             new(NoteKind.Added, "Community atlas: every floor played by every installation is summed up per set of ten floors (where "
                 + "monsters stand, where the Cairn appears), downloaded for the set you're on and refreshed every two hours."),
