@@ -104,7 +104,9 @@ public sealed unsafe partial class Runner
         string? tornadoNote = null;
         if (deadly == null && ScreamWithAddUp(out var screamLeft) is { } tornadoAdd && screamLeft < 2f)
         {
-            var share = 0.9;
+            // 93% of max HP with Rampart up (floor 140, attempt 43, WAR at 92%: Rampart went up, no Holmgang, KO): about
+            // 115% before Rampart, so the defensives alone never hold it.
+            var share = 1.15;
             if (player0.ClassJob.Value.Role == 1)
             {
                 var (_, _, bigStatus) = TankKit(player0.ClassJob.RowId);

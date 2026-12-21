@@ -1286,4 +1286,120 @@ public static class Theme
         dl.AddText(new Vector2(c.X + ring + 4, p.Y + (h - ts.Y) * 0.5f), U32(Lighten(color, 0.4f)), label);
         ImGui.Dummy(new Vector2(w, h));
     }
+
+    /// <summary>
+    /// A buff as a fixed cell of the overlay's buff grid (user: "always in view, grey when off, in colour with the timer
+    /// when on"): an icon, the name, the time left on the right and a thin bar along the bottom that runs down.
+    /// </summary>
+    public static void BuffCell(FontAwesomeIcon icon, string label, Vector4 color, float width, bool on, string? value, float fraction, string tip)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var h = ImGui.GetTextLineHeight() + 7f;
+        var max = new Vector2(p.X + width, p.Y + h);
+        var c = on ? color : TextFaint;
+        dl.AddRectFilled(p, max, U32(Surface, on ? 0.95f : 0.45f), Radius);
+        if (on)
+        {
+            dl.AddRectFilledMultiColor(p, new Vector2(max.X, max.Y),
+                U32(color, 0.20f), U32(color, 0.05f), U32(color, 0.05f), U32(color, 0.20f));
+            var glow = 0.45f + 0.15f * MathF.Sin(Time * 2.5f);
+            dl.AddRect(p, max, U32(color, glow), Radius, ImDrawFlags.None, 1f);
+        }
+        else dl.AddRect(p, max, U32(LineSoft, 0.9f), Radius, ImDrawFlags.None, 1f);
+
+        ImGui.PushFont(UiBuilder.IconFont);
+        ImGui.SetWindowFontScale(0.8f);
+        var g = icon.ToIconString();
+        var gs = ImGui.CalcTextSize(g);
+        dl.AddText(new Vector2(p.X + 6, p.Y + (h - 2 - gs.Y) * 0.5f), U32(on ? Lighten(color, 0.25f) : TextFaint, on ? 1f : 0.6f), g);
+        ImGui.SetWindowFontScale(1f);
+        ImGui.PopFont();
+
+        ImGui.SetWindowFontScale(0.85f);
+        var x = p.X + 6 + gs.X + 5;
+        var vw = value != null && on ? ImGui.CalcTextSize(value).X : 0f;
+        var ty = p.Y + (h - 2 - ImGui.GetTextLineHeight()) * 0.5f;
+        ClipText(dl, new Vector2(x, ty), max.X - x - vw - 8, label, U32(on ? Text : TextFaint, on ? 1f : 0.75f));
+        if (vw > 0) dl.AddText(new Vector2(max.X - vw - 5, ty), U32(Lighten(c, 0.4f)), value!);
+        ImGui.SetWindowFontScale(1f);
+
+        if (on)
+        {
+            var y = max.Y - 3f;
+            dl.AddRectFilled(new Vector2(p.X + 4, y), new Vector2(max.X - 4, y + 2f), U32(Ink, 0.8f), 1f);
+            dl.AddRectFilled(new Vector2(p.X + 4, y), new Vector2(p.X + 4 + (width - 8) * Math.Clamp(fraction, 0f, 1f), y + 2f), U32(Lighten(color, 0.2f), 0.95f), 1f);
+        }
+        ImGui.Dummy(new Vector2(width, h));
+        if (ImGui.IsItemHovered()) Tooltip(tip);
+    }
+
+    /// <summary>
+    /// A monster's timed move as a countdown bar (user: "the hornet with a proper timer"): a warning icon, the move and
+    /// who uses it, the seconds on the right, and a bar that empties toward the cast; it pulses red in the last seconds.
+    /// </summary>
+    public static void DangerBar(string skill, string monster, double left, double total, bool witched, float width)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var h = ImGui.GetTextLineHeight() + 8f;
+        var max = new Vector2(p.X + width, p.Y + h);
+        var r = 5f;
+        var col = witched ? Good : left <= 5 ? Bad : left <= 10 ? Warn : Crystal;
+        var urgent = !witched && left <= 5;
+        var beat = urgent ? 0.5f + 0.5f * MathF.Sin(Time * 10f) : 0f;
+        var f = total > 0 ? Math.Clamp((float)(left / total), 0f, 1f) : 0f;
+
+        dl.AddRectFilled(p, max, U32(Panel, 0.95f), r);
+        if (f > 0.001f)
+        {
+            var head = new Vector2(p.X + Math.Max(width * f, 2 * r), max.Y);
+            dl.AddRectFilledMultiColor(p, head, U32(Mix(col, Ink, 0.5f), 0.9f), U32(col, 0.55f), U32(col, 0.55f), U32(Mix(col, Ink, 0.5f), 0.9f));
+            dl.AddRectFilled(new Vector2(head.X - 2, p.Y + 1), new Vector2(head.X, max.Y - 1), U32(Lighten(col, 0.5f), 0.9f));
+        }
+        dl.AddRect(p, max, U32(col, 0.55f + 0.45f * beat), r, ImDrawFlags.None, urgent ? 1.5f : 1f);
+        if (urgent) dl.AddRectFilled(p, max, U32(Bad, 0.12f * beat), r);
+
+        ImGui.PushFont(UiBuilder.IconFont);
+        ImGui.SetWindowFontScale(0.8f);
+        var g = (witched ? FontAwesomeIcon.Frog : FontAwesomeIcon.ExclamationTriangle).ToIconString();
+        var gs = ImGui.CalcTextSize(g);
+        dl.AddText(new Vector2(p.X + 7, p.Y + (h - gs.Y) * 0.5f), U32(Lighten(col, 0.3f)), g);
+        ImGui.SetWindowFontScale(1f);
+        ImGui.PopFont();
+
+        var when = witched ? "witched" : left > 0 ? $"{left:0.0}s" : "now!";
+        var ws = ImGui.CalcTextSize(when);
+        var ty = p.Y + (h - ws.Y) * 0.5f;
+        OutlinedText(dl, new Vector2(max.X - ws.X - 8, ty), when, new Vector4(1, 1, 1, 1));
+        var x = p.X + 7 + gs.X + 7;
+        var room = max.X - ws.X - 16 - x;
+        var ss = ImGui.CalcTextSize(skill);
+        OutlinedText(dl, new Vector2(x, ty), skill.Length > 0 && ss.X <= room ? skill : string.Empty, Text);
+        if (ss.X + 10 < room)
+        {
+            ImGui.SetWindowFontScale(0.85f);
+            ClipText(dl, new Vector2(x + ss.X + 8, ty + 1), room - ss.X - 8, monster, U32(TextMuted));
+            ImGui.SetWindowFontScale(1f);
+        }
+        ImGui.Dummy(new Vector2(width, h));
+    }
+
+    /// <summary>A small line for a lesson the brain learned: a dot, the text, how long ago on the right.</summary>
+    public static void LessonRow(string text, string ago, bool fresh, float width)
+    {
+        var dl = ImGui.GetWindowDrawList();
+        var p = ImGui.GetCursorScreenPos();
+        var h = ImGui.GetTextLineHeight() + 4f;
+        var col = fresh ? CrystalBright : Crystal;
+        if (fresh) dl.AddRectFilled(p, new Vector2(p.X + width, p.Y + h), U32(Crystal, 0.08f + 0.05f * MathF.Sin(Time * 3f)), 4f);
+        dl.AddCircleFilled(new Vector2(p.X + 6, p.Y + h * 0.5f), 2.6f, U32(col, fresh ? 1f : 0.6f), 10);
+        ImGui.SetWindowFontScale(0.85f);
+        var aw = ImGui.CalcTextSize(ago).X;
+        var ty = p.Y + (h - ImGui.GetTextLineHeight()) * 0.5f;
+        ClipText(dl, new Vector2(p.X + 14, ty), width - aw - 24, text, U32(fresh ? Text : TextMuted));
+        dl.AddText(new Vector2(p.X + width - aw - 4, ty), U32(TextFaint), ago);
+        ImGui.SetWindowFontScale(1f);
+        ImGui.Dummy(new Vector2(width, h));
+    }
 }

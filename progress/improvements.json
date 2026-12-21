@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-21",
+    "title": "A tidier overlay",
+    "body": "The overlay is reorganized top to bottom, with fixed room for badges and buffs, countdown bars for dangerous moves and the brain's latest changes; and on floor 140 the invulnerability now always goes up for Ah Puch's Tornado."
+  },
+  {
+    "date": "2026-12-21",
     "title": "The way round past a few traps",
     "body": "Stuck behind possible-trap circles short of a monster, a healthy character below floor 100 now walks the way past the fewest of them on the second try instead of losing a minute."
   },

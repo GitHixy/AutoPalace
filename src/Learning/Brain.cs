@@ -148,9 +148,16 @@ public sealed class Brain
     /// <summary>The latest thing worth telling the user the brain picked up, for the overlay.</summary>
     public string LastLesson { get; private set; } = string.Empty;
 
+    private readonly List<(string Text, DateTime At)> lessons = [];
+
+    /// <summary>The latest lessons, newest first (the overlay lists the last few).</summary>
+    public IReadOnlyList<(string Text, DateTime At)> Lessons => lessons;
+
     private void Lesson(string text)
     {
         LastLesson = text;
+        lessons.Insert(0, (text, DateTime.UtcNow));
+        if (lessons.Count > 5) lessons.RemoveAt(lessons.Count - 1);
         Plugin.Log.Debug("[Brain] {Lesson}", text);
     }
 

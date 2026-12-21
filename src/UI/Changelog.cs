@@ -28,6 +28,14 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.102", "A tidier overlay", [
+            new(NoteKind.Changed, "The overlay, top to bottom: the floor's badges, the set's hour, the Cairn, the job and aetherpool, potions, "
+                + "hoard and floor time, the pomanders, NOW with the badges that come and go, the buffs up with their timers, the "
+                + "monsters' timed moves as countdown bars, and LEARNING with the title so far and the brain's latest changes."),
+            new(NoteKind.Changed, "Two rows kept for the badges and for the buffs, so the overlay no longer grows and shrinks."),
+            new(NoteKind.Fixed, "Ah Puch (floor 140): Scream with a Follower still up now always brings the invulnerability up. "
+                + "Its Tornado hit for 93% with Rampart up, and Rampart alone was trusted to hold it."),
+        ]),
         new("0.3.101", "The way round past a few traps", [
             new(NoteKind.Fixed, "Stuck short of a monster with possible traps on every way round: the second try takes the way past "
                 + "the fewest (up to three, healthy, up to floor 100) instead of six refused walks and a minute lost per spot."),
