@@ -30,7 +30,7 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// A timed blow-up worth stepping out of. Not the instant ones (Slimes, Bombs): the Slime's reaches about 60y
-    /// (VBM's source), and floor 115 (attempt 29, MCH) stepped a few yards and died anyway. Those are killed in time.
+    /// (VBM's source), so stepping a few yards doesn't save us. Those are killed in time.
     /// </summary>
     private static bool Sacrificial(BeastAbility a)
         => TimedBlowUp(a) && !a.Note.Contains("instant", StringComparison.OrdinalIgnoreCase);
@@ -108,7 +108,7 @@ public sealed unsafe partial class Runner
     /// <summary>
     /// Slimes and Bombs (Maygi: "will instantly explode ... if not killed in time"): the target from the moment they
     /// join, held there (VBM would switch to the closest); still healthy 10s before the mark, Witching (a frog
-    /// can't use its skills), or Rage (one hit). Floor 115 (attempt 29, MCH): a Slime that wasn't the target went off.
+    /// can't use its skills), or Rage (one hit). One left alone because it wasn't the target goes off.
     /// </summary>
     private void KillBlowUpsInTime(DateTime now)
     {

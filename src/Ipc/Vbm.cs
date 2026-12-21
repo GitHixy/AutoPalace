@@ -30,8 +30,8 @@ public sealed class Vbm
     ];
 
     /// <summary>
-    /// Track settings forced on in the Palace. Dashes to the target fly over traps (floor 41, DRG:
-    /// Dragonfire Dive onto a monster behind a trap set it off), so the rotations keep the dives that
+    /// Track settings forced on in the Palace. Dashes to the target fly over traps (a Dragonfire Dive onto a
+    /// monster behind a trap sets it off), so the rotations keep the dives that
     /// don't move us and never dash in. Walking there goes through VBM's trap-aware pathing.
     /// </summary>
     private static readonly (string Module, string Track, string Option)[] Overrides =
@@ -39,7 +39,7 @@ public sealed class Vbm
         ("BossMod.Autorotation.xan.DRG", "Dive", "NoMove"),   // no Dragonfire Dive / Stardiver leaps
         ("BossMod.Autorotation.xan.PLD", "Intervene", "Delay"),
         // The melee role AI dashes to the target (Winged Glide, Thunderclap, Shukuchi, Gyoten, Hell's
-        // Ingress, Slither): floor 96 (attempt 15, DRG) leapt into a pack of six and died.
+        // Ingress, Slither), and a dash can land in the middle of a pack.
         ("BossMod.Autorotation.xan.MeleeAI", "Dash", "Disabled"),
     ];
 
@@ -295,7 +295,7 @@ public sealed class Vbm
     /// <summary>
     /// VBM's targeting always picks the closest enemy (its current target only breaks ties within 3y). A ranged job
     /// kiting two monsters flips between them as they swap places, and the kiting zone with it: running back and
-    /// forth (user report). The Focus copy only picks a target when there's none; the runner keeps it valid.
+    /// forth. The Focus copy only picks a target when there's none; the runner keeps it valid.
     /// </summary>
     private void CreateFocusPreset(string name, JsonObject modules)
     {
@@ -307,14 +307,14 @@ public sealed class Vbm
             for (var i = tracks.Count - 1; i >= 0; i--)
                 if (tracks[i]?["Track"]?.GetValue<string>() == "Retarget") tracks.RemoveAt(i);
             tracks.Add(new JsonObject { ["Track"] = "Retarget", ["Option"] = "NoTarget" });
-            // And no target picking of its own at all: with the target held, two Nightmare Monks still swapped every
-            // 5-6 s (floor 36, 0.3.53). Passive: AutoTarget leaves the target and the priorities to us.
+            // And no target picking of its own at all: with the target held, two monsters still swapped every 5-6 s.
+            // Passive: AutoTarget leaves the target and the priorities to us.
             for (var i = tracks.Count - 1; i >= 0; i--)
                 if (tracks[i]?["Track"]?.GetValue<string>() == "General") tracks.RemoveAt(i);
             tracks.Add(new JsonObject { ["Track"] = "General", ["Option"] = "Passive" });
             // The job rotations' own "Targeting" (xan and others: Auto picks the best target for every action):
-            // with two monsters on us the MCH's shots alternated between them while the player target stayed on one
-            // (floor 22, user: "switches from one to the other like crazy"). Manual: every action on our target.
+            // with two monsters on us the shots alternated between them while the player target stayed on one.
+            // Manual: every action on our target.
             foreach (var (key, node) in copy)
             {
                 if (node is not JsonArray rot) continue;

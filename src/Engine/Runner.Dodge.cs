@@ -10,11 +10,10 @@ namespace AutoPalace.Engine;
 
 /// <summary>
 /// What VBM doesn't know about ordinary Palace monsters. Its floor modules only handle gazes and a few
-/// interrupts, so an untelegraphed cone like the Manticore's Ripper Claw (up to 73%, floor 142, attempt 21)
-/// is never dodged. The bestiary marks those moves "directional": we step behind the caster.
-/// The same death taught two more things: Charybdis (90% of max HP) can be interrupted, so the interrupt
-/// is kept for it; and four monsters at once is what emptied the defensive cooldowns, so a fight that
-/// starts next to sleeping monsters is moved away from them.
+/// interrupts, so an untelegraphed cone like the Manticore's Ripper Claw (up to 73% of max HP) is never
+/// dodged. The bestiary marks those moves "directional": we step behind the caster.
+/// Also: Charybdis (90% of max HP) can be interrupted, so the interrupt is kept for it; and four monsters at
+/// once empty the defensive cooldowns, so a fight that starts next to sleeping monsters is moved away from them.
 /// </summary>
 public sealed unsafe partial class Runner
 {
@@ -101,7 +100,7 @@ public sealed unsafe partial class Runner
         }
     }
 
-    /// <summary>A wide one to get out of: the note says so, or it's the Palace Lion's Cry (user: "the bot struggles to get out").</summary>
+    /// <summary>A wide one to get out of: the note says so, or it's the Palace Lion's Cry (VBM struggles to get out of it).</summary>
     private static bool HugeGetOut(IBattleNpc caster, Learning.BeastAbility move)
         => move.Huge || ActionName(caster.CastActionId).Equals("Cry", StringComparison.OrdinalIgnoreCase);
 
@@ -178,9 +177,9 @@ public sealed unsafe partial class Runner
 
         if (dragHeld)
         {
-            // There, and the monsters have come to us (user: back off and let them come, don't walk back), or long enough.
-            // User (GNB): after the shot it ran straight at the monster. Held until it reaches us, however long it walks,
-            // as long as it keeps coming; only one that stopped coming (a caster) is gone after.
+            // There, and the monsters have come to us (back off and let them come, don't walk back), or long enough.
+            // Held until it reaches us, however long it walks, as long as it keeps coming (released early, VBM runs
+            // straight back at it); only one that stopped coming (a caster) is gone after.
             var gap = dragged.Select(id => Plugin.ObjectTable.SearchById(id) is IBattleNpc m && !m.IsDead
                     ? Vector3.Distance(m.Position, player.Position) - m.HitboxRadius : 0f)
                 .DefaultIfEmpty(0f).Max();
@@ -194,8 +193,7 @@ public sealed unsafe partial class Runner
             {
                 Plugin.Log.Debug("Floor {Floor}: pull-away over ({Why}), monster {Gap:F0} y off, {Left:F0} y from the spot",
                     floor, cameOver ? "it came" : stoppedComing ? "it stopped coming" : "time", gap, Vector3.Distance(player.Position, dragGoal));
-                // Floor 138 (attempt 22): a Troubador stayed put and cast, VBM walked back, eight drags. A monster
-                // that didn't come along won't next time either.
+                // A monster that stays put and casts didn't come along, and won't next time either.
                 foreach (var id in dragged)
                     if (Plugin.ObjectTable.SearchById(id) is IBattleNpc m && !m.IsDead
                         && Vector3.Distance(m.Position, player.Position) > m.HitboxRadius + 6f)
@@ -206,8 +204,7 @@ public sealed unsafe partial class Runner
         }
         if (BackOffAfterPull(now, player)) return;
         if (now - lastDrag < TimeSpan.FromSeconds(15)) return;
-        // Floor 148 (attempt 22): fifteen drags, VBM heading back toward the same pack each time, the set ran
-        // out. Three a floor, none once we're behind schedule.
+        // VBM can head back toward the same pack after every drag: three a floor, none once we're behind schedule.
         if (dragFloor != floor) { dragFloor = floor; dragsThisFloor = 0; }
         if (behindSchedule || dragsThisFloor >= 5) return;
 
@@ -217,8 +214,8 @@ public sealed unsafe partial class Runner
                         && Vector3.Distance(n.Position, player.Position) < 30f)
             .ToList();
         if (engagedList.Count is 0 or > 2 || engagedList.Any(n => wontFollow.Contains(n.GameObjectId))) return;
-        // Only once they're on us: a monster that stays back casting (Toads, Nankas, Uragnites, floors 14-18,
-        // attempt 30, GNB) doesn't follow, and the stuck watchdog then walked us straight back next to the sleepers.
+        // Only once they're on us: a monster that stays back casting (Toads, Nankas, Uragnites) doesn't follow, and
+        // the stuck watchdog would walk us straight back next to the sleepers.
         if (engagedList.Any(n => Vector3.Distance(n.Position, player.Position) > n.HitboxRadius + 5f)) return;
 
         // Sleeping monsters whose reach we're at the edge of (3y to spare).
@@ -250,7 +247,7 @@ public sealed unsafe partial class Runner
             return d.Length() > n.HitboxRadius + AggroReach + 6f;
         });
 
-        // First choice: back along the way we came (user: "draw them toward ground clear of monsters"). We walked
+        // First choice: back along the way we came, toward ground clear of monsters. We walked
         // there out of combat, so it's reachable and woke nobody; the most recent crumb that's clear of every sleeper.
         Vector3? goal = null;
         List<Vector3>? goalPath = null;
@@ -316,7 +313,7 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// The walk itself. Not SafeMoveTo: its path planning is dropped the moment we're in combat (Runner.SafeNav), so
-    /// every pull-away stood still (user, GNB floors 21-22). A trail crumb was walked already; the spots are clear of
+    /// every pull-away would stand still. A trail crumb was walked already; the spots are clear of
     /// every sleeper's reach.
     /// </summary>
     private bool DragWalk(Vector3 goal, List<Vector3>? path = null)
@@ -407,7 +404,7 @@ public sealed unsafe partial class Runner
         lastCrowdCheck = now;
         var player = GameActions.Player;
         if (player == null) return;
-        // User (floor 45, WAR at 8%): one Wraith at a time. Scream's AoE is too wide to walk out of (the dodge ends up
+        // One Wraith at a time: Scream's AoE is too wide to walk out of (the dodge ends up
         // against a wall), so with two or more around the pulls go one monster at a time.
         var wraiths = Plan.MaxPull != 0 ? WraithsAround(player.Position, 25f) : 0;
         var tooManyWraiths = wraiths > 1;

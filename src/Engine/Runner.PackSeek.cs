@@ -8,8 +8,7 @@ using Dalamud.Game.ClientState.Objects.Types;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Walking to the next monster worth it, not just the closest: a tank taking packs to the next group of sleeping monsters instead of the next monster (user: "go toward
-/// the groups"). Out of combat VBM heads for the closest monster, so a lone one in front of a group of three made a
+/// Walking to the next monster worth it, not just the closest: a tank taking packs to the next group of sleeping monsters instead of the next monster. Out of combat VBM heads for the closest monster, so a lone one in front of a group of three made a
 /// one-at-a-time fight, then another for the group. Most of the floor is in the object table within seconds of
 /// arriving (82% of monsters in the first 5 s, 593 recorded maps), so the groups are picked from what's in sight.
 /// Only when the closest monster is on its own and a group is not much farther; never dangerous monsters, Wraiths
@@ -55,7 +54,7 @@ public sealed partial class Runner
         }
 
         // The way there was refused (a trap in the way, or a corridor this floor doesn't have): not standing there for
-        // 25 s before giving up (user: "it gets stuck, then VBM takes over").
+        // 25 s before giving up and handing back to VBM.
         if (safeOptionalFailed && !SafeNavBusy && now - seekWalkAt < TimeSpan.FromSeconds(15))
         {
             safeOptionalFailed = false;
@@ -95,7 +94,7 @@ public sealed partial class Runner
     /// <summary>
     /// The monster worth walking to instead of the closest one, VBM's pick. Scored by how far it is, less 12 y for every
     /// sleeper with it when a tank takes packs (groups of two to its pull size), plus 0.6 of its distance from the Cairn
-    /// while the Cairn is closed (user: kill near the Cairn or on the way, so we're there when it opens). Only monsters
+    /// while the Cairn is closed (kill near the Cairn or on the way, so we're there when it opens). Only monsters
     /// that are safe to take: never dangerous ones, Wraiths or Mimics, nor anything next to them, and for everyone but a
     /// tank taking packs no more company than the plan's pull allows. Worth it only when it scores 10 y better than the
     /// closest and is at most 30 y farther away.
@@ -151,8 +150,8 @@ public sealed partial class Runner
     }
 
     /// <summary>
-    /// What the overlay says while we walk there, for every job: it was "pack", which read as a tank's pack pull on a
-    /// healer (user); a tank's next group is also its next monster.
+    /// What the overlay says while we walk there, for every job ("pack" read as a tank's pack pull on a healer); a
+    /// tank's next group is also its next monster.
     /// </summary>
     private const string SeekHalt = "next monster";
 

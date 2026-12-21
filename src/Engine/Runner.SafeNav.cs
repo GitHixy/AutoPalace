@@ -44,9 +44,8 @@ public sealed unsafe partial class Runner
 
     private List<Vector3> TrapSpots()
     {
-        // After a Sight the real traps are on show: only those count. Palantir's possible spots kept every way closed
-        // (floor 35, 0.3.89, DRK: Sight used to get out, 13 minutes boxed in a 5-yard box, "the only ways to the Cairn
-        // pass 4 possible traps" while VBM had already dropped them).
+        // After a Sight the real traps are on show: only those count. Palantir's possible spots would otherwise keep
+        // every way closed, boxed in for minutes while VBM had already dropped them.
         if (pomanderTookEffect.Contains(Pomander.Sight))
             return Plugin.ObjectTable.Where(o => Ids.Traps.Contains(o.BaseId)).Select(o => o.Position).ToList();
         if (trapSpotsFloor == floor) return trapSpots;
@@ -101,15 +100,14 @@ public sealed unsafe partial class Runner
         // Emergencies (Steel, Witching, Raising) get more tries: every refusal seen came back fine later.
         var cap = p is Pomander.Steel or Pomander.Witching or Pomander.Raising ? 4 : 2;
         if (pomanderFailures.GetValueOrDefault(p) >= cap) return false;
-        // "The items in your bag have temporarily transformed into worthless stone" (floor 29,
-        // 13:47): no pomander works until it wears off. The policy checked it, SafeNav didn't.
-        // Serenity is let through to try: it's what lifts the penalty (Maygi).
+        // "The items in your bag have temporarily transformed into worthless stone": no pomander works until it
+        // wears off. Serenity is let through to try: it's what lifts the penalty (Maygi).
         if (p != Pomander.Serenity && (GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked)) return false;
         // Mid-cast or animation-locked, the game drops the request without a word: try next tick.
         if (!GameActions.FreeToUseItem()) return false;
-        // Suspected: the game also drops pomanders used on the move (floor 29: two Safeties
-        // refused out of combat, right between back-off steps). Out of combat, hold VBM still for a
-        // moment first; in a fight wait up to 1.5s for a still moment, then try anyway.
+        // Suspected: the game also drops pomanders used on the move (refused out of combat, right between back-off
+        // steps). Out of combat, hold VBM still for a moment first; in a fight wait up to 1.5s for a still moment,
+        // then try anyway.
         var moving = FFXIVClientStructs.FFXIV.Client.UI.Agent.AgentMap.Instance()->IsPlayerMoving;
         if (moving)
         {
@@ -182,8 +180,8 @@ public sealed unsafe partial class Runner
                 if (safeWaitFor == p)
                 {
                     safeWaitFor = null;
-                    // A Safety turned down without a word usually goes through the second time (floor 38:
-                    // refused once, and the fallback burnt a Sight too). One more try before the Sight.
+                    // A Safety turned down without a word usually goes through the second time: one more try before
+                    // falling back to a Sight.
                     if (p == Pomander.Safety && reason == null && pomanderFailures.GetValueOrDefault(p) < 2)
                         safeFallbackLevel = 0;
                     SafeNavFallback(now); // on to the next fallback, never straight across the traps
@@ -410,7 +408,7 @@ public sealed unsafe partial class Runner
         }
 
         // Allowed to (the way round a monster we're stuck on, a second time): past a few possible traps, healthy and
-        // up to 100 (user, WAR floors 2-5: six refused walks round, ~45 s a spot).
+        // up to 100, rather than refusing walk after walk.
         if (safeOptional && safeFewTrapsOk && bestHits <= BearableTraps)
         {
             Note($"Floor {floor}: every way to {safeWhat} passes possible traps; taking the one past the fewest ({bestHits}).");
@@ -431,7 +429,7 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// How many possible-trap spots a path may pass when there's no other way: up to three to floor 100 with 80%+ HP
-    /// (user: "let it go carefully through the traps"), one past it (a landmine is half our HP there).
+    /// (carefully through, rather than not at all), one past it (a landmine is half our HP there).
     /// </summary>
     private int BearableTraps => floor <= 100 && GameActions.HpRatio >= 0.8f ? 3 : 1;
 
@@ -475,11 +473,9 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        // 4. VBM had its chance and didn't get there. Past several possible traps is too much (floor 105, attempt 32:
-        // six of them, a landmine took us from 77% to 20%): VBM again, unless the set's clock is running out or the
-        // way passes one spot at most.
-        // Up to 100 and healthy, up to three (user, WAR floor 2: "if there's no way, let it go carefully through the
-        // traps"; two spots on every way kept it handing back to VBM for minutes). Past 100 a landmine is half our HP.
+        // 4. VBM had its chance and didn't get there. Past several possible traps is too much (a landmine past 100
+        // takes more than half our HP): VBM again, unless the set's clock is running out or the way passes one spot
+        // at most. Up to 100 and healthy, up to three: handing back to VBM over and over loses minutes.
         if (bestHits > BearableTraps && !behindSchedule)
         {
             safeFallbackLevel = 3;

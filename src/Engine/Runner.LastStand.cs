@@ -7,8 +7,8 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Tanks carry an invulnerability that VBM's solo rotation doesn't reach for when HP runs out
-/// (floor 100, attempt 2: Nybeth wore the Paladin down over four minutes, Hallowed Ground unused).
+/// Tanks carry an invulnerability that VBM's solo rotation doesn't reach for when HP runs out (a long boss
+/// fight can wear a tank down with it never used).
 /// Below 20% HP in a fight, the job's invulnerability goes up if it's ready.
 /// </summary>
 public sealed unsafe partial class Runner
@@ -24,15 +24,15 @@ public sealed unsafe partial class Runner
         _ => 0,
     };
 
-    // The last enemy cast seen in a fight, to learn what killed us (floor 80, attempt 3: Gudanna took
-    // the Paladin from over 30% to dead in one hit, twice; no low-HP alarm ever fired).
+    // The last enemy cast seen in a fight, to learn what killed us: a one-hit death from above 30% never sets off
+    // the low-HP alarm.
     private uint lastEnemyCastId;
     private string lastEnemyCastName = string.Empty;
     private DateTime lastEnemyCastSeen = DateTime.MinValue;
 
     /// <summary>
     /// Casts known to end a solo run before we ever die to them. Gudanna (floor 80) casts Ecliptic
-    /// Meteor when nearly dead and it wipes us unless he dies first (attempt 3, twice).
+    /// Meteor when nearly dead and it wipes us unless he dies first.
     /// </summary>
     private static readonly string[] DeadlyCastNames = ["Ecliptic Meteor", "Massive Burst", "Rotten Stench", "Scalding Scolding"];
 
@@ -54,7 +54,7 @@ public sealed unsafe partial class Runner
     }
 
     /// <summary>
-    /// Only when the hit could actually take what's left (user: Holmgang went up for Water at 92%, floor 38): its
+    /// Only when the hit could actually take what's left (not for a small hit at high HP): its
     /// measured share (here or by other installations) within 10% of the HP left, or, not measured, HP under 70%.
     /// </summary>
     private bool WorthInvuln(uint castId, string castName)
@@ -62,8 +62,7 @@ public sealed unsafe partial class Runner
         var hp = GameActions.HpRatio;
         var share = Math.Max(Brain.ExpectedHit(castName), Learning.Bestiary.ExpectedShare(castId));
         if (floor > 100 && castName.Equals("Final Sting", StringComparison.OrdinalIgnoreCase)) share = Math.Max(share, 0.7);
-        // Rampart (20%) and the big one (30-40%) already up take their share off first (user: Holmgang went up for
-        // Kirtimukha's hornet when a defensive would have done).
+        // Rampart (20%) and the big one (30-40%) already up take their share off first: often a defensive is enough.
         var player = GameActions.Player;
         if (player != null && player.ClassJob.Value.Role == 1)
         {
@@ -85,8 +84,8 @@ public sealed unsafe partial class Runner
         {
             if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsCasting || n.CastActionId == 0) continue;
             if (System.Numerics.Vector3.Distance(n.Position, player0.Position) > 40f) continue;
-            // Just interrupted or stunned: the cast lingers a moment but won't land (floor 27: an
-            // Interject on Dark Blizzard III, then Holmgang 0.6s later for nothing).
+            // Just interrupted or stunned: the cast lingers a moment but won't land, and the invulnerability would go
+            // for nothing.
             if (n.GameObjectId == lastControlledId && now - lastControl < TimeSpan.FromSeconds(2.5)) continue;
             lastEnemyCastId = n.CastActionId;
             lastEnemyCastSeen = now;
@@ -104,8 +103,7 @@ public sealed unsafe partial class Runner
         string? tornadoNote = null;
         if (deadly == null && ScreamWithAddUp(out var screamLeft) is { } tornadoAdd && screamLeft < 2f)
         {
-            // 93% of max HP with Rampart up (floor 140, attempt 43, WAR at 92%: Rampart went up, no Holmgang, KO): about
-            // 115% before Rampart, so the defensives alone never hold it.
+            // Measured at 93% of max HP with Rampart up, so about 115% before it: the defensives alone never hold it.
             var share = 1.15;
             if (player0.ClassJob.Value.Role == 1)
             {
