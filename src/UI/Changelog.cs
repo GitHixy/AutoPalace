@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.104", "Rage goes on the kills", [
+            new(NoteKind.Fixed, "Transformed by Rage, Lust or Resolution, the plugin no longer walks to the Accursed Hoard: the "
+                + "transformation's seconds go on the enemies, and the hoard is dug up once it ends."),
+        ]),
         new("0.3.103", "Under the hood", [
             new(NoteKind.Changed, "Nothing changes in game: the code is tidier, with a guide to how the plugin works and tests for "
                 + "the pomander rules, the brain and the atlas, so future changes break less."),

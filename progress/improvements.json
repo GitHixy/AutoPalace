@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-21",
+    "title": "Rage goes on the kills",
+    "body": "While transformed by Rage, Lust or Resolution the plugin no longer walks to the Accursed Hoard; it digs it up once the transformation ends."
+  },
+  {
+    "date": "2026-12-21",
     "title": "Under the hood",
     "body": "A tidier codebase: an architecture guide, tests for the pomander rules, the brain and the atlas, and comments that explain the reasons. Nothing changes in game."
   },

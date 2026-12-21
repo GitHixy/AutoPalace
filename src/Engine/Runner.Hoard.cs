@@ -55,6 +55,14 @@ public sealed unsafe partial class Runner
         if (hoardDone || !Config.DigHoard || Snap.IsBossFloor || behindSchedule || !pomanderTookEffect.Contains(Pomander.Intuition))
             return EndHoard();
 
+        // A transformation lasts seconds and is there for the kills: the hoard waits until it ends.
+        // Not given up, and its 45s don't run meanwhile.
+        if (Transformation != null || GameActions.HasStatus(Ids.Transfigured))
+        {
+            if (hoardSince != DateTime.MinValue) hoardSince = now;
+            return EndHoard();
+        }
+
         var hoard = FindHoard();
         if (hoard == null)
         {
