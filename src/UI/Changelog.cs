@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.101", "The way round past a few traps", [
+            new(NoteKind.Fixed, "Stuck short of a monster with possible traps on every way round: the second try takes the way past "
+                + "the fewest (up to three, healthy, up to floor 100) instead of six refused walks and a minute lost per spot."),
+        ]),
         new("0.3.100", "Through the traps when there's no other way", [
             new(NoteKind.Changed, "No trap-free way and VBM can't find one either: up to floor 100 and with 80%+ HP, the path past "
                 + "the fewest possible traps (up to three) is walked instead of handing back to VBM over and over. Past 100 still one."),

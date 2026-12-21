@@ -290,13 +290,14 @@ public sealed unsafe partial class Runner
     private bool safeOptional;
 
     /// <summary>Starts walking to <paramref name="goal"/>, planning around traps first. False if nothing was started.</summary>
-    private bool SafeMoveTo(Vector3 goal, string what, DateTime now, bool optional = false)
+    private bool SafeMoveTo(Vector3 goal, string what, DateTime now, bool optional = false, bool fewTrapsOk = false)
     {
         if (safeTask != null || safeWaitFor != null) return true;
         var player = GameActions.Player;
         if (player == null) return false;
 
         safeOptional = optional;
+        safeFewTrapsOk = fewTrapsOk;
         safeOptionalFailed = false;
         // No traps to mind and nobody asleep near the way: a plain walk. Not in the Palace, where the path is
         // checked for corridors the floor doesn't have (Runner.Atlas).
@@ -408,6 +409,14 @@ public sealed unsafe partial class Runner
             if (safeTask != null) return;
         }
 
+        // Allowed to (the way round a monster we're stuck on, a second time): past a few possible traps, healthy and
+        // up to 100 (user, WAR floors 2-5: six refused walks round, ~45 s a spot).
+        if (safeOptional && safeFewTrapsOk && bestHits <= BearableTraps)
+        {
+            Note($"Floor {floor}: every way to {safeWhat} passes possible traps; taking the one past the fewest ({bestHits}).");
+            WalkBest();
+            return;
+        }
         if (safeOptional)
         {
             // Not worth a pomander or stepping near a possible trap.
@@ -417,6 +426,14 @@ public sealed unsafe partial class Runner
         }
         SafeNavFallback(now);
     }
+
+    private bool safeFewTrapsOk;
+
+    /// <summary>
+    /// How many possible-trap spots a path may pass when there's no other way: up to three to floor 100 with 80%+ HP
+    /// (user: "let it go carefully through the traps"), one past it (a landmine is half our HP there).
+    /// </summary>
+    private int BearableTraps => floor <= 100 && GameActions.HpRatio >= 0.8f ? 3 : 1;
 
     private void SafeNavFallback(DateTime now)
     {
@@ -463,8 +480,7 @@ public sealed unsafe partial class Runner
         // way passes one spot at most.
         // Up to 100 and healthy, up to three (user, WAR floor 2: "if there's no way, let it go carefully through the
         // traps"; two spots on every way kept it handing back to VBM for minutes). Past 100 a landmine is half our HP.
-        var bearable = floor <= 100 && GameActions.HpRatio >= 0.8f ? 3 : 1;
-        if (bestHits > bearable && !behindSchedule)
+        if (bestHits > BearableTraps && !behindSchedule)
         {
             safeFallbackLevel = 3;
             selfWalkBlockedUntil = now + TimeSpan.FromSeconds(30);

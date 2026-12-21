@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-21T03:19:08+00:00",
+  "updated": "2026-12-21T03:21:58+00:00",
   "summary": {
-    "floorsPlayed": 3758,
-    "titleFloorsPlayed": 3721,
+    "floorsPlayed": 3760,
+    "titleFloorsPlayed": 3723,
     "deaths": 38,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -43,8 +43,8 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 734,
-      "titleFloors": 734,
+      "floors": 736,
+      "titleFloors": 736,
       "deaths": 3,
       "deepestFloor": 155,
       "hoursPlayed": 35.4
@@ -144,7 +144,7 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 445,
+      "plays": 447,
       "deaths": 3,
       "timeouts": 0,
       "avgSeconds": 96.2,
@@ -922,7 +922,7 @@
     },
     {
       "name": "Shriek",
-      "seen": 394,
+      "seen": 397,
       "worst": 0.392,
       "average": 0.007
     },
@@ -970,6 +970,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-21",
+      "title": "The way round past a few traps",
+      "body": "Stuck behind possible-trap circles short of a monster, a healthy character below floor 100 now walks the way past the fewest of them on the second try instead of losing a minute."
+    },
     {
       "date": "2026-12-21",
       "title": "Through the traps when there's no other way",

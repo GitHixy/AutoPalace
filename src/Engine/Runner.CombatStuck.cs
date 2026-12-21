@@ -334,7 +334,7 @@ public sealed unsafe partial class Runner
         combatWalks++;
         if (TrapsMatter)
         {
-            if (!SafeMoveTo(target.Position, target.En(), now, optional: true)) return false;
+            if (!SafeMoveTo(target.Position, target.En(), now, optional: true, fewTrapsOk: combatWalks >= 2)) return false;
             combatWalkUntil = now + TimeSpan.FromSeconds(6);
             combatWalkStarted = now;
             Halt("combat-walk", true);
