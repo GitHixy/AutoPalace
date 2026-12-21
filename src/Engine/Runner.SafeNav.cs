@@ -461,7 +461,10 @@ public sealed unsafe partial class Runner
         // 4. VBM had its chance and didn't get there. Past several possible traps is too much (floor 105, attempt 32:
         // six of them, a landmine took us from 77% to 20%): VBM again, unless the set's clock is running out or the
         // way passes one spot at most.
-        if (bestHits > 1 && !behindSchedule)
+        // Up to 100 and healthy, up to three (user, WAR floor 2: "if there's no way, let it go carefully through the
+        // traps"; two spots on every way kept it handing back to VBM for minutes). Past 100 a landmine is half our HP.
+        var bearable = floor <= 100 && GameActions.HpRatio >= 0.8f ? 3 : 1;
+        if (bestHits > bearable && !behindSchedule)
         {
             safeFallbackLevel = 3;
             selfWalkBlockedUntil = now + TimeSpan.FromSeconds(30);

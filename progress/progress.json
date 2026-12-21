@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-21T03:15:00+00:00",
+  "updated": "2026-12-21T03:18:31+00:00",
   "summary": {
-    "floorsPlayed": 3756,
-    "titleFloorsPlayed": 3719,
+    "floorsPlayed": 3758,
+    "titleFloorsPlayed": 3721,
     "deaths": 38,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -43,11 +43,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 732,
-      "titleFloors": 732,
+      "floors": 734,
+      "titleFloors": 734,
       "deaths": 3,
       "deepestFloor": 155,
-      "hoursPlayed": 35.3
+      "hoursPlayed": 35.4
     },
     {
       "job": "MCH",
@@ -144,10 +144,10 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 443,
+      "plays": 445,
       "deaths": 3,
       "timeouts": 0,
-      "avgSeconds": 95.9,
+      "avgSeconds": 96.2,
       "avgLowestHp": 0.847,
       "emergencyHp": 0.3,
       "favouriteStyle": "Level"
@@ -722,9 +722,9 @@
     },
     {
       "name": "Palace Sprite",
-      "encounters": 81,
+      "encounters": 82,
       "kills": 1,
-      "avgLowestHp": 0.965,
+      "avgLowestHp": 0.963,
       "deepestFloor": 3,
       "risky": true
     },
