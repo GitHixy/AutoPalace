@@ -31,7 +31,7 @@ public sealed unsafe partial class Runner
     private bool setCleared;
     private bool caution;
     private bool behindSchedule;
-    /// <summary>3:00 on this floor (user: "time to move on to the next floor"; 3:30 at first): straight for the Cairn, no coffers.</summary>
+    /// <summary>3:00 on this floor: straight for the Cairn, no coffers.</summary>
     private bool floorOverdue;
     private static readonly TimeSpan FloorLimit = TimeSpan.FromSeconds(180);
     private DateTime outOfCombatSince = DateTime.MinValue;
@@ -140,9 +140,8 @@ public sealed unsafe partial class Runner
         Track(now);
 
         // Floors 100 and 200 end the duty with the result screen once the boss is down: that's the set
-        // cleared, not the clock running out. After a reload the kill isn't remembered (floor 100, attempt 24,
-        // RPR: the results were read as the clock and the run thrown away): no enemy left standing is a clear
-        // too, the clock running out leaves the boss alive.
+        // cleared, not the clock running out. After a reload the kill isn't remembered, so no enemy left
+        // standing counts as a clear too: the clock running out leaves the boss alive.
         if (!GameActions.IsDead && floor % 10 == 0 && (bossDefeated || NearestEnemy() == null) && !deathRecorded
             && Addons.TryGetReady(Addons.DeepDungeonResult, out var done))
         {
@@ -203,8 +202,8 @@ public sealed unsafe partial class Runner
         onCairnAt = DateTime.MinValue;
         cairnCommitted = false;
         ResetCairnCoffers();
-        // Nothing the last floor's exploring paused VBM for carries over: floor 80 (0.3.91, DRK) was fought against
-        // Gudanna with VBM paused by a coffer walk from floor 79 (its code doesn't run on boss floors to end it).
+        // Nothing the last floor's exploring paused VBM for carries over: a coffer walk from floor 79 once kept
+        // VBM paused through the boss fight on 80 (that code doesn't run on boss floors to end it).
         EndDrop();
         EndSeek();
         EndBackOff();
@@ -226,10 +225,9 @@ public sealed unsafe partial class Runner
         lastAiCheck = DateTime.MinValue;
         if (newFloor % 10 == 1 || setStart == DateTime.MinValue || previous == 0)
             setStart = now;
-        // Each set of ten is its own instance: a Raising from the last set is gone. Floor 96 (attempt 15,
-        // DRG): armed on 53, "still armed" by our count, dead with two in the bag, the run over.
-        // A plugin reload (previous 0) inside the same set keeps it: the game still has it on us (floors 62/65/66,
-        // attempt 32: a dev reload forgot it and a second, then a third Raising went in).
+        // Each set of ten is its own instance: a Raising from the last set is gone.
+        // A plugin reload (previous 0) inside the same set keeps it: the game still has it on us, and forgetting
+        // it would spend another one.
         var setOfNew = (newFloor - 1) / 10 + 1;
         if (previous == 0 && newFloor % 10 != 1 && Config.TitleRun.RaisingSet == setOfNew)
         {
@@ -273,9 +271,8 @@ public sealed unsafe partial class Runner
         var explore = Run!.Kind == RunKind.Practice;
         // Title run: nothing proven for this bracket yet means "Steady" forever, and Steady data only.
         // After a clean floor, at full health, off the boss floors, carefully try something faster.
-        // From floor 51 the title run never plays "Pull two/three at a time": its last three non-boss deaths
-        // (64 MCH, 96 and 75 DRG) were all "Pull two", picked as an experiment, three on us with nothing
-        // left in the bag. Title floors past 50 so far: pull2 52 floors 3 deaths; hunter 58, careful 53: none.
+        // From floor 51 the title run never plays "Pull two/three at a time": past 50 those styles were the
+        // only ones that cost title runs (three on us with nothing left in the bag).
         var deep = Run.Kind == RunKind.Title && newFloor > 50;
         var guarded = !explore && Run.Kind == RunKind.Title && !lastFloorRough
                       && !Snap.IsBossFloor && GameActions.HpRatio >= 0.8f;
@@ -300,8 +297,8 @@ public sealed unsafe partial class Runner
         };
         mapRecorder.Begin();
         EndSeek();
-        // ApplyPlan above ran before the record existed: floors 42-45 (WAR) took packs and weren't counted, and with
-        // five packed floors out of the six asked for, 51-60 stayed closed.
+        // ApplyPlan above ran before the record existed: mark packed floors here, or they aren't counted and the
+        // next set never opens to packs.
         packsPlanned = TankPacks;
         if (TankPacks && Plan.MaxPull > 0) record.Packs = true;
 
@@ -324,8 +321,7 @@ public sealed unsafe partial class Runner
         }
 
         var tweak = Plan.Clear != arm.Clear ? $" Clearing: {Plan.Clear} ({Plan.Why.TrimStart(' ', '·')})" : string.Empty;
-        // Once per change, not every floor: the same plan with only the level moving said nothing new
-        // (user: "level N is enough" over and over).
+        // Once per change, not every floor: the same plan with only the level moving says nothing new.
         var planKey = System.Text.RegularExpressions.Regex.Replace($"{Plan.Arm.Label}|{Snap.IsBossFloor}|{tweak}", @"level \d+", "level");
         if (planKey != lastPlanNote)
         {
@@ -384,10 +380,10 @@ public sealed unsafe partial class Runner
             Tag(ref why, "101+: Cairn only");
         }
 
-        // Tanks up to floor 50 take whole packs of 2-3 and AoE them (user: one at a time was too slow for a tank, and
-        // they hold the hits); past 50 the brain opens set after set if the packs went well. Not when it's time
-        // to head for the Cairn.
-        // A dangerous monster somewhere on the floor (nearly every floor has one, user) doesn't change it: VBM's tank
+        // Tanks up to floor 50 take whole packs of 2-3 and AoE them (one at a time is too slow for a tank, and they
+        // hold the hits); past 50 the brain opens set after set if the packs went well. Not when it's time to head
+        // for the Cairn.
+        // A dangerous monster somewhere on the floor (nearly every floor has one) doesn't change it: VBM's tank
         // rotations only go AoE from three targets, so two at a time would still be single target.
         if (TankPacks && !floorOverdue)
         {
@@ -401,7 +397,7 @@ public sealed unsafe partial class Runner
     }
 
     /// <summary>
-    /// The plan's reason is short tags joined by " · " (user: shorter and precise): proven / trial / farm set, then
+    /// The plan's reason is short tags joined by " · ": proven / trial / farm set, then
     /// level cap or "level N ok", danger near, behind time, overdue, "101+: Cairn only", packs. Each once.
     /// </summary>
     private static void Tag(ref string why, string tag)
@@ -414,7 +410,7 @@ public sealed unsafe partial class Runner
     private bool TankPacks => TankPackPull > 0;
 
     /// <summary>How many at once a tank takes here (Brain.TankPackPull: 3 on 1-50, past that what the brain has learned).</summary>
-    /// Not under Amnesia (user): no Rampart, Reprisal or invulnerability to hold a pack with.
+    /// Not under Amnesia: no Rampart, Reprisal or invulnerability to hold a pack with.
     private int TankPackPull => GameActions.Role == "Tank" && !Snap.IsBossFloor && !GameActions.HasStatus(Ids.Amnesia)
         ? Brain.TankPackPull(Snap.Floor) : 0;
 
@@ -454,8 +450,8 @@ public sealed unsafe partial class Runner
     private bool holdingForRecovery;
     private DateTime recoveryStart = DateTime.MinValue;
     private float recoveryStartHp;
-    // Floor 53 (attempt 7): Item Penalty and HP falling out of combat; "done waiting" was followed by
-    // a new wait in the same tick, over and over. Once waiting has got nothing back, not again this floor.
+    // Under Item Penalty with HP falling, "done waiting" was followed by a new wait in the same tick, over and
+    // over. Once waiting has got nothing back, not again this floor.
     private bool recoveryUseless;
     /// <summary>When a Raising last brought us back: the next walk waits for HP first.</summary>
     private DateTime raisedAt = DateTime.MinValue;
@@ -469,7 +465,7 @@ public sealed unsafe partial class Runner
     private bool HoldForRecovery(DateTime now)
     {
         // Transformed (Rage, Lust, Resolution) the clock is the transformation's: one-shot the next monster instead of
-        // standing there while it runs out (floor 103, attempt 29: six seconds of a Rage spent waiting for HP).
+        // standing there while it runs out.
         if (GameActions.InCombat || GameActions.IsDead || GameActions.HasStatus(Ids.Transfigured))
         {
             ReleaseRecoveryHold();
@@ -518,8 +514,8 @@ public sealed unsafe partial class Runner
                 why = "a potion";
         }
 
-        // HP not coming back after 15s (a hidden penalty), or going down after 6s (a drain: floor 65, attempt 28,
-        // SAM, 67% to 64% standing still under Item Penalty): waiting is pointless on this floor.
+        // HP not coming back after 15s (a hidden penalty), or going down after 6s (a drain): waiting is pointless
+        // on this floor.
         var waited = now - recoveryStart;
         var falling = waited > TimeSpan.FromSeconds(6) && GameActions.HpRatio < recoveryStartHp - 0.02f;
         var notRising = holdingForRecovery && why != null && why.StartsWith("HP ")
@@ -554,9 +550,8 @@ public sealed unsafe partial class Runner
         }
         SetStep(Snap.IsBossFloor ? Phase.Boss : Phase.Exploring, $"Floor {floor}: recovering ({why})");
         watchSince = DateTime.MinValue;
-        // Standing still on purpose isn't being stuck (floor 107: the wait ended and the area watchdog,
-        // still counting from before it, walked us off at once; floor 95, attempt 28, SAM: the target watchdog did
-        // the same and walked us 21y into a Palace Knight's room).
+        // Standing still on purpose isn't being stuck: reset the watchdogs, or the moment the wait ends they walk
+        // us off (once into the next room's monsters).
         areaSince = DateTime.MinValue;
         combatWatchSince = DateTime.MinValue;
         return true;
@@ -564,9 +559,8 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// Where waiting for HP starts. Tanks and healers heal themselves through the next pull, so a little lower.
-    /// Out of combat HP comes back fast (21% to 81% in 17s on floor 107), so waiting costs little. Past floor 100
-    /// and on careful floors, two hits can take 40% each (floor 108, attempt 26, VPR: Shriek 39% and Rhino Attack
-    /// 38% after the last floor had been left at about 70%): from 85% there.
+    /// Out of combat HP comes back fast (about 60% in 17s), so waiting costs little. Past floor 100 and on careful
+    /// floors, two hits can take close to 40% each: from 85% there.
     /// </summary>
     private float RecoverBelowHp()
     {
@@ -577,15 +571,13 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// Waiting starts under <see cref="RecoverBelowHp"/>, but once standing still it goes on to a quarter more:
-    /// stopping the moment 60% came back sent the next pull in at 60% (floor 96, attempt 25, BRD: walked to the
-    /// Cairn at about 60% with no Witching left, a pack of five took the rest). Right after a Raising, 90% before
-    /// the next step (the same floor: raised, walked straight through a sleeping monster and died again).
+    /// stopping the moment the threshold came back sent the next pull in at that HP. Right after a Raising, 90%
+    /// before the next step: a raised character at low HP dies again to the first thing it meets.
     /// </summary>
     private float RecoverGoalHp(DateTime now)
     {
         if (now - raisedAt < TimeSpan.FromSeconds(90)) return 0.9f;
-        // Item Penalty: no potion and no pomander can save the next fight (floor 95, attempt 28, SAM), so it
-        // starts from full.
+        // Item Penalty: no potion and no pomander can save the next fight, so it starts from full.
         if (GameActions.ItemsBlocked && floor > 50) return holdingForRecovery ? 0.95f : 0.85f;
         return holdingForRecovery ? Math.Min(RecoverBelowHp() + 0.25f, 0.95f) : RecoverBelowHp();
     }
@@ -606,8 +598,7 @@ public sealed unsafe partial class Runner
     private void LastDitchPotion(DateTime now)
     {
         // Boss fights hit harder and in bursts: from 45% there, not 30%. Past floor 100 one or two hits take
-        // 20-40% each (floor 131, attempt 27, VPR: an Ahriman's Heartburn 30% and Stone 20%, dead from
-        // above 30% with no potion drunk): from 50% there.
+        // 20-40% each: from 50% there.
         var below = floor > 100 ? 0.5f : Snap.IsBossFloor ? 0.45f : 0.3f;
         if (!GameActions.InCombat || GameActions.IsDead || GameActions.HpRatio >= below) return;
         TryPotion(now, Snap.IsBossFloor ? "boss fight" : "last ditch, in a fight");
@@ -620,8 +611,8 @@ public sealed unsafe partial class Runner
     private bool TryPotion(DateTime now, string why)
     {
         if (now - lastPotion < TimeSpan.FromSeconds(3)) return false;
-        // Floors 131 and 138 (attempt 27): dead after 40s+ under 30% with no potion and no word why.
-        // Ready before the call and its recast started right after: queued, so drunk.
+        // Ready before the call and its recast started right after: queued, so drunk. Without this check, deaths
+        // after long stretches under 30% with no potion drunk went unexplained.
         var readyBefore = GameActions.ItemStatus(Ids.SustainingPotion) == 0;
         string? refused = GameActions.ItemCount(Ids.SustainingPotion) <= 0 ? "none left"
             : GameActions.ItemsBlocked ? "items blocked (Item Penalty)"
@@ -830,8 +821,8 @@ public sealed unsafe partial class Runner
             // The trap circles go away once the game confirms it (TrapsCleared), not before.
             Note($"Floor {floor}: boxed in by possible-trap spots, using a Pomander of Safety.");
         }
-        // No Safety: a Sight shows the real traps and the circles are off for the rest of the floor (floor 25, attempt 33,
-        // WAR: two minutes of stepping back and 12-second windows, boxed in again each time).
+        // No Safety: a Sight shows the real traps and the circles are off for the rest of the floor (otherwise
+        // short windows of stepping back, boxed in again each time).
         else if (!usedThisFloor.Contains(Pomander.Sight) && Snap.Count(Pomander.Sight) > 0 && UsePomanderTracked(Pomander.Sight, now))
         {
             Note($"Floor {floor}: boxed in by possible-trap spots, using a Pomander of Sight (the circles go once it lands).");
@@ -860,8 +851,8 @@ public sealed unsafe partial class Runner
     {
         if (backingOff || now - backOffAt < TimeSpan.FromSeconds(5) || backOffsInARow >= 2) return false;
 
-        // Standing still in front of the monster VBM picked, out of a fight: VBM is stuck on its opener (floor 86, MCH:
-        // pre-pull Reassemble refused over and over until the player pressed a skill). Open the fight ourselves.
+        // Standing still in front of the monster VBM picked, out of a fight: VBM is stuck on its opener (a pre-pull
+        // buff the game keeps refusing). Open the fight ourselves.
         if (!GameActions.InCombat && Plugin.TargetManager.Target is IBattleNpc picked && GameActions.IsEnemy(picked)
             && !picked.IsDead && picked.IsTargetable && picked.CurrentHp > 0)
         {
@@ -1106,8 +1097,7 @@ public sealed unsafe partial class Runner
                 continue;
             }
 
-            // In the fight counts too, not only targeting us: floor 27 (attempt 35, DRK) counted 2 kills where the
-            // Cairn's own count said 5 (a pack's AoE kills monsters that never turned to us).
+            // In the fight counts too, not only targeting us: a pack's AoE kills monsters that never turned to us.
             if ((npc.StatusFlags & StatusFlags.InCombat) != 0 && Vector3.Distance(npc.Position, player.Position) < 40)
                 engagedIds.Add(npc.GameObjectId);
             if (npc.TargetObjectId == player.GameObjectId && (npc.StatusFlags & StatusFlags.InCombat) != 0)
@@ -1146,8 +1136,7 @@ public sealed unsafe partial class Runner
         if (!behindSchedule && !Snap.IsBossFloor)
         {
             var index = (floor - 1) % 10;
-            // Past 100 the boss takes far longer (Tisiphone, attempt 22: 54 minutes for 141-149 left two for
-            // her and the set ran out): a tighter pace on the floors.
+            // Past 100 the boss takes far longer and needs time left for it: a tighter pace on the floors.
             var budget = TimeSpan.FromMinutes((index + 1) * (floor > 100 ? 4.6 : 5.4));
             // The other installations' pace for this set: if the floors left plus the boss, at their usual
             // speed, don't fit in what's left of the hour (2 minutes spare), we're behind whatever the budget says.
@@ -1264,7 +1253,7 @@ public sealed unsafe partial class Runner
 
         if (inCombat)
         {
-            // Not the pull-away's own walk (Runner.Dodge): stopped here every tick, it stood still (user, GNB floor 21).
+            // Not the pull-away's own walk (Runner.Dodge): stopped here every tick, it would stand still.
             if (Navmesh.Busy && !lookingAway && !dragHeld && combatWalkUntil == DateTime.MinValue) Navmesh.Stop();
             watchSince = DateTime.MinValue;
             ReleaseRecoveryHold();
@@ -1273,7 +1262,7 @@ public sealed unsafe partial class Runner
             EndLure();
             EndSeek();
             EndLookout();
-            // The coffer walk halts VBM: never into a fight (user: "VBM doesn't attack").
+            // The coffer walk halts VBM: never into a fight, or VBM doesn't attack.
             EndDrop(retry: true);
             // Transformed mid-fight: no coffers for VBM until it wears off (PackedCoffer puts them back).
             if (GameActions.HasStatus(Ids.Transfigured)) BlockChests(true);
@@ -1341,8 +1330,8 @@ public sealed unsafe partial class Runner
                 // (not moving for 6s) or is taking far too long.
                 var vbmStalled = watchSince != DateTime.MinValue && now - watchSince > TimeSpan.FromSeconds(6);
                 var tooLong = now - passageWaitSince > TimeSpan.FromSeconds(45);
-                // Past 100, or 3:30 on this floor (user: "Cairn open: straight to the next floor"), we don't wait for
-                // VBM to wander over: we walk as soon as the Cairn opens. Closed, Passage mode kills what opens it.
+                // Past 100, or 3:30 on this floor, we don't wait for VBM to wander over: we walk as soon as the Cairn
+                // opens. Closed, Passage mode kills what opens it.
                 var waitFirst = rush ? TimeSpan.FromSeconds(2) : TimeSpan.FromSeconds(20);
                 if (now - passageWaitSince > waitFirst && (vbmStalled || tooLong || rush)
                     && now - onCairnAt > TimeSpan.FromSeconds(10) && now >= selfWalkBlockedUntil
@@ -1351,9 +1340,8 @@ public sealed unsafe partial class Runner
                     cairnCommitted = true;
                     Vbm.Set("AutoDDConfig", "AutoClear", nameof(ClearMode.Passage));
                     ClearTarget();
-                    // vnavmesh knows every corridor a floor could have, VBM knows the ones this floor
-                    // has: floor 34 (attempt 6) walked into a wall where a corridor wasn't, over and over,
-                    // each walk taking the floor back from VBM. Three walks without getting closer: hands off.
+                    // vnavmesh knows every corridor a floor could have, VBM knows the ones this floor has: a walk
+                    // can head into a wall where a corridor isn't. Three walks without getting closer: hands off.
                     var cairnDist = GameActions.DistanceTo(cairn.Position);
                     if (cairnWalks == 0 || cairnDist < cairnWalkBest - 3f)
                     {
@@ -1441,7 +1429,7 @@ public sealed unsafe partial class Runner
         foreach (var id in new[] { Ids.CairnOfPassage, Ids.GoldCoffer, Ids.SilverCoffer })
             if (GameActions.Nearest(id, targetableOnly: false) is { } o && Vector3.Distance(o.Position, from) > 8)
                 return o.Position;
-        // Nothing to walk to: the nearest monster still alive. VBM idle with nothing it wants to do (floor 54: all rooms
+        // Nothing to walk to: the nearest monster still alive. VBM idle with nothing it wants to do (every room
         // "explored", the Cairn still closed) gets something to fight, and kills open the Cairn.
         var mob = Plugin.ObjectTable.OfType<Dalamud.Game.ClientState.Objects.Types.IBattleNpc>()
             .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.IsTargetable && n.CurrentHp > 0 && Vector3.Distance(n.Position, from) > 8)
@@ -1482,7 +1470,7 @@ public sealed unsafe partial class Runner
         HoldAddFocus(false);
 
         // Out of combat isn't enough: right after a Pomander of Raising we're out of combat too, with
-        // the boss very much alive (floor 90, attempt 1). The boss itself must be dead or gone.
+        // the boss very much alive. The boss itself must be dead or gone.
         if (bossEngaged && !bossDefeated && outOfCombatSince != DateTime.MinValue && now - outOfCombatSince > TimeSpan.FromSeconds(3)
             && (BossExitVisible() || !BossStillAlive()))
         {
@@ -1498,9 +1486,9 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        // Floor 90 (attempt 7): the Godmother died, and in the 3s before "boss down" counted the
-        // pre-pull steps ran again and spent the last Raising on an empty arena. Once the boss was
-        // fought, out of combat only means "dead" or "we were raised": never buff up again for it.
+        // In the seconds before "boss down" is confirmed the pre-pull steps could run again and spend a Raising
+        // on an empty arena. Once the boss was fought, out of combat only means "dead" or "we were raised":
+        // never buff up again for it.
         if (bossEngaged && (!BossStillAlive() || now - outOfCombatSince < TimeSpan.FromSeconds(3)))
         {
             SetStep(Phase.Boss, $"Floor {floor}: checking the boss is down");
@@ -1519,9 +1507,8 @@ public sealed unsafe partial class Runner
         }
         if (!bossBuffsDone)
         {
-            // The window counts from when buffing starts, not from the floor start: on floor 100
-            // (attempt 2) recovery took 42s, the 9s were long gone, the buffs were skipped in the
-            // same tick and Nybeth killed us with two Raisings still in the bag.
+            // The window counts from when buffing starts, not from the floor start: a long recovery used it up and
+            // the buffs were skipped altogether.
             if (bossBuffSince == DateTime.MinValue) bossBuffSince = now;
             SetStep(Phase.Boss, $"Floor {floor}: buffing up");
             if (now - bossBuffSince > TimeSpan.FromSeconds(11))
@@ -1529,10 +1516,8 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        // Title run: a Raising in the bag must be on us before the pull (floor 100, attempt 2).
-        // Bounded, in case the status reads under another name: 20s more at most.
-        // Floor 90 (attempt 7): Raising went through (2 -> 1) but no status reads "Raising", so it
-        // waited the full 20s. The confirmed count drop is proof enough.
+        // Title run: a Raising in the bag must be on us before the pull. Bounded, in case the status reads under
+        // another name: 20s more at most. The bag's count going down is proof enough that it went on.
         if (Run?.Kind == RunKind.Title && Snap.Count(Pomander.Raising) > 0 && !GameActions.HasStatusNamed("Raising")
             && BossStillAlive()
             && !pomanderTookEffect.Contains(Pomander.Raising) && !raisingArmed
@@ -1547,8 +1532,8 @@ public sealed unsafe partial class Runner
         var boss = NearestEnemy();
         if (boss == null)
         {
-            // Floor 60 (attempt 9): reloaded 7s after the kill, before the exit showed up. Nothing
-            // told us the boss was gone and we waited for it forever. An arena with nobody in it is done.
+            // Reloaded after the kill and before the exit showed up, nothing tells us the boss is gone: an arena
+            // with nobody in it is done.
             if (noBossSince == DateTime.MinValue) noBossSince = now;
             if (now - noBossSince > TimeSpan.FromSeconds(8))
             {
@@ -1650,8 +1635,8 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        // User: "the intermediate bosses too, just leave", and "no need to start walking to the exit". Leaving puts us in
-        // the lobby, and the Entry Point has us on the next floor about 17s later (floor 60 -> 61, 2026-12-16).
+        // After any boss, just leave the duty instead of walking to the exit: leaving puts us in the lobby, and the
+        // Entry Point has us on the next floor about 17s later.
         if (bossDefeated && GameActions.CanLeaveDuty())
         {
             if (Navmesh.Busy) Navmesh.Stop();
@@ -1780,8 +1765,7 @@ public sealed unsafe partial class Runner
         if (deadSince == DateTime.MinValue)
         {
             deadSince = now;
-            // The set's clock running out isn't a death: nothing to learn about the cast going on
-            // (floor 150, attempt 22: Void Fire IV was blamed for the timer).
+            // The set's clock running out isn't a death: nothing to learn about the cast going on.
             if (GameActions.IsDead) LearnDeadlyCast(now);
         }
         SetStep(Phase.Dead, $"Floor {floor}: knocked out");
@@ -1876,9 +1860,9 @@ public sealed unsafe partial class Runner
             SetStep(Phase.Travelling, "Loading");
         }
 
-        // User: "on floor 100 we wait for the fallback because the exit is miles away; after the other bosses too, just
-        // leave without walking there". The set is banked once the boss is down, so leaving the duty loses nothing:
-        // a few seconds for the result window and any question, then out, always (user: "make it the default").
+        // After any boss, leave the duty instead of walking to the exit (on 100 it's far away). The set is banked
+        // once the boss is down, so leaving loses nothing: a few seconds for the result window and any question,
+        // then out.
         if (now - exitSince > TimeSpan.FromSeconds(4) && GameActions.CanLeaveDuty() && !GameActions.InCombat && ActionReady(10))
         {
             Note("Taking the quick way out.");
