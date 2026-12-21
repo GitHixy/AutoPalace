@@ -1744,6 +1744,15 @@ public sealed unsafe partial class Runner
             // Sensed on entering, not as the answer to our own Intuition, and not dug up yet.
             HoardSensed = hoardSensedAt >= floorStart - TimeSpan.FromSeconds(10)
                           && !usedThisFloor.Contains(Pomander.Intuition) && hoardDugAt < floorStart,
+            Transfigured = GameActions.HasStatus(Ids.Transfigured),
+            ItemPenalty = GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked,
+            KnockbackPenalty = GameActions.HasStatus(Ids.KnockbackPenalty),
+            Pox = GameActions.HasStatus(Ids.Pox) || GameActions.HasStatusNamed("Pox"),
+            Amnesia = GameActions.HasStatus(Ids.Amnesia),
+            BadEnchantment = GameActions.HasAnyStatus(Ids.BadEnchantments),
+            Gloom = GameActions.HasStatusNamed("Gloom"),
+            SteelLeft = GameActions.BuffLeft(Ids.Steel, "Steel"),
+            StrengthLeft = GameActions.BuffLeft(Ids.Strength, "Strength"),
         };
 
         var choice = PomanderPolicy.Decide(ctx);

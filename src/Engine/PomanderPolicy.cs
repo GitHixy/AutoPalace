@@ -35,6 +35,22 @@ public sealed class PomanderContext
     public bool SetLate;
     /// <summary>25 minutes or less left in the set with floors still to go, or behind schedule: Rage for the kills.</summary>
     public bool RageForTime;
+
+    // What the character has on it, read from the game by the Runner, so the rules below are pure and testable.
+    /// <summary>Transformed by Rage, Lust or Resolution.</summary>
+    public bool Transfigured;
+    /// <summary>Item Penalty: no pomanders or potions.</summary>
+    public bool ItemPenalty;
+    /// <summary>Knockback disabled, which leaves Rage doing nothing.</summary>
+    public bool KnockbackPenalty;
+    public bool Pox;
+    public bool Amnesia;
+    /// <summary>One of the floor enchantments Serenity is worth spending on.</summary>
+    public bool BadEnchantment;
+    public bool Gloom;
+    /// <summary>Seconds left on Steel and Strength (0 when not up).</summary>
+    public float SteelLeft;
+    public float StrengthLeft;
 }
 
 /// <summary>
@@ -51,24 +67,24 @@ public static class PomanderPolicy
         var p = c.Palace;
         var cfg = c.Config;
         if (!cfg.AutoPomanders) return null;
-        if (GameActions.HasStatus(Ids.Transfigured)) return null;
+        if (c.Transfigured) return null;
 
         bool Has(Pomander x) => p.Count(x) > 0;
         bool Fresh(Pomander x) => Has(x) && !c.UsedThisFloor.Contains(x);
         // No items: Serenity is the one answer (Maygi: "use on any no items floors where you can't sustain
         // without potions"). Floor 95 (attempt 28, SAM) went through the whole floor with no potion and died.
         // If the game refuses it too, the refusal cap leaves it for the floor.
-        if (GameActions.HasStatus(Ids.ItemPenalty) || GameActions.ItemsBlocked)
+        if (c.ItemPenalty)
             return cfg.PomanderSerenity && !c.InCombat && p.Floor > 30 && Fresh(Pomander.Serenity)
                 ? (Pomander.Serenity, "No items on this floor") : null;
         // Rage does nothing with knockback disabled (Maygi).
-        var rageWorks = !GameActions.HasStatus(Ids.KnockbackPenalty);
+        var rageWorks = !c.KnockbackPenalty;
         // Steel and Strength last minutes and carry over floors: a new one while the last still has more than two
         // minutes left only throws the rest away (seen on a boss with five minutes of Steel left).
         bool Lasts(Pomander x) => x switch
         {
-            Pomander.Steel => GameActions.BuffLeft(Ids.Steel, "Steel") > 120,
-            Pomander.Strength => GameActions.BuffLeft(Ids.Strength, "Strength") > 120,
+            Pomander.Steel => c.SteelLeft > 120,
+            Pomander.Strength => c.StrengthLeft > 120,
             _ => false,
         };
         // Witching is for each new pack, not once a floor: floor 27 (attempt 14, DRG) took a second
@@ -127,7 +143,7 @@ public static class PomanderPolicy
             // "not below 31" cap, and died two Leafstorms later. On a boss even the last one goes.
             // Under half, the last one goes on any floor: floor 128 (attempt 32, MCH) kept it "for the end of the set"
             // and died at 25% with it in the bag.
-            if ((p.IsBossFloor || c.HpRatio < 0.5f ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && GameActions.BuffLeft(Ids.Steel, "Steel") <= 0)
+            if ((p.IsBossFloor || c.HpRatio < 0.5f ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && c.SteelLeft <= 0)
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
             // Rage as the last resort past 100, whatever is kept for 181-189: the manticore ends the fight in a hit or two,
             // and a run that dies here never sees 181. Floor 128 (attempt 32, MCH): a Mimic, a Basilisk and an Urolith,
@@ -141,16 +157,16 @@ public static class PomanderPolicy
         // ------------------------------------------------------------ cures
         // By name too: floor 65 (attempt 28, SAM) bled HP through a whole wait with a Pox the id didn't match,
         // and Purity only went in on the next floor.
-        if (cfg.PomanderPurity && (GameActions.HasStatus(Ids.Pox) || GameActions.HasStatusNamed("Pox")) && Has(Pomander.Purity))
+        if (cfg.PomanderPurity && c.Pox && Has(Pomander.Purity))
             return (Pomander.Purity, "Pox");
         // Gloom past 170 too (Maygi: double-autoattack monsters under Gloom are the scary part of 171-189).
         // The last Serenity is kept for a no-items floor (user: the Sustaining Potions are what carries us there),
         // except against Amnesia (user: always): no abilities, and VBM's openers stall on it (floor 86, MCH: pre-pull
         // Reassemble refused over and over, nothing attacked).
-        if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && GameActions.HasStatus(Ids.Amnesia))
+        if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && c.Amnesia)
             return (Pomander.Serenity, "Amnesia: no abilities");
         if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && p.Count(Pomander.Serenity) >= 2
-            && (GameActions.HasAnyStatus(Ids.BadEnchantments) || (p.Floor > 170 && GameActions.HasStatusNamed("Gloom"))))
+            && (c.BadEnchantment || (p.Floor > 170 && c.Gloom)))
             return (Pomander.Serenity, "Bad floor enchantment");
 
         // 91-99 (Maygi: "consider Resolution from 97-99, all mobs are undead and you can one shot any of them, except
