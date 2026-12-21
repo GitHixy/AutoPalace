@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.103", "Under the hood", [
+            new(NoteKind.Changed, "Nothing changes in game: the code is tidier, with a guide to how the plugin works and tests for "
+                + "the pomander rules, the brain and the atlas, so future changes break less."),
+        ]),
         new("0.3.102", "A tidier overlay", [
             new(NoteKind.Changed, "The overlay, top to bottom: the floor's badges, the set's hour, the Cairn, the job and aetherpool, potions, "
                 + "hoard and floor time, the pomanders, NOW with the badges that come and go, the buffs up with their timers, the "

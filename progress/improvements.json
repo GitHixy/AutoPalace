@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-21",
+    "title": "Under the hood",
+    "body": "A tidier codebase: an architecture guide, tests for the pomander rules, the brain and the atlas, and comments that explain the reasons. Nothing changes in game."
+  },
+  {
+    "date": "2026-12-21",
     "title": "A tidier overlay",
     "body": "The overlay is reorganized top to bottom, with fixed room for badges and buffs, countdown bars for dangerous moves and the brain's latest changes; and on floor 140 the invulnerability now always goes up for Ah Puch's Tornado."
   },

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-21T17:11:00+00:00",
+  "updated": "2026-12-21T18:38:52+00:00",
   "summary": {
-    "floorsPlayed": 3950,
-    "titleFloorsPlayed": 3913,
+    "floorsPlayed": 3985,
+    "titleFloorsPlayed": 3948,
     "deaths": 39,
     "deepestFloor": 155,
     "monstersKnown": 226,
@@ -26,7 +26,7 @@
   "titleRun": {
     "active": true,
     "attempt": 44,
-    "nextFloor": 51,
+    "nextFloor": 91,
     "bestFloor": 155,
     "goal": 200
   },
@@ -52,11 +52,11 @@
     {
       "job": "PLD",
       "role": "Tank",
-      "floors": 510,
-      "titleFloors": 473,
+      "floors": 545,
+      "titleFloors": 508,
       "deaths": 8,
       "deepestFloor": 100,
-      "hoursPlayed": 23.0
+      "hoursPlayed": 24.5
     },
     {
       "job": "MCH",
@@ -199,45 +199,45 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 345,
+      "plays": 350,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 123.6,
-      "avgLowestHp": 0.794,
+      "avgSeconds": 123.7,
+      "avgLowestHp": 0.796,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
     {
       "from": 61,
       "to": 70,
-      "plays": 333,
+      "plays": 343,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 131.1,
-      "avgLowestHp": 0.772,
+      "avgSeconds": 131.7,
+      "avgLowestHp": 0.774,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
     {
       "from": 71,
       "to": 80,
-      "plays": 325,
+      "plays": 335,
       "deaths": 4,
       "timeouts": 0,
       "avgSeconds": 139.7,
-      "avgLowestHp": 0.785,
-      "emergencyHp": 0.49,
+      "avgLowestHp": 0.788,
+      "emergencyHp": 0.48,
       "favouriteStyle": "Clear"
     },
     {
       "from": 81,
       "to": 90,
-      "plays": 289,
+      "plays": 299,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 145.9,
-      "avgLowestHp": 0.749,
-      "emergencyHp": 0.57,
+      "avgSeconds": 146.2,
+      "avgLowestHp": 0.751,
+      "emergencyHp": 0.56,
       "favouriteStyle": "Level"
     },
     {
@@ -506,7 +506,7 @@
     },
     {
       "name": "Gudanna",
-      "encounters": 30,
+      "encounters": 31,
       "kills": 3,
       "avgLowestHp": 0.68,
       "deepestFloor": 80,
@@ -522,9 +522,9 @@
     },
     {
       "name": "Mimic",
-      "encounters": 252,
+      "encounters": 254,
       "kills": 2,
-      "avgLowestHp": 0.812,
+      "avgLowestHp": 0.813,
       "deepestFloor": 155,
       "risky": true
     },
@@ -538,9 +538,9 @@
     },
     {
       "name": "The Godmother",
-      "encounters": 24,
+      "encounters": 25,
       "kills": 1,
-      "avgLowestHp": 0.497,
+      "avgLowestHp": 0.487,
       "deepestFloor": 90,
       "risky": true
     },
@@ -690,25 +690,25 @@
     },
     {
       "name": "Palace Eruca",
-      "encounters": 78,
+      "encounters": 81,
       "kills": 1,
-      "avgLowestHp": 0.849,
+      "avgLowestHp": 0.853,
       "deepestFloor": 89,
       "risky": true
     },
     {
       "name": "Palace Bandersnatch",
-      "encounters": 120,
+      "encounters": 124,
       "kills": 1,
-      "avgLowestHp": 0.855,
+      "avgLowestHp": 0.858,
       "deepestFloor": 75,
       "risky": true
     },
     {
       "name": "Palace Blade",
-      "encounters": 64,
+      "encounters": 67,
       "kills": 1,
-      "avgLowestHp": 0.892,
+      "avgLowestHp": 0.895,
       "deepestFloor": 66,
       "risky": true
     },
@@ -820,27 +820,27 @@
   "attacks": [
     {
       "name": "Hypothermal Combustion",
-      "seen": 80,
+      "seen": 85,
       "worst": 0.99,
-      "average": 0.079
+      "average": 0.074
     },
     {
       "name": "Massive Burst",
-      "seen": 50,
+      "seen": 53,
       "worst": 0.99,
-      "average": 0.205
+      "average": 0.194
     },
     {
       "name": "Charybdis",
-      "seen": 164,
+      "seen": 170,
       "worst": 0.973,
-      "average": 0.02
+      "average": 0.019
     },
     {
       "name": "Self-destruct",
-      "seen": 905,
+      "seen": 953,
       "worst": 0.959,
-      "average": 0.063
+      "average": 0.06
     },
     {
       "name": "Tornado",
@@ -850,9 +850,9 @@
     },
     {
       "name": "Burst",
-      "seen": 116,
+      "seen": 122,
       "worst": 0.816,
-      "average": 0.039
+      "average": 0.044
     },
     {
       "name": "Ripper Claw",
@@ -874,7 +874,7 @@
     },
     {
       "name": "Infatuation",
-      "seen": 670,
+      "seen": 688,
       "worst": 0.69,
       "average": 0.011
     },
@@ -886,7 +886,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 2925,
+      "seen": 2927,
       "worst": 0.678,
       "average": 0.033
     },
@@ -970,6 +970,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-21",
+      "title": "Under the hood",
+      "body": "A tidier codebase: an architecture guide, tests for the pomander rules, the brain and the atlas, and comments that explain the reasons. Nothing changes in game."
+    },
     {
       "date": "2026-12-21",
       "title": "A tidier overlay",
