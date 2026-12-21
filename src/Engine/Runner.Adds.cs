@@ -40,8 +40,8 @@ public sealed unsafe partial class Runner
     private static readonly string[] KillAddsFirstBosses = ["Spurge", "Kirtimukha", "Ixtab", "Ah Puch", "Tisiphone"];
 
     /// <summary>
-    /// Bosses whose adds are left alone. Empty now: on floor 100 (attempt 7) ignoring Nybeth's Corses
-    /// meant one was always alive and hitting us, and they wore us down to the killing blow.
+    /// Bosses whose adds are left alone. Empty now: ignoring Nybeth's Corses meant one was always alive and
+    /// hitting us, and they wore us down.
     /// </summary>
     private static readonly string[] IgnoreAddsBosses = [];
 
@@ -59,20 +59,18 @@ public sealed unsafe partial class Runner
         {
             var name = n.En();
             // Tisiphone (150): the Succubus is optional (Maygi): she eats it and gets back only the HP it has left, so
-            // every hit on it is a hit on her. Chasing it between dodges took most of the 17 minutes that ran the set's
-            // clock out (attempt 33, WAR). The Zombies still die first: one that grabs us roots us in the AoEs.
+            // every hit on it is a hit on her, and chasing it between dodges can run the set's clock out.
             if (bossName.Contains("Tisiphone", StringComparison.OrdinalIgnoreCase)
                 && name.Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)) return -1;
-            // Her Zombies (user: "try ignoring them"): 60-78 kills and 15-20 minutes a fight (community, 0.3.30-0.3.86),
-            // about 40 s of every 110 s cycle off the boss, walking to each one as it spawns; Blood Rain kills whatever is
-            // left. They walk to us anyway: one dies once it is close (it would pin us in the AoEs), not before.
+            // Her Zombies: killing each as it spawns took 60-78 kills and 15-20 minutes a fight (about 40 s of every
+            // 110 s cycle off the boss), and Blood Rain kills whatever is left. They walk to us anyway: one dies once it
+            // is close (it would grab us and root us in the AoEs), not before.
             if (bossName.Contains("Tisiphone", StringComparison.OrdinalIgnoreCase)
                 && name.Contains("Fanatic Zombie", StringComparison.OrdinalIgnoreCase)
                 && GameActions.Player is { } me && Vector3.Distance(n.Position, me.Position) > 8f + n.HitboxRadius) return -1;
-            // Kirtimukha (120) with a tank (user): one hornet dies, the other is left to its Final Sting, which a tank
-            // takes and which kills the hornet itself; every other second goes on the boss.
-            // Only while the sting is safe to take (attempt 35, DRK: 70% of max HP a wave, down to 18-30% each time): HP
-            // high and a defensive up by the time it lands; otherwise both die.
+            // Kirtimukha (120) with a tank: one hornet dies, the other is left to its Final Sting, which a tank takes
+            // and which kills the hornet itself; every other second goes on the boss. Only while the sting (70% of max
+            // HP a wave) is safe to take: HP high and a defensive up by the time it lands; otherwise both die.
             if (bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
                 && name.Contains("Hornet", StringComparison.OrdinalIgnoreCase)
                 && n.GameObjectId != KirtimukhaHornetToKill() && SecondHornetSafe(n)) return -1;
@@ -81,15 +79,11 @@ public sealed unsafe partial class Runner
                     return 10 + i;
             return 20;
         }
-        // Every other boss: adds always die before we go back to the boss (the user's rule, after
-        // Nybeth's Corses wore us down on floor 100). The ones already on us first, then the rest.
+        // Every other boss: adds always die before we go back to the boss. The ones already on us first, then the rest.
         var player = GameActions.Player;
-        // Nybeth with a tank: no walking off after each Corse. Tanks took 635 s on floor 100 against 290 s for the
-        // other roles (community, 30 days) and died in 8 of 63 fights; floor 100 (0.3.88, DRK, twice): 10 minutes of
-        // "getting on the Corse" and 75-81 kills. The Corses come to the tank anyway: they die once they're in reach,
-        // where the job's area attacks hit Nybeth too.
-        // User (0.3.94): a tank never targets them, it stays on Nybeth and its area attacks take the Corses down (0.3.93: tanks
-        // still 817 s there against 380 s for the other roles, 70 Corse kills against 21, Nybeth raising more all along).
+        // Nybeth with a tank: no walking off after each Corse. Chasing them took tanks twice as long as other roles
+        // on floor 100, with three times the Corse kills while Nybeth kept raising more. The Corses come to the tank
+        // anyway: it never targets them, stays on Nybeth, and its area attacks take them down.
         if (GameActions.Role == "Tank" && bossName.Contains("Nybeth", StringComparison.OrdinalIgnoreCase)) return -1;
         if (player != null && n.TargetObjectId == player.GameObjectId) return 30;
         if (player != null && Vector3.Distance(n.Position, player.Position) < 30f) return 31;
@@ -100,10 +94,10 @@ public sealed unsafe partial class Runner
     private bool lastHornetSafe = true;
 
     /// <summary>
-    /// Whether a tank leaves this hornet to its Final Sting. User: one hornet a wave dies, the other is always left. Floor
-    /// 120 (0.3.87, DRK): "no defensive ready" sent us after the second one too, the sting landed anyway (70%) and the
-    /// time went off the boss. Only HP too low to take the sting (70% of max HP past 100) puts it on the kill list, and
-    /// then it stays there. The defensives still go up on the sting's clock (TankMitigation).
+    /// Whether a tank leaves this hornet to its Final Sting: one hornet a wave dies, the other is always left (going
+    /// after it doesn't stop the sting, it only takes time off the boss). Only HP too low to take the sting (70% of
+    /// max HP past 100) puts it on the kill list, and then it stays there. The defensives still go up on the sting's
+    /// clock (TankMitigation).
     /// </summary>
     private readonly System.Collections.Generic.HashSet<ulong> hornetsToKill = [];
     private const float HornetStingShare = 0.7f;
@@ -112,8 +106,8 @@ public sealed unsafe partial class Runner
     {
         if (hornetsToKill.Contains(hornet.GameObjectId)) return false;
         var now = DateTime.UtcNow;
-        // The sting ignores defensives: 70% with Rampart, Reprisal and Vengeance up (floor 120, 0.3.93, WAR: 98% -> 27%, then
-        // 17% with Holmgang). 90% leaves a fifth of the bar after it.
+        // The sting all but ignores defensives: 70% even with Rampart, Reprisal and Vengeance up. 90% leaves a fifth
+        // of the bar after it.
         var safe = GameActions.HpRatio >= HornetStingShare + 0.2f;
         if (!safe) hornetsToKill.Add(hornet.GameObjectId);
         if (safe != lastHornetSafe && now - lastHornetCall > TimeSpan.FromSeconds(5))
@@ -178,7 +172,7 @@ public sealed unsafe partial class Runner
             .ToList();
         var add = ranked.Select(x => x.Npc).FirstOrDefault();
         // Kirtimukha's last hornet is left to sting itself to death: the target stays on the boss, not VBM's nearest.
-        // Nybeth with a tank (user): the same, Nybeth stays the target with Corses around, except under Resolution (VBM aims
+        // Nybeth with a tank: the same, Nybeth stays the target with Corses around, except under Resolution (VBM aims
         // Heavenly Judge at the wave).
         var nybethTank = bossName.Contains("Nybeth", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
                          && !GameActions.HasStatus(Ids.Transfigured)
@@ -192,8 +186,7 @@ public sealed unsafe partial class Runner
             return;
         }
         if (add == null) { EndAddChase(); HoldAddFocus(false); return; }
-        // One at a time (user, floor 100 MCH: "every so often it changed target"): the add we're on stays the
-        // target until it dies, unless a more urgent kind turns up (a bomb, a hornet: ranks under 30). Ordinary
+        // One at a time: the add we're on stays the target until it dies, unless a more urgent kind turns up (a bomb, a hornet: ranks under 30). Ordinary
         // adds swap between "on us" (30) and "near" (31) as their aggro moves; that's no reason to switch.
         var current = ranked.FirstOrDefault(x => x.Npc.GameObjectId == heldAddId);
         if (current.Npc != null && ranked[0].Rank >= Math.Min(current.Rank, 30)) add = current.Npc;
@@ -218,8 +211,8 @@ public sealed unsafe partial class Runner
     private float lastChaseDist = float.MaxValue;
 
     /// <summary>
-    /// Floor 90 (attempt 7): the Grey Bomb was targeted but VBM poked it from range and it lived to
-    /// Burst for 72%. Tanks and melee get on the add they must kill first and stay there.
+    /// Targeting a bomb isn't enough: VBM pokes it from range and it lives to Burst for 72%. Tanks and melee get
+    /// on the add they must kill first and stay there.
     /// Only VBM's movement is held (ForbidMovement): the rotation keeps hitting the whole time. A full
     /// Halt clears the preset, and toggling it every second made the "micro-steps" with no damage.
     /// </summary>
@@ -231,10 +224,9 @@ public sealed unsafe partial class Runner
             || lastBossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) && add.En().Contains("Lava Bomb", StringComparison.OrdinalIgnoreCase))
         { EndAddChase(); return; }
 
-        // Floor 140 (attempt 21, WAR): held on a Follower, Entropic Flame (a 3s line VBM would have
-        // dodged) took 68%. A cast we know hits hard gives VBM its feet back until it's over.
-        // Floor 120 (attempt 24, RPR): on a hornet, Kirtimukha's Rotten Stench (a line that one-shots DPS without
-        // Steel) wasn't known as heavy and wasn't dodged. Any cast from the boss itself counts too.
+        // A cast we know hits hard gives VBM its feet back until it's over: held on an add, a line VBM would have
+        // dodged (Ah Puch's Entropic Flame, Kirtimukha's Rotten Stench) takes most of our HP. Any cast from the boss
+        // itself counts too.
         var heavy = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n =>
             GameActions.IsEnemy(n) && !n.IsDead && n.IsCasting && n.CastActionId != 0
             && (n.GameObjectId == bossActorId
@@ -259,8 +251,8 @@ public sealed unsafe partial class Runner
             lastChaseDist = float.MaxValue;
             addWalkAt = DateTime.MinValue;
         }
-        // No time cap: the user wants the add focused even standing in an AoE (VBM's dodging walked
-        // us off the bomb every time). The hold ends when the add dies or another takes priority.
+        // No time cap: the add stays focused even standing in an AoE (VBM's dodging walked us off the bomb every
+        // time). The hold ends when the add dies or another takes priority.
 
         if (!chaseHeld)
         {

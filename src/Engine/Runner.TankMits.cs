@@ -81,13 +81,13 @@ public sealed unsafe partial class Runner
             if (!n.IsCasting || n.CastActionId == 0 || dist > 40f) continue;
             var name = ActionName(n.CastActionId);
             var expect = Math.Max(Brain.ExpectedHit(name), Learning.Bestiary.ExpectedShare(n.CastActionId));
-            // A hornet's Final Sting past 100 (floor 120, Kirtimukha, WAR): 70% of max HP twice, against the 22% the
-            // low floors measured. Mitigated as the big hit it is (user: "a defensive for that sting").
+            // A hornet's Final Sting past 100 (Kirtimukha, 120) hits for 70% of max HP, against the 22% the low floors
+            // measured: mitigated as the big hit it is.
             if (floor > 100 && name.Equals("Final Sting", StringComparison.OrdinalIgnoreCase)) expect = Math.Max(expect, 0.7);
             if (expect > biggest) { biggest = expect; biggestName = name; biggestClose = dist < 5f + n.HitboxRadius; }
         }
-        // Kirtimukha's hornets past 100 (floor 120, attempt 35, DRK): a Low Blow stops the cast but the sting lands anyway
-        // a few seconds later, "with no cast seen", 70% of max HP each wave. Their clock says when: brace 4 s ahead.
+        // Kirtimukha's hornets: a Low Blow stops the cast but the sting lands anyway a few seconds later with no cast
+        // seen, 70% of max HP each wave. Their clock says when: brace 4 s ahead.
         if (floor > 100 && Snap.IsBossFloor && biggest < 0.7
             && SkillTimers.Any(t => t.Skill == "Final Sting" && !t.Witched && t.Left is > -1 and <= 4))
         {
@@ -111,12 +111,11 @@ public sealed unsafe partial class Runner
         if ((big != null || onUs >= 2 || hp < 0.8f) && TryTankAction(am, shortMit, player.GameObjectId))
             Plugin.Log.Debug("Floor {Floor}: {Action} ({Why})", floor, ActionName(shortMit), big ?? $"{onUs} on us, HP {hp:P0}");
 
-        // Rampart and the job's big one, never both at once (user: "Rampart is used too little"; the Warrior used two in
-        // 230 fights): a big hit, a pack of three, two on us with HP under 85%, one with HP under 60%. Rampart first,
+        // Rampart and the job's big one, never both at once, used freely (they come back): a big hit, a pack of three, two on us with HP under 85%, one with HP under 60%. Rampart first,
         // the big one when Rampart is down or on cooldown and it's getting worse.
         if (!bigUp)
         {
-            // Any pack (user: "in the packs too"): two or more on us is enough, whatever the HP.
+            // Any pack: two or more on us is enough, whatever the HP.
             string? why = big != null && biggest >= 0.3 ? big
                 : onUs >= 2 ? $"{onUs} enemies on us"
                 : onUs >= 1 && hp < 0.6f ? $"HP {hp:P0}"
@@ -138,8 +137,8 @@ public sealed unsafe partial class Runner
                 Note($"Floor {floor}: {ActionName(second)} as well ({big}).");
         }
 
-        // Reprisal: 10% off what everything within 5y deals, 60s cooldown (user: "Reprisal is used too little"): two or
-        // more in reach, or a big hit from something in reach.
+        // Reprisal: 10% off what everything within 5y deals, 60s cooldown, used freely: two or more in reach, or a big
+        // hit from something in reach.
         if ((close >= 2 || (big != null && biggestClose)) && TryTankAction(am, Reprisal, player.GameObjectId))
             Note($"Floor {floor}: Reprisal ({(close >= 2 ? $"{close} in reach" : big)}).");
 
@@ -151,9 +150,9 @@ public sealed unsafe partial class Runner
     private int lastTankPull = -1;
 
     /// <summary>
-    /// A tank's pack size, pull by pull (user: "3, 4 at most, adapting pull by pull"): one at a time under 60% HP or with
-    /// Rampart and the big one both on cooldown; four on any floor when HP is 85%+ and both are ready (user: "still
-    /// far too slow"); the set's own size (Brain.TankPackPull) otherwise.
+    /// A tank's pack size, pull by pull (four at most): one at a time under 60% HP or with Rampart and the big one
+    /// both on cooldown; four on any floor when HP is 85%+ and both are ready; the set's own size
+    /// (Brain.TankPackPull) otherwise.
     /// </summary>
     private int TankPullNow()
     {
@@ -164,19 +163,17 @@ public sealed unsafe partial class Runner
         var (_, bigMit, bigStatus) = TankKit(player.ClassJob.RowId);
         bool Ready(uint action, uint status) => action != 0 && GameActions.Unlocked(action)
             // The cooldown itself, not GetActionStatus: that one says "no" during every GCD and animation lock, and the
-            // pull flapped between three and one every few seconds (floor 55).
+            // pull flapped between three and one every few seconds.
             && (GameActions.HasStatus(status) || !am->IsRecastTimerActive(ActionType.Action, action));
         var rampart = Ready(Rampart, RampartStatus);
         var bigOne = Ready(bigMit, bigStatus);
         var hp = GameActions.HpRatio;
         var why = "";
-        // A dangerous monster already on us (floor 132: an Ahriman's Level 5 Petrify gazes kept us turned away while an
-        // Ogre pulled in on top took us to 49%): that one alone, nothing more pulled in until it's dead.
+        // A dangerous monster already on us (an Ahriman's gazes keep us turned away while anything else pulled in hits
+        // freely): that one alone, nothing more pulled in until it's dead.
         var danger = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0
                                                                                 && InFight(n) && Brain.BreaksPacks(n.BaseId));
-        // Floor 128 (attempt 35, DRK): Item Penalty on the floor and a berserk Centaur on us, and two more were pulled in
-        // at 60-75%: HP 16%, then 1%, Living Dead the only thing left. No potions to fall back on, or a monster hitting
-        // half again as hard: one at a time.
+        // No potions to fall back on (Item Penalty), or a berserk monster hitting half again as hard: one at a time.
         var berserk = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0
                                                                                  && InFight(n) && n.StatusList.Any(st => st.StatusId != 0 && IsBerserkStatus(st.StatusId)));
         if (hp < 0.6f) { pull = 0; why = $"HP {hp:P0}"; }
@@ -186,11 +183,9 @@ public sealed unsafe partial class Runner
         // With only one of the two big defensives left, a pull on top only from high HP.
         else if (!(rampart && bigOne) && hp < 0.85f && GameActions.InCombat) { pull = 0; why = $"HP {hp:P0} with a defensive on cooldown"; }
         else if (!rampart && !bigOne && GameActions.Unlocked(Rampart)) { pull = 0; why = "defensives on cooldown"; }
-        // Both ready and HP high: four, on any floor (user: "four past 100 too where possible"), unless this set already
-        // went badly (the brain's size under three).
+        // Both ready and HP high: four, on any floor, unless this set already went badly (the brain's size under three).
         else if (rampart && bigOne && hp >= 0.85f && pull >= 3) { pull = 4; why = "HP high, defensives ready"; }
-        // Two would be single-target for VBM's rotations (user: "a pack has to be three or more to work"): a set that
-        // went badly (the brain's 2) takes three only with both big defensives ready, else one at a time.
+        // Two would be single-target for VBM's rotations (AoE starts at three): a set that went badly (the brain's 2) takes three only with both big defensives ready, else one at a time.
         if (pull == 2)
         {
             pull = rampart && bigOne ? 3 : 0;
@@ -214,7 +209,7 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// Packs don't form on their own past 70: the monsters sleep apart and VBM fights what it walked into, one or two at
-    /// a time (user: "packs form, but with a lot of effort"). In a fight with room for more, healthy and a defensive
+    /// a time. In a fight with room for more, healthy and a defensive
     /// ready: the job's ranged pull on the nearest sleeping monster in reach, and it walks over into the AoE. Never a
     /// dangerous one, a Wraith or a Mimic, never past 3:00 on the floor.
     /// </summary>

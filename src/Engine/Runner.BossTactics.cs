@@ -128,7 +128,7 @@ public sealed unsafe partial class Runner
     private DateTime lastTransformOff = DateTime.MinValue;
 
     /// <summary>
-    /// Transformed we can't heal (user rule): Lust's Void Fire II puts up to 5 stacks on the boss
+    /// Transformed we can't heal: Lust's Void Fire II puts up to 5 stacks on the boss
     /// (+10% damage taken each). Healthy (60%+ HP) we stay for all 5; lower, 3 are enough and we drop
     /// it to heal; below 40% HP it goes at once, stacks or not.
     /// </summary>
@@ -145,13 +145,12 @@ public sealed unsafe partial class Runner
     private void LeaveTransformation(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
         if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
-        // Lust only. Floor 100 (0.3.98, SGE and AST): the opening Lust's 5 stacks were still on Nybeth, so every
-        // Resolution was dropped 2 s in, before a single Heavenly Judge (user: "burns through the Resolutions without
-        // getting rid of the adds"). Resolution ends itself in JudgeCorpses once the wave is down.
+        // Lust only: the opening Lust's 5 stacks stay on Nybeth, and checking them under Resolution dropped every
+        // Resolution 2 s in, before a single Heavenly Judge. Resolution ends itself in JudgeCorpses once the wave is down.
         // (Under 40% HP any transformation still goes: LeaveTransformationWhenLow, every tick.)
         if (CurrentTransformation != Pomander.Lust) return;
-        // Only Void Fire II's Vulnerability Up counts: floor 120 (attempt 24, RPR) read the Reaper's own Death's
-        // Design as "10 stacks" and dropped Lust two seconds in, with both hornets still up.
+        // Only Void Fire II's Vulnerability Up counts: other debuffs with stacks (a Reaper's own Death's Design)
+        // would read as "10 stacks" and drop Lust at once.
         var stacks = boss.StatusList
             .Where(st => st.SourceId == player.EntityId && IsVulnerabilityUp(st.StatusId))
             .Select(st => (int)st.Param)
@@ -207,20 +206,19 @@ public sealed unsafe partial class Runner
                                                                              && Vector3.Distance(n.Position, player.Position) < 30f);
             // Guides (moegamer: three Resolution for 100, one per wave at ~90/63/39%; Icy Veins solo MCH: Lust early
             // for the vulnerability stacks on Nybeth). Heavenly Judge kills the wave and, again on the corpses, keeps
-            // it down. Every Resolution in the bag can go (one a wave): the "once a floor" rule kept two of three in
-            // the bag on floor 100 (attempt 32), the second wave got the Lust and the third nothing.
+            // it down. Every Resolution in the bag can go (one a wave), not the usual "once a floor".
             var resolutions = Snap.Count(Pomander.Resolution);
             if (adds >= 2 && resolutions > 0) pick = (Pomander.Resolution, $"{adds} Corses up: Resolution on the wave");
             else if (adds == 0 && corpses >= 2 && resolutions >= 2) pick = (Pomander.Resolution, $"Resolution on {corpses} Corse corpses so they stay down");
-            // The Lust at the pull, while there's nothing else (user: "the Lust looked wasted" on the second wave): its
-            // stacks are on Nybeth for the burn, and the Resolutions take the waves.
+            // The Lust at the pull, while there's nothing else: its stacks are on Nybeth for the burn, and the
+            // Resolutions take the waves.
             else if (adds == 0 && corpses == 0 && hp > 0.9f && resolutions > 0 && Has(Pomander.Lust))
                 pick = (Pomander.Lust, "Lust at the pull: the stacks on Nybeth, Resolution for the waves");
             else if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up and no Resolution: Lust on the wave");
         }
         else if (Named("Gudanna") || Named("Dendainsonne"))
         {
-            // Burn through the Ecliptic Meteor phase (17% / 15%) as fast as possible. At 25% (user), not 21%: the stacks
+            // Burn through the Ecliptic Meteor phase (17% / 15%) as fast as possible. At 25%, not 21%: the stacks
             // take a few seconds to build, and they should be up before the Meteor cast starts.
             if (hp <= 0.25f && Has(Pomander.Lust)) pick = (Pomander.Lust, "Lust for the burn before Ecliptic Meteor");
         }
@@ -237,7 +235,7 @@ public sealed unsafe partial class Runner
         else if (Named("Spurge"))
         {
             // No Lust on Spurge (floor 20): transformed, nobody steps out of the hornets' reach or drinks, and Final Sting
-            // takes 60-70%. Community, 45 days: 8 deaths in 150 fights with the Lust, 1 in 85 without.
+            // takes 60-70%. The community data: 8 deaths in 150 fights with the Lust, 1 in 85 without.
         }
         else if (Named("Godfather"))
         {
@@ -249,7 +247,7 @@ public sealed unsafe partial class Runner
         }
         else if ((Snap.Count(Pomander.Lust) >= 2 || floor > 100) && Has(Pomander.Lust))
         {
-            // Past 100 the bosses are long (Tisiphone ran the clock out on attempt 22): even the last one.
+            // Past 100 the bosses are long and the clock is tight: even the last one.
             pick = (Pomander.Lust, floor > 100 ? "Lust on the boss" : "A spare Lust on the boss");
         }
 
@@ -287,8 +285,7 @@ public sealed unsafe partial class Runner
                                          && Vector3.Distance(n.Position, player.Position) < 25f).ToList();
         var addsUp = enemies.Any(n => n.GameObjectId != boss.GameObjectId && n.IsTargetable && n.CurrentHp > 0);
         if (now - lastCorpseJudge < TimeSpan.FromSeconds(2.5)) return;
-        // The living wave first, aimed by us: left to VBM, the Resolutions ran out with the Corses still up (user, SGE,
-        // 0.3.98: "burns through the Resolutions without getting rid of the adds, surviving on Kardia and potions").
+        // The living wave first, aimed by us: left to VBM, the Resolutions ran out with the Corses still up.
         if (living.Count > 0)
         {
             lastCorpseJudge = now;
@@ -363,9 +360,8 @@ public sealed unsafe partial class Runner
                                                && n.En().Contains(pushName, StringComparison.OrdinalIgnoreCase));
         if (bomb == null || bomb.GameObjectId == boss.GameObjectId) { EndBombPush(); return false; }
 
-        // Something big on its way (floor 90, attempt 21: a Self-destruct for 96% of max HP landed while
-        // the push had VBM switched off, Holmgang at 3%): drop the push, VBM dodges and the last stand
-        // gets its chance.
+        // Something big on its way (a Self-destruct for 96% of max HP landed while the push had VBM switched off):
+        // drop the push, VBM dodges and the last stand gets its chance.
         var big = enemies.FirstOrDefault(n => n.IsCasting && n.CastActionId != 0
                                               && (ActionName(n.CastActionId).Contains("Self-destruct", StringComparison.OrdinalIgnoreCase)
                                                   || Brain.ExpectedHit(ActionName(n.CastActionId)) >= 0.5
@@ -429,8 +425,8 @@ public sealed unsafe partial class Runner
         {
             bombWalkSince = DateTime.MinValue;
             if (Navmesh.Busy) Navmesh.Stop();
-            // Floor 90 (attempt 7): a full release let VBM walk us off the line and the bomb never
-            // reached her. Rotation back on, feet still held: each hit knocks it toward her.
+            // A full release lets VBM walk us off the line and the bomb never reaches her. Rotation back on, feet
+            // still held: each hit knocks it toward her.
             Halt("giddy bomb", false);
             if (!Halted) Vbm.Set("AIConfig", "ForbidMovement", "true");
         }
