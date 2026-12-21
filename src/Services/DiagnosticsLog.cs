@@ -75,7 +75,9 @@ public sealed class DiagnosticsLog
 
     private void Write(LogLevel level, Exception? ex, string template, object?[] args)
     {
+        // Null outside the game (the unit tests): the entry still goes to the list.
         var log = dalamudLog();
+        if (log != null)
         switch (level)
         {
             case LogLevel.Debug: log.Debug(ex, template, args!); break;

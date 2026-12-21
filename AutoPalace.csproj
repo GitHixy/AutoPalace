@@ -14,6 +14,7 @@
     <Compile Remove="tests\**" />
     <None Remove="tests\**" />
     <EmbeddedResource Remove="tests\**" />
+    <InternalsVisibleTo Include="AutoPalace.Tests" />
   </ItemGroup>
 
   <ItemGroup>

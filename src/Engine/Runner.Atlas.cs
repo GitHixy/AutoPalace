@@ -191,11 +191,7 @@ public sealed partial class Runner
 
     // ------------------------------------------------------------------ the Cairn, before we see it
 
-    /// <summary>
-    /// Room grid spacing: east is +X, south is +Z, 39.5 y apart (fitted on 4,486 rooms with a known Cairn; the Cairn
-    /// lands a median 22 y from the guess one room away, 44 y three rooms away). A direction more than a spot.
-    /// </summary>
-    private const float RoomPitchX = 39.5f, RoomPitchZ = 39.8f;
+    // The guess is a direction more than a spot: the Cairn lands a median 22 y from it one room away, 44 y three away.
     private int cairnGuessFloor;
     private int cairnGuessFrom = -1;
     private Vector3? cairnGuess;
@@ -237,28 +233,15 @@ public sealed partial class Runner
         // Worked out again from each new room: the nearer we are, the better the guess.
         if (mine == cairnGuessFrom) return cairnGuess;
         cairnGuessFrom = mine;
-        var est = new Vector2(me.X + (passage % 5 - mine % 5) * RoomPitchX, me.Z + (passage / 5 - mine / 5) * RoomPitchZ);
+        var est = CairnGrid.Estimate(new Vector2(me.X, me.Z), passage, mine);
         var atlas = Atlas.For(GameActions.Territory);
         // An atlas Cairn spot only when it's the one: close to the guess and no other one near it.
-        var near = atlas?.Cairns.OrderBy(c => Vector2.Distance(c.Pos, est)).Take(2).ToList() ?? [];
-        var snapped = near.Count > 0 && Vector2.Distance(near[0].Pos, est) < 20f
-                      && (near.Count < 2 || Vector2.Distance(near[1].Pos, est) > Vector2.Distance(near[0].Pos, est) + 12f);
-        var at = snapped ? near[0].Pos : est;
+        var (at, snapped) = CairnGrid.Snap(est, atlas?.Cairns.Select(c => c.Pos) ?? []);
         var first = cairnGuess == null;
         cairnGuess = new Vector3(at.X, me.Y, at.Y);
         if (first)
-            Note($"Floor {floor}: the Cairn is in room {passage}, {Describe(passage, mine)} of us: "
+            Note($"Floor {floor}: the Cairn is in room {passage}, {CairnGrid.Describe(passage, mine)} of us: "
                  + (snapped ? $"most likely at {at.X:F0},{at.Y:F0} (a Cairn spot from the atlas)." : $"about {at.X:F0},{at.Y:F0}."));
         return cairnGuess;
-    }
-
-    private static string Describe(int to, int from)
-    {
-        var rows = to / 5 - from / 5;
-        var cols = to % 5 - from % 5;
-        var parts = new List<string>();
-        if (rows != 0) parts.Add($"{Math.Abs(rows)} room{(Math.Abs(rows) == 1 ? "" : "s")} {(rows > 0 ? "south" : "north")}");
-        if (cols != 0) parts.Add($"{Math.Abs(cols)} room{(Math.Abs(cols) == 1 ? "" : "s")} {(cols > 0 ? "east" : "west")}");
-        return parts.Count == 0 ? "this room" : string.Join(" and ", parts);
     }
 }

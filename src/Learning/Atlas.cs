@@ -93,7 +93,7 @@ public static class Atlas
         }
     }
 
-    private static Territory? Parse(string json, DateTime fetched)
+    internal static Territory? Parse(string json, DateTime fetched)
     {
         var o = JObject.Parse(json);
         if (o["t"] == null) return null;
