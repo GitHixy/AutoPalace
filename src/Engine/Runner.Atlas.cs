@@ -11,8 +11,8 @@ namespace AutoPalace.Engine;
 
 /// <summary>
 /// The community atlas at work (Learning/Atlas.cs) and the floor's real corridors.
-/// - Corridors: vnavmesh knows every corridor a floor could have, the floor has only some (floor 34, attempt 6: into a
-///   wall where a corridor wasn't, over and over). Each leg of a planned path is checked against the game's own
+/// - Corridors: vnavmesh knows every corridor a floor could have, the floor has only some (a path can lead
+///   into a wall where a corridor isn't). Each leg of a planned path is checked against the game's own
 ///   collision, where a closed corridor is a wall: a path through one isn't walked.
 /// - Walking distance: a monster behind a wall counts as farther away than the straight line says.
 /// - Nothing in sight and the Cairn closed: off to the nearest spot where monsters usually stand.
@@ -45,7 +45,7 @@ public sealed partial class Runner
                 if (mid > 1f && mid < reach - 0.05f)
                 {
                     // A wall across the way stops all three rays at about the same distance; the corner of a door
-                    // frame the path cuts (floor 63: a false one 8 y out) stops one or two.
+                    // frame the path cuts stops one or two.
                     var l = Walls.Clearance(a + side, dir, reach);
                     var r = Walls.Clearance(a - side, dir, reach);
                     if (MathF.Abs(l - mid) < 1.5f && MathF.Abs(r - mid) < 1.5f)
@@ -200,7 +200,7 @@ public sealed partial class Runner
 
     /// <summary>
     /// Where the Cairn of Passage should be while it isn't in sight. The director marks its room from the start
-    /// (floor 59: room 17 flagged two rooms south before we'd seen it); the grid gives roughly where that room is from
+    /// (before we've seen it); the grid gives roughly where that room is from
     /// ours, and the atlas's nearest Cairn spot the exact place. Null when the Cairn is in sight or nothing is known.
     /// </summary>
     private unsafe Vector3? PredictedCairn(Vector3 me)

@@ -54,11 +54,9 @@ public sealed unsafe partial class Runner
                             || (book?.Note.Contains("inflicts", StringComparison.OrdinalIgnoreCase) ?? false);
 
             // Anything interruptible: the cast is lost for them, the 30s cooldown is all it costs us.
-            // Floor 142 (attempt 21): Charybdis (90% of max HP) can be interrupted, but Interject had gone on
-            // something harmless. With such a monster in the fight, only dangerous casts get the interrupt.
-            // Floor 45 (WAR): Interject went on the Mimic's Infatuation three times while two Nightmare Wraiths
-            // were in the pack; their Scream then landed (Terror: no actions, not even a pomander) and HP
-            // fell to 8%. With a Scream-caster in the fight, the interrupt waits for Scream unless the cast is worse.
+            // Charybdis (90% of max HP) can be interrupted: with such a monster in the fight, only dangerous casts
+            // get the interrupt. With a Scream-caster (Wraiths) in the fight, the interrupt waits for Scream unless
+            // the cast is worse: Terror leaves us with no actions, not even a pomander.
             var lockdown = IsLockdown(name, book);
             var kept = !lockdown && hurts < 0.5 && LockdownInFight(n);
             if (interrupt != 0 && (n.IsCastInterruptible || (book?.Interruptible ?? false)) && !kept
@@ -74,8 +72,8 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// Casts that take our actions away (Terror, petrification): worse than most hits when a pack is on us. The Ahriman's
-    /// Level 5 Petrify (131-140) petrified us for 15 s with five on us on floor 134 (attempt 34, WAR): the interrupt and
-    /// the stun are kept for it instead of going on its Stone.
+    /// Level 5 Petrify (131-140) petrifies for 15 s, deadly with a pack on us: the interrupt and the stun are kept for it
+    /// instead of going on its Stone.
     /// </summary>
     private static readonly string[] LockdownCasts = ["Scream", "Terror", "Level 5 Petrify"];
 

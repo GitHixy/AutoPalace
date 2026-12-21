@@ -32,7 +32,7 @@ public sealed partial class Runner
             if (!GameActions.IsEnemy(n) || n.IsDead || !n.IsTargetable || n.CurrentHp == 0) continue;
             if ((n.StatusFlags & StatusFlags.InCombat) != 0) continue;
             if (Vector3.Distance(n.Position, from) > 70f) continue;
-            // A tank taking packs wants them awake (user: "packs often stops to kill one at a time"): only the monsters
+            // A tank taking packs wants them awake, or the pack stops to kill one at a time: only the monsters
             // that are dangerous, or Wraiths (one at a time), are still gone round.
             if (TankPacks && !Brain.IsDangerous(n.BaseId) && !n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)) continue;
             var aggro = Bestiary.Get(n.NameId, floor)?.Aggro ?? "Proximity";

@@ -37,7 +37,7 @@ public sealed class FloorMap
     /// <summary>
     /// Monsters that came into a fight we were already in, without being our target: [nameId, how far from us it was
     /// just before (y), how far it had wandered before, seconds into the fight, how many were on us already, seconds
-    /// since the floor began]. Floor 134 (attempts 34 and 35): two became eight with nothing pulled in.
+    /// since the floor began]. For fights that grow with nothing pulled in (two became eight).
     /// </summary>
     public List<float[]> J { get; set; } = [];
     /// <summary>The 25 rooms' flags 2 s into the floor: what the director knows before we've walked anywhere.</summary>

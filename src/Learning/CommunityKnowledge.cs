@@ -11,7 +11,7 @@ namespace AutoPalace.Learning;
 /// <summary>
 /// What every AutoPalace installation learned, summed up by the plugin site (api/autopalace/knowledge):
 /// casts that hurt, monsters that kill, how each play style fares per role and set, how long each set takes.
-/// Downloaded at start and every two hours (user), kept in community.json for offline starts.
+/// Downloaded at start and every two hours, kept in community.json for offline starts.
 ///
 /// Never trusted over what this installation saw itself: the site only publishes what several different
 /// installations agree on (one vote per installation, the median of the votes), and here it only ever adds
@@ -77,7 +77,7 @@ public static class CommunityKnowledge
     {
         public DateTime Updated { get; set; }
         public Dictionary<string, Hit> Hits { get; set; } = new();
-        /// <summary>The same per set of ten floors (bracket), from 0.3.23: one name covers weak and strong monsters alike.</summary>
+        /// <summary>The same per set of ten floors (bracket): one name covers weak and strong monsters alike.</summary>
         public Dictionary<string, Dictionary<string, Hit>> SetHits { get; set; } = new();
         public Dictionary<string, Mob> Mobs { get; set; } = new();
         public List<ArmVote> Arms { get; set; } = [];

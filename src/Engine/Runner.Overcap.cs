@@ -51,7 +51,7 @@ public sealed partial class Runner
         if (GameActions.InCombat || GameActions.IsDead || GameActions.HasStatus(Ids.Transfigured)) return;
         // Nothing to gain: a transformation or Witching out of combat would just be burnt,
         // and a second Raising is refused while one is armed. The coffer stays for later.
-        // Alteration never (user): a mimic or a mandragora on the next floor is nothing we want.
+        // Alteration never: a mimic or a mandragora on the next floor is nothing we want.
         if (p is Pomander.Rage or Pomander.Lust or Pomander.Resolution or Pomander.Witching or Pomander.Alteration
             || (p == Pomander.Raising && (raisingArmed || GameActions.HasStatusNamed("Raising"))))
         {

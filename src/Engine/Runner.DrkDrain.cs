@@ -9,7 +9,7 @@ namespace AutoPalace.Engine;
 /// <summary>
 /// Dark Knight: Abyssal Drain is its only big AoE heal (a heal per target hit), and it shares its 60s recast with Carve
 /// and Spit. VBM's xan DRK only drains with 3+ targets after 10s of combat and spends the recast on Carve and Spit
-/// otherwise, whatever our HP (user: "the only big AoE way to get HP back, make sure it's used well"). So on its
+/// otherwise, whatever our HP. So on its
 /// "Carve" track the recast is kept as a heal, and the drain goes out when HP is low with monsters on us.
 /// </summary>
 public sealed partial class Runner

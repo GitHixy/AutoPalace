@@ -10,7 +10,7 @@ namespace AutoPalace.Engine;
 public readonly record struct SkillTimer(string Monster, string Skill, double Left, bool Witched, double Total);
 
 /// <summary>
-/// The overlay's countdowns (user: "monsters with a timer on their skills, show it when we pull them"): every
+/// The overlay's countdowns: every
 /// monster in the fight with a move the bestiary times from the pull, and how long until it comes.
 /// </summary>
 public sealed partial class Runner
@@ -19,7 +19,7 @@ public sealed partial class Runner
 
     public IReadOnlyList<SkillTimer> SkillTimers { get; private set; } = [];
 
-    /// <summary>Seconds from a boss hornet's spawn to its Final Sting cast (floor 120, six waves: 25-29).</summary>
+    /// <summary>Seconds from a boss hornet's spawn to its Final Sting cast (measured on floor 120 at 25-29).</summary>
     private const double BossStingAt = 26;
 
     private void UpdateSkillTimers(DateTime now)
@@ -41,8 +41,8 @@ public sealed partial class Runner
             if (IsHornet(n))
             {
                 var since = SecondsInFight(n, now);
-                // A boss's hornets (Spurge, Kirtimukha) keep another clock (user): on floor 120 (attempt 34) a pair came
-                // every 58 s and Final Sting started 25-29 s after the pair spawned, once (it dies of it).
+                // A boss's hornets (Spurge, Kirtimukha) keep another clock: a pair comes every 58 s and Final Sting
+                // starts 25-29 s after the pair spawns, once (it dies of it).
                 var left = Snap.IsBossFloor ? BossStingAt - since : StingEvery - since % StingEvery;
                 if (left > -2) list.Add(new SkillTimer(n.En(), "Final Sting", left, witchedNow, Snap.IsBossFloor ? BossStingAt : StingEvery));
                 continue;

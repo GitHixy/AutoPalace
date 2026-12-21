@@ -31,7 +31,7 @@ public static class Campaign
         if (title.Active && title.NextFloor > c.GoalFloor)
             return null;
 
-        // Only the title run (user): no warm-up sets, no aetherpool or potsherd farming. The aetherpool grows on the way.
+        // Only the title run: no warm-up sets, no aetherpool or potsherd farming. The aetherpool grows on the way.
         return title.Active
             ? new PlannedRun(RunKind.Title, c.TitleSlot, title.NextFloor, ResetFirst: false, $"Title run: continuing from floor {title.NextFloor}")
             : new PlannedRun(RunKind.Title, c.TitleSlot, 1, ResetFirst: true, $"Title run: attempt {title.Attempts + 1}, starting from floor 1");

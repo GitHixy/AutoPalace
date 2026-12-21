@@ -9,8 +9,8 @@ namespace AutoPalace.Engine;
 
 /// <summary>
 /// Two or more monsters on us: who dies first is ours to decide, not VBM's. Its targeting picks the closest enemy
-/// every frame (its own source), which made ranged jobs flip and zigzag, and left a Slime alive until it blew up
-/// (floor 115, attempt 29). Here the Focus preset (VBM only picks a target when there's none) goes on and the target
+/// every frame (its own source), which made ranged jobs flip and zigzag, and left a Slime alive until it blew up.
+/// Here the Focus preset (VBM only picks a target when there's none) goes on and the target
 /// is chosen by what the handbook and the bestiary say makes a monster dangerous:
 /// - a timed killer close to its mark (the blow-ups are KillBlowUpsInTime's; enrages, draw-ins, Charybdis);
 /// - a healer of other monsters (Wamoura, 181-190: "kill the Wamoura first");
@@ -68,7 +68,7 @@ public sealed partial class Runner
         var held = scored.FirstOrDefault(x => x.Npc.GameObjectId == focusPick);
         if (held.Npc != null && held.Npc.GameObjectId != best.Npc.GameObjectId)
         {
-            // One that blows up or can KO us stays the target until it's dead (user); anything else needs a clear lead.
+            // One that blows up or can KO us stays the target until it's dead; anything else needs a clear lead.
             var keep = MustDie(held.Npc) ? !MustDie(best.Npc) || best.Score < held.Score + 15 : best.Score < held.Score + 15;
             if (keep) best = held;
         }
@@ -126,7 +126,7 @@ public sealed partial class Runner
             if (beast.Dangerous) s += 10;
         }
         if (Brain.IsDangerous(n.BaseId)) s += 25;
-        if (MustDie(n)) s += 40;   // blow-ups, healers, KO hitters first (user)
+        if (MustDie(n)) s += 40;   // blow-ups, healers, KO hitters first
 
         var hp = n.MaxHp > 0 ? (float)n.CurrentHp / n.MaxHp : 1f;
         s += 30 * (1 - hp);

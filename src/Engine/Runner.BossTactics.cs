@@ -184,8 +184,7 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// Lust (+10% damage taken per Void Fire II, up to +50%) and Resolution on the bosses where the
-    /// guides use them (Maygi's handbook). VBM plays the transformation itself (floor 99: three
-    /// monsters down in 25s under Lust).
+    /// guides use them (Maygi's handbook). VBM plays the transformation itself.
     /// </summary>
     private void BossPomanders(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player,
         System.Collections.Generic.List<IBattleNpc> enemies, IBattleNpc boss)

@@ -9,8 +9,8 @@ using Dalamud.Game.ClientState.Objects.Types;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Coffers monsters drop (more of them under Fortune), with no monster around, are always opened (user: "a calculated
-/// risk"); the floor's own coffers are left to VBM. VBM opens them most of the time; when one sits within
+/// Coffers monsters drop (more of them under Fortune), with no monster around, are always opened (a calculated risk);
+/// the floor's own coffers are left to VBM. VBM opens them most of the time; when one sits within
 /// reach and VBM isn't getting any closer to it, we walk over and open it ourselves. Not transformed (it can't be
 /// opened), not in a fight, not with a monster asleep around it or along the way, not when behind schedule,
 /// one try per coffer. Above floor 180 only the ones close by.
@@ -50,15 +50,13 @@ public sealed partial class Runner
             || GameActions.HasStatus(Ids.Transfigured) || !GameActions.Ready
             || behindSchedule || !(Plan?.OpenChests ?? false) || cairnCoffer != 0 || lureTarget != 0)
         {
-            // Cut short (a monster jumped us on the way): not a try, it's gone back for afterwards (user: "we kill it and
-            // forget about the coffer").
+            // Cut short (a monster jumped us on the way): not a try, it's gone back for after the fight.
             EndDrop(retry: true);
             return false;
         }
 
         var reach = Snap.Floor > 180 ? DropReachHigh : DropReach;
-        // Only coffers a monster dropped (user: "only the ones that fell from mobs, not the ones already on the floor"):
-        // one that turns up close to us during a fight or in the seconds after it. The floor's own coffers are VBM's.
+        // Only coffers a monster dropped: one that turns up close to us during a fight or in the seconds after it. The floor's own coffers are VBM's.
         foreach (var c in Plugin.ObjectTable.Where(IsCoffer))
         {
             if (!cofferFirstSeen.Add(c.GameObjectId)) continue;

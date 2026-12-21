@@ -176,8 +176,8 @@ public sealed partial class Runner : IDisposable
         var t = Config.TitleRun;
         if (issues.Count == 0 && JobSwitchQuestion() is { } question)
         {
-            // Picking the run back up on the wrong job (floor 100, attempt 24: a wrong reset had already
-            // changed to BRD): the title run's job is the one to go back to, not a question for the player.
+            // Picking the run back up on the wrong job: the title run's job is the one to go back to, not a question
+            // for the player.
             if (resuming && !jobSwitchConfirmed && GearsetFor(t.JobId) is var set and >= 0)
             {
                 startAfterJob = t.JobId;

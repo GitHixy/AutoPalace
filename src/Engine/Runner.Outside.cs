@@ -129,7 +129,7 @@ public sealed unsafe partial class Runner
             return;
 
         // Not enough potions for a run where every death is final (the shopping above already spent the potsherds):
-        // stop and say so (user: no practice sets any more to earn them).
+        // stop and say so (no practice sets are played to earn them).
         if (Run.Kind == RunKind.Title && saveMode == SaveMenuMode.None)
         {
             var potions = GameActions.ItemCount(Ids.SustainingPotion);
@@ -300,7 +300,7 @@ public sealed unsafe partial class Runner
         var continuing = Run is { Kind: RunKind.Title } && Config.TitleRun.Active && !stopWhenOutside
                          && !(Config.StopAfterSet && SessionSets > 0) && entryTries < 4;
         // The "Deep Dungeon" window already open on a title run: proceed, whatever the tries say. After a reload
-        // at 130 (attempt 21) it stayed open while we walked for the Exit, frozen by the window.
+        // it can stay open while we walk for the Exit, frozen by the window.
         if (Run is { Kind: RunKind.Title } && Config.TitleRun.Active && !stopWhenOutside
             && Addons.TryGetReady(Addons.DeepDungeonMenu, out var openMenu))
         {

@@ -87,8 +87,7 @@ public sealed unsafe partial class Runner
         if (Navmesh.Busy) Navmesh.Stop();
 
         // Not a gaze but a cone in front of the caster (the bestiary: "get behind or get away"; the Ahriman's Level 5
-        // Petrify, 131-140): turning our back did nothing, floor 134 (attempt 34, WAR) was petrified with five on us and
-        // died. Behind it is safe, and still in melee range.
+        // Petrify, 131-140): turning our back does nothing. Behind it is safe, and still in melee range.
         if (ConeNotGaze(caster.CastActionId))
         {
             var fwd = new Vector3(MathF.Sin(caster.Rotation), 0, MathF.Cos(caster.Rotation));
@@ -115,8 +114,7 @@ public sealed unsafe partial class Runner
         var baseAngle = MathF.Atan2(away.X, away.Y);
         Vector3? goal = null;
         // Any direction within ~80° of "straight away" still turns our back to it. Walking even 1.5 y turns the
-        // character, and that's all a gaze needs (user, Palace Pot: "just turn around, no need to run that far back"):
-        // a short step keeps us next to the monster, in melee range for the fight right after.
+        // character, and that's all a gaze needs: a short step keeps us next to the monster, in melee range for the fight right after.
         foreach (var len in new[] { 1.5f, 1f })
         {
             foreach (var turn in new[] { 0f, 0.5f, -0.5f, 1.0f, -1.0f, 1.4f, -1.4f })

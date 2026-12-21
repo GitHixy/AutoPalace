@@ -4,8 +4,8 @@ using AutoPalace.Game;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Under Rage (the manticore, a couple of hits for anything but a boss) there's nothing to walk round (user: "don't
-/// walk around the monsters, it just kills them"): no detours round sleeping monsters, no sneaking past sound aggro,
+/// Under Rage (the manticore, a couple of hits for anything but a boss) there's nothing to walk round, it just
+/// kills them: no detours round sleeping monsters, no sneaking past sound aggro,
 /// and VBM may pull as many as it meets.
 /// </summary>
 public sealed partial class Runner

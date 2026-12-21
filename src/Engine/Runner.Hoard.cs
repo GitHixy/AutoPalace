@@ -51,7 +51,7 @@ public sealed unsafe partial class Runner
     {
         // Only once a Pomander of Intuition went through: the hoard object can be in the table
         // before that, and wandering the floor for it unrevealed isn't worth it.
-        // Behind schedule the set comes first (floor 148, attempt 22: dug at 46 minutes, the set ran out).
+        // Behind schedule the set comes first: a late dig can run the set's clock out.
         if (hoardDone || !Config.DigHoard || Snap.IsBossFloor || behindSchedule || !pomanderTookEffect.Contains(Pomander.Intuition))
             return EndHoard();
 

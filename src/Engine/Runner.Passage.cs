@@ -8,8 +8,8 @@ namespace AutoPalace.Engine;
 /// <summary>
 /// How far the Cairn of Passage is from opening. The director's progress isn't a share but a stage: 0, then 3, 5, 6,
 /// 7... one step per kill, and 11 (open) on the kill that reaches the floor's hidden quota. The quota is drawn at random:
-/// 20 floors (19-42, attempt 35, DRK) opened at 3 kills once, 4 four times, 5 twelve times, 6 three times, with no link
-/// to how many monsters the floor had (22 gave 3, 7 gave 5) nor to Flight. So the gauge counts kills against the most a
+/// of 20 floors measured, one opened at 3 kills, four at 4, twelve at 5 and three at 6, with no link to how many
+/// monsters the floor had nor to Flight. So the gauge counts kills against the most a
 /// Cairn has needed, with the stretch from the third kill marked as where it can open. Each opening is logged.
 /// </summary>
 public sealed partial class Runner
@@ -23,10 +23,10 @@ public sealed partial class Runner
     private string passageEffects = string.Empty;
 
     /// <summary>The most kills a Cairn can need: 8. The stage climbs a notch a kill (3, 5, 6, 7... or 2, 4, 6, 7...) and the
-    /// 8th kill reaches 11 either way (floor 95, DRK: 10 -> 11 on kill 8); a random quota opens it earlier (3-7 seen).</summary>
+    /// 8th kill reaches 11 either way; a random quota opens it earlier (3-7 seen).</summary>
     public int CairnQuota { get; private set; } = 8;
 
-    /// <summary>The fewest kills a Cairn has opened at (2, floor 116, DRK).</summary>
+    /// <summary>The fewest kills a Cairn has been seen to open at.</summary>
     public const int CairnQuotaMin = 2;
 
     /// <summary>Kills counted toward this floor's Cairn, from the director's stage (0, 3, 5, 6, 7...).</summary>

@@ -30,8 +30,8 @@ public sealed partial class Runner
         if (player == null) return;
 
         // Boss fights: the regen kept running, a new one when the last wears off (the potion's Rehabilitation, 648),
-        // but only once the boss has taken a fifth off us. At 86-97% it kept the potion on its recast the whole fight:
-        // floor 100 (0.3.88, DRK, twice), 9-10 minutes against Nybeth and nothing to drink at 42%, 36%, 25%, 10%.
+        // but only once the boss has taken a fifth off us: drunk at 86-97% it kept the potion on its recast the whole
+        // fight, with nothing to drink when HP really went.
         if (Snap.IsBossFloor && bossEngaged)
         {
             if (!GameActions.HasStatus(PotionRegen) && GameActions.HpRatio < 0.8f && GameActions.ItemStatus(Ids.SustainingPotion) == 0)

@@ -46,8 +46,8 @@ public sealed unsafe partial class Runner
             noFoodSaid = true;
             return;
         }
-        // Floor 31 (attempt 12): status 0, yet the action call came back false for a Mate Cookie. The
-        // inventory's own Use (how sacks are opened) is the fallback.
+        // The action call can come back false with status 0: the inventory's own Use (how sacks are opened) is
+        // the fallback.
         if (GameActions.UseItem(food) || GameActions.UseInventoryItem(food))
         {
             fedCheckAt = now.AddSeconds(4);

@@ -569,7 +569,7 @@ public sealed class MainWindow : Window
     private static readonly string[] PlanEndLabels = ["Stop and wait outside", "Close the game", "Close the game and shut down the PC"];
     private static readonly AfterDeathAction[] PlanEnds = [AfterDeathAction.StayOutside, AfterDeathAction.CloseGame, AfterDeathAction.ShutDownPc];
 
-    /// <summary>The run plan (user): job lines with their number of runs, in order, then what to do at the end.</summary>
+    /// <summary>The run plan: job lines with their number of runs, in order, then what to do at the end.</summary>
     private void DrawRunPlan()
     {
         var plan = Config.RunPlan;

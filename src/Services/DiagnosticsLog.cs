@@ -103,7 +103,7 @@ public sealed class DiagnosticsLog
 
     /// <summary>
     /// Info and up, also in AutoPalace's own autopalace.log: dalamud.log stops at 100 MB until the game
-    /// restarts (it did at floor 124, attempt 22), and everything after was invisible. Rolls at 20 MB.
+    /// restarts, and everything after would be invisible. Rolls at 20 MB.
     /// </summary>
     private void Mirror(LogEntry e)
     {
@@ -116,7 +116,7 @@ public sealed class DiagnosticsLog
                 var tag = e.Level switch { LogLevel.Debug => "DBG", LogLevel.Warning => "WRN", LogLevel.Error => "ERR", _ => "INF" };
                 var line = $"{e.Time:yyyy-MM-dd HH:mm:ss.fff zzz} [{tag}] [AutoPalace] {e.Message}{(e.Exception is null ? string.Empty : " | " + e.Exception)}\n";
                 // Everything, debug included, in its own file: dalamud.log fills its 100 MB in a few hours with other
-                // plugins' lines (17 MB in 40 minutes), and a night's walks and halts were gone (floor 45, 0.3.93).
+                // plugins' lines (17 MB in 40 minutes), and a night's walks and halts would be gone.
                 Append(debugPath, line, 30);
                 if (e.Level != LogLevel.Debug) Append(mirrorPath, line, 20);
             }

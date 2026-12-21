@@ -7,8 +7,7 @@ using Dalamud.Game.ClientState.Objects.Types;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Every monster on us witched (frogs, imps, chickens: next to no damage). Nothing to run from (user: "with a ranged
-/// job under Witching, running off like from a normal monster makes no sense"): no pull-away. And for a job with little
+/// Every monster on us witched (frogs, imps, chickens: next to no damage). Nothing to run from: no pull-away. And for a job with little
 /// AoE (MCH) one at a time, single target, instead of AoE on a handful of frogs.
 /// </summary>
 public sealed partial class Runner
@@ -46,8 +45,7 @@ public sealed partial class Runner
                 EndDrag();
             }
         }
-        // Single target for a job with little AoE: on witched monsters, and on a boss's adds one at a time (user, floor
-        // 100 MCH: "it has next to no AoE, the adds one at a time").
+        // Single target for a job with little AoE: on witched monsters, and on a boss's adds one at a time.
         SingleTarget(witchedFight || (addFocusHeld && Snap.IsBossFloor && GameActions.InCombat));
     }
 

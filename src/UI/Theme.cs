@@ -1176,7 +1176,7 @@ public static class Theme
             dl.AddRectFilledMultiColor(p, new Vector2(max2.X, p.Y + h * 0.6f),
                 U32(color, 0.22f), U32(color, 0.22f), U32(color, 0f), U32(color, 0f));
         dl.AddRect(p, max2, U32(color, have ? 0.55f : 0.15f), Radius, ImDrawFlags.None, 1f);
-        // One just gained or used: a halo and a wash that fade out (user: "a small glow on its card").
+        // One just gained or used: a halo and a wash that fade out.
         if (flash > 0f)
         {
             var fc = flashColor ?? color;
@@ -1288,8 +1288,7 @@ public static class Theme
     }
 
     /// <summary>
-    /// A buff as a fixed cell of the overlay's buff grid (user: "always in view, grey when off, in colour with the timer
-    /// when on"): an icon, the name, the time left on the right and a thin bar along the bottom that runs down.
+    /// A buff as a cell of the overlay's buff grid (grey when off, in colour with the timer when on): an icon, the name, the time left on the right and a thin bar along the bottom that runs down.
     /// </summary>
     public static void BuffCell(FontAwesomeIcon icon, string label, Vector4 color, float width, bool on, string? value, float fraction, string tip)
     {
@@ -1335,7 +1334,7 @@ public static class Theme
     }
 
     /// <summary>
-    /// A monster's timed move as a countdown bar (user: "the hornet with a proper timer"): a warning icon, the move and
+    /// A monster's timed move as a countdown bar: a warning icon, the move and
     /// who uses it, the seconds on the right, and a bar that empties toward the cast; it pulses red in the last seconds.
     /// </summary>
     public static void DangerBar(string skill, string monster, double left, double total, bool witched, float width)

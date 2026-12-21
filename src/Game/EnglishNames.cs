@@ -7,8 +7,7 @@ namespace AutoPalace.Game;
 
 /// <summary>
 /// The English name of a monster, whatever the client's language. Every tactic matches English names ("Nybeth", "Corse",
-/// "Hornet"...): on a Japanese client Nybeth is 屍術師ニバス and none of them fired (4 Nybeth deaths on 2 Japanese
-/// installations, 0.3.93). English clients get the name on screen, as before.
+/// "Hornet"...): on a Japanese client Nybeth is 屍術師ニバス and none of them fired. English clients get the name on screen, as before.
 /// </summary>
 public static class EnglishNames
 {

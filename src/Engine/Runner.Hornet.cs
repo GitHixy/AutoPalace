@@ -10,7 +10,7 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Hornets' Final Sting: no cast bar, most of our HP (99% on a Dancer, floor 109, attempt 23). The bestiary:
+/// Hornets' Final Sting: no cast bar, most of our HP (99% on a Dancer past 100). The bestiary:
 /// it can be outranged, and it comes every 22 seconds. So a hornet in the fight is the target until it's dead,
 /// and every job steps out of its reach around each 22-second mark and comes back to fight (casters kiting
 /// the whole time made every hornet fight crawl). The community report found Palace Hornets (floors 6-9) killing
@@ -40,8 +40,8 @@ public sealed partial class Runner
     private void KeepFromHornets(DateTime now)
     {
         var player = GameActions.Player;
-        // Spurge (floor 20) too, for everyone but a tank: its hornets' Final Sting killed 9 in 30 days (community),
-        // 60-70% of max HP each time, about 36 s after they joined, with nobody stepping out (boss floors were skipped).
+        // Spurge (floor 20) too, for everyone but a tank: its hornets' Final Sting was a top killer in the community
+        // data, 60-70% of max HP each time, about 36 s after they joined, with nobody stepping out (boss floors were skipped).
         var spurge = Snap.IsBossFloor && floor == 20 && GameActions.Role != "Tank";
         if (player == null || GameActions.IsDead || (Snap.IsBossFloor && !spurge) || !GameActions.InCombat
             || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld)

@@ -32,7 +32,7 @@ public sealed unsafe partial class Runner
         string why;
         if (Snap.IsBossFloor && bossEngaged)
         {
-            // Lust first (user): transformed, the potion can't be drunk and does nothing for the succubus, so with a Lust
+            // Lust first: transformed, the potion can't be drunk and does nothing for the succubus, so with a Lust
             // still to come it waits until the Lust is over. Not past 20% of the boss: whatever the Lust is waiting for
             // (Gudanna's 25%) has come by then, or isn't coming.
             var boss = Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n => n.GameObjectId == bossActorId);
@@ -55,7 +55,7 @@ public sealed unsafe partial class Runner
         var status = GameActions.ItemStatus(potion);
         if (status != 0)
         {
-            // Floor 100 (0.3.93, WAR): ready since 27 minutes, drunk 9 minutes into Nybeth; the reason goes in the debug log.
+            // Why it waits goes in the debug log: a potion ready for a long time and drunk late needs explaining.
             Plugin.Log.Debug("Floor {Floor}: {Name} not drunk ({Why}): status {Status}, {Recast}", floor, name, why, status, GameActions.ItemRecastInfo(potion));
             return;
         }

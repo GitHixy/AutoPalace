@@ -52,7 +52,7 @@ public class LeaderboardWindow : Window
     {
         this.plugin = plugin;
         IsOpen = false;
-        // A fixed size, worked out from the font each frame (user: it overflowed sideways): everything shows, nothing scrolls.
+        // A fixed size, worked out from the font each frame so nothing overflows: everything shows, nothing scrolls.
         WindowFlags = ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
                       | ImGuiWindowFlags.NoCollapse;
         CenterOnAppearing = true;
@@ -208,7 +208,7 @@ public class LeaderboardWindow : Window
                 dl.AddText(new Vector2(p.X + 7, y), Theme.U32(medal), $"#{l.Rank}");
                 var you = l.Tag == me;
                 dl.AddText(new Vector2(p.X + 7 + Line * 1.5f, y), Theme.U32(you ? Theme.Good : Theme.TextMuted), you ? "You" : l.Tag);
-                // No labels on how the run ended (user): the reports can't always tell. The floor reached and the day.
+                // No labels on how the run ended: the reports can't always tell. The floor reached and the day.
                 var floorText = $"{l.Floor}";
                 var fw = ImGui.CalcTextSize(floorText).X;
                 dl.AddText(new Vector2(p.X + width - fw - 7, y), Theme.U32(l.Floor >= 200 ? Medals[0] : Theme.Text), floorText);

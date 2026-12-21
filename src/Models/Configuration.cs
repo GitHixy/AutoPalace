@@ -101,7 +101,7 @@ public sealed class Configuration
     public uint AfterDeathJobId { get; set; }
 
     /// <summary>
-    /// The run plan (user: "5 runs with 3 different jobs, then close the client or shut down the PC"): played in order,
+    /// The run plan (say 5 runs with 3 different jobs, then close the client or shut down the PC): played in order,
     /// each lost title run counts one for the current line.
     /// </summary>
     public List<PlanStep> RunPlan { get; set; } = [];

@@ -50,8 +50,8 @@ public sealed partial class Runner
         if (cairnCoffer != 0)
         {
             coffer = Plugin.ObjectTable.SearchById(cairnCoffer);
-            // Opened (it goes untargetable), gone, a full stack we leave in it (floor 62: a Rage at 3,
-            // reopened for 20s), or taking too long: done with it.
+            // Opened (it goes untargetable), gone, a full stack we leave in it (it would be
+            // reopened over and over), or taking too long: done with it.
             if (overcapLeftAt >= cairnCofferSince)
             {
                 Plugin.Log.Debug("Floor {Floor}: the coffer by the Cairn holds a pomander we're full on, leaving it", floor);

@@ -89,9 +89,9 @@ public sealed partial class Runner
         if (ahead > 1f) return false;
 
         if (wallEscapesFloor != floor) { wallEscapesFloor = floor; WallEscapesThisFloor = 0; }
-        // The same wall again: VBM walks straight back to it after each step. 0.3.91-0.3.93 kept stepping (5-9 y back
-        // through a doorway, VBM back in, every 5 s): 22 floors of up to 48 minutes on 10 installations, and the steps
-        // were long enough to keep the stuck watch from ever firing. Two steps at the same spot, then VBM's monster is
+        // The same wall again: VBM walks straight back to it after each step. Stepping back again and again (VBM back
+        // in every 5 s) cost floors of up to 48 minutes, and the steps were long enough to keep the stuck watch from
+        // ever firing. Two steps at the same spot, then VBM's monster is
         // skipped and we walk to another one (or the Cairn); the wall guard rests at that spot for a minute.
         if (now < wallRestUntil && Vector3.Distance(pos, wallRestAt) < 15f) return false;
         var again = now - lastWallEscape < TimeSpan.FromSeconds(45) && Vector3.Distance(pos, wallEscapeFrom) < 15f;

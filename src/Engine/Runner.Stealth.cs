@@ -42,7 +42,7 @@ public sealed unsafe partial class Runner
         var want = false;
         if (player != null && !GameActions.InCombat && floor > 0 && !Snap.IsBossFloor && !Raging && !TankPacks)
         {
-            // Not the one we're going for (user: if we're attacking it, walking there slowly makes no sense).
+            // Not the one we're going for: walking slowly to a monster we're about to attack makes no sense.
             var going = Plugin.TargetManager.Target?.GameObjectId ?? 0;
             want = Plugin.ObjectTable.OfType<IBattleNpc>().Any(n =>
                 GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && n.TargetObjectId != player.GameObjectId

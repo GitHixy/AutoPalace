@@ -4,7 +4,7 @@ using AutoPalace.Game;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// The game's Deep Dungeon character info window pops up on every floor (user: "it bothers me"): closed 3 s after it shows
+/// The game's Deep Dungeon character info window pops up on every floor: closed 3 s after it shows
 /// up at the start of a floor when the option is on. Later on it's left alone, so it can still be opened by hand.
 /// </summary>
 public sealed partial class Runner
@@ -12,7 +12,7 @@ public sealed partial class Runner
     private DateTime nativeStatusCheck = DateTime.MinValue;
     private DateTime nativeStatusSeen = DateTime.MinValue;
 
-    /// <summary>How long it stays up before it's closed (user: "a few seconds").</summary>
+    /// <summary>How long it stays up before it's closed.</summary>
     private static readonly TimeSpan NativeStatusShown = TimeSpan.FromSeconds(3);
 
     private void CloseNativeStatus(DateTime now)
