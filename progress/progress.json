@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-20T22:43:19+00:00",
+  "updated": "2026-12-21T00:12:04+00:00",
   "summary": {
-    "floorsPlayed": 3680,
-    "titleFloorsPlayed": 3643,
+    "floorsPlayed": 3708,
+    "titleFloorsPlayed": 3671,
     "deaths": 37,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -26,7 +26,7 @@
   "titleRun": {
     "active": true,
     "attempt": 42,
-    "nextFloor": 21,
+    "nextFloor": 51,
     "bestFloor": 155,
     "goal": 200
   },
@@ -133,11 +133,11 @@
     {
       "job": "AST",
       "role": "Healer",
-      "floors": 25,
-      "titleFloors": 25,
+      "floors": 53,
+      "titleFloors": 53,
       "deaths": 0,
-      "deepestFloor": 25,
-      "hoursPlayed": 1.0
+      "deepestFloor": 53,
+      "hoursPlayed": 2.5
     }
   ],
   "sets": [
@@ -166,10 +166,10 @@
     {
       "from": 21,
       "to": 30,
-      "plays": 359,
+      "plays": 364,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 157.1,
+      "avgSeconds": 157.6,
       "avgLowestHp": 0.644,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
@@ -177,21 +177,21 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 326,
+      "plays": 336,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 174.2,
-      "avgLowestHp": 0.702,
-      "emergencyHp": 0.31,
+      "avgSeconds": 174.8,
+      "avgLowestHp": 0.7,
+      "emergencyHp": 0.33,
       "favouriteStyle": "Direct"
     },
     {
       "from": 41,
       "to": 50,
-      "plays": 318,
+      "plays": 328,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 150.6,
+      "avgSeconds": 151.7,
       "avgLowestHp": 0.725,
       "emergencyHp": 0.3,
       "favouriteStyle": "Direct"
@@ -199,11 +199,11 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 320,
+      "plays": 323,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 121.9,
-      "avgLowestHp": 0.788,
+      "avgSeconds": 122.4,
+      "avgLowestHp": 0.789,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -594,9 +594,9 @@
     },
     {
       "name": "Palace Marolith",
-      "encounters": 84,
+      "encounters": 86,
       "kills": 1,
-      "avgLowestHp": 0.746,
+      "avgLowestHp": 0.748,
       "deepestFloor": 29,
       "risky": true
     },
@@ -658,9 +658,9 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 122,
+      "encounters": 126,
       "kills": 1,
-      "avgLowestHp": 0.794,
+      "avgLowestHp": 0.793,
       "deepestFloor": 35,
       "risky": true
     },
@@ -674,9 +674,9 @@
     },
     {
       "name": "Palace Centaur",
-      "encounters": 97,
+      "encounters": 99,
       "kills": 1,
-      "avgLowestHp": 0.805,
+      "avgLowestHp": 0.806,
       "deepestFloor": 29,
       "risky": true
     },
@@ -850,7 +850,7 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 125,
+      "seen": 133,
       "worst": 0.732,
       "average": 0.014
     },
@@ -874,9 +874,9 @@
     },
     {
       "name": "Entropic Flame",
-      "seen": 117,
+      "seen": 125,
       "worst": 0.68,
-      "average": 0.015
+      "average": 0.016
     },
     {
       "name": "Leafstorm",
@@ -892,13 +892,13 @@
     },
     {
       "name": "Stone",
-      "seen": 2247,
+      "seen": 2274,
       "worst": 0.5,
       "average": 0.039
     },
     {
       "name": "Berserk",
-      "seen": 223,
+      "seen": 225,
       "worst": 0.468,
       "average": 0.009
     },
@@ -952,21 +952,21 @@
     },
     {
       "name": "Shadow Flare",
-      "seen": 48,
+      "seen": 52,
       "worst": 0.349,
-      "average": 0.129
+      "average": 0.131
+    },
+    {
+      "name": "Dark",
+      "seen": 1470,
+      "worst": 0.333,
+      "average": 0.009
     },
     {
       "name": "Catapult",
       "seen": 340,
       "worst": 0.32,
       "average": 0.031
-    },
-    {
-      "name": "Mysterious Light",
-      "seen": 198,
-      "worst": 0.317,
-      "average": 0.009
     }
   ],
   "improvements": [

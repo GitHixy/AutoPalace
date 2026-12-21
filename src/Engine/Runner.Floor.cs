@@ -499,7 +499,16 @@ public sealed unsafe partial class Runner
 
         string? why = null;
         if (GameActions.ShortDebuff(60) is { } d)
+        {
             why = $"{d.Name} ({d.Left:F0}s)";
+            // A trap's Silence: Echo Drops end it at once instead of standing there for it (idea from DeepDive).
+            if (d.Left > 5 && IsSilence(d.Id) && GameActions.ItemCount(EchoDrops) > 0 && GameActions.FreeToUseItem()
+                && now - lastEchoDrops > TimeSpan.FromSeconds(5) && GameActions.UseItem(EchoDrops))
+            {
+                lastEchoDrops = now;
+                Note($"Floor {floor}: Echo Drops for {d.Name} ({d.Left:F0}s left).");
+            }
+        }
         else if (GameActions.HpRatio < RecoverGoalHp(now))
         {
             if (!GameActions.NoNaturalRegen && !recoveryUseless)
@@ -582,6 +591,12 @@ public sealed unsafe partial class Runner
     }
 
     private DateTime lastPotion = DateTime.MinValue;
+    private DateTime lastEchoDrops = DateTime.MinValue;
+    private const uint EchoDrops = 4566;
+
+    private static bool IsSilence(uint statusId) => string.Equals(
+        Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English).GetRowOrDefault(statusId)?.Name.ExtractText(),
+        "Silence", StringComparison.OrdinalIgnoreCase);
     private DateTime lastPotionRefusal = DateTime.MinValue;
 
     /// <summary>
