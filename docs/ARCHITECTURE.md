@@ -1,0 +1,118 @@
+# How AutoPalace works
+
+A map of the code for someone who has to change it. It describes what runs, in what order, and who decides
+what. The *why* of each rule lives next to the code; the history lives in git and the changelog.
+
+## The big picture
+
+AutoPalace does not fight. **VBM** (BossMod) fights, dodges and walks to monsters; **vnavmesh** walks routes;
+**Palantir** supplies the known trap locations that VBM and AutoPalace's walks steer around. AutoPalace is the conductor that
+decides *what happens next* and, for short moments, takes control away from VBM to do something itself.
+
+```
+Plugin.cs ──► Runner.Update() every frame (throttled to 10/s)
+                │
+                ├─ outside the Palace ─► UpdateOutside   (Quarrymill, potions, the captain, queueing in)
+                ├─ duty exit hall     ─► UpdateDutyExit
+                └─ inside the Palace  ─► UpdatePalace
+                                           ├─ the always-on guards (one call each, every tick)
+                                           ├─ set cleared / dead?  ─► results, UpdateDead
+                                           ├─ boss floor           ─► UpdateBoss
+                                           ├─ ordinary floor       ─► UpdateExplore
+                                           └─ UsePomanders
+```
+
+## Folders
+
+| folder | what's in it |
+|---|---|
+| `src/Engine` | the `Runner` (one class split over many `Runner.*.cs` files by topic), `PomanderPolicy`, `Campaign` (run and floor plans) |
+| `src/Game` | reading and acting on the game: `GameActions` (player, statuses, actions, items), `Palace` (the Deep Dungeon director, as a `PalaceSnapshot` each tick), `Walls` (collision rays), `Addons` (game windows), `Ids` |
+| `src/Ipc` | the other plugins: `Vbm`, `Navmesh`, `Dependencies` (are they installed and loaded) |
+| `src/Learning` | what it learns and remembers: `Brain`, `Bestiary`, `Telemetry`, `CommunityKnowledge`, `CommunityReporter`, `MapRecorder`, `Atlas` |
+| `src/Windows`, `src/UI` | the overlay, the main window, setup, leaderboards, the changelog; `Theme` draws every widget |
+| `src/Models`, `src/Services` | configuration and its saving, logs, the update check |
+
+## One tick inside the Palace (`Runner.Floor.cs`, `UpdatePalace`)
+
+1. **New floor?** `OnNewFloor` resets the floor's state, releases any hold on VBM, and asks the `Brain` for the
+   floor's **plan** (`FloorPlan`: the play style, how many to pull, whether to open coffers, the emergency HP).
+2. **The guards.** About 40 small methods, each doing one thing when its moment comes, then returning at once
+   when it doesn't apply. In order, roughly:
+   - keep VBM armed and on the right preset; back off from monsters; walk any pending safe route (`UpdateSafeNav`);
+   - fight helpers: look away from gazes, interrupt and stun casts, dodge directional moves, keep clear of
+     hornets, kill blow-ups in time, focus one target, timers for timed moves;
+   - survival: tank mitigation, the last stand (invulnerability), Bloodbath and the ranged kit, potions
+     (opening, last-ditch), learned big hits;
+   - housekeeping: stat potions, food, closing stray windows, `Track` (the floor's record).
+   Most guards are independent: each looks at the game and acts. The ones that move the character do it through
+   a **halt** (below).
+3. **Dead or set over?** Results screen, the death record, what to do next (`UpdateDead`, `Runner.AfterDeath.cs`).
+4. **The floor itself.** `UpdateBoss` on every tenth floor (`Runner.BossTactics.cs` for each boss's tricks),
+   otherwise `UpdateExplore`.
+5. **Pomanders.** `UsePomanders` builds a `PomanderContext` and asks `PomanderPolicy.Decide` what to use.
+
+## Exploring a floor (`UpdateExplore`)
+
+In priority order, the first one that wants the tick takes it and returns:
+
+1. leave after the set if asked; guess where the Cairn is (`PredictedCairn`, `Runner.Atlas.cs`);
+2. **in combat**: VBM fights; the guards above help;
+3. **recovery**: low HP or a bad debuff → stand still, self-heal (healers, PLD), drink, wait (`HoldForRecovery`);
+4. traps, the Cairn's safety, Sprint;
+5. the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
+6. the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
+7. **the Cairn**: open → walk to it (a coffer on the way if there's time, `Runner.CairnCoffers.cs`) and stand on
+   it; closed → find the next monster (`Runner.PackSeek.cs`), how many depends on the plan. How close it is to
+   opening is read in `Runner.Passage.cs`;
+8. **unsticking**: `UpdateCombatStuck`, `Watchdog`, `WallGuard` (AntiStuck), `AreaStuck`, back-offs.
+
+## Who has control: VBM, vnavmesh or AutoPalace
+
+`Halt(reason, on)` (`Runner.Floor.cs`) is the switch. While **any** reason is on, VBM's AI is off and its
+movement forbidden; AutoPalace walks (through vnavmesh) or acts itself. When the last reason is released, VBM
+takes over again with the right preset. The overlay shows the reasons ("AutoPalace: atlas, next monster").
+
+`SafeMoveTo` (`Runner.SafeNav.cs`) is how AutoPalace walks: it asks vnavmesh for a path, refuses paths through
+possible traps, sleeping monsters or walls (`PathHitsWall`), and falls back step by step (another way round, the
+fewest possible traps when healthy, back to VBM). vnavmesh runs one query at a time: never queue background
+pathfinding, it makes every real walk wait.
+
+## Learning
+
+- **Brain** (`brain.json`): per role and per set of ten floors, five play styles ("arms": Direct, Level,
+  Clear, Pull 2, Pull 3) compete. Every floor's result (time, lowest HP, death) updates them. Practice runs
+  explore with Thompson sampling; the title run picks the safest proven arm. It also learns which monsters are
+  dangerous, how hard casts hit (share of max HP), the emergency HP per set and the tank's pack size.
+- **Bestiary**: community data about every monster (NecroLens, bundled; OfDungeonsDeep, downloaded weekly).
+- **Telemetry** (`runs.jsonl`): every floor played, the history the brain learns from.
+- **Community**: `CommunityReporter` sends floors anonymously to the site; `CommunityKnowledge` downloads
+  what several installations agree on (only ever adds caution, never overrides what this install saw).
+- **Atlas**: `MapRecorder` records each floor's map (rooms, path, monsters, the Cairn) into the floor record;
+  `Atlas` downloads the community's maps per territory and layout, for the lookout and the Cairn guess.
+
+## Outside (`Runner.Outside.cs`)
+
+Teleport to Quarrymill, appraise hoard sacks, buy potions (`PotionShop`, `Runner.Shop.cs`), talk to the
+captain, pick the save slot (title or practice), queue in. After a lost title run, `Runner.AfterDeath.cs`
+follows the run plan (next job's gear set, or close the game / shut the PC down).
+
+## Where to change what
+
+| you want to change | look in |
+|---|---|
+| when a pomander is used | `PomanderPolicy.cs` (pure rules on a `PomanderContext`) |
+| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs` |
+| how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs` |
+| walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
+| getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |
+| defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs`, `Runner.RangedKit.cs` |
+| recovery and healing | `HoldForRecovery`, `SelfHeal` in `Runner.Floor.cs` |
+| what the brain learns | `Brain.cs` (`Learn`, `Reward`, `Choose`, `ChooseGuarded`) |
+| the overlay | `Windows/StatusOverlay.cs`, widgets in `UI/Theme.cs` |
+
+## Files it keeps (pluginConfigs/AutoPalace)
+
+`config.json` (settings, the title run's state), `brain.json`, `runs.jsonl`, `community.json`, `atlas/<territory>.json`,
+`bestiary/`, `autopalace.log` and `autopalace-debug.log`, `reported.txt`, `resume.flag` (set from outside: pick the run
+back up after the next reload).
