@@ -69,8 +69,8 @@ public sealed class MobStats
 
     /// <summary>
     /// Bad enough to stop a tank's packs while it's in the fight: one death in fifteen meetings or more often, or under
-    /// half HP on average. IsDangerous (any death ever) was 30 monsters, the Palace Sprite included (1 in 66, 96% HP on
-    /// average), and the pull fell to one at a time as soon as nearly any pack was touched (user: "4, then 0 on contact").
+    /// half HP on average. IsDangerous (any death ever) catches too many (a monster that killed once in 66 meetings),
+    /// and the pull would fall to one at a time as soon as nearly any pack was touched.
     /// </summary>
     [JsonIgnore] public bool BreaksPacks => (Deaths > 0 && Encounters <= Deaths * 15) || (Encounters >= 3 && AvgMinHp < 0.5);
 }
@@ -129,7 +129,7 @@ public sealed class Brain
 {
     public static readonly Arm[] Arms =
     [
-        // Short name before the colon (the overlay's pill), what it does after (user: shorter and precise). The ids stay:
+        // Short name before the colon (the overlay's pill), what it does after. The ids stay:
         // the brain and the community data are keyed by them.
         new("careful", "Direct: only what opens the Cairn", ClearMode.Passage, 0, 0),
         new("steady", "Level: level up, then the Cairn", ClearMode.Leveling, 0, 1),
@@ -193,8 +193,7 @@ public sealed class Brain
         => Data.Arms.Where(kv => kv.Key.EndsWith($":{bracket}", StringComparison.Ordinal)).Sum(kv => kv.Value.Values.Sum(s => s.N));
 
     /// <summary>
-    /// The emergency HP to play with in a set: ours and the other installations' blended (user: "an average with what it
-    /// learned on its own runs"). Theirs weighs like ten floors, ours like the floors we played there: a new installation
+    /// The emergency HP to play with in a set: ours and the other installations' blended. Theirs weighs like ten floors, ours like the floors we played there: a new installation
     /// starts from the community, one with a lot of floors keeps to its own. Tuning(b).EmergencyHp stays ours alone (it is
     /// what we send, so the community figure isn't an echo of itself).
     /// </summary>
@@ -354,7 +353,7 @@ public sealed class Brain
                 Lesson($"Tank packs on {bracket * 10 + 1}-{bracket * 10 + 10} hurt too much: one at a time there again");
         }
 
-        // A timeout says nothing about the monsters around (floor 1: a Palace Sprite out of reach was "blamed").
+        // A timeout says nothing about the monsters around (one out of reach would be blamed).
         if (!r.TimedOut)
         foreach (var (id, (name, minHp)) in engaged)
         {
@@ -404,11 +403,10 @@ public sealed class Brain
 
     /// <summary>
     /// How many monsters a tank takes at once on this floor: packs are the tank's normal play on every ordinary floor
-    /// (user: "one at a time is too slow, the DPS kill faster"; community, title runs: tanks 20-40% slower per floor than
-    /// melee and ranged on 51-129 while playing one at a time). Three, because VBM's tank rotations go AoE from three.
-    /// What this set did with packs scales it down (user: "adapt it if it pulls too much or risks too much"):
+    /// (one at a time, tanks were 20-40% slower per floor than melee and ranged). Three, because VBM's tank rotations
+    /// go AoE from three. What this set did with packs scales it down:
     /// - a death here, or the lowest HP under 45% on average: 2, read by Runner.TankPullNow as "three only with both big
-    ///   defensives ready" (user: two count as single target for VBM's rotations, a pack only works from three);
+    ///   defensives ready" (two count as single target for VBM's rotations, a pack only works from three);
     /// - two deaths here: one at a time.
     /// Pull by pull Runner.TankPullNow scales it further (HP, Rampart and the big mitigation on cooldown).
     /// </summary>
@@ -418,7 +416,7 @@ public sealed class Brain
         var bracket = (floor - 1) / 10;
         var here = Data.TankPacks.GetValueOrDefault(bracket);
         // Our packs here and the other installations' blended: theirs count like ten floors, at their death rate and
-        // median low (user: an average with our own). Neither: the default.
+        // median low. Neither: the default.
         double n = here?.N ?? 0, deaths = here?.Deaths ?? 0, sumMinHp = here?.SumMinHp ?? 0;
         if (CommunityKnowledge.PackFigures(bracket) is { } c)
         {

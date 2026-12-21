@@ -9,7 +9,7 @@ using Dalamud.Game.ClientState.Objects.Types;
 namespace AutoPalace.Engine;
 
 /// <summary>
-/// Pulling one monster out of a group instead of walking in (user ideas):
+/// Pulling one monster out of a group instead of walking in:
 /// - A coffer with three or more monsters asleep around it: VBM walks straight in for it and wakes the lot.
 ///   Ranged jobs and healers pull them out one at a time; tanks and melee shoot their ranged attack
 ///   (Monk, with none, leaves that coffer) and back off along the way they came.
@@ -21,7 +21,7 @@ namespace AutoPalace.Engine;
 public sealed partial class Runner
 {
     private const int PackSize = 3;
-    /// <summary>Monsters asleep around a coffer for it to count as guarded (user: VBM walked into two for one).</summary>
+    /// <summary>Monsters asleep around a coffer for it to count as guarded.</summary>
     private const int CofferGuards = 2;
     private const float GuardRadius = 14f;
     private const float LureDistance = 20f;
@@ -71,7 +71,7 @@ public sealed partial class Runner
             EndLure();
             BlockChests(false);
         }
-        // Transformed, coffers can't be opened (user report: walking to them under Rage): VBM is told to leave them.
+        // Transformed, coffers can't be opened: VBM is told to leave them.
         if (GameActions.HasStatus(Ids.Transfigured))
         {
             EndLure();
@@ -85,7 +85,7 @@ public sealed partial class Runner
             EndSeek();
             return false;
         }
-        // Tanks and melee too, with their ranged attack (user, GNB: "pull them with the ranged skill and back off").
+        // Tanks and melee too: pull with the ranged attack and back off.
         var canLure = (CanPullFromRange(player) || GameActions.HasRangedPull) && Vbm.HasFocusPreset;
         // A tank on 1-50 takes the pack as it is (TankPacks): nothing to pull out, no coffer left for its guards.
         // It walks to the next group instead (Runner.PackSeek).
@@ -100,7 +100,7 @@ public sealed partial class Runner
                 .OrderBy(o => Vector3.Distance(o.Position, player.Position))
                 .FirstOrDefault()
             : null;
-        // Aetherpool at 99/99: a silver coffer has nothing left for us (user), and could be a mimic.
+        // Aetherpool at 99/99: a silver coffer has nothing left for us, and could be a mimic.
         if (coffer != null && SilverUseless(coffer))
         {
             if (!silverSkipNoted)
@@ -115,8 +115,7 @@ public sealed partial class Runner
             var guards = SleepersAround(coffer.Position, GuardRadius);
             if (guards.Count >= CofferGuards)
             {
-                // Cairn open: no pull for a coffer (user: "with the Cairn open it keeps pulling"; floors 62 and 64
-                // pulled coffer guards after it opened).
+                // Cairn open: no pull for a coffer, the floor is done.
                 if (!canLure || packedCoffersLeft.Contains(coffer.GameObjectId) || Snap.PassageActive)
                 {
                     if (packedCoffersLeft.Add(coffer.GameObjectId))
@@ -162,8 +161,8 @@ public sealed partial class Runner
     }
 
     /// <summary>
-    /// User: the pull from range slowed the run where it wasn't needed (attempt 30, GNB, floors 21-90: 155 pulls, 712s,
-    /// 44% of them given up). Only with three or more together (user: "it makes sense with at least 3 mobs close").
+    /// The pull from range slows the run where it isn't needed (a run of 155 pulls lost 12 minutes, 44% of them given
+    /// up): only with three or more together.
     /// </summary>
     private static bool WorthLuring(IBattleNpc next, List<IBattleNpc> company) => company.Count >= 2;
 
@@ -194,8 +193,8 @@ public sealed partial class Runner
         watchSince = DateTime.MinValue;
         areaSince = DateTime.MinValue;
 
-        // Close enough to hit it, and clear of the others' reach: pull from right here. Floor 86 (attempt 29): a spot
-        // worked out 20y away in a straight line sat behind a wall, and we stood there halted for 37s.
+        // Close enough to hit it, and clear of the others' reach: pull from right here (a spot worked out in a
+        // straight line can sit behind a wall).
         var shooter = !CanPullFromRange(player);
         var pullReach = shooter ? GameActions.RangedPullReach - 1f - lureCloser : LureDistance + 2f;
         var reachToGuard = Vector3.Distance(player.Position, guard.Position) - guard.HitboxRadius;
@@ -206,12 +205,12 @@ public sealed partial class Runner
                 return Fail($"no spot to pull {guard.En()} from without waking the others");
             // Walk toward it along the real path (round walls and traps) until it's in reach.
             if (reachToGuard < lureBest - 1f) { lureBest = reachToGuard; lureProgressAt = now; }
-            // Give up sooner (user: the pull wasted time): 3.5s without getting closer, 20s in all.
+            // Give up soon, the pull is only worth it when it's quick: 3.5s without getting closer, 20s in all.
             if (now - lureProgressAt > TimeSpan.FromSeconds(3.5) || now - lureSince > TimeSpan.FromSeconds(20))
                 return Fail($"no way to get {guard.En()} in reach");
             Halt("lure", true);
-            // Floors 35-38 (attempt 30, GNB): every path to the monster crossed a possible trap, the optional walk gave
-            // up, and we re-planned 44 times in 9s standing still. We only need to get closer: the path up to the trap.
+            // Every path to the monster may cross a possible trap, and giving up re-planned over and over standing
+            // still. We only need to get closer: the path up to the trap.
             if (safeOptionalFailed && bestPath is { Count: > 0 } && !Navmesh.Busy)
             {
                 safeOptionalFailed = false;

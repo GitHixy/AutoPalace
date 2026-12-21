@@ -159,8 +159,7 @@ public static unsafe class GameActions
     }
 
     /// <summary>
-    /// Asleep, stunned or petrified: no items, no moving. Floor 29 (attempt 9): a Skatene's Chirp put us
-    /// to sleep, a Sight came back "Cannot execute at this time" and the watchdog took it for a wall.
+    /// Asleep, stunned or petrified: no items, no moving (and not stuck: the watchdog would take it for a wall).
     /// </summary>
     public static bool Incapacitated => HasAnyStatus(IncapacitatingStatuses);
 
@@ -225,7 +224,7 @@ public static unsafe class GameActions
     /// </summary>
     /// <summary>
     /// The job has a ranged attack and the target is within its reach. The game's status hides "out of range"
-    /// behind "Not yet ready" (floor 61: queued at 26 y, never landed), so the range is checked here:
+    /// behind "Not yet ready" (queued out of range, it never lands), so the range is checked here:
     /// every one of these reaches 20 y to the target's edge (Harpe 25).
     /// </summary>
     /// <summary>The job has a ranged attack this character has unlocked (Monk has none).</summary>
@@ -244,7 +243,7 @@ public static unsafe class GameActions
 
     /// <summary>
     /// Piercing Talon, Shield Lob, Tomahawk... come with the level-15 class quest (their UnlockLink): without it
-    /// the game turns them down as "Not yet ready" (floors 51-82, attempt 10, DRG: refused every time).
+    /// the game turns them down as "Not yet ready" every time.
     /// </summary>
     public static bool Unlocked(uint actionId)
     {
@@ -294,7 +293,7 @@ public static unsafe class GameActions
 
     /// <summary>
     /// Opens on the target with the job's ranged pull or, for physical ranged jobs, its first shot: for VBM standing
-    /// still in front of a monster out of a fight (floor 86, MCH: its pre-pull Reassemble refused, status 581, over and over).
+    /// still in front of a monster out of a fight (a pre-pull buff refused, status 581, over and over).
     /// </summary>
     public static bool FirstStrike(IGameObject target, out uint status)
     {
@@ -317,8 +316,8 @@ public static unsafe class GameActions
         var am = ActionManager.Instance();
         if (am == null) return false;
         status = am->GetActionStatus(ActionType.Action, id, target.GameObjectId);
-        // 582 "Not yet ready." / 572 "Cannot use yet.": the global cooldown is still rolling (floor 51,
-        // attempt 10): the game queues the action for when it ends. Range, sight and the rest: no.
+        // 582 "Not yet ready." / 572 "Cannot use yet.": the global cooldown is still rolling: the game queues the
+        // action for when it ends. Range, sight and the rest: no.
         if (status is not (0 or 582 or 572)) return false;
         return am->UseAction(ActionType.Action, id, target.GameObjectId);
     }
@@ -379,7 +378,7 @@ public static unsafe class GameActions
         var hq = InventoryManager.Instance()->GetInventoryItemCount(itemId, true) > 0;
         var id = hq ? itemId + 1_000_000 : itemId;
         // Items keep their recast in a recast group (58, the potions'): the per-action elapsed time read 0 every time
-        // ("ready in 15s" while ready, 0.3.89), the group's own detail doesn't.
+        // ("ready in 15s" while ready), the group's own detail doesn't.
         var group = am->GetRecastGroup((int)ActionType.Item, id);
         var detail = group >= 0 ? am->GetRecastGroupDetail(group) : null;
         if (detail == null || !detail->IsActive) return 0f;
@@ -388,8 +387,7 @@ public static unsafe class GameActions
 
     /// <summary>
     /// The item's recast started in the last second: the game took it. Used during an animation lock, it's queued, the call
-    /// answers false and the status reads 582 right after (floor 37, 0.3.90: "refused", recast "0 of 15s"); 108 potions left
-    /// the bag on attempt 38 against 27 logged as drunk.
+    /// answers false and the status reads 582 right after: without this check, most potions drunk were logged as refused.
     /// </summary>
     public static bool ItemJustUsed(uint itemId)
     {

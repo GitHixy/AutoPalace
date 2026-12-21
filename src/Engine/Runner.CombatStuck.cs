@@ -9,7 +9,7 @@ namespace AutoPalace.Engine;
 
 /// <summary>
 /// Stuck going after a target: VBM walks straight at it, and a mob up on a ledge or behind a
-/// corner (floor 2, a Palace Sprite) leaves us running into the wall for minutes, hitting nothing.
+/// corner leaves us running into the wall for minutes, hitting nothing.
 /// When the character hasn't moved for 6s (5s out of combat) with its target out of reach,
 /// vnavmesh walks the real route up to it, with VBM held for that moment.
 /// </summary>
@@ -51,9 +51,8 @@ public sealed unsafe partial class Runner
     /// </summary>
     private bool AreaStuck(DateTime now, Vector3 pos)
     {
-        // Not called during a fight (the explore tick returns earlier), so the clock used to keep running
-        // from where a pack fight began: floor 49 (DRK), 40s of tanking "was" being stuck, the coffers dropped
-        // and a Sight spent on the walk off. Any gap in the checks starts it again.
+        // Not called during a fight (the explore tick returns earlier), so the clock would keep running from where
+        // a pack fight began and a long fight would count as being stuck. Any gap in the checks starts it again.
         var gap = now - areaLastCheck > TimeSpan.FromSeconds(2);
         areaLastCheck = now;
         if (gap) areaSince = DateTime.MinValue;
@@ -69,22 +68,22 @@ public sealed unsafe partial class Runner
             areaSince = now;
             return false;
         }
-        // User (floor 54, WAR): "too slow to recover", 1:40 standing around after the hoard. 20s, not 45.
+        // 20s, not 45: waiting longer only stands around.
         if (now - areaSince < TimeSpan.FromSeconds(20) || now - areaWalkAt < TimeSpan.FromSeconds(12)) return false;
         if (SafeNavBusy || now < selfWalkBlockedUntil) return false;
 
         areaWalkAt = now;
         EndBackOff();
         backOffsInARow = 0;
-        // Often it's VBM going for a coffer it can't reach (floor 28): no more coffers on this floor.
+        // Often it's VBM going for a coffer it can't reach: no more coffers on this floor.
         if (Plan is { OpenChests: true })
         {
             Plan = Plan with { OpenChests = false };
             ApplyPlan();
             Note($"Floor {floor}: stuck near the same spot, leaving the coffers alone on this floor.");
         }
-        // The same spot again (floor 133, 0.3.88, DRK: seven minutes of walking off and back, VBM steering for a
-        // Mummy it couldn't path to, and the set's clock ran out on floor 140): walk to another monster ourselves.
+        // The same spot again (VBM steering for a monster it can't path to, walking off and back for minutes): walk
+        // to another monster ourselves.
         var again = now - lastStuckAt < TimeSpan.FromSeconds(90) && Vector3.Distance(pos, lastStuckAnchor) < 12f;
         stuckRepeats = again ? stuckRepeats + 1 : 0;
         lastStuckAt = now;
@@ -203,8 +202,8 @@ public sealed unsafe partial class Runner
             return false;
         }
 
-        // Backing off on purpose (Runner.Dodge): waiting for the monster to come isn't being stuck. Floors 14-18
-        // (attempt 30, GNB): right after each pull-away it walked us straight back next to the sleepers.
+        // Backing off on purpose (Runner.Dodge): waiting for the monster to come isn't being stuck, and walking back
+        // would put us next to the sleepers again.
         if (dragHeld)
         {
             combatWatchSince = now;
@@ -226,8 +225,8 @@ public sealed unsafe partial class Runner
 
         // Only when the target is out of reach: standing still next to it is just fighting.
         if (Plugin.TargetManager.Target is not IBattleNpc target || target.IsDead || !GameActions.IsEnemy(target)) return false;
-        // In a fight, never walk over to one still asleep (floor 21, attempt 30, GNB: Puk dead, VBM picked the sleeping
-        // Adamantoise 27y off and we walked into its group with a Dullahan still on us): the ones awake first.
+        // In a fight, never walk over to one still asleep (VBM may pick a sleeper far off and the walk ends in its
+        // group with the current fight still on us): the ones awake first.
         if (inCombat && !InFight(target))
         {
             var awake = Plugin.ObjectTable.OfType<IBattleNpc>()
@@ -248,9 +247,8 @@ public sealed unsafe partial class Runner
         var dist = Vector3.Distance(player.Position, target.Position);
         if (dist <= reach) return false;
 
-        // Floor 108 (attempt 35, DRK): mid-fight, VBM's target was a Ladybug 38 y off, the walk took us into its group
-        // (two Gaelicats, a Dung Beetle still asleep) and five were on us, HP 49%. In a fight: one awake close by first,
-        // and never a walk up to a far one with sleepers around it (it's awake, it comes to us).
+        // In a fight: one awake close by first, and never a walk up to a far one with sleepers around it (it's awake,
+        // it comes to us; the walk would wake its group too).
         if (inCombat && dist > 15f)
         {
             var enemies = Plugin.ObjectTable.OfType<IBattleNpc>().Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0).ToList();
@@ -282,13 +280,12 @@ public sealed unsafe partial class Runner
             }
         }
 
-        // Floors 3-21 (attempt 10, DRG): the target sat past a field of known traps, VBM wouldn't cross them
-        // and the walk round found no trap-free way: four stops a floor. Players pull with the ranged
-        // attack and let the monster come over the traps instead. Twice per target, then the walk.
-        // Floors 63-68: the game turned the attack down every time while VBM's AI was on (its action hook
-        // keeps anything but its own rotation out). So VBM goes quiet for half a second, then the attack.
-        // OFF: on DRG the game answered 582 "Not yet ready" to every call (floors 51-92), at any range, with
-        // VBM paused and the action unlocked. Kept for when the cause is known; the walk round does the job meanwhile.
+        // A target past a field of known traps: VBM won't cross them and there may be no trap-free way round.
+        // Players pull with the ranged attack and let the monster come over the traps. Twice per target, then the walk.
+        // The game turns the attack down while VBM's AI is on (its action hook keeps anything but its own rotation
+        // out), so VBM goes quiet for half a second first.
+        // OFF: on DRG the game answered 582 "Not yet ready" to every call, at any range, with VBM paused and the
+        // action unlocked. Kept for when the cause is known; the walk round does the job meanwhile.
         if (RangedPullsEnabled && melee && GameActions.CanRangedPull(target) && (target.GameObjectId != rangedPullTarget || rangedPulls < 2))
         {
             if (target.GameObjectId != rangedPullTarget) { rangedPullTarget = target.GameObjectId; rangedPulls = 0; }
@@ -329,8 +326,8 @@ public sealed unsafe partial class Runner
             return true;
         }
 
-        // Never a blind walk while traps can be anywhere: floor 21 (13:22) walked a straight
-        // vnavmesh line to a Palace Puk onto a landmine, HP 45% -> 11%. Around the trap spots or not at all.
+        // Never a blind walk while traps can be anywhere (a straight line can end on a landmine): around the trap
+        // spots or not at all.
         combatWalks++;
         if (TrapsMatter)
         {
@@ -352,9 +349,8 @@ public sealed unsafe partial class Runner
     }
 
     /// <summary>
-    /// Floor 48 (14:44): sixteen minutes "fighting" a Nightmare Dragon on the other side of a
-    /// wall, close enough that it never counted as out of reach, its HP never moving, potions
-    /// going down. If the target's HP hasn't dropped in 45s, walk off (VBM held) to the Cairn or
+    /// A target on the other side of a wall can be close enough never to count as out of reach while we can't hit
+    /// it, for minutes, potions going down. If the target's HP hasn't dropped in 45s, walk off (VBM held) to the Cairn or
     /// somewhere else so it leashes, and let VBM pick a fight it can actually have.
     /// </summary>
     private bool NoProgress(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
@@ -375,8 +371,8 @@ public sealed unsafe partial class Runner
 
         disengages++;
         progressSince = now;
-        // Floor 71 (attempt 34, WAR): 23 minutes in one spot, no weaponskill at all, only our own defensives; every walk-off
-        // kicked a path and nothing moved. Cause unknown: write down everything that could explain it.
+        // Seen once: many minutes in one spot with no weaponskill at all, every walk-off planned and nothing moving.
+        // Cause unknown: write down everything that could explain it.
         Plugin.Log.Info("Floor {Floor}: no progress on {Name}: {Dist:F1} y (hitbox {Hb:F1}, height {Dy:F1}), our statuses [{Statuses}], " +
                         "VBM ai {Ai} preset {Preset}, navmesh busy {Busy}, halted {Halted}, dodge {Dodge}, gaze {Gaze}",
             floor, target.En(), Vector3.Distance(target.Position, player.Position), target.HitboxRadius,
@@ -384,9 +380,9 @@ public sealed unsafe partial class Runner
             string.Join(", ", player.StatusList.Where(st => st.StatusId != 0).Select(st => $"{st.GameData.Value.Name.ExtractText()}#{st.StatusId}")),
             Vbm.AiEnabled, Vbm.ActivePreset ?? "?", Navmesh.Busy, Halted, dodgeHeld, lookingAway);
 
-        // Floor 72 (04:03, DRG): a Palace Wolf standing among possible-trap circles. VBM won't step into
-        // them, stays out of melee range and never swings; walking off didn't shake it. Every other try,
-        // switch the circles off for a few seconds so VBM can close in and land hits.
+        // A monster standing among possible-trap circles: VBM won't step into them, stays out of melee range and
+        // never swings, and walking off doesn't shake it. Every other try, switch the circles off for a few seconds
+        // so VBM can close in and land hits.
         var tp = new Vector2(target.Position.X, target.Position.Z);
         if (TrapsMatter && disengages % 2 == 1 && TrapSpots().Any(sp => Vector2.Distance(new Vector2(sp.X, sp.Z), tp) < 6f))
         {

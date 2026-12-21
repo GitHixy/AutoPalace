@@ -72,8 +72,7 @@ public sealed class StatusOverlay
     private readonly Plugin plugin;
     private float contentHeight = 320f;
     /// <summary>
-    /// Room kept above the buttons (user: the overlay went up and down as badges and the hornets' timers came and went):
-    /// it grows at once, and shrinks only after the content has stayed shorter for a while.
+    /// Room kept above the buttons, so the overlay doesn't jump as badges and timers come and go: it grows at once, and shrinks only after the content has stayed shorter for a while.
     /// </summary>
     private float bodyHeight;
     private DateTime shorterSince = DateTime.MinValue;
@@ -106,7 +105,7 @@ public sealed class StatusOverlay
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(12, 10));
         if (ImGui.Begin("AutoPalace status###AutoPalaceOverlayV4", flags))
         {
-            // Top to bottom (user): the fixed badges, the set clock, the Cairn, the job and aetherpool, potions-hoard-floor
+            // Top to bottom: the fixed badges, the set clock, the Cairn, the job and aetherpool, potions-hoard-floor
             // time, the pomanders, NOW and the badges that come and go, the buffs, the dangerous moves, LEARNING.
             Header(runner);
             Theme.UpdateBanner(plugin.Updates.NewerVersion, compact: true);
@@ -191,9 +190,9 @@ public sealed class StatusOverlay
         ImGui.SameLine();
         ImGui.TextColored(Theme.TextFaint, runner.Run?.Kind == RunKind.Title ? "title run" : runner.Run != null ? "practice" : string.Empty);
 
-        // Floor and phase as two badges on the right (user: the floor as a badge like the phase).
+        // Floor and phase as two badges on the right.
         var floor = runner.Snap.InPalace ? $"Floor {runner.Floor}" : null;
-        // Do we know this floor? (user: a fixed spot, left of the floor): always the same width so nothing moves.
+        // Do we know this floor? Left of the floor, always the same width so nothing moves.
         var atlas = floor != null ? runner.AtlasBadge : null;
         var atlasW = ImGui.CalcTextSize("Known x0000").X + 14;
         var right = ImGui.CalcTextSize(badge).X + 14 + (floor != null ? ImGui.CalcTextSize(floor).X + 14 + 6 : 0)
@@ -294,8 +293,7 @@ public sealed class StatusOverlay
     private static void Badges(Runner runner)
     {
         var list = new List<(string Label, Vector4 Color, bool Filled, string Tip)>();
-        // AntiStuck first, always there and always the same width (user: "first, like VBM's, so it never moves"): the
-        // nearest wall live from the game's collision, filled while stepping away from one.
+        // AntiStuck first, always there and always the same width so nothing after it moves: the nearest wall live from the game's collision, filled while stepping away from one.
         var wall = runner.NearestWall;
         {
             var stepping = DateTime.UtcNow - runner.LastWallEscape < TimeSpan.FromSeconds(3);
@@ -337,7 +335,7 @@ public sealed class StatusOverlay
             list.Add(("No regen", Theme.Warn, false, "This floor's enchantment stops natural HP regeneration."));
         if (runner.Snap.InPalace)
         {
-            // The Cairn's own gauge says when it's open (user: the badge said it twice); boss floors have none.
+            // The Cairn's own gauge says when it's open; boss floors have none.
             if (wall < 0 && runner.StuckThisFloor > 0)
                 list.Add(($"Stuck x{runner.StuckThisFloor}", Theme.Warn, false, "Times the character got stuck on this floor and had to work its way out."));
             if (runner.Snap.RoomsTotal > 0)
@@ -365,7 +363,7 @@ public sealed class StatusOverlay
         }
     }
 
-    /// <summary>Pomanders: mini cards by theme, a pip per one held (user: "nice themed mini cards").</summary>
+    /// <summary>Pomanders: mini cards by theme, a pip per one held.</summary>
     private static void PomanderPanel(Runner runner)
     {
         ImGui.Dummy(new Vector2(0, 3));
@@ -391,7 +389,7 @@ public sealed class StatusOverlay
         Section("NOW");
         NowCard(runner);
         ImGui.Dummy(new Vector2(0, 1));
-        // Two rows kept for them whatever is showing (user: so the overlay doesn't grow and shrink).
+        // Two rows kept for them whatever is showing, so the overlay doesn't grow and shrink.
         var y0 = ImGui.GetCursorPosY();
         Badges(runner);
         KeepRows(y0, ImGui.GetTextLineHeight() + 5f, 2);
@@ -425,7 +423,7 @@ public sealed class StatusOverlay
         Section("BUFFS");
         var y0 = ImGui.GetCursorPosY();
         BuffCells(runner);
-        // Two rows kept whatever is up (user: so the overlay doesn't grow and shrink).
+        // Two rows kept whatever is up, so the overlay doesn't grow and shrink.
         KeepRows(y0, ImGui.GetTextLineHeight() + 7f + ImGui.GetStyle().ItemSpacing.Y / 2f, 2);
     }
 
@@ -458,7 +456,7 @@ public sealed class StatusOverlay
                 hoardKey == "No hoard" ? "Intuition looked and found no Accursed Hoard on this floor." : "An Accursed Hoard on this floor (Intuition)."),
             (FontAwesomeIcon.Map, "Map", Theme.Crystal, fx.Contains("Map"), "floor", 1f, "The whole map is known (Sight, or every room seen)."),
         };
-        // Only the ones up (user: "show the active ones and that's it"), four to a row.
+        // Only the ones up, four to a row.
         var up = cells.Where(c => c.On).ToList();
         if (up.Count == 0) { Line("None up.", Theme.TextFaint); return; }
         const int perRow = 4;
@@ -580,7 +578,7 @@ public sealed class StatusOverlay
             TileRow([.. tiles]);
         }
 
-        // What the brain changed lately, newest first (user: instead of the small blue line).
+        // What the brain changed lately, newest first.
         var lessons = brain.Lessons.Take(3).ToList();
         if (lessons.Count > 0)
         {
@@ -601,7 +599,7 @@ public sealed class StatusOverlay
     {
         if (runner.StopPending)
             Theme.Badge(runner.StopAtFloor > 0 ? $"Stops after floor {runner.StopAtFloor}" : "Stops after this set", Theme.Warn, filled: true);
-        // The run plan (user): where it stands, and what comes at its end.
+        // The run plan: where it stands, and what comes at its end.
         if (runner.PlanProgress is { } plan)
         {
             if (runner.StopPending) ImGui.SameLine(0, 6);
@@ -627,7 +625,7 @@ public sealed class StatusOverlay
         else if (Theme.GhostButton("After this set")) runner.StopAfterSet();
         ImGui.SameLine();
         if (Theme.GhostButton("Settings")) plugin.MainWindow.IsOpen = true;
-        // Bottom right (user): each job's three best runs (plugin only, not on the site).
+        // Bottom right: each job's three best runs (plugin only, not on the site).
         const string lb = "Leaderboards";
         var lbWidth = ImGui.CalcTextSize(lb).X + ImGui.GetStyle().FramePadding.X * 2f;
         ImGui.SameLine();
