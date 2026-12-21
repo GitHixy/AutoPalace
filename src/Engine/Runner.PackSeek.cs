@@ -54,6 +54,16 @@ public sealed partial class Runner
             Note($"Floor {floor}: {why}: going there first.");
         }
 
+        // The way there was refused (a trap in the way, or a corridor this floor doesn't have): not standing there for
+        // 25 s before giving up (user: "it gets stuck, then VBM takes over").
+        if (safeOptionalFailed && !SafeNavBusy && now - seekWalkAt < TimeSpan.FromSeconds(15))
+        {
+            safeOptionalFailed = false;
+            Note($"Floor {floor}: no clear way to {target.En()}, back to the closest monster.");
+            seekSkip.Add(seekTarget);
+            EndSeek();
+            return false;
+        }
         var d = Vector3.Distance(target.Position, player.Position) - target.HitboxRadius;
         // Close enough to wake it: VBM takes it from here.
         if (d < AggroReach - 1f)
@@ -73,7 +83,7 @@ public sealed partial class Runner
         SetStep(Phase.Exploring, $"Floor {floor}: to {target.En()}");
         watchSince = DateTime.MinValue;
         areaSince = DateTime.MinValue;
-        Halt("pack", true);
+        Halt(SeekHalt, true);
         if (!Navmesh.Busy && !SafeNavBusy && safeWaitFor == null && now - seekWalkAt > TimeSpan.FromSeconds(1))
         {
             seekWalkAt = now;
@@ -140,10 +150,16 @@ public sealed partial class Runner
         return best;
     }
 
+    /// <summary>
+    /// What the overlay says while we walk there, for every job: it was "pack", which read as a tank's pack pull on a
+    /// healer (user); a tank's next group is also its next monster.
+    /// </summary>
+    private const string SeekHalt = "next monster";
+
     private void EndSeek()
     {
         if (seekTarget != 0 && Navmesh.Busy && !GameActions.InCombat) Navmesh.Stop();
         seekTarget = 0;
-        Halt("pack", false);
+        Halt(SeekHalt, false);
     }
 }

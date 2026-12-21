@@ -14,7 +14,7 @@ namespace AutoPalace.Engine;
 /// - Corridors: vnavmesh knows every corridor a floor could have, the floor has only some (floor 34, attempt 6: into a
 ///   wall where a corridor wasn't, over and over). Each leg of a planned path is checked against the game's own
 ///   collision, where a closed corridor is a wall: a path through one isn't walked.
-/// - Walking distance: the next monster is picked by the way there, not as the crow flies through walls.
+/// - Walking distance: a monster behind a wall counts as farther away than the straight line says.
 /// - Nothing in sight and the Cairn closed: off to the nearest spot where monsters usually stand.
 /// - The overlay says whether the floor is known (how many times the community recorded it).
 /// </summary>
@@ -74,39 +74,17 @@ public sealed partial class Runner
 
     // ------------------------------------------------------------------ walking distance
 
-    private readonly Dictionary<ulong, (float Len, Vector3 From, DateTime At)> walkLen = [];
-    private readonly Dictionary<ulong, (Task<List<Vector3>> Task, Vector3 From, Vector3 To, DateTime At)> walkAsk = [];
-    private int walkFloor;
-
     /// <summary>
-    /// How far <paramref name="n"/> is on foot: vnavmesh's path, checked for walls (through one: unreachable, +200 y).
-    /// Asked in the background; until the answer comes, the straight line.
+    /// How far <paramref name="n"/> is on foot, roughly: the straight line, half as far again plus 10 y when a wall
+    /// stands across it (the game's collision, one ray). Not vnavmesh's path: every question to vnavmesh counts as
+    /// "pathfinding in progress", which kept the walk there from starting (floors 63-64: stood still 25 s, gave up).
     /// </summary>
-    private float WalkDistance(IGameObject n, Vector3 from)
+    private static float WalkDistance(IGameObject n, Vector3 from)
     {
-        if (walkFloor != floor) { walkFloor = floor; walkLen.Clear(); walkAsk.Clear(); }
-        var id = n.GameObjectId;
         var straight = Vector3.Distance(n.Position, from);
-        foreach (var (done, ask) in walkAsk.Where(kv => kv.Value.Task.IsCompleted || DateTime.UtcNow - kv.Value.At > TimeSpan.FromSeconds(10)).ToList())
-        {
-            walkAsk.Remove(done);
-            var path = ask.Task.IsCompletedSuccessfully ? ask.Task.Result : null;
-            if (path is not { Count: > 0 }) continue;
-            var len = 0f;
-            var a = ask.From;
-            foreach (var p in path) { len += Vector3.Distance(a, p); a = p; }
-            if (Vector3.Distance(a, ask.To) > 6f || PathHitsWall(ask.From, path, out _)) len += 200f;
-            walkLen[done] = (len, ask.From, DateTime.UtcNow);
-        }
-        if (walkLen.TryGetValue(id, out var known) && DateTime.UtcNow - known.At < TimeSpan.FromSeconds(10)
-            && Vector3.Distance(known.From, from) < 5f)
-            return known.Len + Vector3.Distance(known.From, from);
-        // vnavmesh plans one path at a time, in a queue: one question at a time, and none while a real walk is being
-        // planned or walked (floor 61: six questions ahead of the walk's own, the walk gave up before its path came).
-        if (!walkAsk.ContainsKey(id) && walkAsk.Count == 0 && !SafeNavBusy && !Navmesh.Busy
-            && Navmesh.Pathfind(from, n.Position) is { } task)
-            walkAsk[id] = (task, from, n.Position, DateTime.UtcNow);
-        return known.Len > 0 ? known.Len + Vector3.Distance(known.From, from) : straight;
+        if (straight < 3f) return straight;
+        var open = Walls.Clearance(from, n.Position - from, straight) >= straight - 2f;
+        return open ? straight : straight * 1.5f + 10f;
     }
 
     // ------------------------------------------------------------------ the overlay
@@ -135,8 +113,9 @@ public sealed partial class Runner
             var level = same >= Atlas.KnownAfter ? 2 : same > 0 ? 1 : 0;
             var label = level switch { 2 => $"Known x{same}", 1 => $"Seen x{same}", _ => "New floor" };
             var tip = $"Community atlas: floors {(int)((Snap.Floor - 1) / 10) * 10 + 1}-{(int)((Snap.Floor - 1) / 10) * 10 + 10} recorded {t.Maps} times, "
-                      + $"this layout {same} times. {t.Spots.Count} spots where monsters stand, {t.Cairns.Count} Cairn spots. "
-                      + "Every floor played adds to it; refreshed every two hours.";
+                      + $"this floor's layout ({dd->ActiveLayoutIndex}-{dd->LayoutInitializationType}, one of three for these floors) {same} times. "
+                      + $"{t.Spots.Count} spots where monsters stand, {t.Cairns.Count} Cairn spots. "
+                      + $"Downloaded {t.Fetched.ToLocalTime():HH:mm}; every floor played adds to it, refreshed every two hours.";
             return atlasBadge = (label, level, tip);
         }
     }
@@ -212,8 +191,11 @@ public sealed partial class Runner
 
     // ------------------------------------------------------------------ the Cairn, before we see it
 
-    /// <summary>Room grid spacing (14,643 recorded floors): east is +X, south is +Z, about 37 and 36 y apart.</summary>
-    private const float RoomPitchX = 37f, RoomPitchZ = 36f;
+    /// <summary>
+    /// Room grid spacing: east is +X, south is +Z, 39.5 y apart (fitted on 4,486 rooms with a known Cairn; the Cairn
+    /// lands a median 22 y from the guess one room away, 44 y three rooms away). A direction more than a spot.
+    /// </summary>
+    private const float RoomPitchX = 39.5f, RoomPitchZ = 39.8f;
     private int cairnGuessFloor;
     private int cairnGuessFrom = -1;
     private Vector3? cairnGuess;
@@ -257,9 +239,11 @@ public sealed partial class Runner
         cairnGuessFrom = mine;
         var est = new Vector2(me.X + (passage % 5 - mine % 5) * RoomPitchX, me.Z + (passage / 5 - mine / 5) * RoomPitchZ);
         var atlas = Atlas.For(GameActions.Territory);
-        var spot = atlas?.Cairns.OrderBy(c => Vector2.Distance(c.Pos, est)).FirstOrDefault();
-        var snapped = spot is { } c && Vector2.Distance(c.Pos, est) < 25f;
-        var at = snapped ? spot!.Value.Pos : est;
+        // An atlas Cairn spot only when it's the one: close to the guess and no other one near it.
+        var near = atlas?.Cairns.OrderBy(c => Vector2.Distance(c.Pos, est)).Take(2).ToList() ?? [];
+        var snapped = near.Count > 0 && Vector2.Distance(near[0].Pos, est) < 20f
+                      && (near.Count < 2 || Vector2.Distance(near[1].Pos, est) > Vector2.Distance(near[0].Pos, est) + 12f);
+        var at = snapped ? near[0].Pos : est;
         var first = cairnGuess == null;
         cairnGuess = new Vector3(at.X, me.Y, at.Y);
         if (first)

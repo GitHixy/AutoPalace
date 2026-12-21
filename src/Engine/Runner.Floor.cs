@@ -994,7 +994,7 @@ public sealed unsafe partial class Runner
     }
 
     /// <summary>What only exploring pauses VBM for: none of it may outlive its floor, nor run on a boss floor.</summary>
-    private static readonly string[] ExploringHalts = ["back-off", "coffer", "combat-walk", "dropped coffer", "landmine", "lure", "pack", "ranged pull", "atlas"];
+    private static readonly string[] ExploringHalts = ["back-off", "coffer", "combat-walk", "dropped coffer", "landmine", "lure", "next monster", "ranged pull", "atlas"];
 
     private void ReleaseExploringHalts(string why)
     {

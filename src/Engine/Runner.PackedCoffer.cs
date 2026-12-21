@@ -115,10 +115,12 @@ public sealed partial class Runner
             var guards = SleepersAround(coffer.Position, GuardRadius);
             if (guards.Count >= CofferGuards)
             {
-                if (!canLure || packedCoffersLeft.Contains(coffer.GameObjectId))
+                // Cairn open: no pull for a coffer (user: "with the Cairn open it keeps pulling"; floors 62 and 64
+                // pulled coffer guards after it opened).
+                if (!canLure || packedCoffersLeft.Contains(coffer.GameObjectId) || Snap.PassageActive)
                 {
                     if (packedCoffersLeft.Add(coffer.GameObjectId))
-                        Note($"Floor {floor}: a coffer with {guards.Count} monsters asleep around it, leaving it.");
+                        Note($"Floor {floor}: a coffer with {guards.Count} monsters asleep around it{(Snap.PassageActive ? " and the Cairn open" : "")}, leaving it.");
                     BlockChests(true);
                 }
                 else

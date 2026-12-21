@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-21T00:45:30+00:00",
+  "updated": "2026-12-21T01:08:59+00:00",
   "summary": {
-    "floorsPlayed": 3718,
-    "titleFloorsPlayed": 3681,
+    "floorsPlayed": 3725,
+    "titleFloorsPlayed": 3688,
     "deaths": 37,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -26,7 +26,7 @@
   "titleRun": {
     "active": true,
     "attempt": 42,
-    "nextFloor": 61,
+    "nextFloor": 71,
     "bestFloor": 155,
     "goal": 200
   },
@@ -133,11 +133,11 @@
     {
       "job": "AST",
       "role": "Healer",
-      "floors": 63,
-      "titleFloors": 63,
+      "floors": 70,
+      "titleFloors": 70,
       "deaths": 0,
-      "deepestFloor": 63,
-      "hoursPlayed": 3.0
+      "deepestFloor": 70,
+      "hoursPlayed": 3.4
     }
   ],
   "sets": [
@@ -210,11 +210,11 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 316,
+      "plays": 323,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 130.4,
-      "avgLowestHp": 0.771,
+      "avgSeconds": 131.4,
+      "avgLowestHp": 0.77,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -522,7 +522,7 @@
     },
     {
       "name": "Mimic",
-      "encounters": 239,
+      "encounters": 240,
       "kills": 2,
       "avgLowestHp": 0.811,
       "deepestFloor": 155,
@@ -698,7 +698,7 @@
     },
     {
       "name": "Palace Blade",
-      "encounters": 60,
+      "encounters": 62,
       "kills": 1,
       "avgLowestHp": 0.891,
       "deepestFloor": 66,

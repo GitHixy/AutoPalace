@@ -411,6 +411,7 @@ public sealed unsafe partial class Runner
         if (safeOptional)
         {
             // Not worth a pomander or stepping near a possible trap.
+            Plugin.Log.Debug("Floor {Floor}: every way to {What} passes a possible trap ({Hits}), giving it up", floor, safeWhat, bestHits);
             safeOptionalFailed = true;
             return;
         }
