@@ -40,6 +40,8 @@ public sealed class FloorMap
     /// since the floor began]. Floor 134 (attempts 34 and 35): two became eight with nothing pulled in.
     /// </summary>
     public List<float[]> J { get; set; } = [];
+    /// <summary>The 25 rooms' flags 2 s into the floor: what the director knows before we've walked anywhere.</summary>
+    public List<int>? G { get; set; }
 }
 
 public sealed unsafe class MapRecorder
@@ -74,6 +76,23 @@ public sealed unsafe class MapRecorder
         freeDist.Clear();
         fightSince = null;
         joinNotes.Clear();
+        graphLogged = false;
+    }
+
+    private bool graphLogged;
+
+    /// <summary>The 5x5 grid as text: each room's doors (NSWE), P = Passage, R = Return, H = Home, * = revealed.</summary>
+    public static string Describe(IReadOnlyList<int> rooms)
+    {
+        var parts = new List<string>();
+        for (var i = 0; i < rooms.Count; i++)
+        {
+            var f = rooms[i];
+            if (f == 0) continue;
+            var doors = ((f & 1) != 0 ? "N" : "") + ((f & 2) != 0 ? "S" : "") + ((f & 4) != 0 ? "W" : "") + ((f & 8) != 0 ? "E" : "");
+            parts.Add($"{i}:{doors}{((f & 32) != 0 ? "P" : "")}{((f & 16) != 0 ? "R" : "")}{((f & 64) != 0 ? "H" : "")}{((f & 128) != 0 ? "*" : "")}");
+        }
+        return $"{parts.Count} rooms [{string.Join(" ", parts)}]";
     }
 
     /// <summary>A few times a second while on a floor.</summary>
@@ -89,15 +108,31 @@ public sealed unsafe class MapRecorder
             map.I = dd->LayoutInitializationType;
             var rooms = dd->MapData;
             for (var i = 0; i < rooms.Length && i < flags.Length; i++)
-                flags[i] |= (int)rooms[i];
+            {
+                var f = (int)rooms[i];
+                // Atlas check: what the director knows when, the corridors and the Cairn's room above all.
+                var fresh = f & ~flags[i] & (32 | 16 | 64);
+                if (fresh != 0 && graphLogged)
+                    Plugin.Log.Debug("Floor graph: room {Room} now {What} at {Sec:F0}s", i,
+                        ((fresh & 32) != 0 ? "Passage " : "") + ((fresh & 16) != 0 ? "Return " : "") + ((fresh & 64) != 0 ? "Home" : ""), sec);
+                flags[i] |= f;
+            }
 
             var room = -1;
             foreach (var m in dd->Party)
                 if (m.EntityId == player.EntityId) room = m.RoomIndex;
+            if (!graphLogged && sec > 2f && flags.Any(f => f != 0))
+            {
+                graphLogged = true;
+                map.G = rooms.ToArray().Select(f => (int)f).ToList();
+                Plugin.Log.Info("Floor graph at {Sec:F0}s: {Graph}; we're in room {Room} at {X:F0},{Z:F0}", sec, Describe(flags), room, player.Position.X, player.Position.Z);
+            }
             if (room >= 0 && room < 25)
             {
                 if (room != lastRoom)
                 {
+                    if (lastRoom >= 0)
+                        Plugin.Log.Debug("Floor graph: into room {Room} at {X:F0},{Z:F0} ({Sec:F0}s)", room, player.Position.X, player.Position.Z, sec);
                     lastRoom = room;
                     if (map.P.Count < 200) map.P.Add([room, MathF.Round(sec, 1)]);
                 }

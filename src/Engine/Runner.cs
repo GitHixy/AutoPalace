@@ -70,6 +70,7 @@ public sealed partial class Runner : IDisposable
         var dir = Plugin.PluginInterface.ConfigDirectory.FullName;
         Brain = new Brain(dir);
         CommunityKnowledge.Start(dir);
+        Atlas.Start(dir);
         Learning.Bestiary.Load(dir);
         Telemetry = new Telemetry(dir);
         if (!Guid.TryParse(Config.InstallId, out _))

@@ -182,8 +182,19 @@ public sealed class StatusOverlay
 
         // Floor and phase as two badges on the right (user: the floor as a badge like the phase).
         var floor = runner.Snap.InPalace ? $"Floor {runner.Floor}" : null;
-        var right = ImGui.CalcTextSize(badge).X + 14 + (floor != null ? ImGui.CalcTextSize(floor).X + 14 + 6 : 0);
+        // Do we know this floor? (user: a fixed spot, left of the floor): always the same width so nothing moves.
+        var atlas = floor != null ? runner.AtlasBadge : null;
+        var atlasW = ImGui.CalcTextSize("Known x0000").X + 14;
+        var right = ImGui.CalcTextSize(badge).X + 14 + (floor != null ? ImGui.CalcTextSize(floor).X + 14 + 6 : 0)
+                    + (atlas != null ? atlasW + 6 : 0);
         ImGui.SameLine(w - right + 12);
+        if (atlas is { } a)
+        {
+            Theme.Badge(a.Label, a.Level switch { 2 => Theme.Good, 1 => Theme.Crystal, 0 => Theme.Warn, _ => Theme.TextMuted },
+                a.Level == 2, atlasW);
+            if (ImGui.IsItemHovered()) Theme.Tooltip(a.Tip);
+            ImGui.SameLine(0, 6);
+        }
         if (floor != null)
         {
             Theme.Badge(floor, Theme.Gold, filled: true);

@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-21T00:12:04+00:00",
+  "updated": "2026-12-21T00:45:30+00:00",
   "summary": {
-    "floorsPlayed": 3708,
-    "titleFloorsPlayed": 3671,
+    "floorsPlayed": 3718,
+    "titleFloorsPlayed": 3681,
     "deaths": 37,
     "deepestFloor": 155,
     "monstersKnown": 225,
@@ -26,7 +26,7 @@
   "titleRun": {
     "active": true,
     "attempt": 42,
-    "nextFloor": 51,
+    "nextFloor": 61,
     "bestFloor": 155,
     "goal": 200
   },
@@ -133,11 +133,11 @@
     {
       "job": "AST",
       "role": "Healer",
-      "floors": 53,
-      "titleFloors": 53,
+      "floors": 63,
+      "titleFloors": 63,
       "deaths": 0,
-      "deepestFloor": 53,
-      "hoursPlayed": 2.5
+      "deepestFloor": 63,
+      "hoursPlayed": 3.0
     }
   ],
   "sets": [
@@ -199,10 +199,10 @@
     {
       "from": 51,
       "to": 60,
-      "plays": 323,
+      "plays": 330,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 122.4,
+      "avgSeconds": 123.9,
       "avgLowestHp": 0.789,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
@@ -210,11 +210,11 @@
     {
       "from": 61,
       "to": 70,
-      "plays": 313,
+      "plays": 316,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 129.8,
-      "avgLowestHp": 0.772,
+      "avgSeconds": 130.4,
+      "avgLowestHp": 0.771,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -522,7 +522,7 @@
     },
     {
       "name": "Mimic",
-      "encounters": 238,
+      "encounters": 239,
       "kills": 2,
       "avgLowestHp": 0.811,
       "deepestFloor": 155,
@@ -868,9 +868,9 @@
     },
     {
       "name": "Infatuation",
-      "seen": 611,
+      "seen": 637,
       "worst": 0.69,
-      "average": 0.012
+      "average": 0.011
     },
     {
       "name": "Entropic Flame",

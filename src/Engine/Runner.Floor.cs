@@ -994,7 +994,7 @@ public sealed unsafe partial class Runner
     }
 
     /// <summary>What only exploring pauses VBM for: none of it may outlive its floor, nor run on a boss floor.</summary>
-    private static readonly string[] ExploringHalts = ["back-off", "coffer", "combat-walk", "dropped coffer", "landmine", "lure", "pack", "ranged pull"];
+    private static readonly string[] ExploringHalts = ["back-off", "coffer", "combat-walk", "dropped coffer", "landmine", "lure", "pack", "ranged pull", "atlas"];
 
     private void ReleaseExploringHalts(string why)
     {
@@ -1256,6 +1256,8 @@ public sealed unsafe partial class Runner
         if (floor % 10 != 1) setCleared = false;
 
         var inCombat = GameActions.InCombat;
+        // Where the Cairn should be, from the first seconds (and how far off that was, once it's in sight).
+        if (GameActions.Player is { } guesser && Snap.InPalace && !Snap.IsBossFloor) PredictedCairn(guesser.Position);
         SetStep(Phase.Exploring, inCombat
             ? $"Floor {floor}: fighting"
             : Snap.PassageActive ? $"Floor {floor}: to the Cairn of Passage" : $"Floor {floor}: exploring ({Snap.RoomsRevealed}/{Snap.RoomsTotal} rooms)");
@@ -1270,6 +1272,7 @@ public sealed unsafe partial class Runner
             EndCairnCoffer();
             EndLure();
             EndSeek();
+            EndLookout();
             // The coffer walk halts VBM: never into a fight (user: "VBM doesn't attack").
             EndDrop(retry: true);
             // Transformed mid-fight: no coffers for VBM until it wears off (PackedCoffer puts them back).
@@ -1282,6 +1285,7 @@ public sealed unsafe partial class Runner
         if (HoldForRecovery(now))
         {
             EndSeek();
+            EndLookout();
             EndDrop(retry: true);
             return;
         }
@@ -1300,6 +1304,7 @@ public sealed unsafe partial class Runner
             return;
         }
         if (OpenDroppedCoffers(now)) return;
+        if (GameActions.Player is { } looker && AtlasLookout(now, looker)) return;
 
         if (Snap.PassageActive)
         {

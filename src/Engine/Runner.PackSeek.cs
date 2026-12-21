@@ -61,7 +61,8 @@ public sealed partial class Runner
             EndSeek();
             return false;
         }
-        if (d < seekBest - 1f) { seekBest = d; seekProgressAt = now; }
+        // Still planning the way there is not "no way there".
+        if (d < seekBest - 1f || SafeNavBusy) { seekBest = Math.Min(seekBest, d); seekProgressAt = now; }
         if (now - seekProgressAt > TimeSpan.FromSeconds(4) || now - seekSince > TimeSpan.FromSeconds(25))
         {
             Note($"Floor {floor}: no way to {target.En()}, back to the closest monster.");
@@ -99,14 +100,16 @@ public sealed partial class Runner
         if (all.Count < 2) return null;
         var packs = TankPacks && Plan is { MaxPull: > 0 } && TankPullNow() >= 3;
         var maxGroup = packs ? TankPullNow() : Math.Max(1, Plan?.MaxPull ?? 1);
-        var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
+        // Not in sight yet: where the director's map and the atlas say it is (Runner.Atlas).
+        var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false)?.Position ?? PredictedCairn(player.Position);
         if (!packs && cairn == null) return null;
         bool Risky(IBattleNpc n) => Brain.IsDangerous(n.BaseId)
                                     || n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)
                                     || n.En().Contains("Mimic", StringComparison.OrdinalIgnoreCase);
+        // On foot, not as the crow flies: through a wall the closest monster can be the farthest (Runner.Atlas).
         float Score(IBattleNpc n, int size)
-            => Vector3.Distance(n.Position, player.Position) - (packs ? 12f * (size - 1) : 0f)
-               + (cairn != null ? 0.6f * Vector3.Distance(n.Position, cairn.Position) : 0f);
+            => WalkDistance(n, player.Position) - (packs ? 12f * (size - 1) : 0f)
+               + (cairn is { } cp ? 0.6f * Vector3.Distance(n.Position, cp) : 0f);
         List<IBattleNpc> Group(IBattleNpc n) => all.Where(o => Vector3.Distance(o.Position, n.Position) < PackRadius).ToList();
 
         var closest = all.OrderBy(n => Vector3.Distance(n.Position, player.Position)).First();
@@ -129,8 +132,8 @@ public sealed partial class Runner
             if (score < bestScore) { bestScore = score; best = n; bestSize = group.Count; }
         }
         if (best == null || bestScore > closestScore - 10f) return null;
-        var dist = Vector3.Distance(best.Position, player.Position);
-        var toCairn = cairn != null ? $", {Vector3.Distance(best.Position, cairn.Position):F0} y from the Cairn" : "";
+        var dist = WalkDistance(best, player.Position);
+        var toCairn = cairn is { } cq ? $", {Vector3.Distance(best.Position, cq):F0} y from the Cairn" : "";
         why = bestSize >= 2
             ? $"a group of {bestSize} asleep {dist:F0} y away{toCairn} (the closest monster is {nearest:F0} y away)"
             : $"{best.En()} {dist:F0} y away{toCairn}, on the way (the closest monster, {nearest:F0} y, is off it)";

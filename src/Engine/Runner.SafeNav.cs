@@ -298,8 +298,9 @@ public sealed unsafe partial class Runner
 
         safeOptional = optional;
         safeOptionalFailed = false;
-        // No traps to mind and nobody asleep near the way: a plain walk.
-        if (!TrapsMatter && SleepingZones(player.Position, goal).Count == 0)
+        // No traps to mind and nobody asleep near the way: a plain walk. Not in the Palace, where the path is
+        // checked for corridors the floor doesn't have (Runner.Atlas).
+        if (!Snap.InPalace && !TrapsMatter && SleepingZones(player.Position, goal).Count == 0)
             return Navmesh.MoveTo(goal);
 
         safeGoal = goal;
@@ -346,6 +347,15 @@ public sealed unsafe partial class Runner
         safeTask = null;
         var player = GameActions.Player;
         if (player == null || path == null || path.Count == 0) return;
+
+        // Through a corridor this floor doesn't have: VBM, which knows the floor's corridors, walks instead.
+        if (Snap.InPalace && PathHitsWall(player.Position, path, out var wallAt))
+        {
+            NoteWallPath(safeWhat, wallAt);
+            if (safeOptional) safeOptionalFailed = true;
+            else selfWalkBlockedUntil = now + TimeSpan.FromSeconds(20);
+            return;
+        }
 
         var hits = TrapsMatter ? TrapsOnPath(player.Position, path, safeGoal) : [];
         if (hits.Count < bestHits)
