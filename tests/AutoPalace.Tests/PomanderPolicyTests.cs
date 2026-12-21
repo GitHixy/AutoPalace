@@ -1,0 +1,390 @@
+using AutoPalace.Engine;
+using AutoPalace.Game;
+using AutoPalace.Learning;
+using AutoPalace.Models;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+/// <summary>
+/// The pomander rules as they stand: each test is one situation and the pomander (or none) it should give.
+/// A failing test means a rule changed: on purpose, update the test; by accident, fix the rule.
+/// </summary>
+public class PomanderPolicyTests
+{
+    private static readonly Arm Steady = new("steady", "Level: level up, then the Cairn", ClearMode.Leveling, 0, 1);
+    private static readonly Arm Careful = new("careful", "Direct: only what opens the Cairn", ClearMode.Passage, 0, 0);
+
+    /// <summary>A title run on <paramref name="floor"/>, out of combat at full HP, the floor-start routine done, nothing in the bag.</summary>
+    private static PomanderContext Ctx(int floor, Arm? arm = null, RunKind kind = RunKind.Title, double emergencyHp = 0.45)
+    {
+        var a = arm ?? Steady;
+        return new PomanderContext
+        {
+            Palace = new PalaceSnapshot { InPalace = true, Floor = floor },
+            Config = new Configuration(),
+            Kind = kind,
+            Plan = new FloorPlan(a, a.Clear, a.MaxPull, true, false, false, emergencyHp, "test"),
+            HpRatio = 1f,
+            FloorStartDone = true,
+            BossBuffsDone = true,
+            DangerBuffsDone = true,
+        };
+    }
+
+    private static PomanderContext With(PomanderContext c, params (Pomander P, int N)[] bag)
+    {
+        foreach (var (p, n) in bag) c.Palace.Pomanders[(int)p] = n;
+        return c;
+    }
+
+    private static Pomander? Pick(PomanderContext c) => PomanderPolicy.Decide(c)?.Pomander;
+
+    // ------------------------------------------------------------ nothing to do
+
+    [Fact]
+    public void EmptyBagGivesNothing() => Assert.Null(Pick(Ctx(15)));
+
+    [Fact]
+    public void OffInSettingsGivesNothing()
+    {
+        var c = With(Ctx(15), (Pomander.Witching, 3));
+        c.Config.AutoPomanders = false;
+        c.InCombat = true;
+        c.Aggro = 5;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void TransformedGivesNothing()
+    {
+        var c = With(Ctx(15), (Pomander.Witching, 3));
+        c.Transfigured = true;
+        c.InCombat = true;
+        c.Aggro = 5;
+        Assert.Null(Pick(c));
+    }
+
+    // ------------------------------------------------------------ Item Penalty
+
+    [Fact]
+    public void ItemPenaltyOnlySerenityPast30()
+    {
+        var c = With(Ctx(45), (Pomander.Serenity, 1), (Pomander.Witching, 3));
+        c.ItemPenalty = true;
+        Assert.Equal(Pomander.Serenity, Pick(c));
+    }
+
+    [Fact]
+    public void ItemPenaltyBelow31GivesNothing()
+    {
+        var c = With(Ctx(25), (Pomander.Serenity, 1));
+        c.ItemPenalty = true;
+        Assert.Null(Pick(c));
+    }
+
+    // ------------------------------------------------------------ Witching
+
+    [Fact]
+    public void WitchingOnThreeEnemies()
+    {
+        var c = With(Ctx(15), (Pomander.Witching, 1));
+        c.InCombat = true;
+        c.Aggro = 3;
+        Assert.Equal(Pomander.Witching, Pick(c));
+    }
+
+    [Fact]
+    public void NoWitchingOnBossFloor()
+    {
+        var c = With(Ctx(30), (Pomander.Witching, 1));
+        c.InCombat = true;
+        c.Aggro = 3;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void TankPacksHoldThreeAtFullHp()
+    {
+        var c = With(Ctx(15), (Pomander.Witching, 1));
+        c.InCombat = true;
+        c.TankPacks = true;
+        c.Aggro = 3;
+        Assert.Null(Pick(c));
+    }
+
+    [Theory]
+    [InlineData(5, 1.0f)]
+    [InlineData(4, 0.45f)]
+    [InlineData(3, 0.35f)]
+    public void TankPacksWitchWhenItGetsBad(int aggro, float hp)
+    {
+        var c = With(Ctx(15, emergencyHp: 0.2), (Pomander.Witching, 1));
+        c.InCombat = true;
+        c.TankPacks = true;
+        c.Aggro = aggro;
+        c.HpRatio = hp;
+        Assert.Equal(Pomander.Witching, Pick(c));
+    }
+
+    [Fact]
+    public void SecondWitchingOnlyForAFreshPack()
+    {
+        var c = With(Ctx(15), (Pomander.Witching, 2));
+        c.InCombat = true;
+        c.Aggro = 3;
+        c.UsedThisFloor.Add(Pomander.Witching);
+        c.SinceWitching = TimeSpan.FromSeconds(10);
+        c.FreshAggro = 3;
+        Assert.Null(Pick(c));
+
+        c.SinceWitching = TimeSpan.FromSeconds(30);
+        Assert.Equal(Pomander.Witching, Pick(c));
+
+        c.FreshAggro = 1;
+        Assert.Null(Pick(c));
+    }
+
+    // ------------------------------------------------------------ Rage
+
+    [Fact]
+    public void RagePast100WhenWitchingIsGone()
+    {
+        var c = With(Ctx(125), (Pomander.Rage, 2));
+        c.InCombat = true;
+        c.Aggro = 3;
+        Assert.Equal(Pomander.Rage, Pick(c));
+    }
+
+    [Fact]
+    public void RageKeptWhenOnlyOneBefore181()
+    {
+        var c = With(Ctx(125), (Pomander.Rage, 1));
+        c.InCombat = true;
+        c.Aggro = 3;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void NoRageWithKnockbackPenalty()
+    {
+        var c = With(Ctx(125), (Pomander.Rage, 3));
+        c.InCombat = true;
+        c.Aggro = 3;
+        c.KnockbackPenalty = true;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void RageForTheClockUnder100KeepsOne()
+    {
+        var c = With(Ctx(55), (Pomander.Rage, 2));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.RageForTime = true;
+        Assert.Equal(Pomander.Rage, Pick(c));
+
+        c.Palace.Pomanders[(int)Pomander.Rage] = 1;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void NoRageForTheClockOnceTheCairnIsOpen()
+    {
+        var c = With(Ctx(55), (Pomander.Rage, 3));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.RageForTime = true;
+        c.Palace.PassageProgress = 11;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void NoRageForTheClockWhenHurt()
+    {
+        var c = With(Ctx(55), (Pomander.Rage, 3));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.RageForTime = true;
+        c.HpRatio = 0.55f;
+        Assert.Null(Pick(c));
+    }
+
+    // ------------------------------------------------------------ emergencies
+
+    [Fact]
+    public void RaisingFirstInAnEmergency()
+    {
+        var c = With(Ctx(35), (Pomander.Raising, 1), (Pomander.Steel, 3));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.HpRatio = 0.3f;
+        Assert.Equal(Pomander.Raising, Pick(c));
+    }
+
+    [Fact]
+    public void SteelInAnEmergencyWhenNotUp()
+    {
+        var c = With(Ctx(35), (Pomander.Steel, 2));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.HpRatio = 0.3f;
+        Assert.Equal(Pomander.Steel, Pick(c));
+
+        c.SteelLeft = 200;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void LastSteelKeptForTheBossLateInTheSetAboveHalf()
+    {
+        // Floor 37, title run: the last Steel waits for the boss unless HP is under half.
+        var c = With(Ctx(37, emergencyHp: 0.6), (Pomander.Steel, 1));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.HpRatio = 0.55f;
+        Assert.Null(Pick(c));
+
+        c.HpRatio = 0.45f;
+        Assert.Equal(Pomander.Steel, Pick(c));
+    }
+
+    // ------------------------------------------------------------ cures
+
+    [Fact]
+    public void PurityForPox()
+    {
+        var c = With(Ctx(35), (Pomander.Purity, 1));
+        c.Pox = true;
+        Assert.Equal(Pomander.Purity, Pick(c));
+    }
+
+    [Fact]
+    public void SerenityForAmnesiaEvenTheLastOne()
+    {
+        var c = With(Ctx(35), (Pomander.Serenity, 1));
+        c.Amnesia = true;
+        Assert.Equal(Pomander.Serenity, Pick(c));
+    }
+
+    [Fact]
+    public void LastSerenityKeptAgainstABadEnchantment()
+    {
+        var c = With(Ctx(35), (Pomander.Serenity, 1));
+        c.BadEnchantment = true;
+        Assert.Null(Pick(c));
+
+        c.Palace.Pomanders[(int)Pomander.Serenity] = 2;
+        Assert.Equal(Pomander.Serenity, Pick(c));
+    }
+
+    [Fact]
+    public void GloomCountsOnlyPast170()
+    {
+        var c = With(Ctx(165), (Pomander.Serenity, 2));
+        c.Gloom = true;
+        Assert.Null(Pick(c));
+
+        c.Palace.Floor = 175;
+        Assert.Equal(Pomander.Serenity, Pick(c));
+    }
+
+    // ------------------------------------------------------------ 91-99 and Resolution
+
+    [Fact]
+    public void ResolutionOn91To99KeepsOneForNybeth()
+    {
+        var c = With(Ctx(95), (Pomander.Resolution, 4));
+        c.InCombat = true;
+        c.Aggro = 2;
+        Assert.Equal(Pomander.Resolution, Pick(c));
+
+        c.Palace.Pomanders[(int)Pomander.Resolution] = 2;
+        Assert.Null(Pick(c));
+    }
+
+    // ------------------------------------------------------------ out of combat
+
+    [Fact]
+    public void RaisingArmedAsSoonAsWeHaveOne()
+    {
+        var c = With(Ctx(15), (Pomander.Raising, 1));
+        Assert.Equal(Pomander.Raising, Pick(c));
+
+        c.RaisingArmed = true;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void BossBuffsBeforeThePull()
+    {
+        var c = With(Ctx(100), (Pomander.Steel, 1), (Pomander.Strength, 1));
+        c.BossBuffsDone = false;
+        Assert.Equal(Pomander.Steel, Pick(c));
+
+        c.UsedThisFloor.Add(Pomander.Steel);
+        Assert.Equal(Pomander.Strength, Pick(c));
+    }
+
+    [Fact]
+    public void NoBossSteelWhileTheLastOneLasts()
+    {
+        var c = With(Ctx(100), (Pomander.Steel, 2));
+        c.BossBuffsDone = false;
+        c.SteelLeft = 300;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void IntuitionWhenTheHoardIsSensed()
+    {
+        var c = With(Ctx(35), (Pomander.Intuition, 1));
+        c.HoardSensed = true;
+        Assert.Equal(Pomander.Intuition, Pick(c));
+    }
+
+    [Fact]
+    public void SafetyAtFloorStartFrom51WithASpare()
+    {
+        var c = With(Ctx(55), (Pomander.Safety, 2));
+        c.FloorStartDone = false;
+        Assert.Equal(Pomander.Safety, Pick(c));
+
+        c.Palace.Pomanders[(int)Pomander.Safety] = 1;
+        Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void DeepFloorsSpendTheLastSafety()
+    {
+        var c = With(Ctx(115), (Pomander.Safety, 1));
+        c.FloorStartDone = false;
+        Assert.Null(Pick(c));
+
+        c.Palace.Pomanders[(int)Pomander.Safety] = 2;
+        Assert.Equal(Pomander.Safety, Pick(c));
+    }
+
+    [Fact]
+    public void NoAffluenceOnTheLastFloorOfASet()
+    {
+        var c = With(Ctx(39, Careful), (Pomander.Affluence, 1));
+        c.FloorStartDone = false;
+        Assert.Null(Pick(c));
+
+        c.Palace.Floor = 38;
+        Assert.Equal(Pomander.Affluence, Pick(c));
+    }
+
+    [Fact]
+    public void FortuneFirstOnAFloorOfKills()
+    {
+        var c = With(Ctx(35, Steady), (Pomander.Affluence, 1), (Pomander.Fortune, 1));
+        c.FloorStartDone = false;
+        Assert.Equal(Pomander.Fortune, Pick(c));
+
+        var direct = With(Ctx(35, Careful), (Pomander.Affluence, 1), (Pomander.Fortune, 1));
+        direct.FloorStartDone = false;
+        Assert.Equal(Pomander.Affluence, Pick(direct));
+    }
+}

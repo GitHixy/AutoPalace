@@ -116,3 +116,10 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 `config.json` (settings, the title run's state), `brain.json`, `runs.jsonl`, `community.json`, `atlas/<territory>.json`,
 `bestiary/`, `autopalace.log` and `autopalace-debug.log`, `reported.txt`, `resume.flag` (set from outside: pick the run
 back up after the next reload).
+
+## Tests
+
+`dotnet test tests/AutoPalace.Tests` runs the unit tests for the pure logic, no game needed (Dalamud's dlls from the
+local dev folder are enough). `PomanderPolicyTests` pins each pomander rule to a situation: a failing test means a rule
+changed. If that was on purpose, update the test; if not, fix the rule. Game reads stay in the `Runner`, which fills the
+`PomanderContext`; the policy itself never touches the game.
