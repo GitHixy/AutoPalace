@@ -54,5 +54,12 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
   floors, bosses, items (sheet rows and names), shortcut floor and the plugin's identity (name, site api, repo).
   Next: the in-game check of these, then phase 2 (core repo, files moved in batches, hooks where core code
   reaches into Palace content).
+- 2026-12-22: phase 2: GitHixy/DeepDungeonCore created (core/ submodule, DeepCore.props, release workflow checks
+  out submodules). Batch 1 (game access, IPC, services, theme, generic windows, learning) and batch 2 (the
+  runner's generic parts) moved, proven by `tools/same-code.sh` (decompiled, every line identical).
+- Palace content still inside core files, to turn into profile hooks in phase 3: the `RageFreely` call and
+  `RageForTime` (Runner.Floor), the Lust check (Runner.StatPotion), Ixtab/Ah Puch in the Tornado rule (Runner.Hits),
+  the deadly-cast names (Runner.LastStand), `CairnGrid` (Runner.Atlas), pomander numbering (Runner.Overcap),
+  Quarrymill text, sacks and shop (Runner.Outside), the "AutoPalace" text in logs, the update notice and Theme.
 - Known: the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
   matches. Harmless while title runs start from 1; the profile needs the words before a plugin uses the shortcut.

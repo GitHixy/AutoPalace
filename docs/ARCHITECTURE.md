@@ -24,14 +24,22 @@ Plugin.cs ──► Runner.Update() every frame (throttled to 10/s)
 
 ## Folders
 
+Most of the code is the shared deep dungeon core, in the `core/` submodule (GitHixy/DeepDungeonCore, compiled
+in from source: see `docs/CORE-PLAN.md`). Paths below without a repo are in the core's `src/`.
+
 | folder | what's in it |
 |---|---|
-| `src/Engine` | the `Runner` (one class split over many `Runner.*.cs` files by topic), `PomanderPolicy`, `Campaign` (run and floor plans) |
-| `src/Game` | reading and acting on the game: `GameActions` (player, statuses, actions, items), `Palace` (the Deep Dungeon director, as a `PalaceSnapshot` each tick), `Walls` (collision rays), `Addons` (game windows), `Ids` |
-| `src/Ipc` | the other plugins: `Vbm`, `Navmesh`, `Dependencies` (are they installed and loaded) |
-| `src/Learning` | what it learns and remembers: `Brain`, `Bestiary`, `Telemetry`, `CommunityKnowledge`, `CommunityReporter`, `MapRecorder`, `Atlas` |
-| `src/Windows`, `src/UI` | the overlay, the main window, setup, leaderboards, the changelog; `Theme` draws every widget |
-| `src/Models`, `src/Services` | configuration and its saving, logs, the update check |
+| `Engine` | the `Runner` (one class split over many `Runner.*.cs` files by topic) |
+| `Game` | reading and acting on the game: `GameActions` (player, statuses, actions, items), `Palace` (the Deep Dungeon director, as a `PalaceSnapshot` each tick), `Walls` (collision rays), `Addons` (game windows), `Ids` |
+| `Ipc` | the other plugins: `Vbm`, `Navmesh`, `Dependencies` (are they installed and loaded), `Knightshopper` |
+| `Learning` | what it learns and remembers: `Brain`, `Bestiary`, `Telemetry`, `CommunityKnowledge`, `CommunityReporter`, `MapRecorder`, `Atlas` |
+| `Dungeons` | `IDungeonProfile`: what sets one deep dungeon apart from another |
+| `Windows`, `UI`, `Services` | generic windows (setup, leaderboards, changelog), `Theme` (every widget), logs, the update check |
+
+AutoPalace's own `src/` holds the Palace of the Dead: `Dungeons/PalaceProfile.cs`, `Engine/PomanderPolicy.cs`,
+`Campaign`, the boss tactics and adds (`Runner.BossTactics.cs`, `Runner.Adds.cs`), `Runner.Guide.cs`,
+`Runner.Hornet.cs`, `Runner.Rage.cs`, the Quarrymill shop and sacks, `Learning/CairnGrid.cs`, the settings
+(`Models/Configuration.cs`), the main window and overlay, the changelog and `Plugin.cs`.
 
 ## One tick inside the Palace (`Runner.Floor.cs`, `UpdatePalace`)
 
