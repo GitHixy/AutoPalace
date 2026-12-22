@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,7 +48,7 @@ public sealed unsafe partial class Runner
         // After a Sight the real traps are on show: only those count. Palantir's possible spots would otherwise keep
         // every way closed, boxed in for minutes while VBM had already dropped them.
         if (pomanderTookEffect.Contains(Pomander.Sight))
-            return Plugin.ObjectTable.Where(o => Ids.Traps.Contains(o.BaseId)).Select(o => o.Position).ToList();
+            return Plugin.ObjectTable.Where(o => Dungeon.Current.TrapObjects.Contains(o.BaseId)).Select(o => o.Position).ToList();
         if (trapSpotsFloor == floor) return trapSpots;
         trapSpotsFloor = floor;
         try

@@ -24,34 +24,10 @@ public enum Pomander : uint
     Resolution = 16,
 }
 
-/// <summary>Game data ids AutoPalace relies on.</summary>
+/// <summary>Deep dungeon statuses and log messages AutoPalace relies on.</summary>
 public static class Ids
 {
-    // ---------------------------------------------------------------- Quarrymill
-    public const ushort SouthShroud = 153;
-    public const uint QuarrymillAetheryte = 5;
-    public const uint CaptainNpc = 1017323;
-    public static readonly Vector3 CaptainPosition = new(187.5486f, 7.238432f, -39.26154f);
-
-    /// <summary>Row of the DeepDungeon sheet for the Palace of the Dead.</summary>
-    public const uint PalaceDungeonId = 1;
-
-    // ---------------------------------------------------------------- objects
-    public const uint CairnOfPassage = 2007188;
-    public const uint CairnOfReturn = 2007187;
-    public const uint BossExit = 2005809;
-    public const uint LobbyExit = 2006016;
-    public const uint LobbyEntrance = 2006012;
-    public const uint SilverCoffer = 2007357;
-    public const uint GoldCoffer = 2007358;
-    public const uint AccursedHoard = 2007542;
-
-    /// <summary>Revealed trap objects (Palace).</summary>
-    public static readonly uint[] Traps = [2007182, 2007183, 2007184, 2007185, 2007186];
-
-    // ---------------------------------------------------------------- items
-    public const uint SustainingPotion = 20309;
-    public const uint MaxPotion = 13637;
+    // Places, objects and items of the dungeon itself are in its profile (Dungeons/).
 
     // ---------------------------------------------------------------- statuses
     public const uint Pox = 1087;

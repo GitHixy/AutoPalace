@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using AutoPalace.Game;
 using Dalamud.Game.Chat;
@@ -16,7 +17,7 @@ public sealed partial class Runner
     private void CountPotions()
     {
         if (Run?.Kind != RunKind.Title || !Config.TitleRun.Active) { potionsSeen = -1; return; }
-        var now = GameActions.ItemCount(Ids.SustainingPotion);
+        var now = GameActions.ItemCount(Dungeon.Current.PotionItem);
         if (potionsSeen >= 0 && now != potionsSeen)
         {
             if (now > potionsSeen) Config.TitleRun.PotionsFound += now - potionsSeen;

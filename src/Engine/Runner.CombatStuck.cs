@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -122,7 +123,7 @@ public sealed unsafe partial class Runner
         if (stuckSkipFloor != floor) { stuckSkipFloor = floor; stuckSkip.Clear(); }
         Vector3 goal;
         string what;
-        var cairn = Snap.PassageActive ? GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false) : null;
+        var cairn = Snap.PassageActive ? GameActions.Nearest(Dungeon.Current.PassageObject, targetableOnly: false) : null;
         if (cairn != null)
         {
             goal = cairn.Position;

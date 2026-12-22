@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -69,7 +70,7 @@ public sealed partial class Runner
         {
             var zones = SleepingZones(player.Position, cairn.Position);
             coffer = Plugin.ObjectTable
-                .Where(o => (o.BaseId == Ids.GoldCoffer || o.BaseId == Ids.SilverCoffer) && o.IsTargetable
+                .Where(o => (o.BaseId == Dungeon.Current.GoldCoffer || o.BaseId == Dungeon.Current.SilverCoffer) && o.IsTargetable
                             && !SilverUseless(o) && !cairnCoffersTried.Contains(o.GameObjectId) && !packedCoffersLeft.Contains(o.GameObjectId)
                             && SleepersAround(o.Position, GuardRadius).Count < CofferGuards
                             && GameActions.FlatDistance(o.Position, cairn.Position) <= CofferNearCairn
@@ -83,7 +84,7 @@ public sealed partial class Runner
             cairnCoffer = coffer.GameObjectId;
             cairnCofferSince = now;
             Halt("coffer", true);
-            Note($"Floor {floor}: a {(coffer.BaseId == Ids.GoldCoffer ? "gold" : "silver")} coffer {GameActions.FlatDistance(coffer.Position, cairn.Position):F0} y from the Cairn, opening it on the way.");
+            Note($"Floor {floor}: a {(coffer.BaseId == Dungeon.Current.GoldCoffer ? "gold" : "silver")} coffer {GameActions.FlatDistance(coffer.Position, cairn.Position):F0} y from the Cairn, opening it on the way.");
         }
 
         var d = GameActions.FlatDistance(coffer!.Position, player.Position);

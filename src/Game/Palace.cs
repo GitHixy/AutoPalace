@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
@@ -31,10 +32,10 @@ public sealed class PalaceSnapshot
 
     public bool PassageActive => PassageProgress >= 11;
     public bool ReturnActive => ReturnProgress >= 11;
-    public bool IsBossFloor => Floor > 0 && Floor % 10 == 0;
+    public bool IsBossFloor => AutoPalace.Dungeons.Dungeon.Current.IsBossFloor(Floor);
 
     /// <summary>0-19: which set of ten floors this is.</summary>
-    public int Bracket => Floor <= 0 ? 0 : Math.Clamp((Floor - 1) / 10, 0, 19);
+    public int Bracket => AutoPalace.Dungeons.Dungeon.Current.Bracket(Floor);
 
     public int Count(Pomander p) => Pomanders[(int)p];
 }
@@ -53,7 +54,7 @@ public static unsafe class Palace
             var map = new uint[16];
             try
             {
-                var row = Plugin.DataManager.GetExcelSheet<DeepDungeon>().GetRow(Ids.PalaceDungeonId);
+                var row = Plugin.DataManager.GetExcelSheet<DeepDungeon>().GetRow(Dungeon.Current.DeepDungeonId);
                 var i = 0;
                 foreach (var slot in row.PomanderSlot)
                 {
@@ -97,7 +98,7 @@ public static unsafe class Palace
         }
 
         s.DungeonId = dd->DeepDungeonId;
-        s.InPalace = s.DungeonId == Ids.PalaceDungeonId;
+        s.InPalace = s.DungeonId == Dungeon.Current.DeepDungeonId;
         s.Floor = dd->Floor;
         s.PassageProgress = dd->PassageProgress;
         s.ReturnProgress = dd->ReturnProgress;

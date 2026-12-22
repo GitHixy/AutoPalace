@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using AutoPalace.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
@@ -36,7 +37,7 @@ public sealed unsafe partial class Runner
         if (shopDone || !Config.AutoBuyPotions) return false;
 
         var offer = PotionShop.Offer;
-        var potions = GameActions.ItemCount(Ids.SustainingPotion);
+        var potions = GameActions.ItemCount(Dungeon.Current.PotionItem);
         var shopOpen = Addons.IsReady(ShopAddon);
 
         if (offer == null)
@@ -153,7 +154,7 @@ public sealed unsafe partial class Runner
 
         // Walk up to the vendor; it stands next to the captain.
         var vendor = PotionShop.FindVendor();
-        var target = vendor?.Position ?? Ids.CaptainPosition;
+        var target = vendor?.Position ?? Dungeon.Current.EntryNpcPosition;
         var dist = GameActions.DistanceTo(target);
         if (vendor == null && dist < 8)
         {
@@ -213,7 +214,7 @@ public sealed unsafe partial class Runner
         for (var pos = 0; pos < h->VisibleItems.LongCount; pos++)
         {
             var k = h->VisibleItems[pos];
-            if (k < count && h->Items[k].ReceiveItemIds[0] == Ids.SustainingPotion)
+            if (k < count && h->Items[k].ReceiveItemIds[0] == Dungeon.Current.PotionItem)
                 return pos;
         }
         return -1;

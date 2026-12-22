@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System.Linq;
 using System;
 using AutoPalace.Game;
@@ -104,14 +105,14 @@ public sealed unsafe partial class Runner
         }
 
         // The hall the Palace drops us in after a set: no teleporting from there, walk out the Exit.
-        if (GameActions.Territory != Ids.SouthShroud && UpdateLeaveHall(now))
+        if (GameActions.Territory != Dungeon.Current.EntryTerritory && UpdateLeaveHall(now))
             return;
 
         // Tomestones near the cap: Knightshopper shops before we go back (it travels to the vendors itself).
         if (queuedSince == DateTime.MinValue && saveMode == SaveMenuMode.None && UpdateTomestones(now))
             return;
 
-        if (GameActions.Territory != Ids.SouthShroud)
+        if (GameActions.Territory != Dungeon.Current.EntryTerritory)
         {
             SetStep(Phase.Travelling, "Teleporting to Quarrymill");
             if (Plugin.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Casting]) return;
@@ -119,7 +120,7 @@ public sealed unsafe partial class Runner
             if (now - lastTeleport > TimeSpan.FromSeconds(12) && GameActions.CanTeleport())
             {
                 lastTeleport = now;
-                if (!GameActions.Teleport(Ids.QuarrymillAetheryte))
+                if (!GameActions.Teleport(Dungeon.Current.EntryAetheryte))
                     Note("Teleport to Quarrymill refused; retrying.");
             }
             return;
@@ -137,7 +138,7 @@ public sealed unsafe partial class Runner
         // stop and say so (no practice sets are played to earn them).
         if (Run.Kind == RunKind.Title && saveMode == SaveMenuMode.None)
         {
-            var potions = GameActions.ItemCount(Ids.SustainingPotion);
+            var potions = GameActions.ItemCount(Dungeon.Current.PotionItem);
             if (potions < Config.RequiredSustainingPotions)
             {
                 Stop($"only {potions} Sustaining Potions, {Config.RequiredSustainingPotions} needed to start a title set");
@@ -264,8 +265,8 @@ public sealed unsafe partial class Runner
 
     private void WalkToCaptain(DateTime now)
     {
-        var captain = GameActions.Nearest(Ids.CaptainNpc, targetableOnly: false);
-        var target = captain?.Position ?? Ids.CaptainPosition;
+        var captain = GameActions.Nearest(Dungeon.Current.EntryNpc, targetableOnly: false);
+        var target = captain?.Position ?? Dungeon.Current.EntryNpcPosition;
         var dist = GameActions.DistanceTo(target);
 
         if (dist > 4.5f || captain == null)
@@ -298,7 +299,7 @@ public sealed unsafe partial class Runner
 
     private bool UpdateLeaveHall(DateTime now)
     {
-        var exit = GameActions.Nearest(Ids.LobbyExit) ?? GameActions.NearestNamed("Exit");
+        var exit = GameActions.Nearest(Dungeon.Current.LobbyExitObject) ?? GameActions.NearestNamed("Exit");
 
         // Carrying on with the title run: the hall's Entry Point goes straight to the next set,
         // no trip to the captain. Two failed tries and it's the Exit after all.

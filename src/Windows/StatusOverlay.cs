@@ -258,7 +258,7 @@ public sealed class StatusOverlay
                 tip: "Aetherpool armor: the gear's defence down here (99 is the cap)."));
 
         var t = runner.TitleState;
-        var bag = AutoPalace.Game.GameActions.ItemCount(AutoPalace.Game.Ids.SustainingPotion);
+        var bag = AutoPalace.Game.GameActions.ItemCount(AutoPalace.Dungeons.Dungeon.Current.PotionItem);
         var net = t.PotionsFound - t.PotionsUsed;
         var pace = t.Active ? runner.RunPace() : default;
         var good = pace.Floors > 0 && pace.Stuck == 0 && pace.AvgSeconds < 120;

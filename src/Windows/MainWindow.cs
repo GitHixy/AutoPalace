@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -206,7 +207,7 @@ public sealed class MainWindow : Window
         Theme.StatCard(FontAwesomeIcon.Shield, "Aetherpool", $"+{Config.AetherpoolArm}/+{Config.AetherpoolArmor}", Theme.Crystal, w,
             "Arm / armour, read inside the Palace");
         ImGui.SameLine(0, 8);
-        var pots = GameActions.ItemCount(Ids.SustainingPotion);
+        var pots = GameActions.ItemCount(Dungeon.Current.PotionItem);
         var sherds = PotionShop.Offer is { } po ? $"{PotionShop.Currency(po)} {po.CostItemName}" : "no exchange found";
         Theme.StatCard(FontAwesomeIcon.Flask, "Sustaining Potions", pots.ToString(), pots < Config.MinSustainingPotions ? Theme.Warn : Theme.Good, w,
             $"{sherds} to trade · {(Config.AutoBuyPotions ? $"auto-buys up to {Config.PotionTarget}" : "auto-buy off")}");
@@ -533,10 +534,10 @@ public sealed class MainWindow : Window
         ImGui.TextWrapped("Ticked: the bot fights it. Unticked: it buffs up, stops in front of the boss and tells you it's your turn; once the boss is down it carries on by itself.");
         if (ImGui.SmallButton("All")) { Config.ManualBossFloors.Clear(); Changed(); }
         ImGui.SameLine();
-        if (ImGui.SmallButton("None")) { foreach (var (f, _) in Engine.Bosses.All) Config.ManualBossFloors.Add(f); Changed(); }
+        if (ImGui.SmallButton("None")) { foreach (var (f, _) in Dungeon.Current.Bosses) Config.ManualBossFloors.Add(f); Changed(); }
         if (ImGui.BeginTable("##bosses", 2))
         {
-            foreach (var (f, name) in Engine.Bosses.All)
+            foreach (var (f, name) in Dungeon.Current.Bosses)
             {
                 ImGui.TableNextColumn();
                 var auto = !Config.ManualBossFloors.Contains(f);
@@ -766,7 +767,7 @@ public sealed class MainWindow : Window
         sb.AppendLine($"Title: active {Config.TitleRun.Active}, next {Config.TitleRun.NextFloor}, best {Config.TitleRun.BestFloor}, attempts {Config.TitleRun.Attempts}");
         foreach (var d in Runner.Deps.All) sb.AppendLine($"{d.Name}: {d.State} {d.LoadedAs} {d.Version}");
         foreach (var c in Runner.Deps.ActiveConflicts) sb.AppendLine($"Conflict loaded: {c.Name}");
-        if (PotionShop.Offer is { } offer) sb.AppendLine($"Potions: {GameActions.ItemCount(Ids.SustainingPotion)} · {offer.CostItemName}: {PotionShop.Currency(offer)} · shop {offer.ShopName} ({offer.ShopId})");
+        if (PotionShop.Offer is { } offer) sb.AppendLine($"Potions: {GameActions.ItemCount(Dungeon.Current.PotionItem)} · {offer.CostItemName}: {PotionShop.Currency(offer)} · shop {offer.ShopName} ({offer.ShopId})");
         sb.AppendLine("--- log ---");
         foreach (var e in Plugin.Log.Snapshot().TakeLast(300)) sb.AppendLine(e.Format());
         return sb.ToString();

@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -208,7 +209,7 @@ public sealed partial class Runner
         if (cairnGuessFloor != floor) { cairnGuessFloor = floor; cairnGuessFrom = -1; cairnGuess = null; cairnGuessChecked = false; cairnGuessStart = DateTime.UtcNow; }
         // Not in the first seconds: floor 63 worked it out from where we stood on the floor before (608 y off).
         if (DateTime.UtcNow - cairnGuessStart < TimeSpan.FromSeconds(3)) return null;
-        var seen = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
+        var seen = GameActions.Nearest(Dungeon.Current.PassageObject, targetableOnly: false);
         if (seen != null)
         {
             if (!cairnGuessChecked && cairnGuess is { } g)

@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -110,7 +111,7 @@ public sealed partial class Runner
         var packs = TankPacks && Plan is { MaxPull: > 0 } && TankPullNow() >= 3;
         var maxGroup = packs ? TankPullNow() : Math.Max(1, Plan?.MaxPull ?? 1);
         // Not in sight yet: where the director's map and the atlas say it is (Runner.Atlas).
-        var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false)?.Position ?? PredictedCairn(player.Position);
+        var cairn = GameActions.Nearest(Dungeon.Current.PassageObject, targetableOnly: false)?.Position ?? PredictedCairn(player.Position);
         if (!packs && cairn == null) return null;
         bool Risky(IBattleNpc n) => Brain.IsDangerous(n.BaseId)
                                     || n.En().EndsWith("Wraith", StringComparison.OrdinalIgnoreCase)

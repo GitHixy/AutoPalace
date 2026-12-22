@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -616,11 +617,11 @@ public sealed unsafe partial class Runner
         if (now - lastPotion < TimeSpan.FromSeconds(3)) return false;
         // Ready before the call and its recast started right after: queued, so drunk. Without this check, deaths
         // after long stretches under 30% with no potion drunk went unexplained.
-        var readyBefore = GameActions.ItemStatus(Ids.SustainingPotion) == 0;
-        string? refused = GameActions.ItemCount(Ids.SustainingPotion) <= 0 ? "none left"
+        var readyBefore = GameActions.ItemStatus(Dungeon.Current.PotionItem) == 0;
+        string? refused = GameActions.ItemCount(Dungeon.Current.PotionItem) <= 0 ? "none left"
             : GameActions.ItemsBlocked ? "items blocked (Item Penalty)"
             : !GameActions.FreeToUseItem() ? null   // busy for a moment: tried again next frame
-            : !GameActions.UseItem(Ids.SustainingPotion) && !(readyBefore && GameActions.ItemJustUsed(Ids.SustainingPotion)) ? $"the game refused it (recast status {GameActions.ItemStatus(Ids.SustainingPotion)}, {GameActions.ItemRecastInfo(Ids.SustainingPotion)})"
+            : !GameActions.UseItem(Dungeon.Current.PotionItem) && !(readyBefore && GameActions.ItemJustUsed(Dungeon.Current.PotionItem)) ? $"the game refused it (recast status {GameActions.ItemStatus(Dungeon.Current.PotionItem)}, {GameActions.ItemRecastInfo(Dungeon.Current.PotionItem)})"
             : string.Empty;
         if (refused == null)
         {
@@ -1316,7 +1317,7 @@ public sealed unsafe partial class Runner
 
         if (Snap.PassageActive)
         {
-            var cairn = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false);
+            var cairn = GameActions.Nearest(Dungeon.Current.PassageObject, targetableOnly: false);
             if (cairn != null)
             {
                 // Past 100, or 3:30 on this floor: no detour for a coffer.
@@ -1445,7 +1446,7 @@ public sealed unsafe partial class Runner
     /// <summary>Somewhere useful to walk to when VBM has stalled: the Cairn, a coffer, or a bit away.</summary>
     private Vector3? PickNudgeTarget(Vector3 from)
     {
-        foreach (var id in new[] { Ids.CairnOfPassage, Ids.GoldCoffer, Ids.SilverCoffer })
+        foreach (var id in new[] { Dungeon.Current.PassageObject, Dungeon.Current.GoldCoffer, Dungeon.Current.SilverCoffer })
             if (GameActions.Nearest(id, targetableOnly: false) is { } o && Vector3.Distance(o.Position, from) > 8)
                 return o.Position;
         // Nothing to walk to: the nearest monster still alive. VBM idle with nothing it wants to do (every room
@@ -1638,7 +1639,7 @@ public sealed unsafe partial class Runner
     }
 
     private static bool BossExitVisible()
-        => GameActions.Nearest(Ids.BossExit) != null;
+        => GameActions.Nearest(Dungeon.Current.BossExitObject) != null;
 
     private void UpdateBossExit(DateTime now)
     {
@@ -1669,7 +1670,7 @@ public sealed unsafe partial class Runner
             return;
         }
 
-        var exit = GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false) ?? GameActions.Nearest(Ids.BossExit);
+        var exit = GameActions.Nearest(Dungeon.Current.PassageObject, targetableOnly: false) ?? GameActions.Nearest(Dungeon.Current.BossExitObject);
         if (exit == null)
         {
             SetStep(Phase.Exiting, $"Floor {floor}: waiting for the exit to appear");
@@ -1692,7 +1693,7 @@ public sealed unsafe partial class Runner
         }
 
         if (Navmesh.Busy) Navmesh.Stop();
-        if (exit.BaseId == Ids.BossExit && exit.IsTargetable && GameActions.Ready && !GameActions.Occupied && ActionReady(3))
+        if (exit.BaseId == Dungeon.Current.BossExitObject && exit.IsTargetable && GameActions.Ready && !GameActions.Occupied && ActionReady(3))
             GameActions.Interact(exit);
     }
 
@@ -1858,7 +1859,7 @@ public sealed unsafe partial class Runner
         if (Addons.TryGetReady(Addons.DeepDungeonResult, out var result) && ActionReady(2))
             Addons.Callback(result, true, -1);
 
-        var exit = GameActions.Nearest(Ids.LobbyExit) ?? GameActions.Nearest(Ids.BossExit);
+        var exit = GameActions.Nearest(Dungeon.Current.LobbyExitObject) ?? GameActions.Nearest(Dungeon.Current.BossExitObject);
         if (exit != null)
         {
             var d = GameActions.DistanceTo(exit.Position);

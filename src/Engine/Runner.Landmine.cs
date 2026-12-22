@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -15,7 +16,7 @@ namespace AutoPalace.Engine;
 /// </summary>
 public sealed partial class Runner
 {
-    // The first of the revealed traps (Ids.Traps); its name ("landmine" on English clients) is checked too.
+    // The first of the revealed traps (Dungeon.Current.TrapObjects); its name ("landmine" on English clients) is checked too.
     private const uint LandmineTrap = 2007182;
     private ulong mineTarget;
     private DateTime mineSince = DateTime.MinValue;
@@ -60,7 +61,7 @@ public sealed partial class Runner
         // them for the blast to matter.
         if (fight.Count < 2 || fight.Any(n => Vector3.Distance(n.Position, player.Position) > 6f || Brain.IsDangerous(n.BaseId))
             || fight.Sum(n => n.MaxHp > 0 ? (float)n.CurrentHp / n.MaxHp : 0) < 1.2f) return;
-        var traps = Plugin.ObjectTable.Where(o => Ids.Traps.Contains(o.BaseId)).ToList();
+        var traps = Plugin.ObjectTable.Where(o => Dungeon.Current.TrapObjects.Contains(o.BaseId)).ToList();
         var pick = traps
             .Where(o => (o.BaseId == LandmineTrap || o.En().Contains("landmine", StringComparison.OrdinalIgnoreCase))
                         && !o.En().Contains("trap", StringComparison.OrdinalIgnoreCase) && Math.Abs(o.Position.Y - player.Position.Y) < 2f

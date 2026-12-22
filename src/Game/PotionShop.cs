@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,7 +35,7 @@ public static class PotionShop
                 {
                     foreach (var entry in shop.Item)
                     {
-                        if (!entry.ReceiveItems.Any(r => r.Item.RowId == Ids.SustainingPotion)) continue;
+                        if (!entry.ReceiveItems.Any(r => r.Item.RowId == Dungeon.Current.PotionItem)) continue;
                         var cost = entry.ItemCosts.FirstOrDefault(c => c.ItemCost.RowId != 0);
                         var costId = cost.ItemCost.RowId;
                         var costName = items.GetRowOrDefault(costId)?.Name.ExtractText() ?? $"item {costId}";

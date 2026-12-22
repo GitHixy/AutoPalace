@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using AutoPalace.Game;
 using Dalamud.Game.ClientState.Objects.Types;
@@ -34,7 +35,7 @@ public sealed unsafe partial class Runner
         var bestDist = float.MaxValue;
         foreach (var o in Plugin.ObjectTable)
         {
-            if (o.BaseId != Ids.AccursedHoard
+            if (o.BaseId != Dungeon.Current.HoardObject
                 && !o.En().Contains("Accursed Hoard", StringComparison.OrdinalIgnoreCase)) continue;
             var d = GameActions.FlatDistance(o.Position, player.Position);
             if (d < bestDist)

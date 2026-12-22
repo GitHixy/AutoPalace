@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,7 +54,7 @@ public sealed partial class Runner
 
     private static bool IsCoffer(IGameObject o)
         => o.IsTargetable && (o.ObjectKind == ObjectKind.Treasure
-                              || o.ObjectKind == ObjectKind.EventObj && o.BaseId is Ids.SilverCoffer or Ids.GoldCoffer);
+                              || o.ObjectKind == ObjectKind.EventObj && (o.BaseId == Dungeon.Current.SilverCoffer || o.BaseId == Dungeon.Current.GoldCoffer));
 
     private static bool CanPullFromRange(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
         => player.ClassJob.Value.Role is 3 or 4;
@@ -291,7 +292,7 @@ public sealed partial class Runner
     }
 
     private bool SilverUseless(IGameObject o)
-        => o.BaseId == Ids.SilverCoffer && Snap.WeaponLevel >= 99 && Snap.ArmorLevel >= 99;
+        => o.BaseId == Dungeon.Current.SilverCoffer && Snap.WeaponLevel >= 99 && Snap.ArmorLevel >= 99;
 
     private List<IBattleNpc> SleepersAround(Vector3 at, float radius)
         => Plugin.ObjectTable.OfType<IBattleNpc>()

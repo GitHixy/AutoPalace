@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -108,7 +109,7 @@ public sealed partial class Runner
             return WalkToAnotherMonster(now, pos);
         }
 
-        var cairn = Snap.PassageActive ? GameActions.Nearest(Ids.CairnOfPassage, targetableOnly: false) : null;
+        var cairn = Snap.PassageActive ? GameActions.Nearest(Dungeon.Current.PassageObject, targetableOnly: false) : null;
         var prefer = cairn != null ? cairn.Position - pos : -facing;
         var reach = 5f;
         foreach (var (dir, room) in Walls.Around(pos, prefer, reach + 1f))

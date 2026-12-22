@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,7 +35,7 @@ public sealed partial class Runner
         // fight, with nothing to drink when HP really went.
         if (Snap.IsBossFloor && bossEngaged)
         {
-            if (!GameActions.HasStatus(PotionRegen) && GameActions.HpRatio < 0.8f && GameActions.ItemStatus(Ids.SustainingPotion) == 0)
+            if (!GameActions.HasStatus(PotionRegen) && GameActions.HpRatio < 0.8f && GameActions.ItemStatus(Dungeon.Current.PotionItem) == 0)
                 TryPotion(now, "boss fight, regen worn off");
             return;
         }
@@ -49,7 +50,7 @@ public sealed partial class Runner
         // Two: the same once they've taken a tenth off us (floors 40-49: 45 found, 4 drunk; plenty).
         if (onUs.Count >= 3 || (onUs.Count == 2 && GameActions.HpRatio < 0.9f))
         {
-            if (!GameActions.HasStatus(PotionRegen) && GameActions.ItemStatus(Ids.SustainingPotion) == 0)
+            if (!GameActions.HasStatus(PotionRegen) && GameActions.ItemStatus(Dungeon.Current.PotionItem) == 0)
                 TryPotion(now, $"{onUs.Count} enemies on us, regen worn off");
             return;
         }

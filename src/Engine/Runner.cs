@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -217,7 +218,7 @@ public sealed partial class Runner : IDisposable
         if (!Vbm.EnsurePreset(Config.VbmPreset))
             Note($"{Vbm.BackendName} preset couldn't be set up ({Vbm.LastError}); its own active preset will be used.");
 
-        var potions = GameActions.ItemCount(Ids.SustainingPotion);
+        var potions = GameActions.ItemCount(Dungeon.Current.PotionItem);
         if (potions < Config.MinSustainingPotions)
             Note($"Only {potions} Sustaining Potions in your bags: buy more from the vendor in Quarrymill.");
 
