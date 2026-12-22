@@ -8,6 +8,16 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.108", "Moves known by name", [
+            new(NoteKind.Fixed, "A monster move the game casts under another id than the bestiary's is now recognised by its name, "
+                + "so its dodge, gaze turn and the defensives before it all happen (in Eureka Orthos this was the Behemoth's "
+                + "meteor and the Mirrorknight's stun gaze)."),
+            new(NoteKind.Fixed, "Hiding behind a wall: a slope or a step between us and the caster no longer counts as a wall."),
+            new(NoteKind.Improved, "No extra monsters pulled into a fight with a dangerous one, and dangerous monsters are never "
+                + "pulled in as extras."),
+            new(NoteKind.Fixed, "\"You do not have that item\" after eating, when only the HQ food is in the bag, is gone."),
+            new(NoteKind.Changed, "A big hit with no cast seen now logs every cast nearby, so the next fix knows what it was."),
+        ]),
         new("0.3.107", "Ready for its siblings", [
             new(NoteKind.Changed, "Nothing changes in the Palace: the last Palace-only parts (hornets, accursed hoard sacks, "
                 + "boss tactics) now plug into the shared core, which AutoOrthos (Eureka Orthos) runs on too."),

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T20:03:10+00:00",
+  "updated": "2026-12-22T21:00:33+00:00",
   "summary": {
     "floorsPlayed": 2256,
     "titleFloorsPlayed": 2256,
@@ -884,6 +884,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-22",
+      "title": "Moves known by name",
+      "body": "Monster moves the game casts under a different id than the bestiary's are now recognised by name, so they get dodged and braced for. Hiding behind walls no longer mistakes a slope for a wall, dangerous monsters fight alone, and the HQ food message is gone."
+    },
     {
       "date": "2026-12-22",
       "title": "Ready for its siblings",
