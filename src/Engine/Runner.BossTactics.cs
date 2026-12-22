@@ -133,7 +133,7 @@ public sealed unsafe partial class Runner
     /// it to heal; below 40% HP it goes at once, stacks or not.
     /// </summary>
     /// <summary>Any floor: transformed (VBM uses them too) and under 40% HP, back to normal form to heal.</summary>
-    private void LeaveTransformationWhenLow(DateTime now)
+    private partial void LeaveTransformationWhenLow(DateTime now)
     {
         if (!GameActions.HasStatus(Ids.Transfigured) || GameActions.HpRatio >= 0.4f || GameActions.IsDead
             || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
