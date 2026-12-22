@@ -1,4 +1,5 @@
 using AutoPalace.Dungeons;
+using AutoPalace.Game;
 using Xunit;
 
 namespace AutoPalace.Tests;
@@ -30,5 +31,16 @@ public class DungeonProfileTests
     {
         Assert.Equal(20, Palace.Bosses.Length);
         foreach (var (floor, _) in Palace.Bosses) Assert.True(Palace.IsBossFloor(floor));
+    }
+
+    [Fact]
+    public void PalaceItemRowsAreThePomanders()
+    {
+        Assert.Equal(Pomander.Safety, Palace.ItemOfRow(1));
+        Assert.Equal(Pomander.Resolution, Palace.ItemOfRow(16));
+        Assert.Equal(Pomander.None, Palace.ItemOfRow(0));
+        Assert.Equal(Pomander.None, Palace.ItemOfRow(17));
+        Assert.Equal(16, Palace.Items.Length);
+        Assert.Equal("Pomander of Sight", Palace.ItemName(Pomander.Sight));
     }
 }

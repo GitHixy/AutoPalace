@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using System.Numerics;
+using AutoPalace.Game;
 
 namespace AutoPalace.Dungeons;
 
@@ -27,6 +29,11 @@ public sealed class PalaceProfile : IDungeonProfile
     public uint[] TrapObjects { get; } = [2007182, 2007183, 2007184, 2007185, 2007186];
 
     public uint PotionItem => 20309;       // Sustaining Potion
+
+    // DeepDungeonItem rows 1-16 are the Palace's pomanders, numbered as the Pomander enum.
+    public Pomander[] Items { get; } = Enumerable.Range(1, 16).Select(i => (Pomander)i).ToArray();
+    public Pomander ItemOfRow(uint row) => row is >= 1 and <= 16 ? (Pomander)row : Pomander.None;
+    public string ItemName(Pomander item) => item == Pomander.None ? "none" : $"Pomander of {item}";
 
     public (int Floor, string Name)[] Bosses { get; } =
     [

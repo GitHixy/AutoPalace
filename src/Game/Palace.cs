@@ -113,7 +113,7 @@ public static unsafe class Palace
         var items = dd->Items;
         for (var i = 0; i < items.Length && i < map.Length; i++)
         {
-            var id = map[i];
+            var id = (int)Dungeon.Current.ItemOfRow(map[i]);
             if (id == 0 || id >= s.Pomanders.Length) continue;
             s.Pomanders[id] = items[i].Count;
             s.PomanderSlots[id] = i;
@@ -142,14 +142,7 @@ public static unsafe class Palace
         return true;
     }
 
-    public static string Name(Pomander p) => p switch
-    {
-        Pomander.None => "none",
-        _ => $"Pomander of {p}",
-    };
+    public static string Name(Pomander p) => Dungeon.Current.ItemName(p);
 
-    public static IEnumerable<Pomander> All()
-    {
-        for (var i = 1; i <= 16; i++) yield return (Pomander)i;
-    }
+    public static IEnumerable<Pomander> All() => Dungeon.Current.Items;
 }

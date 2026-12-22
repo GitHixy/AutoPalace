@@ -55,6 +55,15 @@ public interface IDungeonProfile
     /// <summary>The dungeon's own healing potion.</summary>
     uint PotionItem { get; }
 
+    /// <summary>The items this dungeon has, in the order they're listed.</summary>
+    AutoPalace.Game.Pomander[] Items { get; }
+
+    /// <summary>Which item a DeepDungeonItem sheet row is, or None.</summary>
+    AutoPalace.Game.Pomander ItemOfRow(uint row);
+
+    /// <summary>An item's name in the game ("Pomander of Sight").</summary>
+    string ItemName(AutoPalace.Game.Pomander item);
+
     /// <summary>Boss floors and their bosses, for the settings.</summary>
     (int Floor, string Name)[] Bosses { get; }
 }
