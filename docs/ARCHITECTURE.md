@@ -36,10 +36,15 @@ in from source: see `docs/CORE-PLAN.md`). Paths below without a repo are in the 
 | `Dungeons` | `IDungeonProfile`: what sets one deep dungeon apart from another |
 | `Windows`, `UI`, `Services` | generic windows (setup, leaderboards, changelog), `Theme` (every widget), logs, the update check |
 
+What each plugin adds to the runner is listed in the core's `Engine/Runner.Contract.cs`: partial methods with a
+body required (boss fights, the dungeon's own monsters, its timers, its item rules, its errands outside). A plugin
+that misses one doesn't build. Everything else that differs between dungeons is data in its profile.
+
 AutoPalace's own `src/` holds the Palace of the Dead: `Dungeons/PalaceProfile.cs`, `Engine/PomanderPolicy.cs`,
-`Campaign`, the boss tactics and adds (`Runner.BossTactics.cs`, `Runner.Adds.cs`), `Runner.Guide.cs`,
-`Runner.Hornet.cs`, `Runner.Rage.cs`, the Quarrymill shop and sacks, `Learning/CairnGrid.cs`, the settings
-(`Models/Configuration.cs`), the main window and overlay, the changelog and `Plugin.cs`.
+`Engine/Runner.Dungeon.cs` (its side of the contract), the boss tactics and adds (`Runner.BossTactics.cs`,
+`Runner.Adds.cs`), `Runner.Hornet.cs`, the Expedition Bishop's sacks (`Runner.Sacks.cs`), its own settings
+(`Windows/MainWindow.Palace.cs`) and the release notes (`UI/Changelog.cs`). AutoOrthos (GitHixy/AutoOrthos) is
+built the same way for Eureka Orthos.
 
 ## One tick inside the Palace (`Runner.Floor.cs`, `UpdatePalace`)
 
@@ -56,9 +61,10 @@ AutoPalace's own `src/` holds the Palace of the Dead: `Dungeons/PalaceProfile.cs
    Most guards are independent: each looks at the game and acts. The ones that move the character do it through
    a **halt** (below).
 3. **Dead or set over?** Results screen, the death record, what to do next (`UpdateDead`, `Runner.AfterDeath.cs`).
-4. **The floor itself.** `UpdateBoss` on every tenth floor (`Runner.BossTactics.cs` for each boss's tricks),
+4. **The floor itself.** `UpdateBoss` on boss floors (`FightBoss`: the Palace's `Runner.BossTactics.cs`),
    otherwise `UpdateExplore`.
-5. **Pomanders.** `UsePomanders` builds a `PomanderContext` and asks `PomanderPolicy.Decide` what to use.
+5. **Pomanders.** `UsePomanders` builds a `PomanderContext` and asks the dungeon's rules (`DecidePomander`, the
+   Palace's `PomanderPolicy`) what to use.
 
 ## Exploring a floor (`UpdateExplore`)
 

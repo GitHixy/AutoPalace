@@ -65,5 +65,14 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
   profile: unchanged for AutoPalace.
 - 2026-12-22: 0.3.106 released, the first AutoPalace built on the core (CI built it from the submodule, same 221
   types as the local build). In game since floor 121 with no errors. Phase 2 done; phase 3 (AutoOrthos) next.
-- Known: the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
+- 2026-12-22: phase 3 started. Core batch 3 (plugin entry, configuration, campaign, windows, guide, pomander
+  context, changelog machinery; same code), then the dungeon contract (`Runner.Contract.cs`) and profile hooks:
+  boss and deep floors, level cap, goals, potions and their shop (CustomTalk vendors too), text, items (Pomander
+  enum with Orthos's and Pilgrim's Traverse's own), transformations, data key, commands and window ids.
+  GitHixy/AutoOrthos created (profile from the game's sheets and VBM, protomander rules, Dread Beast Storms, tests),
+  commit webhook copied, in devPlugins for the first in-game test. Not released, no custom repo entry or site
+  routes yet (its reports wait locally until the site has api/autoorthos).
+- Still Palace-only inside the core, harmless elsewhere: Ixtab/Ah Puch in the Tornado rule, the Final Sting
+  floors past 100, the landmine floors 171-179, the Lust wait in StatPotion.
+- Known (fixed in the contract work): the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
   matches. Harmless while title runs start from 1; the profile needs the words before a plugin uses the shortcut.
