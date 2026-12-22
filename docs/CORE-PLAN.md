@@ -7,17 +7,20 @@ custom repo entry, site page and data set.
 ## Layout
 
 ```
-GitHixy/DeepDungeonCore   DeepCore.csproj: everything that works in any deep dungeon
-GitHixy/AutoPalace        AutoPalace.csproj + PotD profile; core as a git submodule in core/
-GitHixy/AutoOrthos        same, EO profile
+GitHixy/DeepDungeonCore   src/: everything that works in any deep dungeon (shared source, DeepCore.props)
+GitHixy/AutoPalace        AutoPalace.csproj + PotD profile and content; core as a git submodule in core/
+GitHixy/AutoOrthos        same, EO profile and content
 ...
 ```
 
-A plugin's csproj references `..\DeepDungeonCore\DeepCore.csproj` when that sibling folder exists (local work:
-one edit, every plugin builds against it) and `core\DeepCore.csproj` otherwise (CI, from the submodule). Each
-plugin ships its own DeepCore.dll; Dalamud loads every plugin in its own load context, so copies don't clash.
-A push to the core's main bumps the submodule in each plugin repo (workflow); a plugin releases when its own
-version changes, as today.
+The core is shared **source**, not a DLL: `Runner` is one partial class over many files, and a partial class
+can't span assemblies. Each plugin imports `DeepCore.props`, which compiles the core's files into the plugin
+together with its own. The plugin side provides the dungeon's hooks as partial methods with a body required
+(C# 9), so a plugin that misses one doesn't build.
+
+The props come from `..\DeepDungeonCore` when that sibling folder exists (local work: one edit, every plugin
+builds against it) and from `core\` otherwise (CI, from the submodule). A push to the core's main bumps the
+submodule in each plugin repo (workflow); a plugin releases when its own version changes, as today.
 
 ## What goes where
 
@@ -47,5 +50,9 @@ version changes, as today.
 ## Status
 
 - 2026-12-22: plan agreed; names, order and webhooks decided. Phase 1 starting.
+- 2026-12-22: phase 1, data: `Dungeons/IDungeonProfile.cs`, `PalaceProfile.cs` hold the places, objects, potion,
+  floors, bosses, items (sheet rows and names), shortcut floor and the plugin's identity (name, site api, repo).
+  Next: the in-game check of these, then phase 2 (core repo, files moved in batches, hooks where core code
+  reaches into Palace content).
 - Known: the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
   matches. Harmless while title runs start from 1; the profile needs the words before a plugin uses the shortcut.
