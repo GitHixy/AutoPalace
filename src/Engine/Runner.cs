@@ -413,8 +413,8 @@ public sealed partial class Runner : IDisposable
     {
         Note(text);
         if (!Config.EchoToChat) return;
-        if (error) Plugin.ChatGui.PrintError(text, "AutoPalace");
-        else Plugin.ChatGui.Print(text, "AutoPalace");
+        if (error) Plugin.ChatGui.PrintError(text, Dungeon.Current.PluginName);
+        else Plugin.ChatGui.Print(text, Dungeon.Current.PluginName);
     }
 
     private string previousStep = "";

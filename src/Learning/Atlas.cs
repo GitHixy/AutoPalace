@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -19,7 +20,7 @@ namespace AutoPalace.Learning;
 /// </summary>
 public static class Atlas
 {
-    private const string Endpoint = "https://githixypluginffxiv.vercel.app/api/autopalace/atlas?t=";
+    private static string Endpoint => $"{Plugin.WebsiteUrl}/api/{Dungeon.Current.SiteApi}/atlas?t=";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
     private static readonly TimeSpan Every = TimeSpan.FromHours(2);
     /// <summary>Recorded this many times (this layout), a floor counts as known.</summary>

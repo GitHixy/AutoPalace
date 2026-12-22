@@ -65,7 +65,7 @@ public sealed class MainWindow : Window
 
     protected override void DrawContents()
     {
-        Theme.WindowHeader(FontAwesomeIcon.Dungeon, "AutoPalace", "Palace of the Dead, solo, on autopilot");
+        Theme.WindowHeader(FontAwesomeIcon.Dungeon, Dungeon.Current.PluginName, Dungeon.Current.Tagline);
         Theme.TabStrip("tabs", ref tab,
             (FontAwesomeIcon.Play, "Run"),
             (FontAwesomeIcon.Brain, "Brain"),

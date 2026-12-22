@@ -1614,7 +1614,7 @@ public sealed unsafe partial class Runner
         var who = string.IsNullOrEmpty(name) ? "The boss" : name;
         var text = $"Floor {floor}: {who} is here. Your turn: AutoPalace takes over again once it's down.";
         Note(text);
-        Plugin.ChatGui.Print(text, "AutoPalace");
+        Plugin.ChatGui.Print(text, Dungeon.Current.PluginName);
         Plugin.ToastGui.ShowQuest($"AutoPalace: {who} is yours");
         FFXIVClientStructs.FFXIV.Client.UI.UIGlobals.PlayChatSoundEffect(6);
     }

@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,7 +20,7 @@ namespace AutoPalace.Learning;
 /// </summary>
 public static class CommunityKnowledge
 {
-    private const string Endpoint = "https://githixypluginffxiv.vercel.app/api/autopalace/knowledge";
+    private static string Endpoint => $"{Plugin.WebsiteUrl}/api/{Dungeon.Current.SiteApi}/knowledge";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
     private static readonly TimeSpan Every = TimeSpan.FromHours(2);
 

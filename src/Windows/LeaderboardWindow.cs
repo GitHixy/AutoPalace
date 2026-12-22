@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,7 +20,7 @@ namespace AutoPalace.Windows;
 /// </summary>
 public class LeaderboardWindow : Window
 {
-    private const string Endpoint = Plugin.WebsiteUrl + "/api/autopalace/leaderboard";
+    private static string Endpoint => $"{Plugin.WebsiteUrl}/api/{Dungeon.Current.SiteApi}/leaderboard";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
     /// <summary>Every job the Palace lets in, by role (the site's order).</summary>
@@ -76,7 +77,7 @@ public class LeaderboardWindow : Window
             {
                 // A fresh copy (the site caches it for two minutes per address).
                 using var req = new HttpRequestMessage(HttpMethod.Get, $"{Endpoint}?t={DateTime.UtcNow.Ticks}");
-                req.Headers.UserAgent.ParseAdd("AutoPalace");
+                req.Headers.UserAgent.ParseAdd(Dungeon.Current.PluginName);
                 using var res = await Http.SendAsync(req);
                 if (!res.IsSuccessStatusCode) { error = $"The site answered {(int)res.StatusCode}."; return; }
                 using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());

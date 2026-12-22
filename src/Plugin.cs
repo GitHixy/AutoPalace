@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using Dalamud.Game.Command;
 using Dalamud.IoC;
@@ -14,12 +15,12 @@ namespace AutoPalace;
 /// <summary>Main plugin class for AutoPalace.</summary>
 public sealed class Plugin : IDalamudPlugin
 {
-    public string Name => "AutoPalace";
+    public string Name => Dungeon.Current.PluginName;
 
     private const string CommandName = "/autopalace";
     private const string ShortCommandName = "/apal";
 
-    public const string RepoUrl = "https://github.com/GitHixy/AutoPalace";
+    public static string RepoUrl => Dungeon.Current.RepoUrl;
     public const string PatreonUrl = "https://www.patreon.com/GitHixy";
     public const string DiscordUrl = "https://discord.gg/9kjUjWDBkJ";
     public const string WebsiteUrl = "https://githixypluginffxiv.vercel.app";
@@ -134,7 +135,7 @@ public sealed class Plugin : IDalamudPlugin
                 Runner.StopAfterSet();
                 break;
             case "status":
-                ChatGui.Print($"{(Runner.Running ? "Running" : "Stopped")} · {Runner.Phase} · {Runner.Step}", "AutoPalace");
+                ChatGui.Print($"{(Runner.Running ? "Running" : "Stopped")} · {Runner.Phase} · {Runner.Step}", Dungeon.Current.PluginName);
                 break;
             default:
                 MainWindow.IsOpen = !MainWindow.IsOpen;

@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -19,7 +20,7 @@ namespace AutoPalace.Learning;
 /// </summary>
 public sealed class CommunityReporter : IDisposable
 {
-    private const string Endpoint = "https://githixypluginffxiv.vercel.app/api/autopalace/report";
+    private static string Endpoint => $"{Plugin.WebsiteUrl}/api/{Dungeon.Current.SiteApi}/report";
     private const int Batch = 50;
     private static readonly TimeSpan Backlog = TimeSpan.FromSeconds(150); // 50 floors / 2.5 min stays under the site's 300 / 10 min
     private static readonly TimeSpan Idle = TimeSpan.FromMinutes(5);

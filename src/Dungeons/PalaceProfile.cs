@@ -8,6 +8,11 @@ namespace AutoPalace.Dungeons;
 /// <summary>The Palace of the Dead: Quarrymill, floors 1-200, Cairn of Passage, Sustaining Potions.</summary>
 public sealed class PalaceProfile : IDungeonProfile
 {
+    public string PluginName => "AutoPalace";
+    public string Tagline => "Palace of the Dead, solo, on autopilot";
+    public string SiteApi => "autopalace";
+    public string RepoUrl => "https://github.com/GitHixy/AutoPalace";
+
     public string Name => "Palace of the Dead";
     public uint DeepDungeonId => 1;
     public int LastFloor => 200;

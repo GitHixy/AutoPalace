@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Linq;
 using System.Net.Http;
@@ -46,7 +47,7 @@ public sealed class UpdateCheck : IDisposable
         try
         {
             var json = JArray.Parse(await http.GetStringAsync(RepoUrl, token));
-            var entry = json.OfType<JObject>().FirstOrDefault(p => (string?)p["InternalName"] == "AutoPalace");
+            var entry = json.OfType<JObject>().FirstOrDefault(p => (string?)p["InternalName"] == Dungeon.Current.PluginName);
             if (entry == null || !Version.TryParse((string?)entry["AssemblyVersion"], out var latest)) return;
             var current = typeof(UpdateCheck).Assembly.GetName().Version ?? new Version(0, 0);
             if (latest <= current) { NewerVersion = null; return; }
@@ -59,7 +60,7 @@ public sealed class UpdateCheck : IDisposable
             Plugin.Log.Info("Update available: {Latest} (running {Current})", latest, current);
             await Plugin.Framework.RunOnFrameworkThread(() =>
             {
-                Plugin.ChatGui.PrintError(text, "AutoPalace");
+                Plugin.ChatGui.PrintError(text, Dungeon.Current.PluginName);
                 Plugin.ToastGui.ShowQuest($"AutoPalace {NewerVersion} is available: update it from /xlplugins.");
             });
         }

@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -996,7 +997,7 @@ public static class Theme
             "Update before the next run: every release fixes deaths seen on deeper floors, and an old version also feeds "
             + "old behaviour into the shared knowledge. Update it in /xlplugins (Installed plugins), then reload.", accent);
         if (GhostButton("Open the plugin installer##update"))
-            Ipc.Dependencies.OpenInstaller("AutoPalace");
+            Ipc.Dependencies.OpenInstaller(Dungeon.Current.PluginName);
         ImGui.Spacing();
     }
 

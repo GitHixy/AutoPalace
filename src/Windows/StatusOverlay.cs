@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System.Collections.Generic;
 using System;
 using System.Linq;
@@ -186,7 +187,7 @@ public sealed class StatusOverlay
         var w = W;
         Theme.Icon(FontAwesomeIcon.Dungeon, Theme.Gold);
         ImGui.SameLine();
-        ImGui.TextColored(Theme.Gold, "AutoPalace");
+        ImGui.TextColored(Theme.Gold, Dungeon.Current.PluginName);
         ImGui.SameLine();
         ImGui.TextColored(Theme.TextFaint, runner.Run?.Kind == RunKind.Title ? "title run" : runner.Run != null ? "practice" : string.Empty);
 

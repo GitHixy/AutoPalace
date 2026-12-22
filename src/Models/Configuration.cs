@@ -1,3 +1,4 @@
+using AutoPalace.Dungeons;
 using System.Collections.Generic;
 using System;
 
@@ -180,7 +181,7 @@ public sealed class Configuration
 
     // ---------------------------------------------------------------- integration
     /// <summary>Name of the BossMod autorotation preset AutoPalace creates and activates.</summary>
-    public string VbmPreset { get; set; } = "AutoPalace";
+    public string VbmPreset { get; set; } = Dungeon.Current.PluginName;
 
     /// <summary>Draw VBM's own Deep Dungeon minimap while running.</summary>
     public bool VbmMinimap { get; set; } = true;
@@ -211,7 +212,7 @@ public sealed class Configuration
         StuckSeconds = Math.Clamp(StuckSeconds, 8, 120);
         TitleRun.NextFloor = Math.Clamp(TitleRun.NextFloor, 1, 201);
         if (string.IsNullOrWhiteSpace(VbmPreset))
-            VbmPreset = "AutoPalace";
+            VbmPreset = Dungeon.Current.PluginName;
     }
 
     /// <summary>Last floor of the campaign.</summary>

@@ -43,4 +43,14 @@ public class DungeonProfileTests
         Assert.Equal(16, Palace.Items.Length);
         Assert.Equal("Pomander of Sight", Palace.ItemName(Pomander.Sight));
     }
+
+    // The site's tables, the custom repo entry and the VBM preset are found by these: changing them loses data.
+    [Fact]
+    public void PalaceIdentityStaysAsPublished()
+    {
+        Assert.Equal("AutoPalace", Palace.PluginName);
+        Assert.Equal("autopalace", Palace.SiteApi);
+        Assert.Equal(1u, Palace.DeepDungeonId);
+        Assert.Equal(51, Palace.ShortcutFloor);
+    }
 }

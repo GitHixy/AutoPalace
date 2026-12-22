@@ -8,6 +8,18 @@ namespace AutoPalace.Dungeons;
 /// </summary>
 public interface IDungeonProfile
 {
+    /// <summary>The plugin's name: chat prefix, windows, the custom repo's InternalName.</summary>
+    string PluginName { get; }
+
+    /// <summary>One line under the plugin's name.</summary>
+    string Tagline { get; }
+
+    /// <summary>The plugin's folder under the site's api/ (reports, knowledge, atlas, leaderboard).</summary>
+    string SiteApi { get; }
+
+    /// <summary>The plugin's GitHub repository.</summary>
+    string RepoUrl { get; }
+
     /// <summary>The dungeon's name, as the game writes it.</summary>
     string Name { get; }
 
