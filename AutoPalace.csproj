@@ -9,6 +9,21 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
+  <!--
+    The shared deep dungeon core (GitHixy/DeepDungeonCore), compiled in from source: the sibling folder when it's
+    there (local work, one edit for every plugin), the core/ submodule otherwise (CI).
+  -->
+  <PropertyGroup>
+    <DeepCoreDir Condition="'$(DeepCoreDir)' == '' And Exists('$(MSBuildThisFileDirectory)..\DeepDungeonCore\DeepCore.props')">$(MSBuildThisFileDirectory)..\DeepDungeonCore\</DeepCoreDir>
+    <DeepCoreDir Condition="'$(DeepCoreDir)' == ''">$(MSBuildThisFileDirectory)core\</DeepCoreDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="core\**" />
+    <None Remove="core\**" />
+    <EmbeddedResource Remove="core\**" />
+  </ItemGroup>
+  <Import Project="$(DeepCoreDir)DeepCore.props" />
+
   <ItemGroup>
     <!-- The unit tests are their own project. -->
     <Compile Remove="tests\**" />
