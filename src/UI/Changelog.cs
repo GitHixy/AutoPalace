@@ -28,6 +28,10 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.106", "A shared core", [
+            new(NoteKind.Changed, "Nothing changes in game: most of AutoPalace now lives in a core shared with the deep dungeon "
+                + "plugins coming next (Eureka Orthos first). Every fix to walking, fights, learning and maps will reach all of them."),
+        ]),
         new("0.3.105", "Nybeth's three Resolutions, and tomestones", [
             new(NoteKind.Fixed, "Floors 91-99 no longer spend the last three Pomanders of Resolution, even when hurting: Nybeth needs "
                 + "one per Corse wave. Arriving with three, the fight ends in about five minutes; with one, the Corses keep coming "

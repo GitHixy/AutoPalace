@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-22",
+    "title": "A shared core",
+    "body": "AutoPalace now builds on a deep dungeon core shared with the plugins coming next, Eureka Orthos first: fixes to walking, fights, learning and maps will reach all of them. Nothing changes in game."
+  },
+  {
+    "date": "2026-12-22",
     "title": "Nybeth's three Resolutions, and tomestones",
     "body": "Floors 91-99 keep three Resolutions for Nybeth, one per Corse wave: with three the fight ends in about five minutes, with one the Corses keep coming back. Ah Puch's Resolution waits until he's in the fight. And between runs Knightshopper can spend Poetics, Mathematics and Mnemonics before they reach the cap."
   },
