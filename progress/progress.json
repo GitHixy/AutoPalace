@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-22T14:31:30+00:00",
+  "updated": "2026-12-22T14:38:52+00:00",
   "summary": {
-    "floorsPlayed": 2233,
-    "titleFloorsPlayed": 2233,
+    "floorsPlayed": 2235,
+    "titleFloorsPlayed": 2235,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -31,11 +31,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 706,
-      "titleFloors": 706,
+      "floors": 708,
+      "titleFloors": 708,
       "deaths": 3,
       "deepestFloor": 155,
-      "hoursPlayed": 33.1
+      "hoursPlayed": 33.2
     },
     {
       "job": "DRK",
@@ -246,11 +246,11 @@
     {
       "from": 121,
       "to": 130,
-      "plays": 87,
+      "plays": 89,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 228.6,
-      "avgLowestHp": 0.721,
+      "avgSeconds": 227.6,
+      "avgLowestHp": 0.723,
       "emergencyHp": 0.58,
       "favouriteStyle": "Direct"
     },
@@ -563,14 +563,6 @@
       "risky": true
     },
     {
-      "name": "Deep Palace Basilisk",
-      "encounters": 35,
-      "kills": 1,
-      "avgLowestHp": 0.787,
-      "deepestFloor": 128,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Slime",
       "encounters": 36,
       "kills": 1,
@@ -584,6 +576,14 @@
       "kills": 1,
       "avgLowestHp": 0.792,
       "deepestFloor": 37,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Basilisk",
+      "encounters": 36,
+      "kills": 1,
+      "avgLowestHp": 0.792,
+      "deepestFloor": 128,
       "risky": true
     },
     {
@@ -758,9 +758,9 @@
     },
     {
       "name": "Tornado",
-      "seen": 166,
+      "seen": 173,
       "worst": 0.93,
-      "average": 0.039
+      "average": 0.038
     },
     {
       "name": "Burst",
@@ -836,7 +836,7 @@
     },
     {
       "name": "Berserk",
-      "seen": 263,
+      "seen": 265,
       "worst": 0.468,
       "average": 0.01
     },

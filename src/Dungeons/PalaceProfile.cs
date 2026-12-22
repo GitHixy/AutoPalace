@@ -9,6 +9,7 @@ namespace AutoPalace.Dungeons;
 public sealed class PalaceProfile : IDungeonProfile
 {
     public string PluginName => "AutoPalace";
+    public string ShortCommand => "/apal";
     public string Tagline => "Palace of the Dead, solo, on autopilot";
     public string SiteApi => "autopalace";
     public string RepoUrl => "https://github.com/GitHixy/AutoPalace";
@@ -49,6 +50,7 @@ public sealed class PalaceProfile : IDungeonProfile
     public uint PotionItem => 20309;
     public string PotionName => "Sustaining Potion";
     public string PotionMenuEntry => "Gelmorran Potsherd Exchange";
+    public (int WarnBelow, int Required, int BuyUpTo) PotionDefaults => (20, 5, 60);
 
     // DeepDungeonItem rows 1-16 are the Palace's pomanders, numbered as the Pomander enum.
     public Pomander[] Items { get; } = Enumerable.Range(1, 16).Select(i => (Pomander)i).ToArray();

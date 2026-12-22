@@ -34,9 +34,6 @@ public sealed partial class Runner
     private static bool IsHornet(IBattleNpc n) => n.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase);
     private static bool IsCentaur(IBattleNpc n) => n.En().Contains("Centaur", StringComparison.OrdinalIgnoreCase);
 
-    private static bool InFight(IBattleNpc n)
-        => (n.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) != 0;
-
     private void KeepFromHornets(DateTime now)
     {
         var player = GameActions.Player;
@@ -146,16 +143,6 @@ public sealed partial class Runner
 
     private DateTime lastBerserkTry = DateTime.MinValue;
     private readonly HashSet<ulong> berserkAnnounced = [];
-    private static readonly Dictionary<uint, bool> berserkIds = [];
-
-    private static bool IsBerserkStatus(uint statusId)
-    {
-        if (berserkIds.TryGetValue(statusId, out var yes)) return yes;
-        var name = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English).GetRowOrDefault(statusId)?.Name.ExtractText() ?? string.Empty;
-        yes = name.Contains("Berserk", StringComparison.OrdinalIgnoreCase) || name.Contains("Physical Damage Up", StringComparison.OrdinalIgnoreCase);
-        berserkIds[statusId] = yes;
-        return yes;
-    }
 
     private IBattleNpc? BerserkCentaur(Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player)
         => Plugin.ObjectTable.OfType<IBattleNpc>().FirstOrDefault(n =>

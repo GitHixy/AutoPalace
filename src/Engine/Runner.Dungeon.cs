@@ -28,6 +28,32 @@ public sealed unsafe partial class Runner
 
     private partial (Pomander Pomander, string Why)? DecidePomander(PomanderContext c) => PomanderPolicy.Decide(c);
 
+    /// <summary>Seconds from a boss hornet's spawn to its Final Sting cast (measured on floor 120 at 25-29).</summary>
+    private const double BossStingAt = 26;
+
+    /// <summary>
+    /// Hornets' Final Sting comes every 22 s, not once (Runner.Hornet), and the bestiary times it only for some of them
+    /// (none for Kirtimukha's): every hornet gets the repeating countdown, from when it joined the fight. A boss's
+    /// hornets (Spurge, Kirtimukha) keep another clock: a pair comes every 58 s and Final Sting starts 25-29 s after
+    /// the pair spawns, once (it dies of it).
+    /// </summary>
+    private partial SkillTimer? DungeonSkillTimer(IBattleNpc n, double secondsInFight, bool witched)
+    {
+        if (!IsHornet(n)) return null;
+        var left = Snap.IsBossFloor ? BossStingAt - secondsInFight : StingEvery - secondsInFight % StingEvery;
+        return new SkillTimer(n.En(), "Final Sting", left, witched, Snap.IsBossFloor ? BossStingAt : StingEvery);
+    }
+
+    private partial string? DungeonMovementHold() => hornetHeld ? "Final Sting" : chaseHeld ? "on the add" : null;
+
+    private partial bool DungeonHoldsFocus() => addFocusHeld;
+
+    private partial void ResetDungeonFloor()
+    {
+        hornetSince.Clear();
+        berserkAnnounced.Clear();
+    }
+
     private partial void ResetOutsideErrands() => ResetSackState();
 
     private partial bool UpdateOutsideErrands(DateTime now) => UpdateSacks(now);

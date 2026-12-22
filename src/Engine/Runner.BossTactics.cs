@@ -34,15 +34,6 @@ public sealed unsafe partial class Runner
 
     private DateTime lastTactic = DateTime.MinValue;
 
-    /// <summary>Until when a boss-fight move of ours is running (UpdateBoss leaves it alone).</summary>
-    private DateTime ownBossMoveUntil = DateTime.MinValue;
-
-    /// <summary>A move during a boss fight that UpdateBoss mustn't cancel.</summary>
-    private void BossMoveTo(Vector3 goal, float seconds = 4f)
-    {
-        ownBossMoveUntil = DateTime.UtcNow + TimeSpan.FromSeconds(seconds);
-        Navmesh.MoveTo(goal);
-    }
     private bool pushingBomb;
 
     /// <summary>In a boss fight, every tick.</summary>
@@ -125,23 +116,11 @@ public sealed unsafe partial class Runner
 
     // ------------------------------------------------------------------ transformations on bosses
 
-    private DateTime lastTransformOff = DateTime.MinValue;
-
     /// <summary>
     /// Transformed we can't heal: Lust's Void Fire II puts up to 5 stacks on the boss
     /// (+10% damage taken each). Healthy (60%+ HP) we stay for all 5; lower, 3 are enough and we drop
     /// it to heal; below 40% HP it goes at once, stacks or not.
     /// </summary>
-    /// <summary>Any floor: transformed (VBM uses them too) and under 40% HP, back to normal form to heal.</summary>
-    private partial void LeaveTransformationWhenLow(DateTime now)
-    {
-        if (!GameActions.HasStatus(Ids.Transfigured) || GameActions.HpRatio >= 0.4f || GameActions.IsDead
-            || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
-        lastTransformOff = now;
-        if (FFXIVClientStructs.FFXIV.Client.Game.StatusManager.ExecuteStatusOff(Ids.Transfigured))
-            Note($"Floor {floor}: HP {GameActions.HpRatio:P0} while transformed, back to normal form to heal.");
-    }
-
     private void LeaveTransformation(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
         if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
