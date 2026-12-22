@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.107", "Ready for its siblings", [
+            new(NoteKind.Changed, "Nothing changes in the Palace: the last Palace-only parts (hornets, accursed hoard sacks, "
+                + "boss tactics) now plug into the shared core, which AutoOrthos (Eureka Orthos) runs on too."),
+            new(NoteKind.Improved, "Long walks in town are made on a mount (Mount Roulette), flying where the zone allows it."),
+            new(NoteKind.Fixed, "The potion's regen is recognised whatever the dungeon, so the next potion is never drunk on top of it."),
+        ]),
         new("0.3.106", "A shared core", [
             new(NoteKind.Changed, "Nothing changes in game: most of AutoPalace now lives in a core shared with the deep dungeon "
                 + "plugins coming next (Eureka Orthos first). Every fix to walking, fights, learning and maps will reach all of them."),

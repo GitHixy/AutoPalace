@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T16:29:26+00:00",
+  "updated": "2026-12-22T16:40:33+00:00",
   "summary": {
     "floorsPlayed": 2256,
     "titleFloorsPlayed": 2256,
@@ -884,6 +884,11 @@
     }
   ],
   "improvements": [
+    {
+      "date": "2026-12-22",
+      "title": "Ready for its siblings",
+      "body": "The last Palace-only parts (hornets, hoard sacks, boss tactics) now plug into the shared core that AutoOrthos runs on too. Long walks in town go on a mount, and the potion's regen is recognised in every dungeon. Nothing changes in the Palace itself."
+    },
     {
       "date": "2026-12-22",
       "title": "A shared core",
