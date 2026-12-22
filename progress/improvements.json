@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-23",
+    "title": "Every client language",
+    "body": "On non-English clients the job is now recognised by its English code, so the ranged pull, the Dark Knight's drain, the witched single target and the records work there too."
+  },
+  {
     "date": "2026-12-22",
     "title": "Moves known by name",
     "body": "Monster moves the game casts under a different id than the bestiary's are now recognised by name, so they get dodged and braced for. Hiding behind walls no longer mistakes a slope for a wall, dangerous monsters fight alone, and the HQ food message is gone."

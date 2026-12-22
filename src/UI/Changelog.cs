@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.109", "Every client language", [
+            new(NoteKind.Fixed, "On German, French and Japanese clients the job is now recognised by its English code: the ranged "
+                + "pull, the Dark Knight's drain, the single target while witched and the records all work there too "
+                + "(the Warrior showed up as KRG in the records)."),
+        ]),
         new("0.3.108", "Moves known by name", [
             new(NoteKind.Fixed, "A monster move the game casts under another id than the bestiary's is now recognised by its name, "
                 + "so its dodge, gaze turn and the defensives before it all happen (in Eureka Orthos this was the Behemoth's "
