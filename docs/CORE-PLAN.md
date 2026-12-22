@@ -60,6 +60,8 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
 - Palace content still inside core files, to turn into profile hooks in phase 3: the `RageFreely` call and
   `RageForTime` (Runner.Floor), the Lust check (Runner.StatPotion), Ixtab/Ah Puch in the Tornado rule (Runner.Hits),
   the deadly-cast names (Runner.LastStand), `CairnGrid` (Runner.Atlas), pomander numbering (Runner.Overcap),
-  Quarrymill text, sacks and shop (Runner.Outside), the "AutoPalace" text in logs, the update notice and Theme.
+  Quarrymill text, sacks and shop (Runner.Outside), the NecroLens resource name (Bestiary).
+- 2026-12-22: the plugin's name in core text (log tag and file names, windows, update notice, chat) comes from the
+  profile: unchanged for AutoPalace.
 - Known: the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
   matches. Harmless while title runs start from 1; the profile needs the words before a plugin uses the shortcut.
