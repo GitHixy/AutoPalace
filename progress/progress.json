@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-22T14:38:52+00:00",
+  "updated": "2026-12-22T16:14:41+00:00",
   "summary": {
-    "floorsPlayed": 2235,
-    "titleFloorsPlayed": 2235,
+    "floorsPlayed": 2256,
+    "titleFloorsPlayed": 2256,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 47,
-    "nextFloor": 121,
+    "nextFloor": 151,
     "bestFloor": 155,
     "goal": 200
   },
@@ -31,11 +31,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 708,
-      "titleFloors": 708,
+      "floors": 729,
+      "titleFloors": 729,
       "deaths": 3,
       "deepestFloor": 155,
-      "hoursPlayed": 33.2
+      "hoursPlayed": 34.7
     },
     {
       "job": "DRK",
@@ -246,10 +246,10 @@
     {
       "from": 121,
       "to": 130,
-      "plays": 89,
+      "plays": 90,
       "deaths": 2,
       "timeouts": 0,
-      "avgSeconds": 227.6,
+      "avgSeconds": 229.4,
       "avgLowestHp": 0.723,
       "emergencyHp": 0.58,
       "favouriteStyle": "Direct"
@@ -257,23 +257,23 @@
     {
       "from": 131,
       "to": 140,
-      "plays": 58,
+      "plays": 68,
       "deaths": 4,
       "timeouts": 1,
-      "avgSeconds": 244.2,
-      "avgLowestHp": 0.694,
-      "emergencyHp": 0.65,
+      "avgSeconds": 238.7,
+      "avgLowestHp": 0.712,
+      "emergencyHp": 0.64,
       "favouriteStyle": "Direct"
     },
     {
       "from": 141,
       "to": 150,
-      "plays": 20,
+      "plays": 30,
       "deaths": 0,
       "timeouts": 1,
-      "avgSeconds": 333.0,
-      "avgLowestHp": 0.585,
-      "emergencyHp": 0.53,
+      "avgSeconds": 322.3,
+      "avgLowestHp": 0.611,
+      "emergencyHp": 0.56,
       "favouriteStyle": "Direct"
     },
     {
@@ -428,9 +428,9 @@
     },
     {
       "name": "Ah Puch",
-      "encounters": 5,
+      "encounters": 6,
       "kills": 2,
-      "avgLowestHp": 0.578,
+      "avgLowestHp": 0.622,
       "deepestFloor": 140,
       "risky": true
     },
@@ -444,7 +444,7 @@
     },
     {
       "name": "Mimic",
-      "encounters": 279,
+      "encounters": 280,
       "kills": 2,
       "avgLowestHp": 0.812,
       "deepestFloor": 155,
@@ -476,18 +476,10 @@
     },
     {
       "name": "Deep Palace Guard",
-      "encounters": 20,
+      "encounters": 23,
       "kills": 1,
-      "avgLowestHp": 0.671,
+      "avgLowestHp": 0.694,
       "deepestFloor": 138,
-      "risky": true
-    },
-    {
-      "name": "Deep Palace Manticore",
-      "encounters": 9,
-      "kills": 1,
-      "avgLowestHp": 0.691,
-      "deepestFloor": 143,
       "risky": true
     },
     {
@@ -496,6 +488,14 @@
       "kills": 1,
       "avgLowestHp": 0.696,
       "deepestFloor": 99,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Manticore",
+      "encounters": 11,
+      "kills": 1,
+      "avgLowestHp": 0.701,
+      "deepestFloor": 143,
       "risky": true
     },
     {
@@ -540,9 +540,9 @@
     },
     {
       "name": "Deep Palace Ogre",
-      "encounters": 38,
+      "encounters": 43,
       "kills": 1,
-      "avgLowestHp": 0.758,
+      "avgLowestHp": 0.773,
       "deepestFloor": 135,
       "risky": true
     },
@@ -556,9 +556,9 @@
     },
     {
       "name": "Deep Palace Monk",
-      "encounters": 24,
+      "encounters": 26,
       "kills": 1,
-      "avgLowestHp": 0.78,
+      "avgLowestHp": 0.789,
       "deepestFloor": 139,
       "risky": true
     },
@@ -684,17 +684,17 @@
     },
     {
       "name": "Tisiphone",
-      "encounters": 1,
+      "encounters": 2,
       "kills": 0,
-      "avgLowestHp": 0.441,
+      "avgLowestHp": 0.446,
       "deepestFloor": 150,
       "risky": false
     },
     {
       "name": "Fanatic Succubus",
-      "encounters": 1,
+      "encounters": 2,
       "kills": 0,
-      "avgLowestHp": 0.441,
+      "avgLowestHp": 0.446,
       "deepestFloor": 150,
       "risky": false
     },
@@ -746,7 +746,7 @@
     },
     {
       "name": "Charybdis",
-      "seen": 186,
+      "seen": 188,
       "worst": 0.973,
       "average": 0.017
     },
@@ -770,7 +770,7 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 151,
+      "seen": 154,
       "worst": 0.732,
       "average": 0.014
     },
@@ -788,19 +788,19 @@
     },
     {
       "name": "Infatuation",
-      "seen": 754,
+      "seen": 756,
       "worst": 0.69,
       "average": 0.011
     },
     {
       "name": "Entropic Flame",
-      "seen": 151,
+      "seen": 153,
       "worst": 0.68,
       "average": 0.014
     },
     {
       "name": "Blizzard",
-      "seen": 3197,
+      "seen": 3201,
       "worst": 0.678,
       "average": 0.033
     },
@@ -824,7 +824,7 @@
     },
     {
       "name": "Stone",
-      "seen": 2919,
+      "seen": 2963,
       "worst": 0.5,
       "average": 0.037
     },
@@ -842,13 +842,13 @@
     },
     {
       "name": "Void Aero",
-      "seen": 45,
+      "seen": 61,
       "worst": 0.434,
-      "average": 0.032
+      "average": 0.027
     },
     {
       "name": "Water",
-      "seen": 1850,
+      "seen": 1882,
       "worst": 0.431,
       "average": 0.038
     },
@@ -860,7 +860,7 @@
     },
     {
       "name": "Flood",
-      "seen": 154,
+      "seen": 158,
       "worst": 0.421,
       "average": 0.018
     },
