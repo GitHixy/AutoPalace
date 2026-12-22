@@ -63,5 +63,7 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
   Quarrymill text, sacks and shop (Runner.Outside), the NecroLens resource name (Bestiary).
 - 2026-12-22: the plugin's name in core text (log tag and file names, windows, update notice, chat) comes from the
   profile: unchanged for AutoPalace.
+- 2026-12-22: 0.3.106 released, the first AutoPalace built on the core (CI built it from the submodule, same 221
+  types as the local build). In game since floor 121 with no errors. Phase 2 done; phase 3 (AutoOrthos) next.
 - Known: the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
   matches. Harmless while title runs start from 1; the profile needs the words before a plugin uses the shortcut.
