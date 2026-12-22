@@ -292,7 +292,7 @@ public class PomanderPolicyTests
     // ------------------------------------------------------------ 91-99 and Resolution
 
     [Fact]
-    public void ResolutionOn91To99KeepsOneForNybeth()
+    public void ResolutionOn91To99KeepsThreeForNybeth()
     {
         var c = With(Ctx(95), (Pomander.Resolution, 4));
         c.InCombat = true;
@@ -301,6 +301,19 @@ public class PomanderPolicyTests
 
         c.Palace.Pomanders[(int)Pomander.Resolution] = 2;
         Assert.Null(Pick(c));
+    }
+
+    [Fact]
+    public void ResolutionOn91To99KeepsThreeEvenWhenHurting()
+    {
+        var c = With(Ctx(97), (Pomander.Resolution, 3));
+        c.InCombat = true;
+        c.Aggro = 3;
+        c.HpRatio = 0.4f;
+        Assert.Null(Pick(c));
+
+        c.Palace.Pomanders[(int)Pomander.Resolution] = 4;
+        Assert.Equal(Pomander.Resolution, Pick(c));
     }
 
     // ------------------------------------------------------------ out of combat

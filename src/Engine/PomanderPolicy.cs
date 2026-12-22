@@ -159,9 +159,9 @@ public static class PomanderPolicy
         // set. Two or more on us, or one that has us under 60%: Resolution.
         if (c.InCombat && c.Kind == RunKind.Title && p.Floor is >= 91 and <= 99 && Fresh(Pomander.Resolution)
             && c.HpRatio >= 0.35f && (c.Aggro >= 2 || (c.Aggro >= 1 && c.HpRatio < 0.6f))
-            // Three are kept for Nybeth (one per Corse wave, so they stay down). Past three, freely; the fourth-to-last
-            // only when the HP says this fight is the one that matters.
-            && (p.Count(Pomander.Resolution) > 3 || p.Count(Pomander.Resolution) >= 2 && c.HpRatio < c.Plan.EmergencyHp))
+            // Three are kept for Nybeth, one per Corse wave so each stays down, whatever the HP: arriving with three
+            // the fight ends in about 280 s; with one the Corses keep coming back and most of those runs die.
+            && p.Count(Pomander.Resolution) > 3)
             return (Pomander.Resolution, $"{c.Aggro} on us on 91-99 (undead): Resolution");
 
         // 191-199: Resolution kills most in about three hits (Maygi); a group on us is what it's for.

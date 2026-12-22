@@ -229,7 +229,10 @@ public sealed unsafe partial class Runner
         }
         else if (Named("Ah Puch"))
         {
-            if (Has(Pomander.Resolution)) pick = (Pomander.Resolution, "Resolution on Ah Puch (with Strength and Steel)");
+            // Only once Ah Puch himself is in the fight: he can stand still for half a minute while his Followers come,
+            // and a Resolution spent on them wears off as he joins, with our HP already down from their hits.
+            var bossIn = (boss.StatusFlags & Dalamud.Game.ClientState.Objects.Enums.StatusFlags.InCombat) != 0;
+            if (bossIn && Has(Pomander.Resolution)) pick = (Pomander.Resolution, "Resolution on Ah Puch (with Strength and Steel)");
         }
         else if (Named("Spurge"))
         {

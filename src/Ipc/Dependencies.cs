@@ -94,13 +94,14 @@ public sealed class Dependencies
     /// <summary>Bumped when anything changes, so the UI and chat only react to changes.</summary>
     public int Revision { get; private set; }
 
-    public Dependencies(Vbm vbm, Navmesh navmesh)
+    public Dependencies(Vbm vbm, Navmesh navmesh, Knightshopper knightshopper)
     {
         All =
         [
             new("BossMod (VBM)", ["BossMod"], true, "Fights, dodges, explores each floor and opens coffers. VBM from veyn's repository (BossModReborn isn't supported).", VeynRepo, () => vbm.Available && vbm.Backend == BossModBackend.Vbm),
             new("vnavmesh", ["vnavmesh"], true, "Walks to the captain and the vendor in Quarrymill, and around boss arenas.", VeynRepo, () => navmesh.Available),
             new("Palantir", ["Palantir", "PalacePal"], true, "Known trap locations: VBM, the walks round and the stuck helpers all steer around them. Without it only revealed traps are avoided, and that has cost runs.", null),
+            new("Knightshopper", ["Knightshopper"], false, "Spends tomestones between runs, before they reach the cap (Settings, Tomestones).", "https://puni.sh/api/repository/knightmore", () => knightshopper.Available),
         ];
     }
 

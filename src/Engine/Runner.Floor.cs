@@ -590,6 +590,9 @@ public sealed unsafe partial class Runner
         Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Status>(Dalamud.Game.ClientLanguage.English).GetRowOrDefault(statusId)?.Name.ExtractText(),
         "Silence", StringComparison.OrdinalIgnoreCase);
     private DateTime lastPotionRefusal = DateTime.MinValue;
+    private string lastPotionRefusalReason = string.Empty;
+    private DateTime potionBusySince = DateTime.MinValue;
+    private DateTime lastPotionBusyLog = DateTime.MinValue;
 
     /// <summary>
     /// VBM drinks potions in fights, but the floor-80 boss still took us to 10%. Under 30% in a fight,
@@ -619,12 +622,28 @@ public sealed unsafe partial class Runner
             : !GameActions.FreeToUseItem() ? null   // busy for a moment: tried again next frame
             : !GameActions.UseItem(Ids.SustainingPotion) && !(readyBefore && GameActions.ItemJustUsed(Ids.SustainingPotion)) ? $"the game refused it (recast status {GameActions.ItemStatus(Ids.SustainingPotion)}, {GameActions.ItemRecastInfo(Ids.SustainingPotion)})"
             : string.Empty;
-        if (refused == null) return false;
+        if (refused == null)
+        {
+            // Busy (casting, locked or incapacitated): said once if it lasts, so a death after a refusal shows why.
+            if (potionBusySince == DateTime.MinValue) potionBusySince = now;
+            else if (now - potionBusySince > TimeSpan.FromSeconds(2) && now - lastPotionBusyLog > TimeSpan.FromSeconds(5))
+            {
+                lastPotionBusyLog = now;
+                Plugin.Log.Debug("Floor {Floor}: no Sustaining Potion at HP {Hp:P0} ({Why}) for {S:0.0}s: casting {C}, incapacitated {I}",
+                    floor, GameActions.HpRatio, why, (now - potionBusySince).TotalSeconds, GameActions.Player?.IsCasting, GameActions.Incapacitated);
+            }
+            return false;
+        }
+        potionBusySince = DateTime.MinValue;
         if (refused.Length > 0)
         {
-            if (now - lastPotionRefusal > TimeSpan.FromSeconds(10))
+            // Every new reason is logged; the same one at most every 10 s.
+            // Up to the status code: the rest is a timer that changes every frame.
+            var reason = refused.Split(',')[0];
+            if (reason != lastPotionRefusalReason || now - lastPotionRefusal > TimeSpan.FromSeconds(10))
             {
                 lastPotionRefusal = now;
+                lastPotionRefusalReason = reason;
                 Plugin.Log.Info("Floor {Floor}: no Sustaining Potion at HP {Hp:P0} ({Why}): {Reason}", floor, GameActions.HpRatio, why, refused);
             }
             return false;

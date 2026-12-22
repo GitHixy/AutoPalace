@@ -422,6 +422,50 @@ public sealed class MainWindow : Window
 
     // ------------------------------------------------------------------ Settings
 
+    private void DrawTomestones()
+    {
+        Theme.Rule();
+        Theme.SectionHeader("Tomestones", FontAwesomeIcon.Coins);
+        var ks = Runner.Knightshopper;
+        var spend = Config.SpendTomestones;
+        if (Theme.ToggleRow("Spend tomestones with Knightshopper", ref spend,
+                "Between runs, once out of the Palace, Knightshopper buys your saved tomestone list when Poetics, Mathematics or Mnemonics reach the line below, then AutoPalace goes back. "
+                + "In Knightshopper: turn both IPC switches on and add AutoPalace to the allowed plugins. Its \"Keep at least\" and IPC minimums still apply."))
+        { Config.SpendTomestones = spend; Changed(); }
+        if (!ks.Available)
+        {
+            ImGui.TextColored(Theme.TextFaint, "Knightshopper isn't loaded (puni.sh/api/repository/knightmore).");
+            return;
+        }
+        if (!Config.SpendTomestones) return;
+
+        var lists = ks.TomestoneLists();
+        var current = Array.FindIndex(lists, l => l.Id.ToString() == Config.TomestoneListId);
+        var label = current >= 0 ? lists[current].Name : "The list selected in Knightshopper";
+        ImGui.TextColored(Theme.TextMuted, "List");
+        ImGui.SameLine();
+        ImGui.SetNextItemWidth(260);
+        if (ImGui.BeginCombo("##tomelist", label))
+        {
+            if (ImGui.Selectable("The list selected in Knightshopper", current < 0)) { Config.TomestoneListId = string.Empty; Changed(); }
+            foreach (var l in lists)
+                if (ImGui.Selectable($"{l.Name}##{l.Id}", l.Id.ToString() == Config.TomestoneListId)) { Config.TomestoneListId = l.Id.ToString(); Changed(); }
+            ImGui.EndCombo();
+        }
+
+        foreach (var (name, have, _) in Runner.Tomestones())
+        {
+            var line = name switch { "Poetics" => Config.PoeticsSpendAt, "Mathematics" => Config.MathematicsSpendAt, _ => Config.MnemonicsSpendAt };
+            if (Theme.SliderInt($"{name}: shop at (have {have:N0}, 0 = never)", ref line, 0, 2000))
+            {
+                if (name == "Poetics") Config.PoeticsSpendAt = line;
+                else if (name == "Mathematics") Config.MathematicsSpendAt = line;
+                else Config.MnemonicsSpendAt = line;
+                Changed();
+            }
+        }
+    }
+
     private void DrawSettings()
     {
         Theme.SectionHeader("Campaign", FontAwesomeIcon.Flag);
@@ -452,6 +496,8 @@ public sealed class MainWindow : Window
         if (Theme.ToggleRow("Have the hoard sacks appraised", ref sacks,
                 "Between runs, at Quarrymill, the Expedition Bishop next to the captain appraises the Bronze/Iron/Silver/Gold-trimmed Sacks from the Accursed Hoard (they can't be opened any other way). Needs at least 2 free inventory slots."))
         { Config.OpenSacks = sacks; Changed(); }
+
+        DrawTomestones();
 
         Theme.Rule();
         Theme.SectionHeader("Safety", FontAwesomeIcon.ShieldAlt);

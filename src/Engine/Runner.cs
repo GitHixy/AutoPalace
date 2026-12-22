@@ -79,7 +79,7 @@ public sealed partial class Runner : IDisposable
             plugin.ConfigService.Save();
         }
         Community = new CommunityReporter(dir, Config.InstallId, () => Config.ShareAnonymousStats);
-        Deps = new Dependencies(Vbm, Navmesh);
+        Deps = new Dependencies(Vbm, Navmesh, Knightshopper);
         HookPomanderFeedback();
     }
 

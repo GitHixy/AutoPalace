@@ -93,7 +93,8 @@ pathfinding, it makes every real walk wait.
 
 ## Outside (`Runner.Outside.cs`)
 
-Teleport to Quarrymill, appraise hoard sacks, buy potions (`PotionShop`, `Runner.Shop.cs`), talk to the
+Out of the hall, tomestones at their line: Knightshopper buys the saved list (`Runner.Tomestones.cs`, `Ipc/Knightshopper.cs`,
+once per trip outside). Then teleport to Quarrymill, appraise hoard sacks, buy potions (`PotionShop`, `Runner.Shop.cs`), talk to the
 captain, pick the save slot (title or practice), queue in. After a lost title run, `Runner.AfterDeath.cs`
 follows the run plan (next job's gear set, or close the game / shut the PC down).
 

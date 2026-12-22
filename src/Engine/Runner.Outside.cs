@@ -36,6 +36,7 @@ public sealed unsafe partial class Runner
         queuedSince = DateTime.MinValue;
         ResetShopState();
         ResetSackState();
+        ResetTomestones();
     }
 
     private void UpdateOutside(DateTime now)
@@ -104,6 +105,10 @@ public sealed unsafe partial class Runner
 
         // The hall the Palace drops us in after a set: no teleporting from there, walk out the Exit.
         if (GameActions.Territory != Ids.SouthShroud && UpdateLeaveHall(now))
+            return;
+
+        // Tomestones near the cap: Knightshopper shops before we go back (it travels to the vendors itself).
+        if (queuedSince == DateTime.MinValue && saveMode == SaveMenuMode.None && UpdateTomestones(now))
             return;
 
         if (GameActions.Territory != Ids.SouthShroud)

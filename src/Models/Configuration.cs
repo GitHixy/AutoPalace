@@ -134,6 +134,17 @@ public sealed class Configuration
     /// <summary>Have the Expedition Bishop appraise the Accursed Hoard's trimmed sacks at Quarrymill between runs.</summary>
     public bool OpenSacks { get; set; } = true;
 
+    /// <summary>Between runs, have Knightshopper buy a saved tomestone list when a tomestone reaches its line.</summary>
+    public bool SpendTomestones { get; set; }
+
+    /// <summary>The Knightshopper tomestone list to buy; empty for the one selected in Knightshopper.</summary>
+    public string TomestoneListId { get; set; } = string.Empty;
+
+    /// <summary>Shop when this many are held (0: this tomestone is never a reason to shop). The cap is 2,000.</summary>
+    public int PoeticsSpendAt { get; set; } = 1500;
+    public int MathematicsSpendAt { get; set; } = 1500;
+    public int MnemonicsSpendAt { get; set; } = 1500;
+
     /// <summary>The setup guide was walked through once: Start no longer opens it while nothing is wrong.</summary>
     public bool SetupDone { get; set; }
 

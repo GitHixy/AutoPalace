@@ -28,6 +28,17 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.105", "Nybeth's three Resolutions, and tomestones", [
+            new(NoteKind.Fixed, "Floors 91-99 no longer spend the last three Pomanders of Resolution, even when hurting: Nybeth needs "
+                + "one per Corse wave. Arriving with three, the fight ends in about five minutes; with one, the Corses keep coming "
+                + "back and most of those runs died."),
+            new(NoteKind.Fixed, "Ah Puch (floor 140): the Resolution waits until Ah Puch himself is in the fight, instead of "
+                + "wearing off on his Followers while he stands still."),
+            new(NoteKind.Added, "Tomestones: between runs, Knightshopper can buy your saved tomestone list when Poetics, "
+                + "Mathematics or Mnemonics reach a line you set (Settings, Tomestones; off until turned on). In Knightshopper, "
+                + "add AutoPalace to the allowed plugins."),
+            new(NoteKind.Changed, "The log now says why a potion keeps failing in a fight, every time the reason changes."),
+        ]),
         new("0.3.104", "Rage goes on the kills", [
             new(NoteKind.Fixed, "Transformed by Rage, Lust or Resolution, the plugin no longer walks to the Accursed Hoard: the "
                 + "transformation's seconds go on the enemies, and the hoard is dug up once it ends."),
