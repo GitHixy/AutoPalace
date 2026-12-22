@@ -17,6 +17,9 @@ public interface IDungeonProfile
     /// <summary>The deepest floor.</summary>
     int LastFloor { get; }
 
+    /// <summary>The second floor the entry NPC can start from once unlocked (the first is always 1).</summary>
+    int ShortcutFloor { get; }
+
     /// <summary>Boss floors end a set and hold its boss.</summary>
     bool IsBossFloor(int floor);
 

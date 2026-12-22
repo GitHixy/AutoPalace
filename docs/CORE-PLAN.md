@@ -47,3 +47,5 @@ version changes, as today.
 ## Status
 
 - 2026-12-22: plan agreed; names, order and webhooks decided. Phase 1 starting.
+- Known: the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
+  matches. Harmless while title runs start from 1; the profile needs the words before a plugin uses the shortcut.

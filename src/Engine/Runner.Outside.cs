@@ -80,7 +80,7 @@ public sealed unsafe partial class Runner
             if (ActionReady(1.5))
             {
                 Addons.Callback(confirm, true, 8);
-                if (saveMode != SaveMenuMode.None && Run.StartFloor == 51 && !sawFloorChoice && Config.Floor51Unlocked == null)
+                if (saveMode != SaveMenuMode.None && Run.StartFloor == Dungeon.Current.ShortcutFloor && !sawFloorChoice && Config.Floor51Unlocked == null)
                     Config.Floor51Unlocked = false;
                 queuedSince = now;
                 Note($"Entering: {(Run.Kind == RunKind.Title ? "title run" : "practice")}, slot {Run.Slot + 1}.");
@@ -191,16 +191,17 @@ public sealed unsafe partial class Runner
             SetStep(Phase.Captain, "Choosing");
             if (ActionReady(0.8))
             {
-                // The start-floor menu lists floor 1 first and floor 51 second. Any other menu
+                // The start-floor menu lists floor 1 first and the shortcut floor second. Any other menu
                 // on the way in (new save, solo) wants its first option.
                 var options = Addons.Strings(select);
-                var isFloorChoice = Addons.FindOption(options, o => o.Contains("51")) >= 0;
+                var shortcut = Dungeon.Current.ShortcutFloor.ToString();
+                var isFloorChoice = Addons.FindOption(options, o => o.Contains(shortcut)) >= 0;
                 var pick = 0;
                 if (isFloorChoice)
                 {
                     sawFloorChoice = true;
                     Config.Floor51Unlocked = true;
-                    pick = Run!.StartFloor == 51 ? 1 : 0;
+                    pick = Run!.StartFloor == Dungeon.Current.ShortcutFloor ? 1 : 0;
                 }
                 Note($"Menu [{string.Join(" | ", options)}]: option {pick + 1}");
                 Addons.SelectOption(select, pick);

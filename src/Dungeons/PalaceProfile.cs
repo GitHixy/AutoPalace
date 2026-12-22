@@ -11,6 +11,7 @@ public sealed class PalaceProfile : IDungeonProfile
     public string Name => "Palace of the Dead";
     public uint DeepDungeonId => 1;
     public int LastFloor => 200;
+    public int ShortcutFloor => 51;
 
     public bool IsBossFloor(int floor) => floor > 0 && floor % 10 == 0;
     public int Bracket(int floor) => floor <= 0 ? 0 : Math.Clamp((floor - 1) / 10, 0, 19);
