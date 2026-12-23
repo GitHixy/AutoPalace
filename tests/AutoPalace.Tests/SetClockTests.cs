@@ -1,0 +1,29 @@
+using AutoPalace.Learning;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+public class SetClockTests
+{
+    private static readonly TimeSpan Usual = TimeSpan.FromMinutes(5.4);
+
+    private static FloorRecord Boss(double seconds, string job = "WAR", bool timedOut = false, bool died = false)
+        => new() { Floor = 30, Job = job, Seconds = seconds, TimedOut = timedOut, Died = died };
+
+    [Fact]
+    public void The_longest_of_the_last_three_wins_counts()
+    {
+        Assert.Equal(674, SetClock.BossSeconds([Boss(900), Boss(674), Boss(431), Boss(600)], "WAR", 30));
+        Assert.Equal(0, SetClock.BossSeconds([Boss(700, "BRD"), Boss(700, timedOut: true), Boss(700, died: true)], "WAR", 30));
+        Assert.Equal(0, SetClock.BossSeconds([Boss(700)], "WAR", 40));
+    }
+
+    [Fact]
+    public void A_long_boss_leaves_less_for_each_floor()
+    {
+        Assert.Equal(Usual, SetClock.PerFloor(Usual, 0));
+        Assert.Equal(Usual, SetClock.PerFloor(Usual, 300));
+        Assert.InRange(SetClock.PerFloor(Usual, 674).TotalMinutes, 5.0, 5.1);
+        Assert.Equal(3.5, SetClock.PerFloor(Usual, 3000).TotalMinutes, 3);
+    }
+}
