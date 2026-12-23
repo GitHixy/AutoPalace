@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-23T17:25:16+00:00",
+  "updated": "2026-12-23T17:55:14+00:00",
   "summary": {
-    "floorsPlayed": 2275,
-    "titleFloorsPlayed": 2275,
+    "floorsPlayed": 2286,
+    "titleFloorsPlayed": 2286,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 48,
-    "nextFloor": 11,
+    "nextFloor": 31,
     "bestFloor": 155,
     "goal": 200
   },
@@ -49,11 +49,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 437,
-      "titleFloors": 437,
+      "floors": 448,
+      "titleFloors": 448,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 14.7
+      "hoursPlayed": 15.2
     },
     {
       "job": "DRG",
@@ -125,24 +125,24 @@
     {
       "from": 11,
       "to": 20,
-      "plays": 199,
+      "plays": 200,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 112.8,
-      "avgLowestHp": 0.845,
-      "emergencyHp": 0.3,
+      "avgSeconds": 112.9,
+      "avgLowestHp": 0.841,
+      "emergencyHp": 0.33,
       "favouriteStyle": "Clear"
     },
     {
       "from": 21,
       "to": 30,
-      "plays": 188,
+      "plays": 198,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 157.3,
+      "avgSeconds": 157.6,
       "avgLowestHp": 0.76,
       "emergencyHp": 0.3,
-      "favouriteStyle": "Clear"
+      "favouriteStyle": "Level"
     },
     {
       "from": 31,
@@ -468,9 +468,9 @@
     },
     {
       "name": "Spurge",
-      "encounters": 40,
+      "encounters": 41,
       "kills": 1,
-      "avgLowestHp": 0.569,
+      "avgLowestHp": 0.559,
       "deepestFloor": 20,
       "risky": true
     },
@@ -532,9 +532,9 @@
     },
     {
       "name": "Palace Marolith",
-      "encounters": 97,
+      "encounters": 100,
       "kills": 1,
-      "avgLowestHp": 0.756,
+      "avgLowestHp": 0.757,
       "deepestFloor": 29,
       "risky": true
     },
@@ -604,9 +604,9 @@
     },
     {
       "name": "Palace Centaur",
-      "encounters": 115,
+      "encounters": 119,
       "kills": 1,
-      "avgLowestHp": 0.81,
+      "avgLowestHp": 0.813,
       "deepestFloor": 29,
       "risky": true
     },
@@ -776,13 +776,13 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 426,
+      "seen": 430,
       "worst": 0.707,
       "average": 0.016
     },
     {
       "name": "Acid Mist",
-      "seen": 174,
+      "seen": 176,
       "worst": 0.7,
       "average": 0.016
     },
@@ -800,15 +800,15 @@
     },
     {
       "name": "Blizzard",
-      "seen": 3201,
+      "seen": 3207,
       "worst": 0.678,
       "average": 0.033
     },
     {
       "name": "Leafstorm",
-      "seen": 160,
+      "seen": 161,
       "worst": 0.553,
-      "average": 0.093
+      "average": 0.096
     },
     {
       "name": "Brackish Drop",
@@ -836,7 +836,7 @@
     },
     {
       "name": "Berserk",
-      "seen": 265,
+      "seen": 271,
       "worst": 0.468,
       "average": 0.01
     },
