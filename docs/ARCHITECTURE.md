@@ -107,7 +107,7 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   as the character, until the first spot that is covered (a wall, with a yalm to spare on both sides) or out of the
   cast's range, within what we can run in the time left. Traps and sleeping monsters make a way dearer. Stopped on the
   way, it starts again from there. No cover in reach: we stay in the fight. A cast longer than 12 s (Lethargy makes them three times as long) is fought through until 12 s are left.
-  The same search takes a walk (the way out, a coffer) round a wall that stopped it.
+  The same search takes a walk (the way out, a coffer) round a wall that stopped it, or between the traps a Sight has shown.
 - **Closed corridors:** vnavmesh walks through the corridors a floor doesn't have. `ClosedCorridors` knows where their
   walls stand from the rooms' open sides, and every distance `Game/Walls.cs` gives counts them.
 - **Other walls nobody sees:** walking rays look for what stops the character (0x2000) or the

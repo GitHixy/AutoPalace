@@ -42,6 +42,28 @@ public class StepSearchTests
         Assert.True(search.Path!.Max(p => p.X) > 5);
     }
 
+    [Theory]
+    [InlineData(5f, true)]
+    [InlineData(3f, false)]
+    public void Between_two_traps_only_when_there_is_room(float gap, bool passes)
+    {
+        // A corridor 8 y wide with a trap on either side of its middle.
+        const float clearance = 1.8f;
+        var goal = new Vector3(0, 0, 20);
+        Vector3[] traps = [new(-gap / 2, 0, 10), new(gap / 2, 0, 10)];
+        var search = new StepSearch(Vector3.Zero, 100,
+            (a, b) => MathF.Abs(b.X) > gap / 2 + 1 || MathF.Abs(b.Z) > 30 || DodgeSpot.Crosses(a, b, traps, clearance) ? null : (b, 1f),
+            spot => Vector3.Distance(goal, spot) < 2.5f, goal);
+        Assert.True(search.Run(() => false));
+        Assert.Equal(passes, search.Path != null);
+        var at = Vector3.Zero;
+        foreach (var next in search.Path ?? [])
+        {
+            Assert.False(DodgeSpot.Crosses(at, next, traps, clearance));
+            at = next;
+        }
+    }
+
     [Fact]
     public void A_closed_room_has_no_cover_outside_it()
     {
