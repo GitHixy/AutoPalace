@@ -4,7 +4,7 @@ using Xunit;
 
 namespace AutoPalace.Tests;
 
-public class CoverSearchTests
+public class StepSearchTests
 {
     private readonly record struct Wall(Vector2 A, Vector2 B);
 
@@ -17,9 +17,9 @@ public class CoverSearchTests
         return Side(w.A, w.B, p) * Side(w.A, w.B, q) <= 0 && Side(p, q, w.A) * Side(p, q, w.B) <= 0;
     }
 
-    private static CoverSearch Search(Wall[] walls, float reach = 60, float edge = 30, Func<Vector3, float>? cost = null) => new(Vector3.Zero, reach,
+    private static StepSearch Search(Wall[] walls, float reach = 60, float edge = 30, Func<Vector3, float>? cost = null, Vector3? goal = null) => new(Vector3.Zero, reach,
         (a, b) => MathF.Abs(b.X) > edge || MathF.Abs(b.Z) > edge || walls.Any(w => Cuts(w, a, b)) ? null : (b, cost?.Invoke(b) ?? 1f),
-        spot => walls.Any(w => Cuts(w, Caster, spot)));
+        spot => goal is { } g ? Vector3.Distance(g, spot) < 2.5f : walls.Any(w => Cuts(w, Caster, spot)), goal);
 
     private static void Holds(Wall[] walls, List<Vector3> path)
     {
@@ -75,12 +75,30 @@ public class CoverSearchTests
     public void In_slices_it_finds_the_same_walk()
     {
         Wall[] walls = [new(new(-9, 1.1f), new(5, 1.1f))];
-        CoverSearch whole = Search(walls), sliced = Search(walls);
+        StepSearch whole = Search(walls), sliced = Search(walls);
         whole.Run(() => false);
         var slices = 1;
         while (!sliced.Run(() => true)) slices++;
         Assert.True(slices > 10);
         Assert.Equal(whole.Path, sliced.Path);
+    }
+
+    [Fact]
+    public void A_known_goal_is_found_round_a_wall_with_less_looking()
+    {
+        Wall[] walls = [new(new(-6, 8), new(6, 8))];
+        Vector3 goal = new(0, 0, 20);
+        StepSearch aimed = Search(walls, goal: goal), blind = new(Vector3.Zero, 60, (a, b) => walls.Any(w => Cuts(w, a, b)) ? null : (b, 1f), s => Vector3.Distance(goal, s) < 2.5f);
+        aimed.Run(() => false);
+        blind.Run(() => false);
+        var at = Vector3.Zero;
+        foreach (var next in aimed.Path!)
+        {
+            Assert.DoesNotContain(walls, w => Cuts(w, at, next));
+            at = next;
+        }
+        Assert.True(Vector3.Distance(at, goal) < 2.5f);
+        Assert.True(aimed.Looked < blind.Looked / 2);
     }
 
     [Fact]
