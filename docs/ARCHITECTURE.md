@@ -88,7 +88,8 @@ takes over again with the right preset. The overlay shows the reasons ("AutoPala
 
 `SafeMoveTo` (`Runner.SafeNav.cs`) is how AutoPalace walks: it asks vnavmesh for a path, refuses paths through
 possible traps, sleeping monsters or walls (`PathHitsWall`), and falls back step by step (another way round, the
-fewest possible traps when healthy, back to VBM). vnavmesh runs one query at a time: never queue background
+fewest possible traps when healthy, back to VBM). A path through a closed corridor is planned again room by room, by the
+open doors (`RoomsOnTheWay`). vnavmesh runs one query at a time: never queue background
 pathfinding, it makes every real walk wait.
 
 ## Dodging (`Runner.Dodge.cs`, `DodgeSpot.cs`)

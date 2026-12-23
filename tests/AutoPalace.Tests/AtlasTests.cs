@@ -51,6 +51,23 @@ public class AtlasTests
         => Assert.Null(CairnGrid.NextRoom(Floor(), 19, new HashSet<int> { 12, 16, 17, 18, 21 }));
 
     [Fact]
+    public void TheWayGoesThroughOpenDoorsOnly()
+    {
+        Assert.Equal([18, 17, 16, 21], CairnGrid.Way(Doors((16, 2 | 8), (17, 4 | 8), (18, 4 | 8), (19, 4), (21, 1), (22, 0x20)), 19, 21));
+        // 17 has a door south to 22, 16 none to 21.
+        Assert.Equal([17, 22], CairnGrid.Way(Doors((16, 8), (17, 2 | 4 | 8), (18, 4), (21, 8), (22, 1 | 4)), 18, 22));
+        Assert.Empty(CairnGrid.Way(Doors((17, 8), (18, 4), (22, 0x20)), 18, 22));
+        Assert.Empty(CairnGrid.Way(Doors((18, 4)), 18, 18));
+
+        static int[] Doors(params (int Room, int Flags)[] open)
+        {
+            var rooms = new int[25];
+            foreach (var (room, flags) in open) rooms[room] = flags;
+            return rooms;
+        }
+    }
+
+    [Fact]
     public void NorthWestIsNegative()
     {
         var at = CairnGrid.Estimate(new Vector2(0, 0), 0, 24);
