@@ -132,10 +132,11 @@ public static class PomanderPolicy
         {
             if (cfg.PomanderRaisingOnBoss && c.Kind == RunKind.Title && Fresh(Pomander.Raising) && !c.RaisingArmed)
                 return (Pomander.Raising, "Boss ahead: a second life");
-            // Bosses from 90 on get everything. Before that: Steel on bosses 10-40 even if it's the only one (their
-            // big hits, like Spurge's Leafstorm, hurt a low-level character), and both buffs from a stack of two.
+            // Bosses from 90 on get everything. Before that: Steel on bosses 20-40 even if it's the only one (their
+            // big hits hurt a low-level character), and both buffs from a stack of two. On 10 the only one is kept:
+            // Spurge's Leafstorm on 20 takes half our HP without it, about a fifth with it.
             bool ForBoss(Pomander x) => Fresh(x) && !Lasts(x) && (c.Kind != RunKind.Title || p.Floor >= 90
-                || x == Pomander.Steel && (p.Floor <= 40 || p.Count(x) >= 2)
+                || x == Pomander.Steel && (p.Floor is >= 20 and <= 40 || p.Count(x) >= 2)
                 || p.Count(x) >= 2);
             if (cfg.PomanderBuffsOnBoss && ForBoss(Pomander.Steel))
                 return (Pomander.Steel, "Boss ahead");

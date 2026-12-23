@@ -339,6 +339,18 @@ public class PomanderPolicyTests
         Assert.Equal(Pomander.Strength, Pick(c));
     }
 
+    [Theory]
+    [InlineData(10, 1, false)] // kept for the boss on 20
+    [InlineData(10, 2, true)]
+    [InlineData(20, 1, true)]
+    [InlineData(50, 1, false)]
+    public void TheOnlySteelIsForTheBossOn20(int floor, int count, bool used)
+    {
+        var c = With(Ctx(floor), (Pomander.Steel, count));
+        c.BossBuffsDone = false;
+        Assert.Equal(used ? Pomander.Steel : null, Pick(c));
+    }
+
     [Fact]
     public void NoBossSteelWhileTheLastOneLasts()
     {
