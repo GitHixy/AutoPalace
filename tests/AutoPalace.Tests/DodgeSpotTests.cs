@@ -218,6 +218,18 @@ public class DodgeSpotTests
         Assert.Null(DodgeSpot.Nearest(new(9, 0, 0), 2, Good));
     }
 
+    [Theory]
+    [InlineData(11, 0, -6, true)]     // past the caster, through its cone
+    [InlineData(11, 14, 14, false)]   // farther out
+    [InlineData(4, 0, 2, true)]       // from inside it to inside it
+    [InlineData(4, 0, 12, false)]     // out of it
+    public void A_walk_into_a_cone_being_cast(float fromZ, float toX, float toZ, bool into)
+    {
+        // The Look: 150 degrees, 8 y, from a caster looking at us.
+        var look = DodgeSpot.Zone.Cone(Vector3.Zero, 0, 8, 150, 0.5f);
+        Assert.Equal(into, DodgeSpot.WalksInto(look, new(0, 0, fromZ), new(toX, 0, toZ)));
+    }
+
     [Fact]
     public void Cover_past_a_trap_is_reached_with_a_turn()
     {
