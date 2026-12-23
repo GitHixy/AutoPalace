@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-23T17:03:50+00:00",
+  "updated": "2026-12-23T17:25:16+00:00",
   "summary": {
-    "floorsPlayed": 2262,
-    "titleFloorsPlayed": 2262,
+    "floorsPlayed": 2275,
+    "titleFloorsPlayed": 2275,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 48,
-    "nextFloor": 1,
+    "nextFloor": 11,
     "bestFloor": 155,
     "goal": 200
   },
@@ -49,11 +49,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 424,
-      "titleFloors": 424,
+      "floors": 437,
+      "titleFloors": 437,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 14.4
+      "hoursPlayed": 14.7
     },
     {
       "job": "DRG",
@@ -114,22 +114,22 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 196,
+      "plays": 200,
       "deaths": 0,
       "timeouts": 0,
       "avgSeconds": 87.5,
-      "avgLowestHp": 0.879,
+      "avgLowestHp": 0.876,
       "emergencyHp": 0.3,
       "favouriteStyle": "Level"
     },
     {
       "from": 11,
       "to": 20,
-      "plays": 190,
+      "plays": 199,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 113.5,
-      "avgLowestHp": 0.846,
+      "avgSeconds": 112.8,
+      "avgLowestHp": 0.845,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
     },
@@ -636,9 +636,9 @@
     },
     {
       "name": "Palace Beetle",
-      "encounters": 143,
+      "encounters": 146,
       "kills": 1,
-      "avgLowestHp": 0.931,
+      "avgLowestHp": 0.932,
       "deepestFloor": 9,
       "risky": true
     },
@@ -776,13 +776,13 @@
     },
     {
       "name": "Rotten Stench",
-      "seen": 424,
+      "seen": 426,
       "worst": 0.707,
-      "average": 0.017
+      "average": 0.016
     },
     {
       "name": "Acid Mist",
-      "seen": 173,
+      "seen": 174,
       "worst": 0.7,
       "average": 0.016
     },
@@ -806,13 +806,13 @@
     },
     {
       "name": "Leafstorm",
-      "seen": 159,
+      "seen": 160,
       "worst": 0.553,
-      "average": 0.091
+      "average": 0.093
     },
     {
       "name": "Brackish Drop",
-      "seen": 566,
+      "seen": 571,
       "worst": 0.551,
       "average": 0.01
     },
@@ -866,9 +866,9 @@
     },
     {
       "name": "Rhino Attack",
-      "seen": 277,
+      "seen": 279,
       "worst": 0.406,
-      "average": 0.062
+      "average": 0.063
     },
     {
       "name": "Shriek",
@@ -878,7 +878,7 @@
     },
     {
       "name": "Labored Leap",
-      "seen": 130,
+      "seen": 132,
       "worst": 0.391,
       "average": 0.015
     }
