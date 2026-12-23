@@ -101,7 +101,9 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   vnavmesh's own path to it is checked too: a detour or a path that stops short means a wall.
 - **Hiding:** spots behind a wall and spots out of range, all with a path; the shortest walk that holds and fits in
   the time left. Covered means a wall with a yalm to spare on both sides.
-- **Walls nobody sees:** the navmesh leaves out some, and the rays (`Game/Walls.cs`) see one material only. A dodge
+- **Closed corridors:** vnavmesh walks through the corridors a floor doesn't have. `ClosedCorridors` knows where their
+  walls stand from the rooms' open sides, and every distance `Game/Walls.cs` gives counts them.
+- **Other walls nobody sees:** the rays see one material only, and the navmesh leaves out some. A dodge
   that stops moving remembers the place and the heading (`RememberBump`) for the rest of the floor, and logs what is
   solid there.
 - **When it can't work:** the invulnerability goes up in the last two seconds (`LastStand`), judged by the worst the
