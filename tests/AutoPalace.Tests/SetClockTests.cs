@@ -13,9 +13,19 @@ public class SetClockTests
     [Fact]
     public void The_longest_of_the_last_three_wins_counts()
     {
-        Assert.Equal(674, SetClock.BossSeconds([Boss(900), Boss(674), Boss(431), Boss(600)], "WAR", 30));
-        Assert.Equal(0, SetClock.BossSeconds([Boss(700, "BRD"), Boss(700, timedOut: true), Boss(700, died: true)], "WAR", 30));
-        Assert.Equal(0, SetClock.BossSeconds([Boss(700)], "WAR", 40));
+        Assert.Equal(674, SetClock.BossSeconds([Boss(900), Boss(674), Boss(431), Boss(600)], "WAR", 30, true));
+        Assert.Equal(0, SetClock.BossSeconds([Boss(700, "BRD"), Boss(700, timedOut: true), Boss(700, died: true)], "WAR", 30, true));
+        Assert.Equal(0, SetClock.BossSeconds([Boss(700)], "WAR", 40, true));
+    }
+
+    [Fact]
+    public void A_fight_won_with_a_Strength_takes_longer_without_one()
+    {
+        var helped = Boss(446);
+        helped.Pomanders = ["Strength"];
+        Assert.Equal(446, SetClock.BossSeconds([helped], "WAR", 30, true));
+        Assert.Equal(580, SetClock.BossSeconds([helped], "WAR", 30, false), 0);
+        Assert.Equal(559, SetClock.BossSeconds([Boss(559)], "WAR", 30, false));
     }
 
     [Fact]
