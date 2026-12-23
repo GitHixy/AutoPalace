@@ -112,6 +112,7 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   cast has done.
 - **During a gaze:** the step that turns our back never ends in another monster's circle, line or cone, and we walk
   out of one that is on us, back still to the gaze. `AreaOf` reads the shapes from the game's own action data.
+  A gaze known to be a cone (`GazeCone`) is left by its side at the start of the cast, and ignored from outside it.
 
 ## Learning
 

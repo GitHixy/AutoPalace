@@ -200,6 +200,18 @@ public class DodgeSpotTests
         => Assert.Equal(safe, DodgeSpot.Zone.Cone(Vector3.Zero, 0, 6, 120, 0.5f).Safe(new(x, 0, z)));
 
     [Fact]
+    public void Out_of_a_gaze_cone_by_its_side_within_melee_range()
+    {
+        var front = new Vector3(0, 0, 3.8f);
+        var cone = DodgeSpot.Zone.Cone(Vector3.Zero, 0, 8, 120, 0.5f);
+        var spot = DodgeSpot.Among(front, [cone], [], 2, s => s.Length() <= 5);
+        Assert.False(cone.Safe(front));
+        Assert.NotNull(spot);
+        Assert.True(cone.Safe(spot.Value));
+        Assert.InRange(Vector3.Distance(front, spot.Value), 1, 6);
+    }
+
+    [Fact]
     public void ALineTurnsWithTheCaster()
     {
         var east = DodgeSpot.Zone.Line(Vector3.Zero, MathF.PI / 2, 20, 2, 0.5f);
