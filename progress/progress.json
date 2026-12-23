@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-23T16:59:26+00:00",
+  "updated": "2026-12-23T17:03:50+00:00",
   "summary": {
-    "floorsPlayed": 2258,
-    "titleFloorsPlayed": 2258,
+    "floorsPlayed": 2262,
+    "titleFloorsPlayed": 2262,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -49,11 +49,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 420,
-      "titleFloors": 420,
+      "floors": 424,
+      "titleFloors": 424,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 14.3
+      "hoursPlayed": 14.4
     },
     {
       "job": "DRG",
@@ -114,11 +114,11 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 192,
+      "plays": 196,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 87.8,
-      "avgLowestHp": 0.88,
+      "avgSeconds": 87.5,
+      "avgLowestHp": 0.879,
       "emergencyHp": 0.3,
       "favouriteStyle": "Level"
     },
@@ -644,7 +644,7 @@
     },
     {
       "name": "Palace Ziz",
-      "encounters": 81,
+      "encounters": 82,
       "kills": 1,
       "avgLowestHp": 0.943,
       "deepestFloor": 4,
@@ -872,7 +872,7 @@
     },
     {
       "name": "Shriek",
-      "seen": 478,
+      "seen": 481,
       "worst": 0.392,
       "average": 0.007
     },
