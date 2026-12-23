@@ -71,28 +71,6 @@ public class DodgeSpotTests
         Assert.False(DodgeSpot.Straight(Me, spot, []));
     }
 
-    [Fact]
-    public void ANearSpotThroughAWallLosesToAFartherOneWithAWay()
-    {
-        Vector3 through = new(8, 0, 3), round = new(8, 0, 12);
-        Assert.Equal(round, DodgeSpot.Reachable(Me, [(through, [through]), (round, [new(4, 0, 10), new(7, 0, 10), round])], 60, Open));
-    }
-
-    [Fact]
-    public void TheShortestWalkWinsNotTheNearestSpot()
-    {
-        Vector3 near = new(3, 0, 3), far = new(0, 0, 9);
-        Assert.Equal(far, DodgeSpot.Reachable(Me, [(near, [new(0, 0, 20), near]), (far, [far])], 60, Open));
-    }
-
-    [Fact]
-    public void AWalkLongerThanTheCastAllowsIsNoWay()
-        => Assert.Null(DodgeSpot.Reachable(Me, [(new(0, 0, 53), [new(0, 0, 53)])], 40, Open));
-
-    [Fact]
-    public void NoWalkHoldsOrNoPathAtAll()
-        => Assert.Null(DodgeSpot.Reachable(Me, [(new(8, 0, 3), [new(8, 0, 3)]), (new(3, 0, 3), [])], 60, Open));
-
     private static Vector3? Fewest(Func<Vector3, bool> walkable, params Vector3[] traps)
         => DodgeSpot.AroundOrFewestTraps(Me, Vector3.Zero, Away, [10, 5], traps, 2, walkable);
 
@@ -228,20 +206,6 @@ public class DodgeSpotTests
         // The Look: 150 degrees, 8 y, from a caster looking at us.
         var look = DodgeSpot.Zone.Cone(Vector3.Zero, 0, 8, 150, 0.5f);
         Assert.Equal(into, DodgeSpot.WalksInto(look, new(0, 0, fromZ), new(toX, 0, toZ)));
-    }
-
-    [Fact]
-    public void Cover_past_a_trap_is_reached_with_a_turn()
-    {
-        // Hiding from Quake, straight over an Impeding Trap.
-        Vector3 trap = new(0, 0, 6), cover = new(0, 0, 12);
-        var way = DodgeSpot.OneTurn(Vector3.Zero, [cover], 20, [trap], 2.2f, (_, _) => true);
-        Assert.NotNull(way);
-        Assert.Equal(cover, way.Value.Goal);
-        Assert.False(DodgeSpot.Crosses(Vector3.Zero, way.Value.Turn, [trap], 2.2f));
-        Assert.False(DodgeSpot.Crosses(way.Value.Turn, cover, [trap], 2.2f));
-        Assert.Null(DodgeSpot.OneTurn(Vector3.Zero, [cover], 12, [trap], 2.2f, (_, _) => true));
-        Assert.Null(DodgeSpot.OneTurn(Vector3.Zero, [cover], 20, [trap], 2.2f, (_, _) => false));
     }
 
     [Fact]

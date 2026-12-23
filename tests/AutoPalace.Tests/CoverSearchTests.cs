@@ -1,0 +1,115 @@
+using System.Numerics;
+using AutoPalace.Engine;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+public class CoverSearchTests
+{
+    private readonly record struct Wall(Vector2 A, Vector2 B);
+
+    private static readonly Vector3 Caster = new(0, 0, -10);
+
+    private static bool Cuts(Wall w, Vector3 from, Vector3 to)
+    {
+        static float Side(Vector2 a, Vector2 b, Vector2 p) => (b.X - a.X) * (p.Y - a.Y) - (b.Y - a.Y) * (p.X - a.X);
+        Vector2 p = new(from.X, from.Z), q = new(to.X, to.Z);
+        return Side(w.A, w.B, p) * Side(w.A, w.B, q) <= 0 && Side(p, q, w.A) * Side(p, q, w.B) <= 0;
+    }
+
+    private static CoverSearch Search(Wall[] walls, float reach = 60, float edge = 30, Func<Vector3, float>? cost = null) => new(Vector3.Zero, reach,
+        (a, b) => MathF.Abs(b.X) > edge || MathF.Abs(b.Z) > edge || walls.Any(w => Cuts(w, a, b)) ? null : (b, cost?.Invoke(b) ?? 1f),
+        spot => walls.Any(w => Cuts(w, Caster, spot)));
+
+    private static void Holds(Wall[] walls, List<Vector3> path)
+    {
+        var at = Vector3.Zero;
+        foreach (var next in path)
+        {
+            Assert.DoesNotContain(walls, w => Cuts(w, at, next));
+            at = next;
+        }
+        Assert.Contains(walls, w => Cuts(w, Caster, at));
+    }
+
+    [Fact]
+    public void Cover_right_behind_a_wall_is_reached_round_its_end()
+    {
+        Wall[] walls = [new(new(-9, 1.1f), new(5, 1.1f))];
+        var search = Search(walls);
+        Assert.True(search.Run(() => false));
+        Holds(walls, search.Path!);
+        Assert.True(search.Path!.Max(p => p.X) > 5);
+    }
+
+    [Fact]
+    public void A_closed_room_has_no_cover_outside_it()
+    {
+        Wall[] walls = [new(new(-15, 9), new(15, 9)), new(new(-15, -15), new(15, -15)), new(new(-15, -15), new(-15, 9)), new(new(15, -15), new(15, 9))];
+        var search = Search(walls);
+        Assert.True(search.Run(() => false));
+        Assert.Null(search.Path);
+    }
+
+    [Fact]
+    public void Out_through_the_door_and_to_the_side_of_it()
+    {
+        Wall[] walls = [new(new(-15, 9), new(-2.5f, 9)), new(new(2.5f, 9), new(15, 9)), new(new(-15, -15), new(-15, 9)), new(new(15, -15), new(15, 9)), new(new(-15, -15), new(15, -15))];
+        var search = Search(walls);
+        Assert.True(search.Run(() => false));
+        Holds(walls, search.Path!);
+        Assert.True(search.Path![^1].Z > 9);
+    }
+
+    [Fact]
+    public void Cover_too_far_for_the_time_left_is_none()
+    {
+        Wall[] walls = [new(new(-40, 12), new(8, 12))];
+        Assert.True(Search(walls, reach: 60).Run(() => false));
+        var search = Search(walls, reach: 10);
+        Assert.True(search.Run(() => false));
+        Assert.Null(search.Path);
+    }
+
+    [Fact]
+    public void In_slices_it_finds_the_same_walk()
+    {
+        Wall[] walls = [new(new(-9, 1.1f), new(5, 1.1f))];
+        CoverSearch whole = Search(walls), sliced = Search(walls);
+        whole.Run(() => false);
+        var slices = 1;
+        while (!sliced.Run(() => true)) slices++;
+        Assert.True(slices > 10);
+        Assert.Equal(whole.Path, sliced.Path);
+    }
+
+    [Fact]
+    public void Open_ground_leaves_no_needless_turns()
+    {
+        Wall[] walls = [new(new(14, -5), new(14, 25))];
+        var search = Search(walls);
+        search.Run(() => false);
+        Holds(walls, search.Path!);
+        Assert.InRange(search.Path!.Count, 1, 4);
+    }
+
+    [Fact]
+    public void A_costly_way_is_left_for_a_longer_open_one()
+    {
+        // The wall's near end is beside a sleeping pack, the far one isn't.
+        Wall[] walls = [new(new(-7, 3), new(5, 3))];
+        var search = Search(walls, cost: p => p.X > 3 ? 11 : 1);
+        search.Run(() => false);
+        Holds(walls, search.Path!);
+        Assert.True(search.Path!.Min(p => p.X) < -7);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0, 2, true)]      // on ahead
+    [InlineData(0, 0, 2, 0, false)]     // along it
+    [InlineData(0, 0, 0, -2, false)]    // back
+    [InlineData(0, -1, 0, 1, true)]     // past it from a step before
+    [InlineData(3, 0, 3, 2, false)]     // beside it
+    public void What_stopped_a_walk_is_a_wall_across_it(float x, float z, float toX, float toZ, bool through)
+        => Assert.Equal(through, DodgeSpot.ThroughBump(new(x, 0, z), new(toX, 0, toZ), [new(Vector3.Zero, Vector3.UnitZ)]));
+}
