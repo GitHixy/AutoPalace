@@ -65,7 +65,7 @@ Everything stays in the plugin's config folder (`brain.json`, `runs.jsonl`).
 
 ## Anonymous stats
 
-By default the plugin sends each floor it plays to the plugin site: job, floor, time, lowest HP, kills, whether it died and to what, the pomanders used, and the plugin version. A random id made on first run tells installations apart. Your character name, world and chat are never sent. The site adds everything up into community records and the bot's fixes come from them. Turn it off in Settings, "Share anonymous stats".
+By default the plugin sends each floor it plays to the plugin site: job, floor, time, lowest HP, kills, whether it died and to what, the pomanders used, the aetherpool, and the plugin version. A random id made on first run tells installations apart. Your character name, world and chat are never sent. The site adds everything up into community records and the bot's fixes come from them. Turn it off in Settings, "Share anonymous stats".
 
 ## Building
 
