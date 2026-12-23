@@ -29,6 +29,9 @@ def add(f,t,lv,m):
     f.last=t; f.lines.append((t,lv,m))
     s=re.search(r'\[(Exploring|Boss|Exiting)\] (.*)',m)
     if s: f.combat='fight' in s[2] and 'exploring' not in s[2]
+    # VBM clears for the Pylon alone between fights, and everything during one.
+    c=re.search(r'AutoDDConfig AutoClear (All|Passage)',m)
+    if c: f.combat=c[1]=='All'
     p=re.search(r'Cairn progress (\d+)/(\d+) after (\d+)',m)
     if p:
         f.kills=int(p[3])
