@@ -55,19 +55,23 @@ public class DodgeSpotTests
     public void ANearSpotThroughAWallLosesToAFartherOneWithAWay()
     {
         Vector3 through = new(8, 0, 3), round = new(8, 0, 12);
-        Assert.Equal(round, DodgeSpot.Reachable(Me, [(through, [through]), (round, [new(4, 0, 10), new(7, 0, 10), round])], Open));
+        Assert.Equal(round, DodgeSpot.Reachable(Me, [(through, [through]), (round, [new(4, 0, 10), new(7, 0, 10), round])], 60, Open));
     }
 
     [Fact]
     public void TheShortestWalkWinsNotTheNearestSpot()
     {
         Vector3 near = new(3, 0, 3), far = new(0, 0, 9);
-        Assert.Equal(far, DodgeSpot.Reachable(Me, [(near, [new(0, 0, 20), near]), (far, [far])], Open));
+        Assert.Equal(far, DodgeSpot.Reachable(Me, [(near, [new(0, 0, 20), near]), (far, [far])], 60, Open));
     }
 
     [Fact]
+    public void AWalkLongerThanTheCastAllowsIsNoWay()
+        => Assert.Null(DodgeSpot.Reachable(Me, [(new(0, 0, 53), [new(0, 0, 53)])], 40, Open));
+
+    [Fact]
     public void NoWalkHoldsOrNoPathAtAll()
-        => Assert.Null(DodgeSpot.Reachable(Me, [(new(8, 0, 3), [new(8, 0, 3)]), (new(3, 0, 3), [])], Open));
+        => Assert.Null(DodgeSpot.Reachable(Me, [(new(8, 0, 3), [new(8, 0, 3)]), (new(3, 0, 3), [])], 60, Open));
 
     [Fact]
     public void WallsAreRespected() => Assert.Null(DodgeSpot.Around(Me, Vector3.Zero, Away, 10, [], 2, _ => false));
