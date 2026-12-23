@@ -91,6 +91,22 @@ possible traps, sleeping monsters or walls (`PathHitsWall`), and falls back step
 fewest possible traps when healthy, back to VBM). vnavmesh runs one query at a time: never queue background
 pathfinding, it makes every real walk wait.
 
+## Dodging (`Runner.Dodge.cs`, `DodgeSpot.cs`)
+
+VBM dodges what it knows. `DodgeDirectional` handles the casts the bestiary marks: get behind, get in, get out of a
+blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, without the game, and has the tests.
+
+- **How far:** the blast's radius from the game's own data plus a yalm; a guess only when the data has none.
+- **Which way out:** the nearest spot in any direction with a clear ray, on the navmesh, past no possible trap.
+  vnavmesh's own path to it is checked too: a detour or a path that stops short means a wall.
+- **Hiding:** spots behind a wall and spots out of range, all with a path; the shortest walk that holds and fits in
+  the time left. Covered means a wall with a yalm to spare on both sides.
+- **Walls nobody sees:** the navmesh leaves out some, and the rays (`Game/Walls.cs`) see one material only. A dodge
+  that stops moving remembers the place and the heading (`RememberBump`) for the rest of the floor, and logs what is
+  solid there.
+- **When it can't work:** the invulnerability goes up in the last two seconds (`LastStand`), judged by the worst the
+  cast has done.
+
 ## Learning
 
 - **Brain** (`brain.json`): per role and per set of ten floors, five play styles ("arms": Direct, Level,
