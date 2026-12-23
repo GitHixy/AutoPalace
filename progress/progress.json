@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T16:54:16+00:00",
+  "updated": "2026-12-23T16:56:41+00:00",
   "summary": {
     "floorsPlayed": 2256,
     "titleFloorsPlayed": 2256,
@@ -22,8 +22,8 @@
   },
   "titleRun": {
     "active": true,
-    "attempt": 47,
-    "nextFloor": 151,
+    "attempt": 48,
+    "nextFloor": 1,
     "bestFloor": 155,
     "goal": 200
   },
