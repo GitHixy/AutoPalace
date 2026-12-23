@@ -93,6 +93,29 @@ public class DodgeSpotTests
     public void NoWalkHoldsOrNoPathAtAll()
         => Assert.Null(DodgeSpot.Reachable(Me, [(new(8, 0, 3), [new(8, 0, 3)]), (new(3, 0, 3), [])], 60, Open));
 
+    private static Vector3? Fewest(Func<Vector3, bool> walkable, params Vector3[] traps)
+        => DodgeSpot.AroundOrFewestTraps(Me, Vector3.Zero, Away, [10, 5], traps, 2, walkable);
+
+    [Fact]
+    public void A_closer_spot_is_taken_when_every_far_one_passes_a_trap()
+    {
+        // A row of traps 9 y out, all the way across.
+        var row = Enumerable.Range(-12, 25).Select(x => new Vector3(x, 0, 9)).Concat([new(-9, 0, 5), new(9, 0, 5), new(-9, 0, 3), new(9, 0, 3)]).ToArray();
+        Assert.Equal(5, Assert.NotNull(Fewest(_ => true, row)).Length(), 2);
+    }
+
+    [Fact]
+    public void With_no_clean_walk_the_one_past_the_fewest_traps_is_taken()
+    {
+        // Only straight out and 45 degrees to a side are open: two traps on the first, one on the other.
+        bool Open(Vector3 s) => s.Length() > 9 && (MathF.Abs(s.X) < 0.1f || MathF.Abs(MathF.Abs(s.X) - s.Z) < 0.1f && s.X > 0);
+        var spot = Assert.NotNull(Fewest(Open, new(0, 0, 6), new(0, 0, 9), new(7, 0, 7)));
+        Assert.True(spot.X > 5);
+    }
+
+    [Fact]
+    public void Nothing_walkable_gives_no_spot() => Assert.Null(Fewest(_ => false, new Vector3(0, 0, 6)));
+
     [Fact]
     public void WallsAreRespected() => Assert.Null(DodgeSpot.Around(Me, Vector3.Zero, Away, 10, [], 2, _ => false));
 
