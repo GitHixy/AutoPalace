@@ -48,6 +48,27 @@ public class DodgeSpotTests
     public void OnTopOfEachOtherThereIsNoSuchSpot()
         => Assert.Null(DodgeSpot.Among(new(2, 0, 0), [Ram, Dragon(1)], [], 2, _ => true));
 
+    /// <summary>A wall the navmesh doesn't have, along x = 5: only a walk that goes round its end (z over 8) holds.</summary>
+    private static bool Open(Vector3 a, Vector3 b) => a.X >= 5 == b.X >= 5 || (a.Z > 8 && b.Z > 8);
+
+    [Fact]
+    public void ANearSpotThroughAWallLosesToAFartherOneWithAWay()
+    {
+        Vector3 through = new(8, 0, 3), round = new(8, 0, 12);
+        Assert.Equal(round, DodgeSpot.Reachable(Me, [(through, [through]), (round, [new(4, 0, 10), new(7, 0, 10), round])], Open));
+    }
+
+    [Fact]
+    public void TheShortestWalkWinsNotTheNearestSpot()
+    {
+        Vector3 near = new(3, 0, 3), far = new(0, 0, 9);
+        Assert.Equal(far, DodgeSpot.Reachable(Me, [(near, [new(0, 0, 20), near]), (far, [far])], Open));
+    }
+
+    [Fact]
+    public void NoWalkHoldsOrNoPathAtAll()
+        => Assert.Null(DodgeSpot.Reachable(Me, [(new(8, 0, 3), [new(8, 0, 3)]), (new(3, 0, 3), [])], Open));
+
     [Fact]
     public void WallsAreRespected() => Assert.Null(DodgeSpot.Around(Me, Vector3.Zero, Away, 10, [], 2, _ => false));
 
