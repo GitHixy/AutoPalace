@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-23T18:08:02+00:00",
+  "updated": "2026-12-23T18:23:43+00:00",
   "summary": {
-    "floorsPlayed": 2290,
-    "titleFloorsPlayed": 2290,
+    "floorsPlayed": 2296,
+    "titleFloorsPlayed": 2296,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 48,
-    "nextFloor": 31,
+    "nextFloor": 41,
     "bestFloor": 155,
     "goal": 200
   },
@@ -49,11 +49,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 452,
-      "titleFloors": 452,
+      "floors": 458,
+      "titleFloors": 458,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 15.4
+      "hoursPlayed": 15.7
     },
     {
       "job": "DRG",
@@ -147,11 +147,11 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 191,
+      "plays": 197,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 171.3,
-      "avgLowestHp": 0.791,
+      "avgSeconds": 170.5,
+      "avgLowestHp": 0.792,
       "emergencyHp": 0.3,
       "favouriteStyle": "Direct"
     },
@@ -571,19 +571,19 @@
       "risky": true
     },
     {
-      "name": "Nightmare Catoblepas",
-      "encounters": 62,
-      "kills": 1,
-      "avgLowestHp": 0.792,
-      "deepestFloor": 37,
-      "risky": true
-    },
-    {
       "name": "Deep Palace Basilisk",
       "encounters": 36,
       "kills": 1,
       "avgLowestHp": 0.792,
       "deepestFloor": 128,
+      "risky": true
+    },
+    {
+      "name": "Nightmare Catoblepas",
+      "encounters": 64,
+      "kills": 1,
+      "avgLowestHp": 0.797,
+      "deepestFloor": 37,
       "risky": true
     },
     {
@@ -794,13 +794,13 @@
     },
     {
       "name": "Entropic Flame",
-      "seen": 153,
+      "seen": 157,
       "worst": 0.68,
       "average": 0.014
     },
     {
       "name": "Blizzard",
-      "seen": 3207,
+      "seen": 3221,
       "worst": 0.678,
       "average": 0.033
     },
@@ -824,15 +824,15 @@
     },
     {
       "name": "Stone",
-      "seen": 2974,
+      "seen": 2979,
       "worst": 0.5,
       "average": 0.037
     },
     {
       "name": "Shadow Flare",
-      "seen": 64,
+      "seen": 65,
       "worst": 0.491,
-      "average": 0.136
+      "average": 0.137
     },
     {
       "name": "Berserk",
@@ -848,7 +848,7 @@
     },
     {
       "name": "Water",
-      "seen": 1882,
+      "seen": 1893,
       "worst": 0.431,
       "average": 0.038
     },
@@ -860,7 +860,7 @@
     },
     {
       "name": "Flood",
-      "seen": 158,
+      "seen": 160,
       "worst": 0.421,
       "average": 0.018
     },
