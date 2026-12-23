@@ -48,7 +48,7 @@ def report(f,end,done=True):
     # The lowest HP the log mentions: a floor survived on nothing is worth a look too.
     low=[(int(m[1]),x[0]) for x in f.lines if (m:=re.search(r'\bHP (\d+) ?%',x[2]))]
     global lowest
-    lowest=min(low)[0] if low else 100
+    lowest=min(low)[0] if low and f.n%10 else 100  # a boss floor has been reported already
     if low and min(low)[0]<30: an.append(f'LOW HP {min(low)[0]}% at {min(low)[1]:%H:%M:%S}')
     for lv in ('ERR','WRN'):
         h=[x for x in f.lines if x[1]==lv]
