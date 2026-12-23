@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-23T17:55:14+00:00",
+  "updated": "2026-12-23T18:08:02+00:00",
   "summary": {
-    "floorsPlayed": 2286,
-    "titleFloorsPlayed": 2286,
+    "floorsPlayed": 2290,
+    "titleFloorsPlayed": 2290,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -49,11 +49,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 448,
-      "titleFloors": 448,
+      "floors": 452,
+      "titleFloors": 452,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 15.2
+      "hoursPlayed": 15.4
     },
     {
       "job": "DRG",
@@ -147,10 +147,10 @@
     {
       "from": 31,
       "to": 40,
-      "plays": 187,
+      "plays": 191,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 171.2,
+      "avgSeconds": 171.3,
       "avgLowestHp": 0.791,
       "emergencyHp": 0.3,
       "favouriteStyle": "Direct"
@@ -596,7 +596,7 @@
     },
     {
       "name": "Nightmare Ogre",
-      "encounters": 146,
+      "encounters": 148,
       "kills": 1,
       "avgLowestHp": 0.804,
       "deepestFloor": 35,
@@ -824,7 +824,7 @@
     },
     {
       "name": "Stone",
-      "seen": 2963,
+      "seen": 2974,
       "worst": 0.5,
       "average": 0.037
     },
