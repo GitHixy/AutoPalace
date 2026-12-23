@@ -8,6 +8,21 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.111", "Walls, and who's asleep behind them", [
+            new(NoteKind.Added, "Ranged jobs, casters and healers no longer back up into sleeping monsters: near one's reach they turn round, "
+                + "to a clear spot still in range of the target."),
+            new(NoteKind.Improved, "Dodges go by the attack's real size and no farther, in any direction that's open: round walls and possible traps, "
+                + "out of several casts at once, and to the side without sleeping monsters when there's time."),
+            new(NoteKind.Improved, "Hiding from a cast that covers the room: the way to cover is worked out step by step round the walls, or out of its range."),
+            new(NoteKind.Fixed, "A walk stopped by a wall looks for a way round it and remembers the place. Low obstacles are jumped over."),
+            new(NoteKind.Fixed, "Time spent hitting a monster no longer counts as being stuck: fewer needless walks over possible traps."),
+            new(NoteKind.Improved, "Gazes: you fight on until the last second and a half of the cast, and one that only reaches the front is left by the side."),
+            new(NoteKind.Improved, "A DPS kills what it meets until the Cairn opens. The monsters it skipped used to join the next fight."),
+            new(NoteKind.Fixed, "Item Penalty: one monster at a time for every job, not just tanks."),
+            new(NoteKind.Fixed, "Silver coffers stay closed during a fight and on low HP: one can blow up for 70% of your HP."),
+            new(NoteKind.Added, "With the Cairn open, a coffer with no monster around it is opened when it's a short detour."),
+            new(NoteKind.Improved, "A death is put down to the attack that landed, not to the monster you were hitting."),
+        ]),
         new("0.3.110", "Dodges that keep walking", [
             new(NoteKind.Fixed, "Dodging a monster's move no longer stutters: the walk was stopped and started again several "
                 + "times a second, so the character barely moved and often took the hit."),
