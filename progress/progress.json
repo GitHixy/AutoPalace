@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-23T16:56:41+00:00",
+  "updated": "2026-12-23T16:59:26+00:00",
   "summary": {
-    "floorsPlayed": 2256,
-    "titleFloorsPlayed": 2256,
+    "floorsPlayed": 2258,
+    "titleFloorsPlayed": 2258,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -49,8 +49,8 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 418,
-      "titleFloors": 418,
+      "floors": 420,
+      "titleFloors": 420,
       "deaths": 5,
       "deepestFloor": 128,
       "hoursPlayed": 14.3
@@ -114,11 +114,11 @@
     {
       "from": 1,
       "to": 10,
-      "plays": 190,
+      "plays": 192,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 88.0,
-      "avgLowestHp": 0.879,
+      "avgSeconds": 87.8,
+      "avgLowestHp": 0.88,
       "emergencyHp": 0.3,
       "favouriteStyle": "Level"
     },
@@ -652,9 +652,9 @@
     },
     {
       "name": "Palace Sprite",
-      "encounters": 91,
+      "encounters": 92,
       "kills": 1,
-      "avgLowestHp": 0.963,
+      "avgLowestHp": 0.964,
       "deepestFloor": 3,
       "risky": true
     },
