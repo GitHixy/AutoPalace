@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.117", "Round the wall", [
+            new(NoteKind.Fixed, "Running out of a big attack, a wall in the way no longer leaves you standing in it: you go round, "
+                + "when there's time to get out before it lands."),
+        ]),
         new("0.3.116", "Lessons from every fight", [
             new(NoteKind.Added, "Fight recordings, on by default: with each floor's report goes a small recording of its fights (about 6 KB): where you and the "
                 + "monsters stood, casts, HP and the effects on you. No names, no other players. Dodges, pulls and boss fights get better from them. "
