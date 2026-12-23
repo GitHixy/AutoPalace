@@ -102,6 +102,35 @@ public class StepSearchTests
     }
 
     [Fact]
+    public void Every_stop_kept_leads_round_a_wall_nothing_shows()
+    {
+        // Known only from running into it: each round walks the way found until the wall stops it.
+        Wall hidden = new(new(-5, 5), new(5, 5));
+        Vector3 goal = new(0, 0, 14), at = Vector3.Zero;
+        List<DodgeSpot.Bump> bumps = [];
+        for (var round = 0; round < 12; round++)
+        {
+            StepSearch search = new(at, 80, (a, b) => DodgeSpot.ThroughBump(a, b, bumps) ? null : (b, 1f), s => Vector3.Distance(goal, s) < 2.5f, goal);
+            search.Run(() => false);
+            var stopped = false;
+            foreach (var next in search.Path!)
+            {
+                if (Cuts(hidden, at, next))
+                {
+                    var way = Vector3.Normalize(next - at);
+                    at += way * MathF.Max(0f, (5f - at.Z) / way.Z - 0.6f / way.Z);
+                    bumps.Add(new(at, way));
+                    stopped = true;
+                    break;
+                }
+                at = next;
+            }
+            if (!stopped) break;
+        }
+        Assert.True(Vector3.Distance(at, goal) < 2.5f);
+    }
+
+    [Fact]
     public void Open_ground_leaves_no_needless_turns()
     {
         Wall[] walls = [new(new(14, -5), new(14, 25))];
