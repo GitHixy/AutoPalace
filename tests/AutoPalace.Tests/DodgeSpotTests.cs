@@ -52,6 +52,16 @@ public class DodgeSpotTests
     private static bool Open(Vector3 a, Vector3 b) => a.X >= 5 == b.X >= 5 || (a.Z > 8 && b.Z > 8);
 
     [Fact]
+    public void BackAgainstAWallTheWayOutIsPastTheCaster()
+    {
+        // A wall right behind us (z over 4): out of a 7 y blast on the other side or along it, never through it.
+        var spot = Assert.NotNull(DodgeSpot.Among(Me, [new(Vector3.Zero, 7, StayIn: false)], [], 2, p => p.Z <= 4));
+        Assert.True(spot.Length() >= 7);
+        Assert.True(spot.Z <= 4);
+        Assert.True(Vector3.Distance(spot, Me) < 8);
+    }
+
+    [Fact]
     public void ANearSpotThroughAWallLosesToAFartherOneWithAWay()
     {
         Vector3 through = new(8, 0, 3), round = new(8, 0, 12);
