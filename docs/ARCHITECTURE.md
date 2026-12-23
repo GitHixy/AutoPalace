@@ -113,6 +113,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
 - **During a gaze:** the step that turns our back never ends in another monster's circle, line or cone, and we walk
   out of one that is on us, back still to the gaze. `AreaOf` reads the shapes from the game's own action data.
   A gaze known to be a cone (`GazeCone`) is left by its side at the start of the cast, and ignored from outside it.
+- **Before a boss's push** (`BossPushes` in the profile): near the middle, where it throws us inside the arena and past no
+  hazard. VBM only loses the movement and goes on attacking.
 
 ## Learning
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -51,7 +52,7 @@ public sealed class PalaceProfile : IDungeonProfile
     public uint GoldCoffer => 2007358;
     public uint HoardObject => 2007542;
     public uint[] TrapObjects { get; } = [2007182, 2007183, 2007184, 2007185, 2007186];
-    public uint[] KnockbackCasts { get; } = [];
+    public IReadOnlyDictionary<uint, BossPush> BossPushes { get; } = new Dictionary<uint, BossPush>();
 
     public uint PotionItem => 20309;
     public string PotionName => "Sustaining Potion";

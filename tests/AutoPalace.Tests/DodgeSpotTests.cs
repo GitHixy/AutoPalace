@@ -199,6 +199,25 @@ public class DodgeSpotTests
     public void AConeReachesOnlyItsOwnAngle(float x, float z, bool safe)
         => Assert.Equal(safe, DodgeSpot.Zone.Cone(Vector3.Zero, 0, 6, 120, 0.5f).Safe(new(x, 0, z)));
 
+    [Theory]
+    [InlineData(4.4f, true)]
+    [InlineData(5f, false)]
+    [InlineData(0.5f, false)]
+    public void A_push_from_near_the_middle_lands_inside_the_arena(float fromMiddle, bool well)
+        => Assert.Equal(well, DodgeSpot.LandsWell(new(fromMiddle, 0, 0), Vector3.Zero, 15, 20, []));
+
+    [Fact]
+    public void Before_a_push_the_nearest_spot_not_thrown_through_a_hazard()
+    {
+        DodgeSpot.Zone wind = new(new(12, 0, 0), 5.5f, StayIn: false);
+        bool Good(Vector3 s) => DodgeSpot.LandsWell(s, Vector3.Zero, 15, 20, [wind]);
+        Assert.False(Good(new(4, 0, 0)));
+        var spot = DodgeSpot.Nearest(new(9, 0, 0), 17, Good);
+        Assert.NotNull(spot);
+        Assert.True(Good(spot.Value));
+        Assert.Null(DodgeSpot.Nearest(new(9, 0, 0), 2, Good));
+    }
+
     [Fact]
     public void Out_of_a_gaze_cone_by_its_side_within_melee_range()
     {
