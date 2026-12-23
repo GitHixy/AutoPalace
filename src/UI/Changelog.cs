@@ -8,6 +8,16 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.114", "Through the open doors", [
+            new(NoteKind.Fixed, "Walking to the Cairn, a coffer or a monster: when the way goes through a corridor this floor has closed, it's planned "
+                + "again through the open doors. You could stand still for up to two minutes with the Cairn already open."),
+            new(NoteKind.Fixed, "Closed in between possible traps, they're ignored only to get out: they count again as soon as a fight starts. "
+                + "A landmine could hit you in the middle of it."),
+            new(NoteKind.Fixed, "An Accursed Hoard dug up during a fight or a transformation is done with. You no longer walk back to where it was."),
+            new(NoteKind.Improved, "Where the Cairn is before it's in sight: worked out from the floor's doors, no longer about 50 yalms off."),
+            new(NoteKind.Improved, "Up to floor 100 with 80% HP or more, the way past the fewest possible traps is taken at once when there's no other."),
+            new(NoteKind.Improved, "Rage used to save time waits until the Accursed Hoard in sight is dug up."),
+        ]),
         new("0.3.113", "Steel for Spurge", [
             new(NoteKind.Fixed, "With only one Pomander of Steel, it's kept from the boss on 10 for Spurge on 20. Without it, Leafstorm takes half a "
                 + "DPS's HP each time."),
