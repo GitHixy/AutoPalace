@@ -1,16 +1,19 @@
 """Atlas phase 2: what the recorded floor maps (autopalace_floors.map) say about how floors are built.
 
-Reads DATABASE_URL from GitHixy-Plugin-Website/.env (never printed). Prints, per territory:
+Reads the database and the archive on disk. Prints, per territory:
 how often room corridors repeat for a layout, the Cairn's spots, and how often monsters stand on known spawn points.
 """
-import collections, itertools, math, os, re, sys
+import collections, glob, gzip, itertools, json, math, os
 import psycopg2
+from archive_common import FLOORS, database_url
 
-env = os.path.join(os.path.dirname(__file__), "..", "..", "GitHixy-Plugin-Website", ".env")
-url = re.search(r"^DATABASE_URL=(.*)$", open(env, encoding="utf-8").read(), re.M).group(1).strip().strip('"')
-cur = psycopg2.connect(url).cursor()
+cur = psycopg2.connect(database_url()).cursor()
 cur.execute("select floor, map from autopalace_floors where map is not null")
 rows = cur.fetchall()
+# The floors no longer whole on the database (archive-floors.py).
+for path in glob.glob(os.path.join(FLOORS, "autopalace", "*.jsonl.gz")):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        rows += [(r["floor"], r["map"]) for r in map(json.loads, f) if r["map"]]
 CAIRN = 2007188
 
 
