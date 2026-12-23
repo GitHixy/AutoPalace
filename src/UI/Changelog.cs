@@ -8,6 +8,19 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.116", "Lessons from every fight", [
+            new(NoteKind.Added, "Fight recordings, on by default: with each floor's report goes a small recording of its fights (about 6 KB): where you and the "
+                + "monsters stood, casts, HP and the effects on you. No names, no other players. Dodges, pulls and boss fights get better from them. "
+                + "\"Share fight recordings\" in Settings turns them off, and with \"Share anonymous stats\" off nothing is sent."),
+            new(NoteKind.Fixed, "Coffers right next to you or next to the way out are opened on slow floors too. After 3 minutes on a floor they were all "
+                + "left behind, which cost DPS the most."),
+            new(NoteKind.Fixed, "On the way to the Cairn, you stop for a coffer in reach instead of walking past it."),
+            new(NoteKind.Fixed, "Traps shown by a Sight are walked around with room to spare."),
+            new(NoteKind.Fixed, "The target no longer flickers on the way to an Accursed Hoard or the Cairn: VBM kept taking one the plugin had just let go."),
+            new(NoteKind.Fixed, "In cover from a big attack, VBM no longer walks you back out before it goes off."),
+            new(NoteKind.Fixed, "An Accursed Hoard with no trap-free way to it is looked at again from further on, instead of being given up for the whole floor."),
+            new(NoteKind.Added, "A \"More plugins\" page: the other deep dungeon plugins, the engine they share, and what donations go towards."),
+        ]),
         new("0.3.115", "Ready in a moment", [
             new(NoteKind.Added, "Overlay: a thin bar under a potion's name fills up while it recharges, and goes away once it's ready."),
             new(NoteKind.Added, "The plugin site counts the runs going on right now. The plugin tells it when yours starts or stops and every 2 minutes in between, "

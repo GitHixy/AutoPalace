@@ -1,4 +1,4 @@
-"""Keeps the archive from growing for ever: old replays go, the floors never do (they're no longer whole anywhere else).
+"""Keeps the archive from growing for ever: old replays go, the floors and the fight recordings never do (they're nowhere else).
 
     python tools/archive-clean.py            delete replays older than 90 days, and the oldest ones past 50 GB
     python tools/archive-clean.py --check    only say which

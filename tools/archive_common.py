@@ -1,9 +1,10 @@
-"""Where the archive of the deep dungeon data is, and its log. Used by archive-floors.py, archive-replays.py and archive-clean.py."""
+"""Where the archive of the deep dungeon data is, and its log. Used by the archive-*.py scripts."""
 import datetime, os, re, sys
 
 ROOT = os.environ.get("DEEP_DUNGEON_ARCHIVE", r"E:\Deep Dungeon Data")
 FLOORS = os.path.join(ROOT, "floors")
 REPLAYS = os.path.join(ROOT, "replays")
+RECORDINGS = os.path.join(ROOT, "recordings")
 
 
 def ready():
@@ -12,6 +13,7 @@ def ready():
         return False
     os.makedirs(FLOORS, exist_ok=True)
     os.makedirs(REPLAYS, exist_ok=True)
+    os.makedirs(RECORDINGS, exist_ok=True)
     return True
 
 

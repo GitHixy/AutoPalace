@@ -32,7 +32,7 @@ in from source: see `docs/CORE-PLAN.md`). Paths below without a repo are in the 
 | `Engine` | the `Runner` (one class split over many `Runner.*.cs` files by topic) |
 | `Game` | reading and acting on the game: `GameActions` (player, statuses, actions, items), `Palace` (the Deep Dungeon director, as a `PalaceSnapshot` each tick), `Walls` (collision rays), `Addons` (game windows), `Ids` |
 | `Ipc` | the other plugins: `Vbm`, `Navmesh`, `Dependencies` (are they installed and loaded), `Knightshopper` |
-| `Learning` | what it learns and remembers: `Brain`, `Bestiary`, `Telemetry`, `CommunityKnowledge`, `CommunityReporter`, `RunPresence`, `MapRecorder`, `Atlas` |
+| `Learning` | what it learns and remembers: `Brain`, `Bestiary`, `Telemetry`, `CommunityKnowledge`, `CommunityReporter`, `RunPresence`, `FightRecorder`, `FightSender`, `MapRecorder`, `Atlas` |
 | `Dungeons` | `IDungeonProfile`: what sets one deep dungeon apart from another |
 | `Windows`, `UI`, `Services` | generic windows (setup, leaderboards, changelog), `Theme` (every widget), logs, the update check |
 
@@ -130,6 +130,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   dangerous, how hard casts hit (share of max HP), the emergency HP per set and the tank's pack size.
 - **Bestiary**: community data about every monster (NecroLens, bundled; OfDungeonsDeep, downloaded weekly).
 - **Telemetry** (`runs.jsonl`): every floor played, the history the brain learns from.
+- **Fight recordings**: `FightRecorder` writes each floor's fights down (`FightRecording` is the format), `FightSender` keeps them
+  in `fights/` until the site has them. `tools/archive-recordings.py` moves them to disk and `tools/fight_recording.py` reads them.
 - **Community**: `CommunityReporter` sends floors anonymously to the site; `RunPresence` tells it a run is going on (the live counter); `CommunityKnowledge` downloads
   what several installations agree on (only ever adds caution, never overrides what this install saw).
 - **Atlas**: `MapRecorder` records each floor's map (rooms, path, monsters, the Cairn) into the floor record;

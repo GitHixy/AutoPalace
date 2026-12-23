@@ -1,6 +1,6 @@
 """Copies this PC's own VBM replays to the archive before VBM deletes them (it keeps the last few).
 
-They hold character names: they stay on this disk, and nothing here sends them anywhere.
+They stay on this disk: nothing here sends them anywhere.
 """
 import os, shutil, sys, time
 from archive_common import REPLAYS, log, ready
