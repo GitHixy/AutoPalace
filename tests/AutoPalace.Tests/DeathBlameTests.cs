@@ -32,4 +32,17 @@ public class DeathBlameTests
     [Fact]
     public void OfTwoCastsTheHarderHitterIsBlamed()
         => Assert.Equal("Behemoth", DeathBlame.Blow([Cast("Behemoth", 0.9f, 0.8, 0.9), Cast("Bat", 0.9f, 0.2, 0.1)], Died)?.Caster);
+
+    [Fact]
+    public void A_big_drop_goes_to_the_cast_known_to_hit_hard()
+    {
+        var at = new DateTime(2026, 1, 1);
+        double Worst(string a) => a == "Body Slam" ? 0.47 : 0.04;
+        EndedCast swinge = new("Dragon", "Swinge", 1f, 0, at);
+        EndedCast slam = new("Brobinyak", "Body Slam", 1f, 0, at.AddSeconds(0.5));
+        Assert.True(DeathBlame.SomeoneElses(0.39, swinge, [swinge, slam], Worst));
+        Assert.False(DeathBlame.SomeoneElses(0.39, slam, [swinge, slam], Worst));
+        Assert.False(DeathBlame.SomeoneElses(0.05, swinge, [swinge, slam], Worst));
+        Assert.False(DeathBlame.SomeoneElses(0.39, swinge, [swinge, slam with { At = at.AddSeconds(3) }], Worst));
+    }
 }

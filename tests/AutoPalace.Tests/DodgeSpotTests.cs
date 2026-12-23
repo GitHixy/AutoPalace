@@ -128,4 +128,24 @@ public class DodgeSpotTests
         Assert.Equal(Vector3.UnitZ, DodgeSpot.Heading(new Vector3(10.2f, 0, 6), path));
         Assert.Equal(Vector3.Zero, DodgeSpot.Heading(Vector3.Zero, []));
     }
+
+    [Fact]
+    public void Out_of_a_circle_with_the_back_to_the_gaze()
+    {
+        // The gaze from the west, a circle of 8 y around a monster just north of us: east is out of both.
+        var gazer = new Vector3(-5, 0, 0);
+        var spot = DodgeSpot.Among(Vector3.Zero, [new(new Vector3(0, 0, -3), 8.5f, StayIn: false)], [], 2f,
+            s => DodgeSpot.BackTo(gazer, Vector3.Zero, s));
+        Assert.NotNull(spot);
+        Assert.True(spot!.Value.X > 0);
+        Assert.True(Vector3.Distance(spot.Value, new Vector3(0, 0, -3)) >= 8.5f);
+    }
+
+    [Fact]
+    public void Walking_past_the_gaze_isnt_looking_away()
+    {
+        Assert.False(DodgeSpot.BackTo(new Vector3(-5, 0, 0), Vector3.Zero, new Vector3(-9, 0, 1)));
+        Assert.False(DodgeSpot.BackTo(new Vector3(-5, 0, 0), Vector3.Zero, new Vector3(0, 0, 5)));
+        Assert.True(DodgeSpot.BackTo(new Vector3(-5, 0, 0), Vector3.Zero, new Vector3(3, 0, 5)));
+    }
 }
