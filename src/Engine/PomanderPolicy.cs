@@ -69,7 +69,7 @@ public static class PomanderPolicy
         // Only healthy (no healing while transformed), with the Cairn still closed and a fight on. One Rage stays in
         // the bag under 100, two past it (187-189 want them).
         if (c.InCombat && c.Kind == RunKind.Title && c.RageForTime && !p.IsBossFloor && !p.PassageActive && c.Aggro >= 1
-            && c.HpRatio >= 0.6f && rageWorks && Fresh(Pomander.Rage)
+            && !c.HoardAhead && c.HpRatio >= 0.6f && rageWorks && Fresh(Pomander.Rage)
             && p.Count(Pomander.Rage) >= (p.Floor >= 181 ? 1 : p.Floor > 100 ? 3 : 2))
             return (Pomander.Rage, "the set's clock is running out: Rage for the kills");
 
