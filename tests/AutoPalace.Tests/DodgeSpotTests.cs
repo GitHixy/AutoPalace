@@ -62,6 +62,16 @@ public class DodgeSpotTests
     }
 
     [Fact]
+    public void APathThatStopsShortOrGoesRoundIsNoStraightWay()
+    {
+        Vector3 spot = new(0, 0, 10);
+        Assert.True(DodgeSpot.Straight(Me, spot, [Me, new(0.5f, 0, 6), spot]));
+        Assert.False(DodgeSpot.Straight(Me, spot, [Me, new(1.5f, 0, 6.5f)]));
+        Assert.False(DodgeSpot.Straight(Me, spot, [new(8, 0, 3), new(8, 0, 10), spot]));
+        Assert.False(DodgeSpot.Straight(Me, spot, []));
+    }
+
+    [Fact]
     public void ANearSpotThroughAWallLosesToAFartherOneWithAWay()
     {
         Vector3 through = new(8, 0, 3), round = new(8, 0, 12);
