@@ -101,4 +101,31 @@ public class DodgeSpotTests
 
     [Fact]
     public void WalkingOverATrapNextToUsIsNot() => Assert.True(DodgeSpot.Crosses(Me, new(0, 0, 10), [new(0, 0, 4)], 2));
+
+    [Fact]
+    public void A_walk_on_past_a_known_bump_is_refused()
+    {
+        DodgeSpot.Bump[] bumps = [new(new Vector3(5, 0, 0), Vector3.UnitX)];
+        Assert.True(DodgeSpot.IntoBump(Vector3.Zero, new Vector3(10, 0, 0), bumps));
+        Assert.True(DodgeSpot.IntoBump(new Vector3(5, 0, 0), new Vector3(9, 0, 2), bumps));
+    }
+
+    [Fact]
+    public void A_walk_away_from_a_bump_beside_it_or_short_of_it_is_fine()
+    {
+        DodgeSpot.Bump[] bumps = [new(new Vector3(5, 0, 0), Vector3.UnitX)];
+        Assert.False(DodgeSpot.IntoBump(new Vector3(5, 0, 0), new Vector3(-5, 0, 0), bumps));
+        Assert.False(DodgeSpot.IntoBump(new Vector3(5, 0, 0), new Vector3(5, 0, 8), bumps));
+        Assert.False(DodgeSpot.IntoBump(new Vector3(0, 0, 3), new Vector3(10, 0, 3), bumps));
+        Assert.False(DodgeSpot.IntoBump(Vector3.Zero, new Vector3(5, 0, 0), bumps));
+    }
+
+    [Fact]
+    public void The_heading_is_that_of_the_leg_being_walked()
+    {
+        Vector3[] path = [Vector3.Zero, new(10, 0, 0), new(10, 0, 10)];
+        Assert.Equal(Vector3.UnitX, DodgeSpot.Heading(new Vector3(4, 0, 0.5f), path));
+        Assert.Equal(Vector3.UnitZ, DodgeSpot.Heading(new Vector3(10.2f, 0, 6), path));
+        Assert.Equal(Vector3.Zero, DodgeSpot.Heading(Vector3.Zero, []));
+    }
 }
