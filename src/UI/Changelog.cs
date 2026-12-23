@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.113", "Steel for Spurge", [
+            new(NoteKind.Fixed, "With only one Pomander of Steel, it's kept from the boss on 10 for Spurge on 20. Without it, Leafstorm takes half a "
+                + "DPS's HP each time."),
+            new(NoteKind.Improved, "Standing still between possible traps, up to floor 100: the second stop in the same place is enough to walk out. "
+                + "It used to take about 14 seconds."),
+            new(NoteKind.Improved, "When every way to a monster passes possible traps, up to floor 100 with 80% HP or more, the way past the fewest is "
+                + "taken at once."),
+        ]),
         new("0.3.112", "Two save slots, two runs", [
             new(NoteKind.Added, "A title run in each save slot. Starting on another job no longer deletes the saved run: it stays in its slot, and the new "
                 + "job starts from floor 1 in the other one, once you agree to that slot being reset."),
