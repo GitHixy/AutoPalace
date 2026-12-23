@@ -219,6 +219,22 @@ public class DodgeSpotTests
     }
 
     [Fact]
+    public void A_puddle_on_the_straight_walk_is_gone_round()
+    {
+        // Four Biting Winds and where we stood at a Turbine in a replay, from the middle of the arena.
+        DodgeSpot.Zone[] winds = [.. new Vector3[] { new(-3, 0, 6), new(6, 0, -3), new(-2.5f, 0, -13.5f), new(-13.5f, 0, -2.5f) }
+            .Select(w => new DodgeSpot.Zone(w, 5.5f, StayIn: false))];
+        bool Good(Vector3 s) => DodgeSpot.LandsWell(s, Vector3.Zero, 15, 20, winds);
+        var from = new Vector3(3.9f, 0, -8);
+        var way = DodgeSpot.WayTo(from, Vector3.Zero, 5, 16, Good, winds);
+        Assert.NotNull(way);
+        Assert.Equal(2, way.Count);
+        Assert.True(Good(way[1]));
+        Assert.All(winds, w => Assert.True(DodgeSpot.SegmentDistance(w.Center, way[0], way[1]) >= 5.4f));
+        Assert.Null(DodgeSpot.WayTo(from, Vector3.Zero, 5, 4, Good, winds));
+    }
+
+    [Fact]
     public void Out_of_a_gaze_cone_by_its_side_within_melee_range()
     {
         var front = new Vector3(0, 0, 3.8f);
