@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.110", "Dodges that keep walking", [
+            new(NoteKind.Fixed, "Dodging a monster's move no longer stutters: the walk was stopped and started again several "
+                + "times a second, so the character barely moved and often took the hit."),
+            new(NoteKind.Fixed, "When the spot behind a wall can't be reached, the run to open ground is kept until the cast ends."),
+            new(NoteKind.Improved, "With the Cairn open, tanks taking packs walk round the monsters on the way instead of "
+                + "through them."),
+            new(NoteKind.Improved, "Behind the set's clock and the Cairn open: straight there, no coffer detour."),
+        ]),
         new("0.3.109", "Every client language", [
             new(NoteKind.Fixed, "On German, French and Japanese clients the job is now recognised by its English code: the ranged "
                 + "pull, the Dark Knight's drain, the single target while witched and the records all work there too "

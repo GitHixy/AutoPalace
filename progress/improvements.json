@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-23",
+    "title": "Dodges that keep walking",
+    "body": "Dodging a monster's move no longer stutters: the walk was being stopped and restarted several times a second. With the Cairn open, tanks also walk round the monsters on the way instead of through them, and behind the clock they head straight there."
+  },
+  {
+    "date": "2026-12-23",
     "title": "Every client language",
     "body": "On non-English clients the job is now recognised by its English code, so the ranged pull, the Dark Knight's drain, the witched single target and the records work there too."
   },
