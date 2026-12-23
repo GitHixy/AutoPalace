@@ -1,0 +1,35 @@
+using AutoPalace.Learning;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+/// <summary>Who a death is put down to.</summary>
+public class DeathBlameTests
+{
+    private static readonly DateTime Died = new(2026, 1, 1, 12, 0, 0);
+
+    private static EndedCast Cast(string caster, float hp, double secondsBefore, double expected = 0)
+        => new(caster, "Cast", hp, expected, Died.AddSeconds(-secondsBefore));
+
+    [Fact]
+    public void TheCastThatLandedIsBlamed() => Assert.Equal("Grenade", DeathBlame.Blow([Cast("Grenade", 0.87f, 0.4)], Died)?.Caster);
+
+    [Fact]
+    public void ACastSeenGoneJustAfterTheDeathCounts() => Assert.Equal("Grenade", DeathBlame.Blow([Cast("Grenade", 0.87f, -0.1)], Died)?.Caster);
+
+    [Fact]
+    public void AnOldCastIsNot() => Assert.Null(DeathBlame.Blow([Cast("Grenade", 0.87f, 3)], Died));
+
+    [Fact]
+    public void NoCastMeansNobody() => Assert.Null(DeathBlame.Blow([], Died));
+
+    [Fact]
+    public void AtLowHpAPlainAttackIsAsLikely() => Assert.Null(DeathBlame.Blow([Cast("Bat", 0.1f, 0.4)], Died));
+
+    [Fact]
+    public void AtLowHpACastKnownToTakeItAllIsBlamed() => Assert.Equal("Bat", DeathBlame.Blow([Cast("Bat", 0.1f, 0.4, 0.2)], Died)?.Caster);
+
+    [Fact]
+    public void OfTwoCastsTheHarderHitterIsBlamed()
+        => Assert.Equal("Behemoth", DeathBlame.Blow([Cast("Behemoth", 0.9f, 0.8, 0.9), Cast("Bat", 0.9f, 0.2, 0.1)], Died)?.Caster);
+}
