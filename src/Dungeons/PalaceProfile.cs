@@ -37,6 +37,11 @@ public sealed class PalaceProfile : IDungeonProfile
     public string EntryNpcName => "the captain";
     public Vector3 EntryNpcPosition => new(187.5486f, 7.238432f, -39.26154f);
 
+    public uint AppraiserNpc => 1017659;
+    public string AppraiserName => "the Expedition Bishop";
+    public Vector3 AppraiserPosition => new(181.28f, 8.93f, -39.13f);
+    public string SackSuffix => "-trimmed Sack";
+
     public uint PassageObject => 2007188;
     public string PassageName => "Cairn";
     public Vector2 RoomPitch => new(39.5f, 39.8f); // fitted on 4,486 rooms with a known Cairn

@@ -37,13 +37,12 @@ in from source: see `docs/CORE-PLAN.md`). Paths below without a repo are in the 
 | `Windows`, `UI`, `Services` | generic windows (setup, leaderboards, changelog), `Theme` (every widget), logs, the update check |
 
 What each plugin adds to the runner is listed in the core's `Engine/Runner.Contract.cs`: partial methods with a
-body required (boss fights, the dungeon's own monsters, its timers, its item rules, its errands outside). A plugin
+body required (boss fights, the dungeon's own monsters, its timers, its item rules). A plugin
 that misses one doesn't build. Everything else that differs between dungeons is data in its profile.
 
 AutoPalace's own `src/` holds the Palace of the Dead: `Dungeons/PalaceProfile.cs`, `Engine/PomanderPolicy.cs`,
 `Engine/Runner.Dungeon.cs` (its side of the contract), the boss tactics and adds (`Runner.BossTactics.cs`,
-`Runner.Adds.cs`), `Runner.Hornet.cs`, the Expedition Bishop's sacks (`Runner.Sacks.cs`), its own settings
-(`Windows/MainWindow.Palace.cs`) and the release notes (`UI/Changelog.cs`). AutoOrthos (GitHixy/AutoOrthos) is
+`Runner.Adds.cs`), `Runner.Hornet.cs` and the release notes (`UI/Changelog.cs`). AutoOrthos (GitHixy/AutoOrthos) is
 built the same way for Eureka Orthos.
 
 ## One tick inside the Palace (`Runner.Floor.cs`, `UpdatePalace`)
@@ -108,7 +107,7 @@ pathfinding, it makes every real walk wait.
 ## Outside (`Runner.Outside.cs`)
 
 Out of the hall, tomestones at their line: Knightshopper buys the saved list (`Runner.Tomestones.cs`, `Ipc/Knightshopper.cs`,
-once per trip outside). Then teleport to Quarrymill, appraise hoard sacks, buy potions (`PotionShop`, `Runner.Shop.cs`), talk to the
+once per trip outside). Then teleport to Quarrymill, appraise hoard sacks (`Runner.Sacks.cs`), buy potions (`PotionShop`, `Runner.Shop.cs`), talk to the
 captain, pick the save slot (title or practice), queue in. After a lost title run, `Runner.AfterDeath.cs`
 follows the run plan (next job's gear set, or close the game / shut the PC down).
 

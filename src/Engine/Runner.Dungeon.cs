@@ -53,8 +53,4 @@ public sealed unsafe partial class Runner
         hornetSince.Clear();
         berserkAnnounced.Clear();
     }
-
-    private partial void ResetOutsideErrands() => ResetSackState();
-
-    private partial bool UpdateOutsideErrands(DateTime now) => UpdateSacks(now);
 }
