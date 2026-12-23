@@ -28,6 +28,26 @@ public class DodgeSpotTests
     public void NoWayPastTheTrapsIsNull()
         => Assert.Null(Spot([.. Enumerable.Range(0, 72).Select(i => new Vector3(MathF.Sin(i * MathF.PI / 36), 0, MathF.Cos(i * MathF.PI / 36)) * 8)]));
 
+    // Two chimeras 4 y apart: the Ram's Voice (9 y around the first) and the Dragon's Voice (safe within 8 y of the second).
+    private static readonly DodgeSpot.Zone Ram = new(Vector3.Zero, 10, StayIn: false);
+    private static DodgeSpot.Zone Dragon(float x) => new(new(x, 0, 0), 7, StayIn: true);
+
+    [Fact]
+    public void ASpotSafeFromBothVoices()
+    {
+        var spot = Assert.NotNull(DodgeSpot.Among(new(2, 0, 0), [Ram, Dragon(4)], [], 2, _ => true));
+        Assert.True(spot.Length() >= 10);
+        Assert.True(Vector3.Distance(spot, new(4, 0, 0)) <= 7);
+    }
+
+    [Fact]
+    public void StandingSafeAlreadyStays()
+        => Assert.Equal(new Vector3(10.5f, 0, 0), DodgeSpot.Among(new(10.5f, 0, 0), [Ram, Dragon(4)], [], 2, _ => true));
+
+    [Fact]
+    public void OnTopOfEachOtherThereIsNoSuchSpot()
+        => Assert.Null(DodgeSpot.Among(new(2, 0, 0), [Ram, Dragon(1)], [], 2, _ => true));
+
     [Fact]
     public void WallsAreRespected() => Assert.Null(DodgeSpot.Around(Me, Vector3.Zero, Away, 10, [], 2, _ => false));
 
