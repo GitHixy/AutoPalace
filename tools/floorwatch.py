@@ -44,6 +44,9 @@ def report(f,end,done=True):
     for rx,name in NOTES:
         h=[x for x in f.lines if re.search(rx,x[2])]
         if h and (name not in('refused by the game','measured hit','coffers held') or len(h)>=4): an.append(f'{name} x{len(h)}: {h[0][0]:%H:%M:%S} {h[0][2][:170]}')
+    # The lowest HP the log mentions: a floor survived on nothing is worth a look too.
+    low=[(int(m[1]),x[0]) for x in f.lines if (m:=re.search(r'\bHP (\d+) ?%',x[2]))]
+    if low and min(low)[0]<30: an.append(f'LOW HP {min(low)[0]}% at {min(low)[1]:%H:%M:%S}')
     for lv in ('ERR','WRN'):
         h=[x for x in f.lines if x[1]==lv]
         if h: an.append(f'{lv} x{len(h)}: {h[0][2][:170]}')
