@@ -1,0 +1,39 @@
+using System.Numerics;
+using AutoPalace.Engine;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+/// <summary>Dodge spots around a caster at the origin; we stand 3 y north of it (+Z).</summary>
+public class DodgeSpotTests
+{
+    private static readonly Vector3 Me = new(0, 0, 3);
+    private static readonly Vector3 Away = new(0, 0, 1);
+
+    private static Vector3? Spot(params Vector3[] traps) => DodgeSpot.Around(Me, Vector3.Zero, Away, 10, traps, 2, _ => true);
+
+    [Fact]
+    public void NothingInTheWayGoesStraightOut() => Assert.Equal(new Vector3(0, 0, 10), Spot());
+
+    [Fact]
+    public void ATrapOnTheLineIsGoneRound()
+    {
+        var trap = new Vector3(0, 0, 8);
+        var spot = Assert.NotNull(Spot(trap));
+        Assert.Equal(10, spot.Length(), 2);
+        Assert.True(DodgeSpot.SegmentDistance(trap, Me, spot) >= 2);
+    }
+
+    [Fact]
+    public void NoWayPastTheTrapsIsNull()
+        => Assert.Null(Spot([.. Enumerable.Range(0, 72).Select(i => new Vector3(MathF.Sin(i * MathF.PI / 36), 0, MathF.Cos(i * MathF.PI / 36)) * 8)]));
+
+    [Fact]
+    public void WallsAreRespected() => Assert.Null(DodgeSpot.Around(Me, Vector3.Zero, Away, 10, [], 2, _ => false));
+
+    [Fact]
+    public void WalkingAwayFromATrapNextToUsIsFine() => Assert.False(DodgeSpot.Crosses(Me, new(0, 0, 10), [new(0, 0, 2)], 2));
+
+    [Fact]
+    public void WalkingOverATrapNextToUsIsNot() => Assert.True(DodgeSpot.Crosses(Me, new(0, 0, 10), [new(0, 0, 4)], 2));
+}
