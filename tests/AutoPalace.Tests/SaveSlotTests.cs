@@ -1,0 +1,73 @@
+using AutoPalace.Engine;
+using AutoPalace.Models;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+public class SaveSlotTests
+{
+    private const uint War = 21, Mch = 31, Whm = 24;
+
+    private static TitleRunState Run(uint job, int next) => new() { Active = true, JobId = job, NextFloor = next, Attempts = 47, BestFloor = 155 };
+
+    private static Configuration Saved(TitleRunState title, TitleRunState? parked = null)
+        => new() { TitleRun = title, ParkedRun = parked ?? new TitleRunState() };
+
+    [Fact]
+    public void AnotherJobLeavesTheSavedRunInItsSlot()
+    {
+        var c = Saved(Run(War, 151));
+        Assert.Equal(JobSwitch.OtherSlot, Campaign.SwitchFor(c, Mch));
+        Campaign.SwitchTo(c, Mch);
+
+        var next = Campaign.Next(c)!;
+        Assert.Equal((1, 1, true), (next.Slot, next.StartFloor, next.ResetFirst));
+        Assert.Equal((War, 151, 0), (c.ParkedRun.JobId, c.ParkedRun.NextFloor, c.FarmSlot));
+        Assert.True(c.ParkedRun.Active);
+        Assert.Equal((47, 155), (c.TitleRun.Attempts, c.TitleRun.BestFloor));
+    }
+
+    [Fact]
+    public void BackOnTheFirstJobItsRunGoesOn()
+    {
+        var c = Saved(Run(War, 151));
+        Campaign.SwitchTo(c, Mch);
+        c.TitleRun = Run(Mch, 31);
+        Assert.Equal(JobSwitch.Resume, Campaign.SwitchFor(c, War));
+        Campaign.SwitchTo(c, War);
+
+        var next = Campaign.Next(c)!;
+        Assert.Equal((0, 151, false), (next.Slot, next.StartFloor, next.ResetFirst));
+        Assert.Equal((Mch, 31, 1), (c.ParkedRun.JobId, c.ParkedRun.NextFloor, c.FarmSlot));
+    }
+
+    [Fact]
+    public void ALostRunStartsOverInItsOwnSlot()
+    {
+        var c = Saved(Run(War, 151));
+        Campaign.SwitchTo(c, Mch);
+        c.TitleRun = new TitleRunState();
+        Assert.Equal(JobSwitch.None, Campaign.SwitchFor(c, Mch));
+        Assert.Equal(1, Campaign.Next(c)!.Slot);
+        Assert.Equal(JobSwitch.Resume, Campaign.SwitchFor(c, War));
+    }
+
+    [Theory]
+    [InlineData(151, 31)]
+    [InlineData(31, 151)]
+    public void AThirdJobTakesTheSlotOfTheLowerRun(int title, int parked)
+    {
+        var c = Saved(Run(War, title), Run(Mch, parked));
+        var slot = title < parked ? c.TitleSlot : c.FarmSlot;
+        Assert.Equal(JobSwitch.Replace, Campaign.SwitchFor(c, Whm));
+        Campaign.SwitchTo(c, Whm);
+        Assert.Equal(151, c.ParkedRun.NextFloor);
+        Assert.False(c.TitleRun.Active);
+        Assert.Equal(slot, c.TitleSlot);
+    }
+
+    [Theory]
+    [InlineData(War)]
+    [InlineData(0u)]
+    public void TheSameOrAnUnknownJobChangesNothing(uint job) => Assert.Equal(JobSwitch.None, Campaign.SwitchFor(Saved(Run(War, 151)), job));
+}
