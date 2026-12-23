@@ -256,6 +256,21 @@ public class DodgeSpotTests
         Assert.True(Vector3.Distance(me, spot) <= 3);
     }
 
+    [Fact]
+    public void ADodgeGoesToTheSideWithoutSleepers()
+    {
+        // The nearest way out is towards the sleeper.
+        DodgeSpot.Zone blast = new(new(-2, 0, 0), 8, StayIn: false);
+        DodgeSpot.Sleeper[] sleepers = [new(new(16, 0, 0), 11)];
+        var plain = Assert.NotNull(DodgeSpot.Among(Vector3.Zero, [blast], [], 2, _ => true));
+        Assert.True(DodgeSpot.Wakes(Vector3.Zero, plain, sleepers));
+        var quiet = Assert.NotNull(DodgeSpot.AmongQuiet(Vector3.Zero, [blast], [], 2, _ => true, sleepers, 20));
+        Assert.True(blast.Safe(quiet));
+        Assert.False(DodgeSpot.Wakes(Vector3.Zero, quiet, sleepers));
+        // No time for the longer walk: the cast comes first.
+        Assert.Equal(plain, DodgeSpot.AmongQuiet(Vector3.Zero, [blast], [], 2, _ => true, sleepers, 6));
+    }
+
     [Theory]
     [InlineData("gl_fan120_1bxf", 120)]
     [InlineData("gl_fan060_y10_1bt", 60)]

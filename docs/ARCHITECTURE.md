@@ -99,6 +99,9 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
 - **How far:** the blast's radius from the game's own data plus a yalm; a guess only when the data has none.
 - **Which way out:** the nearest spot in any direction with a clear ray, on the navmesh, past no possible trap.
   vnavmesh's own path to it is checked too: a detour or a path that stops short means a wall.
+- **Sleeping monsters (`AmongQuiet`, `Runner.TurnBack.cs`):** a dodge takes the side without them when the cast leaves
+  time for it. VBM's kiting backs up without looking: near a sleeper's reach we stop it and walk to a quiet spot still
+  in range of the target.
 - **Hiding (`StepSearch`, `Runner.Cover.cs`):** a search in 2 y steps from where we stand, each checked with rays as wide
   as the character, until the first spot that is covered (a wall, with a yalm to spare on both sides) or out of the
   cast's range, within what we can run in the time left. Traps and sleeping monsters make a way dearer. Stopped on the
