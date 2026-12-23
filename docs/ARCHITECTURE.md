@@ -100,7 +100,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
 - **Which way out:** the nearest spot in any direction with a clear ray, on the navmesh, past no possible trap.
   vnavmesh's own path to it is checked too: a detour or a path that stops short means a wall.
 - **Hiding:** spots behind a wall and spots out of range, all with a path; the shortest walk that holds and fits in
-  the time left. Covered means a wall with a yalm to spare on both sides.
+  the time left. Covered means a wall with a yalm to spare on both sides. Spots are taken at the height of the
+  ground there, not ours: rooms slope.
 - **Closed corridors:** vnavmesh walks through the corridors a floor doesn't have. `ClosedCorridors` knows where their
   walls stand from the rooms' open sides, and every distance `Game/Walls.cs` gives counts them.
 - **Other walls nobody sees:** walking rays look for what stops the character (0x2000) or the
