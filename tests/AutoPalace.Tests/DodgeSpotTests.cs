@@ -219,6 +219,20 @@ public class DodgeSpotTests
     }
 
     [Fact]
+    public void Cover_past_a_trap_is_reached_with_a_turn()
+    {
+        // Hiding from Quake, straight over an Impeding Trap.
+        Vector3 trap = new(0, 0, 6), cover = new(0, 0, 12);
+        var way = DodgeSpot.OneTurn(Vector3.Zero, [cover], 20, [trap], 2.2f, (_, _) => true);
+        Assert.NotNull(way);
+        Assert.Equal(cover, way.Value.Goal);
+        Assert.False(DodgeSpot.Crosses(Vector3.Zero, way.Value.Turn, [trap], 2.2f));
+        Assert.False(DodgeSpot.Crosses(way.Value.Turn, cover, [trap], 2.2f));
+        Assert.Null(DodgeSpot.OneTurn(Vector3.Zero, [cover], 12, [trap], 2.2f, (_, _) => true));
+        Assert.Null(DodgeSpot.OneTurn(Vector3.Zero, [cover], 20, [trap], 2.2f, (_, _) => false));
+    }
+
+    [Fact]
     public void A_puddle_on_the_straight_walk_is_gone_round()
     {
         // Four Biting Winds and where we stood at a Turbine in a replay, from the middle of the arena.
