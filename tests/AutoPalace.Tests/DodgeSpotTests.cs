@@ -148,4 +148,51 @@ public class DodgeSpotTests
         Assert.False(DodgeSpot.BackTo(new Vector3(-5, 0, 0), Vector3.Zero, new Vector3(0, 0, 5)));
         Assert.True(DodgeSpot.BackTo(new Vector3(-5, 0, 0), Vector3.Zero, new Vector3(3, 0, 5)));
     }
+
+    // Facing north (+Z): 20 y long and 2 y wide, with half a yalm to spare.
+    [Theory]
+    [InlineData(0.8f, 10, false)]
+    [InlineData(1.4f, 10, false)]
+    [InlineData(1.6f, 10, true)]
+    [InlineData(0, 21, true)]
+    [InlineData(0, -0.3f, false)]
+    [InlineData(0, -1, true)]
+    public void ALineReachesOnlyWhatIsInFrontOfIt(float x, float z, bool safe)
+        => Assert.Equal(safe, DodgeSpot.Zone.Line(Vector3.Zero, 0, 20, 2, 0.5f).Safe(new(x, 0, z)));
+
+    [Theory]
+    [InlineData(0, 5, false)]
+    [InlineData(4, 1, true)]
+    [InlineData(4, 2.6f, false)]
+    [InlineData(0, 7, true)]
+    [InlineData(0, -2, true)]
+    public void AConeReachesOnlyItsOwnAngle(float x, float z, bool safe)
+        => Assert.Equal(safe, DodgeSpot.Zone.Cone(Vector3.Zero, 0, 6, 120, 0.5f).Safe(new(x, 0, z)));
+
+    [Fact]
+    public void ALineTurnsWithTheCaster()
+    {
+        var east = DodgeSpot.Zone.Line(Vector3.Zero, MathF.PI / 2, 20, 2, 0.5f);
+        Assert.False(east.Safe(new(10, 0, 0)));
+        Assert.True(east.Safe(new(0, 0, 10)));
+    }
+
+    // Floor 33: the gaze from the east, the Shabti's Death's Door from the west with us in it.
+    [Fact]
+    public void OutOfALineWithOurBackToAGaze()
+    {
+        Vector3 gazer = new(379.9f, 0, -359.9f), shabti = new(376.1f, 0, -359.6f), me = new(377.5f, 0, -359.6f);
+        var line = DodgeSpot.Zone.Line(shabti, MathF.PI / 2, 20, 2, 0.5f);
+        Assert.False(line.Safe(me));
+        var spot = Assert.NotNull(DodgeSpot.Among(me, [line], [], 2, s => DodgeSpot.BackTo(gazer, me, s)));
+        Assert.True(line.Safe(spot));
+        Assert.True(Vector3.Distance(me, spot) <= 3);
+    }
+
+    [Theory]
+    [InlineData("gl_fan120_1bxf", 120)]
+    [InlineData("gl_fan060_y10_1bt", 60)]
+    [InlineData("general_1bxf", null)]
+    [InlineData(null, null)]
+    public void AConeAngleComesFromItsMarker(string? marker, int? degrees) => Assert.Equal(degrees, DodgeSpot.FanDegrees(marker));
 }

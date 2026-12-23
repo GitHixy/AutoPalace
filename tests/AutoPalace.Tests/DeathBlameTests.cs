@@ -45,4 +45,15 @@ public class DeathBlameTests
         Assert.False(DeathBlame.SomeoneElses(0.05, swinge, [swinge, slam], Worst));
         Assert.False(DeathBlame.SomeoneElses(0.39, swinge, [swinge, slam with { At = at.AddSeconds(3) }], Worst));
     }
+
+    [Fact]
+    public void A_big_drop_goes_to_the_area_we_stood_in()
+    {
+        var at = new DateTime(2026, 1, 1);
+        double Worst(string a) => a == "Double Hex Eye" ? 0.08 : 0.05;
+        EndedCast door = new("Shabti", "Death's Door", 1f, 0, at, OnUs: true);
+        EndedCast gaze = new("Mirrorknight", "Double Hex Eye", 1f, 0, at.AddSeconds(0.3));
+        Assert.True(DeathBlame.SomeoneElses(0.9, gaze, [door, gaze], Worst));
+        Assert.False(DeathBlame.SomeoneElses(0.9, door, [door, gaze], Worst));
+    }
 }

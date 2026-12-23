@@ -109,6 +109,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   solid there.
 - **When it can't work:** the invulnerability goes up in the last two seconds (`LastStand`), judged by the worst the
   cast has done.
+- **During a gaze:** the step that turns our back never ends in another monster's circle, line or cone, and we walk
+  out of one that is on us, back still to the gaze. `AreaOf` reads the shapes from the game's own action data.
 
 ## Learning
 
