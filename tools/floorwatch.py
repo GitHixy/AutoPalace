@@ -47,7 +47,7 @@ def report(f,end,done=True):
     for lv in ('ERR','WRN'):
         h=[x for x in f.lines if x[1]==lv]
         if h: an.append(f'{lv} x{len(h)}: {h[0][2][:170]}')
-    ign=r'\[Travelling\]|VBM (cfg|halted|released|targeting)|joined the fight|tank pull|on us, target|vnavmesh: |getting (out|behind)|Cairn|\[(Exploring|Boss)\]|Rampart|Reprisal|Vengeance|sprint|Hyper-Potion|no potion|Low Blow|Floor graph|pulling|took effect|coffers|Path wall|bench'
+    ign=r'\[Travelling\]|VBM (cfg|halted|released|targeting)|joined the fight|tank pull|on us, target|vnavmesh: |getting (out|behind)|Cairn|\[(Exploring|Boss)\]|Rampart|Reprisal|Vengeance|sprint|Hyper-Potion|no potion|Low Blow|Head Graze|Interject|Floor graph|pulling|took effect|coffers|Path wall|bench'
     for k,c in Counter(key(m) for _,_,m in f.lines if not re.search(ign,m)).items():
         if c>=5: an.append(f'REPEATED x{c}: {k[:150]}')
     print(f'== Floor {f.n}: {s:.0f}s (usually {med:.0f}s)' if med else f'== Floor {f.n}: {s:.0f}s (no earlier visits)',f'{f.t0:%H:%M:%S}-{end:%H:%M:%S}, {f.kills} kills','' if done else '[still on it]')

@@ -75,7 +75,7 @@ In priority order, the first one that wants the tick takes it and returns:
 4. traps, the Cairn's safety, Sprint;
 5. the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
 6. the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
-7. **the Cairn**: open → walk to it (a coffer on the way if there's time, `Runner.CairnCoffers.cs`) and stand on
+7. **the Cairn**: open → walk to it (a coffer on the way if there's time and no monster around it, `Runner.CairnCoffers.cs`, `CofferDetour`) and stand on
    it; closed → find the next monster (`Runner.PackSeek.cs`), how many depends on the plan. How close it is to
    opening is read in `Runner.Passage.cs`;
 8. **unsticking**: a planned walk that stops jumps over a low obstacle (`JumpWhenStopped`) or is planned again round a solid one (`WatchWalk`); then `UpdateCombatStuck`, `Watchdog`, `WallGuard` (AntiStuck), `AreaStuck`, back-offs. With nothing left to fight nearby and the passage closed, `WalkToAnotherRoom` goes to a room not seen yet (`CairnGrid.NextRoom`).
