@@ -1,6 +1,7 @@
-# floorwatch.py [AutoPalace|AutoOrthos] [--test HH:MM:SS HH:MM:SS]: one report per floor with its anomalies; ends at each
+# floorwatch.py [AutoPalace|AutoOrthos] [--set] [--test HH:MM:SS HH:MM:SS]: one report per floor with its anomalies; ends at each
 # floor change, or at once on something urgent (run it again each time). The place in the log is kept in a file, so
-# nothing falls between two runs of it. --test reports today's floors between two times instead.
+# nothing falls between two runs of it. --set goes on over the floors and ends at the boss (or on something urgent, or a
+# floor that went under 20% HP), with every floor's report so far. --test reports today's floors between two times instead.
 import json,os,re,sys,tempfile,time
 from collections import Counter
 from datetime import datetime as T
@@ -46,6 +47,8 @@ def report(f,end,done=True):
         if h and (name not in('refused by the game','measured hit','coffers held') or len(h)>=4): an.append(f'{name} x{len(h)}: {h[0][0]:%H:%M:%S} {h[0][2][:170]}')
     # The lowest HP the log mentions: a floor survived on nothing is worth a look too.
     low=[(int(m[1]),x[0]) for x in f.lines if (m:=re.search(r'\bHP (\d+) ?%',x[2]))]
+    global lowest
+    lowest=min(low)[0] if low else 100
     if low and min(low)[0]<30: an.append(f'LOW HP {min(low)[0]}% at {min(low)[1]:%H:%M:%S}')
     for lv in ('ERR','WRN'):
         h=[x for x in f.lines if x[1]==lv]
@@ -63,6 +66,7 @@ def loops():
     for m in re.finditer(r'^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\S* .*Executing pathfind (from <.*)$',x,re.M):
         if (now-T.fromisoformat(m[1])).total_seconds()<40: c[m[2]]+=1
     return [k for k,v in c.items() if v>=8]
+whole='--set' in sys.argv; lowest=100
 test=sys.argv[sys.argv.index('--test')+1:][:2] if '--test' in sys.argv else None
 f=None; start=time.time()
 def feed(l,lo=None,hi=None):
@@ -104,6 +108,8 @@ while True:
         s=l.decode('utf-8','replace').rstrip(); r=feed(s)
         if r: hit=hit if hit in('urgent','boss') else r
         if r in('urgent','boss'): print('>>',r.upper(),s[11:260])
+    if hit=='floor' and whole and lowest>=20:
+        sys.stdout.flush(); open(ST,'w').write(str(h.tell()-len(rest))); hit=None
     if hit:
         # What follows in the next seconds belongs to the same event.
         if hit!='floor':
