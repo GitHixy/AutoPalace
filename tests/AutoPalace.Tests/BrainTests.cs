@@ -176,4 +176,13 @@ public class BrainTests : IDisposable
         for (var i = 0; i < 200; i++)
             Assert.NotEqual("pull3", brain.ChooseGuarded("Tank", 3).Id);
     }
+
+    [Fact]
+    public void ADeadlyCastStaysDeadlyHoweverOftenItsDodged()
+    {
+        brain.LearnHit("the Ram's Voice", 0.86f);
+        for (var i = 0; i < 8; i++) brain.LearnHit("the Ram's Voice", 0f);
+        Assert.True(brain.ExpectedHit("the Ram's Voice") < 0.5);
+        Assert.Equal(0.86, brain.WorstHit("the Ram's Voice"), 2);
+    }
 }
