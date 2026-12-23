@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.112", "Two save slots, two runs", [
+            new(NoteKind.Added, "A title run in each save slot. Starting on another job no longer deletes the saved run: it stays in its slot, and the new "
+                + "job starts from floor 1 in the other one, once you agree to that slot being reset."),
+            new(NoteKind.Added, "Back on the first job, Start carries on from its saved floor. The Run tab shows what the other slot holds."),
+            new(NoteKind.Improved, "With both slots taken, a third job replaces the run on the lower floor, and asks first."),
+        ]),
         new("0.3.111", "Walls, and who's asleep behind them", [
             new(NoteKind.Added, "Ranged jobs, casters and healers no longer back up into sleeping monsters: near one's reach they turn round, "
                 + "to a clear spot still in range of the target."),
