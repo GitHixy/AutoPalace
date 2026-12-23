@@ -113,6 +113,13 @@ public class DodgeSpotTests
         Assert.True(spot.X > 5);
     }
 
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(50, 10)]
+    [InlineData(-1, 0)]
+    public void Along_a_walk_stops_at_its_end(float yalms, float x)
+        => Assert.Equal(x, DodgeSpot.Along(Vector3.Zero, new Vector3(10, 0, 0), yalms).X, 3);
+
     [Fact]
     public void Nothing_walkable_gives_no_spot() => Assert.Null(Fewest(_ => false, new Vector3(0, 0, 6)));
 
