@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 using AutoPalace.Learning;
 using Xunit;
@@ -20,6 +21,34 @@ public class AtlasTests
         Assert.Equal(CairnGrid.PitchX, at.X, 3);
         Assert.Equal(2 * CairnGrid.PitchZ, at.Y, 3);
     }
+
+    // 12:S 16:SE 17:NWE(home, seen) 18:WE(seen) 19:WP(seen) 21:N, we're in the dead end with the passage.
+    private static int[] Floor()
+    {
+        var rooms = new int[25];
+        rooms[12] = 2; rooms[16] = 2 | 8; rooms[17] = 1 | 4 | 8 | 64 | 128; rooms[18] = 4 | 8 | 128; rooms[19] = 4 | 32 | 128; rooms[21] = 1;
+        return rooms;
+    }
+
+    [Fact]
+    public void NextRoomIsTheNearestNeverSeen()
+    {
+        Assert.Equal(12, CairnGrid.NextRoom(Floor(), 19, new HashSet<int>()));
+        Assert.Equal(16, CairnGrid.NextRoom(Floor(), 19, new HashSet<int> { 12 }));
+        Assert.Equal(21, CairnGrid.NextRoom(Floor(), 19, new HashSet<int> { 12, 16 }));
+    }
+
+    [Fact]
+    public void WithEveryRoomSeenTheFarthestOne()
+    {
+        var rooms = Floor();
+        for (var i = 0; i < rooms.Length; i++) if (rooms[i] != 0) rooms[i] |= 128;
+        Assert.Equal(21, CairnGrid.NextRoom(rooms, 19, new HashSet<int>()));
+    }
+
+    [Fact]
+    public void NoRoomLeftToTry()
+        => Assert.Null(CairnGrid.NextRoom(Floor(), 19, new HashSet<int> { 12, 16, 17, 18, 21 }));
 
     [Fact]
     public void NorthWestIsNegative()
