@@ -8,6 +8,13 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.115", "Ready in a moment", [
+            new(NoteKind.Added, "Overlay: a thin bar under a potion's name fills up while it recharges, and goes away once it's ready."),
+            new(NoteKind.Added, "The plugin site counts the runs going on right now. The plugin tells it when yours starts or stops and every 2 minutes in between, "
+                + "with a random id and nothing about your character. \"Share anonymous stats\" turns it off."),
+            new(NoteKind.Fixed, "Fights on the way to an Accursed Hoard no longer use up the time given to reach it, so fewer are left behind."),
+            new(NoteKind.Improved, "With run sharing on, a boss kill or the end of a run reaches the site within half a minute instead of about five."),
+        ]),
         new("0.3.114", "Through the open doors", [
             new(NoteKind.Fixed, "Walking to the Cairn, a coffer or a monster: when the way goes through a corridor this floor has closed, it's planned "
                 + "again through the open doors. You could stand still for up to two minutes with the Cairn already open."),
