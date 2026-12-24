@@ -44,6 +44,10 @@ public sealed unsafe partial class Runner
         return new SkillTimer(n.En(), "Final Sting", left, witched, Snap.IsBossFloor ? BossStingAt : StingEvery);
     }
 
+    private static partial bool NeverWake(IBattleNpc n) => false;
+
+    private partial bool NeverWakeHandled => true;
+
     private partial string? DungeonMovementHold() => hornetHeld ? "Final Sting" : chaseHeld ? "on the add" : null;
 
     private partial bool DungeonHoldsFocus() => addFocusHeld;

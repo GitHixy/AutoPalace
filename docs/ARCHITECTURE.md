@@ -71,7 +71,8 @@ In priority order, the first one that wants the tick takes it and returns:
 
 1. leave after the set if asked; guess where the Cairn is (`PredictedCairn`, `Runner.Atlas.cs`);
 2. **in combat**: VBM fights; the guards above help;
-3. **recovery**: low HP or a bad debuff → stand still, self-heal (healers, PLD), drink, wait (`HoldForRecovery`);
+3. **recovery**: before it, a monster that must not notice us (`NeverWake`, Orthos's Dread Beasts) within 18 y → our own walk
+   somewhere clear (`KeepClear`); then low HP or a bad debuff (`RecoveryRule`) → stand still, self-heal (healers, PLD), drink, wait (`HoldForRecovery`);
 4. traps, the Cairn's safety, Sprint;
 5. the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
 6. the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
@@ -132,6 +133,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
 - **Telemetry** (`runs.jsonl`): every floor played, the history the brain learns from.
 - **Fight recordings**: `FightRecorder` writes each floor's fights down (`FightRecording` is the format), `FightSender` keeps them
   in `fights/` until the site has them. `tools/archive-recordings.py` moves them to disk and `tools/fight_recording.py` reads them.
+  `tools/fight_hits.py` lists what lands and what kills; `tools/risk_data.py` and `tools/risk_train.py` train and score a model that
+  guesses danger 8 s ahead (offline only, nothing in the plugin uses it).
 - **Community**: `CommunityReporter` sends floors anonymously to the site; `RunPresence` tells it a run is going on (the live counter); `CommunityKnowledge` downloads
   what several installations agree on (only ever adds caution, never overrides what this install saw).
 - **Atlas**: `MapRecorder` records each floor's map (rooms, path, monsters, the Cairn) into the floor record;
@@ -153,8 +156,9 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs` |
 | walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |
-| defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs`, `Runner.RangedKit.cs` |
-| recovery and healing | `HoldForRecovery`, `SelfHeal` in `Runner.Floor.cs` |
+| defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs` + `BloodbathRule.cs`, `Runner.RangedKit.cs` |
+| monsters never to wake | `Runner.KeepClear.cs`, `KeepClearRule.cs` |
+| recovery and healing | `RecoveryRule.cs`, `HoldForRecovery`, `SelfHeal` in `Runner.Floor.cs` |
 | what the brain learns | `Brain.cs` (`Learn`, `Reward`, `Choose`, `ChooseGuarded`) |
 | the overlay | `Windows/StatusOverlay.cs`, widgets in `UI/Theme.cs` |
 

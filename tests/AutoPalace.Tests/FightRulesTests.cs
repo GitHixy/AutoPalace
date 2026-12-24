@@ -1,0 +1,53 @@
+using System.Numerics;
+using AutoPalace.Engine;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+public class FightRulesTests
+{
+    [Theory]
+    [InlineData("Melee", false, false, 0.7f, 0.8f)]
+    [InlineData("Melee", false, true, 0.8f, 0.8f)]
+    [InlineData("Melee", true, false, 0.85f, 0.95f)]
+    [InlineData("Ranged", false, false, 0.7f, 0.95f)]
+    [InlineData("Caster", false, true, 0.85f, 0.95f)]
+    [InlineData("Tank", false, false, 0.6f, 0.85f)]
+    [InlineData("Healer", true, true, 0.75f, 0.95f)]
+    public void Rest_starts_and_ends_by_role(string role, bool deep, bool careful, float from, float to)
+    {
+        Assert.Equal(from, RecoveryRule.StartUnder(role, deep, careful), 3);
+        Assert.Equal(to, RecoveryRule.RestTo(role, deep, careful), 3);
+    }
+
+    [Theory]
+    [InlineData(0.73f, 1, 0.10f, false, false)] // the last monster is as good as dead
+    [InlineData(0.73f, 1, 0.95f, false, true)]
+    [InlineData(1.00f, 3, 3.00f, false, false)] // nothing to heal yet
+    [InlineData(0.80f, 2, 1.50f, false, true)]
+    [InlineData(0.80f, 1, 1.00f, false, false)]
+    [InlineData(0.30f, 1, 0.10f, false, true)]  // too low to be picky
+    [InlineData(0.85f, 1, 0.90f, true, true)]
+    public void Bloodbath_needs_hp_to_heal_and_a_fight_to_heal_from(float hp, int onUs, float enemyHp, bool boss, bool worth)
+        => Assert.Equal(worth, BloodbathRule.Worth(hp, onUs, enemyHp, boss));
+
+    [Fact]
+    public void Goes_to_the_nearest_place_with_a_clear_way()
+    {
+        Vector3[] beasts = [new(0, 0, 16)];
+        Vector3[] places = [new(0, 0, 45), new(0, 0, 30), new(-50, 0, 0), new(0, 0, -60)];
+        // Behind the monster, next to it, then two clear ones: the nearer.
+        Assert.Equal(2, KeepClearRule.Pick(Vector3.Zero, beasts, places));
+    }
+
+    [Fact]
+    public void Nowhere_clear_is_nowhere()
+        => Assert.Equal(-1, KeepClearRule.Pick(Vector3.Zero, [new(0, 0, 16)], [new(3, 0, 50)]));
+
+    [Fact]
+    public void Too_close_already_only_leads_away()
+    {
+        Vector3[] beasts = [new(0, 0, 8)];
+        Assert.Equal(1, KeepClearRule.Pick(Vector3.Zero, beasts, [new(0, 0, 60), new(0, 0, -40)]));
+    }
+}
