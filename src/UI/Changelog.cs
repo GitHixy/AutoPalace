@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.133", "No more waiting out the hour", [
+            new(NoteKind.Fixed, "Two minutes around the same spot with every way refused: straight on to the Cairn's room or the nearest monster, possible traps or not. "
+                + "One run stood in a room on floor 18 for 35 minutes, until the set's hour was up."),
+        ]),
         new("0.3.132", "A trap map of our own", [
             new(NoteKind.Added, "When Palantir has no full trap map, the plugin adds the spots where players set off a trap in the shared recordings, 472 so far, "
                 + "and passes them on to VBM. Connecting Palantir to its shared map is still much better: the chat tells you when it isn't."),
