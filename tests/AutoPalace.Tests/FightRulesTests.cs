@@ -95,6 +95,14 @@ public class FightRulesTests
     public void A_fight_goes_on_away_from_a_monster_that_must_not_notice_us(float beast, float spot, bool good)
         => Assert.Equal(good, KeepClearRule.FightOn(Vector3.Zero, new(0, 0, spot), new(0, 0, beast)));
 
+    [Theory]
+    [InlineData(0.3f, 1f, 0.5f, false)]  // it may be about to move
+    [InlineData(2f, 2.2f, 0.5f, false)]  // time for another hit
+    [InlineData(1.5f, 1.4f, 0.5f, true)]
+    [InlineData(0.7f, 2.2f, 1.3f, true)] // far to walk: earlier
+    public void Steps_out_of_an_area_only_when_VBM_leaves_it_late(float stood, float left, float walk, bool due)
+        => Assert.Equal(due, StepOutRule.Due(stood, left, walk));
+
     [Fact]
     public void Too_close_already_only_leads_away()
     {

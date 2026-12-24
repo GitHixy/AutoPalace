@@ -98,6 +98,8 @@ pathfinding, it makes every real walk wait.
 VBM dodges what it knows. `DodgeDirectional` handles the casts the bestiary marks: get behind, get in, get out of a
 blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, without the game, and has the tests.
 
+- **VBM standing in an area (`Runner.StepOut.cs`):** not for tanks. VBM may leave late on purpose, so we only take over
+  once the walk out is due (`StepOutRule`), and keep still outside until it has landed.
 - **How far:** the blast's radius from the game's own data plus a yalm; a guess only when the data has none.
 - **Which way out:** the nearest spot in any direction with a clear ray, on the navmesh, past no possible trap.
   vnavmesh's own path to it is checked too: a detour or a path that stops short means a wall.
