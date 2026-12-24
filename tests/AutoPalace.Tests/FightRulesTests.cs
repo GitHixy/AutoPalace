@@ -79,6 +79,13 @@ public class FightRulesTests
     public void Nowhere_clear_is_nowhere()
         => Assert.Equal(-1, KeepClearRule.Pick(Vector3.Zero, [new(0, 0, 16)], [new(3, 0, 50)]));
 
+    [Theory]
+    [InlineData(40f, KeepClearRule.WayClear)]
+    [InlineData(12f, 11f)]  // inside the usual distance: still not past it
+    [InlineData(0.5f, 0f)]
+    public void A_walk_never_gets_closer_to_a_monster_it_starts_near(float far, float clearance)
+        => Assert.Equal(clearance, KeepClearRule.Clearance(Vector3.Zero, new Vector3(0, 5, far)));
+
     [Fact]
     public void Too_close_already_only_leads_away()
     {
