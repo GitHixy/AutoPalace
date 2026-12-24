@@ -31,6 +31,15 @@ public class FightRulesTests
     public void Bloodbath_needs_hp_to_heal_and_a_fight_to_heal_from(float hp, int onUs, float enemyHp, bool boss, bool worth)
         => Assert.Equal(worth, BloodbathRule.Worth(hp, onUs, enemyHp, boss));
 
+    [Theory]
+    [InlineData(1.0f, 2, 2.0f, false, true)]
+    [InlineData(0.8f, 1, 0.9f, false, true)]
+    [InlineData(1.0f, 1, 1.0f, false, false)] // one monster, nothing lost yet
+    [InlineData(0.7f, 2, 0.4f, false, false)] // nearly over
+    [InlineData(0.9f, 1, 0.2f, true, true)]
+    public void Softening_hits_needs_a_fight_that_lasts(float hp, int onUs, float enemyHp, bool boss, bool worth)
+        => Assert.Equal(worth, SoftenRule.Worth(hp, onUs, enemyHp, boss));
+
     [Fact]
     public void Goes_to_the_nearest_place_with_a_clear_way()
     {

@@ -133,7 +133,7 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
 - **Telemetry** (`runs.jsonl`): every floor played, the history the brain learns from.
 - **Fight recordings**: `FightRecorder` writes each floor's fights down (`FightRecording` is the format), `FightSender` keeps them
   in `fights/` until the site has them. `tools/archive-recordings.py` moves them to disk and `tools/fight_recording.py` reads them.
-  `tools/fight_hits.py` lists what lands and what kills; `tools/risk_data.py` and `tools/risk_train.py` train and score a model that
+  `tools/fight_hits.py` lists what lands and what kills, `tools/replay_hits.py` does it for this PC's VBM replays; `tools/risk_data.py` and `tools/risk_train.py` train and score a model that
   guesses danger 8 s ahead (offline only, nothing in the plugin uses it).
 - **Community**: `CommunityReporter` sends floors anonymously to the site; `RunPresence` tells it a run is going on (the live counter); `CommunityKnowledge` downloads
   what several installations agree on (only ever adds caution, never overrides what this install saw).
@@ -156,7 +156,7 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs` |
 | walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |
-| defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs` + `BloodbathRule.cs`, `Runner.RangedKit.cs` |
+| defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs` + `BloodbathRule.cs`, `Runner.RangedKit.cs`, `Runner.SoftenHits.cs` + `SoftenRule.cs` (Arm's Length, Feint, Dismantle) |
 | monsters never to wake | `Runner.KeepClear.cs`, `KeepClearRule.cs` |
 | recovery and healing | `RecoveryRule.cs`, `HoldForRecovery`, `SelfHeal` in `Runner.Floor.cs` |
 | what the brain learns | `Brain.cs` (`Learn`, `Reward`, `Choose`, `ChooseGuarded`) |
