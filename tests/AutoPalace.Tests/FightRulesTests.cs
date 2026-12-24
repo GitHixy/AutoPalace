@@ -21,6 +21,15 @@ public class FightRulesTests
     }
 
     [Theory]
+    [InlineData(false, false, false, 100, 2)]
+    [InlineData(false, false, false, 101, 1)]
+    [InlineData(false, true, false, 150, 2)]  // a tank takes the pair
+    [InlineData(false, false, true, 150, 2)]  // no time for it
+    [InlineData(true, true, true, 20, 1)]
+    public void Pairs_are_pulled_apart_where_two_are_too_much(bool noItems, bool tank, bool late, int floor, int company)
+        => Assert.Equal(company, LureRule.Company(noItems, tank, late, floor, 101));
+
+    [Theory]
     [InlineData("Melee", 12, true)]
     [InlineData("Tank", 12, false)]
     [InlineData("Healer", 50, false)]
