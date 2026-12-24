@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.129", "Do you see the traps?", [
+            new(NoteKind.Added, "A message in the chat when Palantir has no trap map to give: without it, known traps can't be avoided. It says what to check. "
+                + "Nearly every harmful trap in the shared recordings was on a spot Palantir's map has."),
+            new(NoteKind.Changed, "The floor reports also say how many trap spots Palantir knows, to find out why some installations step on far more traps than others."),
+        ]),
         new("0.3.128", "Ah Puch's Followers", [
             new(NoteKind.Improved, "Ah Puch (floor 140), tanks: the strong hits are saved for his Followers, which come on a fixed clock, so that both die before "
                 + "the Scream. In the recorded deaths the second was still alive, and its Tornado hits for 99,999."),
