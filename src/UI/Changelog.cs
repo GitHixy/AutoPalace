@@ -8,6 +8,13 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.128", "Ah Puch's Followers", [
+            new(NoteKind.Improved, "Ah Puch (floor 140), tanks: the strong hits are saved for his Followers, which come on a fixed clock, so that both die before "
+                + "the Scream. In the recorded deaths the second was still alive, and its Tornado hits for 99,999."),
+            new(NoteKind.Fixed, "Ah Puch and Ixtab (floor 40), tanks: the invulnerability went up too early and could run out just before the Shadow Flare. It now covers "
+                + "both the Tornado and the Shadow Flare, whatever defensives are up."),
+            new(NoteKind.Fixed, "Running to one of Ah Puch's Followers went straight through the burning puddles on the ground, up to 70% of max HP. The way now goes round them."),
+        ]),
         new("0.3.127", "Stand still and shoot", [
             new(NoteKind.Fixed, "Pulling a monster out of a group from range, casters, healers and ranged jobs kept walking into the group. They now really stand "
                 + "still until the shot has landed."),
