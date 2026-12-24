@@ -21,6 +21,14 @@ public class FightRulesTests
     }
 
     [Theory]
+    [InlineData("Melee", 12, true)]
+    [InlineData("Tank", 12, false)]
+    [InlineData("Healer", 50, false)]
+    [InlineData("Tank", 51, true)]
+    public void Without_items_who_starts_from_full(string role, int floor, bool full)
+        => Assert.Equal(full, RecoveryRule.FullWithoutItems(role, floor));
+
+    [Theory]
     [InlineData(0.73f, 1, 0.10f, false, false)] // the last monster is as good as dead
     [InlineData(0.73f, 1, 0.95f, false, true)]
     [InlineData(1.00f, 3, 3.00f, false, false)] // nothing to heal yet
