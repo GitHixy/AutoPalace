@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.126", "Out of the fire", [
+            new(NoteKind.Added, "Safety net for damage dealers and healers: standing still in an attack marked on the ground that is about to land, you're now "
+                + "walked out of it, no farther than needed."),
+            new(NoteKind.Fixed, "Red Mage no longer uses Corps-a-corps: the dash went straight over known traps and into the reach of dangerous monsters."),
+            new(NoteKind.Fixed, "Turning away from sleeping monsters stopped working while the monsters on you were transformed by a Pomander of Witching."),
+        ]),
         new("0.3.125", "Always fight back", [
             new(NoteKind.Fixed, "After looking for monsters in vain, VBM could stay paused: you then stood in a fight without attacking until the floor ended. "
                 + "It's now always switched back on, and never left paused in a fight."),
