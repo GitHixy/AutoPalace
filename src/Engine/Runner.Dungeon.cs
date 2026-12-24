@@ -11,6 +11,7 @@ public sealed unsafe partial class Runner
     {
         FocusPriorityAdds();
         BossTactics(now);
+        BurstOnWaves(now);
     }
 
     private partial void EndBossTactics()
@@ -18,6 +19,7 @@ public sealed unsafe partial class Runner
         EndBombPush();
         EndAddChase();
         HoldAddFocus(false);
+        EndWaveBurst();
     }
 
     private partial void DungeonMobsFirst(DateTime now) => KeepFromHornets(now);

@@ -103,6 +103,32 @@ public class FightRulesTests
     public void Steps_out_of_an_area_only_when_VBM_leaves_it_late(float stood, float left, float walk, bool due)
         => Assert.Equal(due, StepOutRule.Due(stood, left, walk));
 
+    [Theory]
+    [InlineData(0, 33)]
+    [InlineData(33, 81.5)]     // the pair just came
+    [InlineData(100, 14.5)]
+    [InlineData(196.5, 81)]    // half a second into the third
+    public void Followers_come_on_a_clock(double fought, double left)
+        => Assert.Equal(left, WaveClock.ToNext(fought), 3);
+
+    [Theory]
+    [InlineData(2, false, false, false, BurstMode.Hold)]
+    [InlineData(10, false, false, false, BurstMode.Save)]
+    [InlineData(35, true, false, false, BurstMode.Save)]   // on the way to it
+    [InlineData(38, true, true, false, BurstMode.Spend)]
+    [InlineData(60, false, false, false, BurstMode.Hold)]
+    [InlineData(95, false, false, true, BurstMode.Spend)]  // he dies before they matter
+    public void Strong_hits_wait_for_the_Followers(double fought, bool up, bool on, bool finish, BurstMode mode)
+        => Assert.Equal(mode, WaveClock.Mode(fought, up, on, finish));
+
+    [Theory]
+    [InlineData(-1.9, false)] // it would be over before the Shadow Flare
+    [InlineData(-0.1, true)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]    // Terror
+    public void The_invulnerability_covers_the_Tornado_and_the_Shadow_Flare(double sinceScream, bool now)
+        => Assert.Equal(now, TornadoRule.Now(sinceScream));
+
     [Fact]
     public void Too_close_already_only_leads_away()
     {

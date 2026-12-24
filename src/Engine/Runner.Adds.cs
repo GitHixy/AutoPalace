@@ -269,10 +269,11 @@ public sealed unsafe partial class Runner
             Note($"Floor {floor}: getting on the {add.En()}.");
         }
 
-        // Melee range is 3y from the edge of the target's hitbox; aim a bit inside it.
-        var reach = add.HitboxRadius + 2.5f;
+        var reach = AddReach(add);
+        var puddles = BurningPuddles();
+        var burning = puddles.Any(p => !p.Safe(player.Position));
         var dist = Vector2.Distance(new Vector2(player.Position.X, player.Position.Z), new Vector2(add.Position.X, add.Position.Z));
-        if (dist <= reach || stuckNearAdd)
+        if (!burning && (dist <= reach || stuckNearAdd))
         {
             // There (or as close as the floor lets us): stand still and hit. Stop walking once.
             if (Navmesh.Busy) Navmesh.Stop();
@@ -283,7 +284,8 @@ public sealed unsafe partial class Runner
         // Floor 90: vnavmesh stopped short of the bomb's centre and we re-sent the path every 0.3s,
         // a stutter on the spot. Give a path time to run; if it didn't bring us closer, stay put.
         if (now - addWalkAt < TimeSpan.FromSeconds(1.2) && Vector3.Distance(addWalkGoal, add.Position) < 1.5f) return;
-        if (addWalkAt != DateTime.MinValue && Vector3.Distance(addWalkGoal, add.Position) < 1.5f && dist > lastChaseDist - 0.3f && dist < reach + 3f)
+        if (addWalkAt != DateTime.MinValue && Vector3.Distance(addWalkGoal, add.Position) < 1.5f && dist > lastChaseDist - 0.3f && dist < reach + 3f
+            && puddles.Count == 0)
         {
             stuckNearAdd = true;
             return;
@@ -291,8 +293,27 @@ public sealed unsafe partial class Runner
         lastChaseDist = dist;
         addWalkAt = now;
         addWalkGoal = add.Position;
-        BossMoveTo(add.Position);
+        if (puddles.Count > 0 && DodgeSpot.WayTo(player.Position, add.Position, reach, 60f,
+                s => GameActions.FlatDistance(s, add.Position) <= reach && puddles.All(p => p.Safe(s)), puddles) is { } way)
+        {
+            ownBossMoveUntil = now + TimeSpan.FromSeconds(4);
+            Navmesh.Follow(way);
+        }
+        else BossMoveTo(add.Position);
     }
+
+    /// <summary>Melee range is 3y from the edge of the target's hitbox; a bit inside it.</summary>
+    private static float AddReach(IBattleNpc add) => add.HitboxRadius + 2.5f;
+
+    private const uint AncientEruptionPuddle = 0x1E8EA9;
+
+    /// <summary>Ah Puch's Ancient Eruption leaves a 4y puddle for over 20 s: a second in it is Bleeding for 70% of max HP.</summary>
+    private static System.Collections.Generic.List<DodgeSpot.Zone> BurningPuddles()
+        => Plugin.ObjectTable.Where(o => o.BaseId == AncientEruptionPuddle && !Spent(o))
+            .Select(o => new DodgeSpot.Zone(o.Position, 4.2f, StayIn: false)).ToList();
+
+    /// <summary>The puddle's object stays a while after it has burned out.</summary>
+    private static bool Spent(IGameObject o) => ((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)o.Address)->EventState == 7;
 
     private void EndAddChase(bool keepId = false)
     {

@@ -155,7 +155,7 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | you want to change | look in |
 |---|---|
 | when a pomander is used | `PomanderPolicy.cs` (pure rules on a `PomanderContext`) |
-| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs` |
+| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs`; a tank's gauge kept for Ah Puch's adds: `Runner.WaveBurst.cs`, `WaveClock.cs` |
 | how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs`, `LureRule.cs`, `Runner.LureSpot.cs` (stepping back to pull one out of a group) |
 | walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |
