@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.124", "Out of the way", [
+            new(NoteKind.Fixed, "While being moved away from sleeping monsters, you could stand still in an attack marked on the ground. Now VBM gets the "
+                + "movement back at once to step out of it."),
+            new(NoteKind.Fixed, "Silver coffers are left alone while a monster is being pulled, and opened after the fight: one blowing up takes 70% of your HP."),
+        ]),
         new("0.3.123", "Moving when it matters", [
             new(NoteKind.Fixed, "Jobs that cast spells no longer stop to cast while running from an attack: moving comes first and breaks off the spell. "
                 + "They could stand still several times on the way to cover."),
