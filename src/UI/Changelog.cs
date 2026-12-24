@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.131", "No stun for nothing", [
+            new(NoteKind.Improved, "A monster that shrugs off a first stun gets no more, whatever the monster list says (the Deep Palace Effigy did, 15 times out of 15). The stun is kept for others."),
+            new(NoteKind.Fixed, "The warning about a missing trap map also comes when Palantir knows only a few dozen spots: the shared map has about 200 or more."),
+        ]),
         new("0.3.130", "What gets in the way", [
             new(NoteKind.Changed, "Wrath Combo with its Auto-Rotation on now stops Start: it presses buttons on top of VBM's. Its combos alone are fine."),
             new(NoteKind.Changed, "The floor reports also say which plugins from a fixed list of ones that could get in the way are loaded, and no others, to find out "
