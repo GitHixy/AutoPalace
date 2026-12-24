@@ -129,6 +129,14 @@ public class FightRulesTests
     public void The_invulnerability_covers_the_Tornado_and_the_Shadow_Flare(double sinceScream, bool now)
         => Assert.Equal(now, TornadoRule.Now(sinceScream));
 
+    [Theory]
+    [InlineData(-246f, 230.5f, 205, true)]     // about 8 y behind its back
+    [InlineData(-246f, 230.5f, 77, false)]     // the same spot, looking our way
+    [InlineData(-237.6f, 225.7f, 85, false)]   // next to the way out
+    [InlineData(-262f, 230.5f, 77, true)]      // looking, but too far off to notice
+    public void Past_a_Dread_Beast_only_out_of_its_notice(float x, float z, int turn256, bool unseen)
+        => Assert.Equal(unseen, KeepClearRule.Unseen(new(-235, 0, 249), new(-240.3f, 0, 218.3f), new(x, 0, z), turn256 / 256f * MathF.Tau));
+
     [Fact]
     public void Too_close_already_only_leads_away()
     {

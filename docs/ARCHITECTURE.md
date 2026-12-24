@@ -72,7 +72,8 @@ In priority order, the first one that wants the tick takes it and returns:
 1. leave after the set if asked; guess where the Cairn is (`PredictedCairn`, `Runner.Atlas.cs`);
 2. **in combat**: VBM fights; the guards above help;
 3. **recovery**: before it, a monster that must not notice us (`NeverWake`, Orthos's Dread Beasts) within 18 y → our own walk
-   somewhere clear (`KeepClear`); then low HP or a bad debuff (`RecoveryRule`) → stand still, self-heal (healers, PLD), drink, wait (`HoldForRecovery`);
+   somewhere clear (`KeepClear`), or, with one patrolling in front of the open passage, watch it from 14 y and walk past once the way
+   is out of its notice (`SlipPast`, `KeepClearRule.Unseen`); then low HP or a bad debuff (`RecoveryRule`) → stand still, self-heal (healers, PLD), drink, wait (`HoldForRecovery`);
 4. traps, the Cairn's safety, Sprint;
 5. monsters asleep right by the open passage or on our way to it, pulled one at a time (`PassageGuards`); the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
 6. the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
