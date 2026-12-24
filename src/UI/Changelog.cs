@@ -8,6 +8,13 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.121", "Clear the way out", [
+            new(NoteKind.Fixed, "With the Cairn open, a group asleep on your way to it, or to a coffer next to it, is pulled apart one monster at a time. "
+                + "Tanks taking packs still walk through."),
+            new(NoteKind.Fixed, "With the Cairn open but out of sight, you no longer stand still: you walk to where the map says it is."),
+            new(NoteKind.Fixed, "No more going back and forth in a doorway between a coffer to leave alone and the way out."),
+            new(NoteKind.Fixed, "A possible trap right on the way to a group no longer means walking into all of it: pulling one out is tried again a little further on."),
+        ]),
         new("0.3.120", "No items, no company", [
             new(NoteKind.Fixed, "On floors that block potions and pomanders, two monsters asleep close together are pulled apart too. It used to take three or more, "
                 + "and pairs woke up together."),
