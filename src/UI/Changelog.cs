@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.118", "Softer hits", [
+            new(NoteKind.Added, "Melee and physical ranged jobs use Arm's Length, Feint (melee) and Dismantle (Machinist) against auto-attacks, which are "
+                + "most of the damage they take. Under Arm's Length monsters hit every 3.6 seconds instead of 3."),
+            new(NoteKind.Improved, "Melee jobs rest between fights up to 80% HP instead of 95%, except on deep floors."),
+            new(NoteKind.Improved, "Bloodbath goes up when there's HP to win back and enough of the fight left, no longer on a monster about to die."),
+        ]),
         new("0.3.117", "Round the wall", [
             new(NoteKind.Fixed, "Running out of a big attack, a wall in the way no longer leaves you standing in it: you go round, "
                 + "when there's time to get out before it lands."),
