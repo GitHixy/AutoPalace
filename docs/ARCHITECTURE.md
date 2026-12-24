@@ -74,7 +74,7 @@ In priority order, the first one that wants the tick takes it and returns:
 3. **recovery**: before it, a monster that must not notice us (`NeverWake`, Orthos's Dread Beasts) within 18 y → our own walk
    somewhere clear (`KeepClear`); then low HP or a bad debuff (`RecoveryRule`) → stand still, self-heal (healers, PLD), drink, wait (`HoldForRecovery`);
 4. traps, the Cairn's safety, Sprint;
-5. the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
+5. monsters asleep right by the open passage, pulled one at a time (`PassageGuards`); the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
 6. the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
 7. **the Cairn**: open → walk to it (a coffer on the way if there's time and no monster around it, `Runner.CairnCoffers.cs`, `CofferDetour`) and stand on
    it; closed → find the next monster (`Runner.PackSeek.cs`), how many depends on the plan; a DPS takes them as they come (`ClearsAsItGoes`). How close it is to
