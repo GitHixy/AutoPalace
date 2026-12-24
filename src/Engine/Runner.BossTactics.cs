@@ -126,7 +126,7 @@ public sealed unsafe partial class Runner
         if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
         // Lust only: the opening Lust's 5 stacks stay on Nybeth, and checking them under Resolution dropped every
         // Resolution 2 s in, before a single Heavenly Judge. Resolution ends itself in JudgeCorpses once the wave is down.
-        // (Under 40% HP any transformation still goes: LeaveTransformationWhenLow, every tick.)
+        // (Under 40% HP any transformation still goes: LeaveUselessForm, every tick.)
         if (CurrentTransformation != Pomander.Lust) return;
         // Only Void Fire II's Vulnerability Up counts: other debuffs with stacks (a Reaper's own Death's Design)
         // would read as "10 stacks" and drop Lust at once.
