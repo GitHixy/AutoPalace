@@ -85,12 +85,12 @@ public static class PomanderPolicy
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
             // Steel on any floor. On a boss, or under half HP anywhere, even the last one goes: a run that dies
             // holding it for later gains nothing.
-            if ((p.IsBossFloor || c.HpRatio < 0.5f ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && c.SteelLeft <= 0)
+            if (!c.AllWitched && (p.IsBossFloor || c.HpRatio < 0.5f ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && c.SteelLeft <= 0)
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
             // Rage as the last resort past 100, whatever is kept for 181-189: the manticore ends the fight in a hit or
             // two, and a run that dies here never sees 181. Not Lust: it doesn't end a fight that fast.
             if (c.Kind == RunKind.Title && p.Floor > 100 && !p.IsBossFloor && rageWorks && Fresh(Pomander.Rage)
-                && (c.Aggro >= 2 || c.HpRatio < 0.4f) && c.Aggro >= 1)
+                && !c.AllWitched && (c.Aggro >= 2 || c.HpRatio < 0.4f) && c.Aggro >= 1)
                 return (Pomander.Rage, $"HP {c.HpRatio:P0} with {c.Aggro} on us: Rage to end it");
         }
 
