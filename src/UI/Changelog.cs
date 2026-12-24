@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.125", "Always fight back", [
+            new(NoteKind.Fixed, "After looking for monsters in vain, VBM could stay paused: you then stood in a fight without attacking until the floor ended. "
+                + "It's now always switched back on, and never left paused in a fight."),
+        ]),
         new("0.3.124", "Out of the way", [
             new(NoteKind.Fixed, "While being moved away from sleeping monsters, you could stand still in an attack marked on the ground. Now VBM gets the "
                 + "movement back at once to step out of it."),
