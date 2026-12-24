@@ -1,5 +1,6 @@
 using System.Numerics;
 using AutoPalace.Engine;
+using AutoPalace.Learning;
 using Xunit;
 
 namespace AutoPalace.Tests;
@@ -136,6 +137,18 @@ public class FightRulesTests
     [InlineData(-262f, 230.5f, 77, true)]      // looking, but too far off to notice
     public void Past_a_Dread_Beast_only_out_of_its_notice(float x, float z, int turn256, bool unseen)
         => Assert.Equal(unseen, KeepClearRule.Unseen(new(-235, 0, 249), new(-240.3f, 0, 218.3f), new(x, 0, z), turn256 / 256f * MathF.Tau));
+
+    [Fact]
+    public void Shared_trap_spots_only_add_what_is_not_known()
+        => Assert.Equal([new(10, 1, 10), new(30, 0, 5)], TrapMap.Fill([new(10, 1, 10)], [new(10.4f, 10.2f), new(30, 5)], 0f));
+
+    [Fact]
+    public void Trap_spots_are_there_for_both_dungeons()
+    {
+        Assert.NotEmpty(TrapMap.Of(561));
+        Assert.NotEmpty(TrapMap.Of(1099));
+        Assert.Empty(TrapMap.Of(1));
+    }
 
     [Fact]
     public void Too_close_already_only_leads_away()

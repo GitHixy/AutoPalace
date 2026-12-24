@@ -112,6 +112,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   cast's range, within what we can run in the time left. Traps and sleeping monsters make a way dearer. Stopped on the
   way, it starts again from there. No cover in reach: we stay in the fight. A cast longer than 12 s (Lethargy makes them three times as long) is fought through until 12 s are left.
   The same search takes a walk (the way out, a coffer) round a wall that stopped it, or between the traps a Sight has shown.
+- **Traps:** the possible spots come from Palantir. When it knows fewer than 120 for the territory, `TrapMap` adds those where
+  players set one off in the shared recordings (`tools/trap-map.py`), and VBM gets them too (`TellVbmTraps`).
 - **Closed corridors:** vnavmesh walks through the corridors a floor doesn't have. `ClosedCorridors` knows where their
   walls stand from the rooms' open sides, and every distance `Game/Walls.cs` gives counts them.
 - **Other walls nobody sees:** walking rays look for what stops the character (0x2000) or the
