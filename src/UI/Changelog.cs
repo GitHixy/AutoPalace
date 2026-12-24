@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.130", "What gets in the way", [
+            new(NoteKind.Changed, "Wrath Combo with its Auto-Rotation on now stops Start: it presses buttons on top of VBM's. Its combos alone are fine."),
+            new(NoteKind.Changed, "The floor reports also say which plugins from a fixed list of ones that could get in the way are loaded, and no others, to find out "
+                + "which should be off during a run."),
+        ]),
         new("0.3.129", "Do you see the traps?", [
             new(NoteKind.Added, "A message in the chat when Palantir has no trap map to give: without it, known traps can't be avoided. It says what to check. "
                 + "Nearly every harmful trap in the shared recordings was on a spot Palantir's map has."),
