@@ -138,6 +138,18 @@ public class FightRulesTests
     public void Past_a_Dread_Beast_only_out_of_its_notice(float x, float z, int turn256, bool unseen)
         => Assert.Equal(unseen, KeepClearRule.Unseen(new(-235, 0, 249), new(-240.3f, 0, 218.3f), new(x, 0, z), turn256 / 256f * MathF.Tau));
 
+    [Theory]
+    [InlineData(4, true)]     // found off at every check
+    [InlineData(30, false)]   // now and then
+    public void Switched_off_again_and_again_is_another_plugin(int every, bool habit)
+    {
+        var watch = new RepeatWatch(3, TimeSpan.FromSeconds(20));
+        var start = new DateTime(2026, 1, 1);
+        Assert.False(watch.Again(start));
+        Assert.False(watch.Again(start.AddSeconds(every)));
+        Assert.Equal(habit, watch.Again(start.AddSeconds(2 * every)));
+    }
+
     // The room on floor 13 a lamia queen kept closed for a quarter of an hour, at two of the spots she stood on.
     [Theory]
     [InlineData(200, false)]  // looking at the way
