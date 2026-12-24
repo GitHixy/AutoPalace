@@ -86,6 +86,15 @@ public class FightRulesTests
     public void A_walk_never_gets_closer_to_a_monster_it_starts_near(float far, float clearance)
         => Assert.Equal(clearance, KeepClearRule.Clearance(Vector3.Zero, new Vector3(0, 5, far)));
 
+    [Theory]
+    [InlineData(20f, 0f, false)]   // where we stand
+    [InlineData(20f, -6f, true)]   // out to the usual distance
+    [InlineData(8f, -7f, false)]
+    [InlineData(8f, -8f, true)]    // right next to it: clearly farther will do
+    [InlineData(20f, 10f, false)]
+    public void A_fight_goes_on_away_from_a_monster_that_must_not_notice_us(float beast, float spot, bool good)
+        => Assert.Equal(good, KeepClearRule.FightOn(Vector3.Zero, new(0, 0, spot), new(0, 0, beast)));
+
     [Fact]
     public void Too_close_already_only_leads_away()
     {
