@@ -131,7 +131,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   dangerous, how hard casts hit (share of max HP), the emergency HP per set and the tank's pack size.
 - **Bestiary**: community data about every monster (NecroLens, bundled; OfDungeonsDeep, downloaded weekly).
 - **Telemetry** (`runs.jsonl`): every floor played, the history the brain learns from.
-- **Fight recordings**: `FightRecorder` writes each floor's fights down (`FightRecording` is the format), `FightSender` keeps them
+- **Fight recordings**: `FightRecorder` writes each floor's fights down (`FightRecording` is the format; hits taken and
+  actions used come from `ActionResults`, a read-only hook on the game's action results), `FightSender` keeps them
   in `fights/` until the site has them. `tools/archive-recordings.py` moves them to disk and `tools/fight_recording.py` reads them.
   `tools/fight_hits.py` lists what lands and what kills, `tools/replay_hits.py` does it for this PC's VBM replays; `tools/risk_data.py` and `tools/risk_train.py` train and score a model that
   guesses danger 8 s ahead (offline only, nothing in the plugin uses it).
@@ -152,8 +153,8 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | you want to change | look in |
 |---|---|
 | when a pomander is used | `PomanderPolicy.cs` (pure rules on a `PomanderContext`) |
-| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs` |
-| how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs` |
+| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs` |
+| how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs`, `Runner.LureSpot.cs` (stepping back to pull one out of a group) |
 | walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |
 | defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs` + `BloodbathRule.cs`, `Runner.RangedKit.cs`, `Runner.SoftenHits.cs` + `SoftenRule.cs` (Arm's Length, Feint, Dismantle) |

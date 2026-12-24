@@ -5,7 +5,7 @@
 import base64, brotli, collections, json, struct, sys, zipfile
 
 MAX_PLAIN = 2 * 1024 * 1024  # the plugin stops at 1 MB: more is no recording of ours
-KINDS = {1: "actor", 2: "move", 3: "cast", 4: "cast_end", 5: "hp", 6: "status_on", 7: "status_off", 8: "dead", 9: "combat", 10: "on_us", 11: "end"}
+KINDS = {1: "actor", 2: "move", 3: "cast", 4: "cast_end", 5: "hp", 6: "status_on", 7: "status_off", 8: "dead", 9: "combat", 10: "on_us", 11: "end", 12: "hit", 13: "act"}
 
 
 def decompress(data):
@@ -22,7 +22,7 @@ def decompress(data):
 
 def read(data):
     """(territory, our max HP, [(seconds, kind, who, fields...)]). Who: 0 is us, the monsters count from 1."""
-    if data[:3] != b"DDF" or data[3] != 1:
+    if data[:3] != b"DDF" or data[3] not in (1, 2):
         raise ValueError("not a recording of a known format")
     plain, at = decompress(data[4:]), 0
 
@@ -64,6 +64,10 @@ def read(data):
             fields = (number(), number() / 10)
         elif kind == "status_off":
             fields = (number(),)
+        elif kind == "hit":
+            fields = (number(), number())  # action, damage; who 0: not from a monster we saw (format 2 on)
+        elif kind == "act":
+            fields = (fixed("B")[0], number())  # 1 a skill or 2 an item, its id (format 2 on)
         elif kind in ("combat", "on_us", "end"):
             fields = (bool(fixed("B")[0]),)
         else:

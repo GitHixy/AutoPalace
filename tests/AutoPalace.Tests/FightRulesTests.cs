@@ -40,6 +40,15 @@ public class FightRulesTests
     public void Softening_hits_needs_a_fight_that_lasts(float hp, int onUs, float enemyHp, bool boss, bool worth)
         => Assert.Equal(worth, SoftenRule.Worth(hp, onUs, enemyHp, boss));
 
+    [Theory]
+    [InlineData(0.03f, "Deep Palace Follower", true)]
+    [InlineData(0.09f, "Deep Palace Follower", false)]
+    [InlineData(0.03f, "Lava Bomb", false)]
+    [InlineData(0.03f, "Deep Palace Hornet", false)]
+    [InlineData(0f, "Deep Palace Follower", false)] // already dead: it isn't in the way
+    public void A_boss_about_to_die_comes_before_its_adds(float bossHp, string add, bool first)
+        => Assert.Equal(first, BossFinish.First(bossHp, add));
+
     [Fact]
     public void Goes_to_the_nearest_place_with_a_clear_way()
     {

@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.119", "One at a time", [
+            new(NoteKind.Fixed, "With two or more monsters asleep right by the open Cairn, jobs other than tanks pull them one at a time before stepping on. "
+                + "It used to wake them all at once."),
+            new(NoteKind.Fixed, "Too close to a group to pull one monster out of it, you step back to where it can be done instead of walking into all of them."),
+            new(NoteKind.Fixed, "A boss about to die is finished off before its adds. Ah Puch was at 3% in a run that ended chasing his."),
+            new(NoteKind.Improved, "Fight recordings also hold the hits you take and the skills and items you use. Still no names and no other players, "
+                + "and \"Share fight recordings\" in Settings turns them off."),
+        ]),
         new("0.3.118", "Softer hits", [
             new(NoteKind.Added, "Melee and physical ranged jobs use Arm's Length, Feint (melee) and Dismantle (Machinist) against auto-attacks, which are "
                 + "most of the damage they take. Under Arm's Length monsters hit every 3.6 seconds instead of 3."),

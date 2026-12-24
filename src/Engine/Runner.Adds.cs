@@ -166,7 +166,7 @@ public sealed unsafe partial class Runner
         var bossId = boss?.GameObjectId ?? 0;
         var ranked = near
             .Select(n => (Npc: n, Rank: AddRankFor(n, bossName, bossId)))
-            .Where(x => x.Rank >= 0)
+            .Where(x => x.Rank >= 0 && !(boss is { MaxHp: > 0 } && BossFinish.First((float)boss.CurrentHp / boss.MaxHp, x.Npc.En())))
             .OrderBy(x => x.Rank)
             .ThenBy(x => x.Npc.CurrentHp)
             .ToList();
@@ -185,7 +185,15 @@ public sealed unsafe partial class Runner
             if (Plugin.TargetManager.Target?.GameObjectId != boss.GameObjectId) Plugin.TargetManager.Target = boss;
             return;
         }
-        if (add == null) { EndAddChase(); HoldAddFocus(false); return; }
+        if (add == null)
+        {
+            EndAddChase();
+            HoldAddFocus(false);
+            // Left on an add when the boss got that low: back on the boss.
+            if (boss is { MaxHp: > 0 } && Plugin.TargetManager.Target is IBattleNpc on && on.GameObjectId != boss.GameObjectId
+                && BossFinish.First((float)boss.CurrentHp / boss.MaxHp, on.En())) Plugin.TargetManager.Target = boss;
+            return;
+        }
         // One at a time: the add we're on stays the target until it dies, unless a more urgent kind turns up (a bomb, a hornet: ranks under 30). Ordinary
         // adds swap between "on us" (30) and "near" (31) as their aggro moves; that's no reason to switch.
         var current = ranked.FirstOrDefault(x => x.Npc.GameObjectId == heldAddId);

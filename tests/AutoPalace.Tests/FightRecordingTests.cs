@@ -39,6 +39,31 @@ public class FightRecordingTests
     }
 
     [Fact]
+    public void Hits_and_what_we_use_come_back()
+    {
+        using var rec = new FightRecording(1, 1);
+        rec.Hit(2, 3, 31234, 70_000);
+        rec.Act(2.5, 1, 7548);
+        using var r = Open(rec.Finish(3, died: false));
+        r.Read7BitEncodedInt64();
+        r.Read7BitEncodedInt64();
+        Assert.Equal((12, 20, 3), Header(r));
+        Assert.Equal((31234L, 70_000L), (r.Read7BitEncodedInt64(), r.Read7BitEncodedInt64()));
+        Assert.Equal((13, 5, 0), Header(r));
+        Assert.Equal((1, 7548L), (r.ReadByte(), r.Read7BitEncodedInt64()));
+        Assert.Equal((11, 5, 0), Header(r));
+    }
+
+    [Theory]
+    [InlineData(3, 500, 0, 0, 500u)]
+    [InlineData(5, 500, 0, 0, 500u)]
+    [InlineData(3, 500, 1, 0x40, 66_036u)]
+    [InlineData(3, 500, 1, 0, 500u)]
+    [InlineData(4, 500, 0, 0, 0u)] // a heal
+    public void Damage_past_two_bytes_counts_whole(byte type, ushort value, byte high, byte flags, uint damage)
+        => Assert.Equal(damage, AutoPalace.Game.ActionDamage.Of(type, value, high, flags));
+
+    [Fact]
     public void A_clock_going_back_never_gives_a_negative_time()
     {
         using var rec = new FightRecording(1, 1);
