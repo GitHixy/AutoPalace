@@ -91,7 +91,8 @@ takes over again with the right preset. The overlay shows the reasons ("AutoPala
 
 `SafeMoveTo` (`Runner.SafeNav.cs`) is how AutoPalace walks: it asks vnavmesh for a path, refuses paths through
 possible traps, sleeping monsters or walls (`PathHitsWall`), and falls back step by step (another way round, the
-fewest possible traps when healthy, back to VBM). A path through a closed corridor is planned again room by room, by the
+fewest possible traps when healthy, back to VBM). `TrapRule` says how many: more of them when a walk is asked for with
+`nothingElse`, nothing left to fight or do where we are. A path through a closed corridor is planned again room by room, by the
 open doors (`RoomsOnTheWay`). vnavmesh runs one query at a time: never queue background
 pathfinding, it makes every real walk wait.
 
@@ -122,7 +123,7 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   that stops moving remembers the place and the heading (`RememberBump`) for the rest of the floor, and logs what is
   solid there.
 - **When it can't work:** the invulnerability goes up in the last two seconds (`LastStand`), judged by the worst the
-  cast has done.
+  cast has done (`LastStandRule`: a share of max HP is never made smaller by a defensive).
 - **During a gaze:** the step that turns our back never ends in another monster's circle, line or cone, and we walk
   out of one that is on us, back still to the gaze. `AreaOf` reads the shapes from the game's own action data.
   A gaze known to be a cone (`GazeCone`) is left by its side at the start of the cast, and ignored from outside it.
@@ -159,7 +160,7 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | you want to change | look in |
 |---|---|
 | when a pomander is used | `PomanderPolicy.cs` (pure rules on a `PomanderContext`) |
-| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs`; a tank's gauge kept for Ah Puch's adds: `Runner.WaveBurst.cs`, `WaveClock.cs` |
+| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs`; out from between Gudanna's tornado and the wall: `Runner.OpenSide.cs`, `OpenSideRule.cs`; a tank's gauge kept for Ah Puch's adds: `Runner.WaveBurst.cs`, `WaveClock.cs` |
 | how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs`, `LureRule.cs`, `Runner.LureSpot.cs` (stepping back to pull one out of a group) |
 | walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |

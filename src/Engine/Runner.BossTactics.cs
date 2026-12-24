@@ -58,7 +58,8 @@ public sealed unsafe partial class Runner
         if (PushGiddyBomb(now, player, enemies, boss)) return;
         HugNybeth(now, player, boss);
         LeadOutOfDouse(now, player, boss);
-        OutOfMeteorFront(now, player, boss);
+        OutFromBehindTornado(now, player, boss);
+        if (!tornadoHeld) OutOfMeteorFront(now, player, boss);
     }
 
     // ------------------------------------------------------------------ Yaquaru 70 / Yulunggu 170

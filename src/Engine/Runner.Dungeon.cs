@@ -17,6 +17,7 @@ public sealed unsafe partial class Runner
     private partial void EndBossTactics()
     {
         EndBombPush();
+        EndTornadoWalk();
         EndAddChase();
         HoldAddFocus(false);
         EndWaveBurst();
@@ -50,7 +51,7 @@ public sealed unsafe partial class Runner
 
     private partial bool NeverWakeHandled => true;
 
-    private partial string? DungeonMovementHold() => hornetHeld ? "Final Sting" : chaseHeld ? "on the add" : null;
+    private partial string? DungeonMovementHold() => hornetHeld ? "Final Sting" : chaseHeld ? "on the add" : tornadoHeld ? "round the tornado" : null;
 
     private partial bool DungeonHoldsFocus() => addFocusHeld;
 

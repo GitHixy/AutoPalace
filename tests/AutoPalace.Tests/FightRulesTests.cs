@@ -150,6 +150,43 @@ public class FightRulesTests
         Assert.Equal(habit, watch.Again(start.AddSeconds(2 * every)));
     }
 
+    [Theory]
+    [InlineData(false, 0.85f, false, 3)]
+    [InlineData(true, 1f, false, 1)]
+    [InlineData(true, 1f, true, 6)]     // floors 101 and 112: the only ways on passed 3 or 4
+    [InlineData(true, 0.7f, true, 1)]   // a landmine on top of that could be the end
+    public void More_possible_traps_only_with_nothing_else_to_do(bool deep, float hp, bool nothingElse, int spots)
+        => Assert.Equal(spots, TrapRule.Bearable(deep, hp, nothingElse));
+
+    [Theory]
+    [InlineData(0.9, 0.05, 0.98, 4, true)]    // floor 141: Charybdis through Rampart, four on us, 8% left
+    [InlineData(0.9, 0.05, 1.0, 4, true)]
+    [InlineData(0, 0.5, 0.9, 1, false)]
+    [InlineData(0, 0, 0.6, 1, true)]          // never measured and hurt
+    public void Invulnerability_for_what_would_leave_us_nothing(double ofMax, double measured, double hp, int onUs, bool worth)
+        => Assert.Equal(worth, LastStandRule.Worth(ofMax, measured, hp, onUs));
+
+    // The fourth tornado of the recorded Gudanna fights: boss at (-20, 0) from the middle, tornado at (-22, 1).
+    [Theory]
+    [InlineData(-22f, 7f)]
+    [InlineData(-22f, -6f)]
+    public void Out_from_between_wall_and_tornado(float x, float z)
+    {
+        Vector2 tornado = new(-22, 1);
+        var open = OpenSideRule.Spot(new(x, z), new(-20, 0), 11.6f, Vector2.Zero, [tornado]);
+        Assert.NotNull(open);
+        Assert.True(open.Value.X > -14);
+        Assert.True(Vector2.Distance(open.Value, tornado) >= OpenSideRule.Reach);
+        for (var i = 0; i <= 10; i++)
+            Assert.True(Vector2.Distance(Vector2.Lerp(new(x, z), open.Value, i / 10f), tornado) >= 5.5f);
+    }
+
+    [Theory]
+    [InlineData(-5f, 0f, -20f, 0f)]   // on the open side already
+    [InlineData(-5f, -19f, 0f, -9f)]  // the boss away from the wall
+    public void No_walk_when_not_shut_in(float x, float z, float bossX, float bossZ)
+        => Assert.Null(OpenSideRule.Spot(new(x, z), new(bossX, bossZ), 11.6f, Vector2.Zero, [new(-22, 1)]));
+
     // The room on floor 13 a lamia queen kept closed for a quarter of an hour, at two of the spots she stood on.
     [Theory]
     [InlineData(200, false)]  // looking at the way
