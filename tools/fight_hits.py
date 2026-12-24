@@ -1,4 +1,5 @@
 """What takes our HP, from the fight recordings: each monster's attack, how often it lands, how much it takes, how we died.
+Recordings of format 2 also say what each hit was: those make the "damage taken" table.
 
     python tools/fight_hits.py [autoorthos|autopalace] [first recording id]
 """
@@ -14,13 +15,13 @@ TANKS = {"PLD", "WAR", "DRK", "GNB"}
 
 def one_file(args):
     path, first = args
-    casts, big, deaths = [], [], []
+    casts, big, deaths, hits = [], [], [], []
     with zipfile.ZipFile(path) as z:
         for line in z.read("index.jsonl").splitlines():
             info = json.loads(line)
             if info["id"] < first:
                 continue
-            events = fight_recording.read(z.read(f"{info['id']}.ddf"))[2]
+            _, max_hp, events = fight_recording.read(z.read(f"{info['id']}.ddf"))
             who = {e[2]: e[4] for e in events if e[1] == "actor"}
             hp = [(e[0], e[3]) for e in events if e[1] == "hp" and e[2] == 0]
             drops = [(t, a - b) for (_, a), (t, b) in zip([(0, 1.0)] + hp, hp) if b < a]
@@ -31,6 +32,7 @@ def one_file(args):
                     c = started.pop(e[2])
                     if e[0] - c[0] >= c[4] - 0.5: ended.append((e[0], who.get(e[2], 0), c[3]))
             tag = (info["plugin"], info["job"], info["install_id"], info["floor"], info["id"])
+            hits += [(*tag, who.get(e[2], 0), e[3], e[4] / max_hp) for e in events if e[1] == "hit"]
             for t, monster, action in ended:
                 took = max((d for when, d in drops if t - 0.3 <= when <= t + 1.3), default=0)
                 casts.append((*tag, monster, action, took))
@@ -48,7 +50,7 @@ def one_file(args):
                     if e[0] > last - 0.2: break
                     if e[1] == "on_us": (on.add if e[3] else on.discard)(e[2])
                 deaths.append((*tag, before, hit, near[-1][1:] if near else None, [who.get(w) for w in on]))
-    return casts, big, deaths
+    return casts, big, deaths, hits
 
 
 def names(sheet, ids):
@@ -67,15 +69,27 @@ def names(sheet, ids):
     return lambda i: known.get(f"{sheet}/{i}") or f"#{i}"
 
 
+def damage_taken(hits, action, monster):
+    """Which attacks took the most, tanks and the others apart."""
+    for tank in (True, False):
+        mine = [h for h in hits if (h[1] in TANKS) == tank]
+        if not mine: continue
+        total, floors, by = sum(h[7] for h in mine), len({h[4] for h in mine}), collections.defaultdict(list)
+        for h in mine: by[(h[5], h[6])].append(h[7])
+        print(f"\n-- damage taken, {'tanks' if tank else 'other jobs'}: {floors} floors, {total / floors:.1f} times our max HP a floor")
+        for (m, a), took in sorted(by.items(), key=lambda kv: -sum(kv[1]))[:15]:
+            print(f"{action(a) + ' - ' + monster(m):62}{sum(took) / total:5.0%} of it, {len(took):5} hits, {sum(took) / len(took):4.0%} each, worst {max(took):.0%}")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     plugin = next((a for a in sys.argv[1:] if not a.isdigit()), "*")
     first = int(next((a for a in sys.argv[1:] if a.isdigit()), 0))
     with ProcessPoolExecutor(4) as pool:
         parts = list(pool.map(one_file, [(f, first) for f in glob.glob(os.path.join(RECORDINGS, plugin, "*.zip"))]))
-    casts, big, deaths = (sum((p[i] for p in parts), []) for i in range(3))
-    action = names("Action", {c[6] for c in casts})
-    monster = names("BNpcName", {c[5] for c in casts} | {m for d in deaths for m in d[8]})
+    casts, big, deaths, hits = (sum((p[i] for p in parts), []) for i in range(4))
+    action = names("Action", {c[6] for c in casts + hits})
+    monster = names("BNpcName", {c[5] for c in casts + hits} | {m for d in deaths for m in d[8]})
     for p in sorted({c[0] for c in casts}):
         mine = [c for c in casts if c[0] == p]
         by = collections.defaultdict(list)
@@ -89,6 +103,7 @@ def main():
             if not hard: break
             print(f"{action(a) + ' - ' + monster(m):62}{len(cs):6}{len(hard):5}{len(hard) / len(cs):7.0%}{sum(hard) / len(hard):8.0%}{max(hard):7.0%}{len({c[2] for c in cs}):8}  "
                   f"{lands([c for c in cs if c[1] in TANKS])} / {lands([c for c in cs if c[1] not in TANKS])}")
+        damage_taken([h for h in hits if h[0] == p], action, monster)
     print("\n== deaths: job, floor, HP 5 s before, last hit, from, how many on us")
     for d in sorted(deaths, key=lambda d: (d[0], d[3])):
         print(f"{d[0][4:]:7}{d[1]} {d[3]:4}  {d[5]:4.0%} -> hit {d[6]:4.0%}  {action(d[7][1]) + ' - ' + monster(d[7][0]) if d[7] else 'no cast':50} {len(d[8])}: {', '.join(monster(m) for m in d[8][:4])}  #{d[4]}")

@@ -134,7 +134,7 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
 - **Fight recordings**: `FightRecorder` writes each floor's fights down (`FightRecording` is the format; hits taken and
   actions used come from `ActionResults`, a read-only hook on the game's action results), `FightSender` keeps them
   in `fights/` until the site has them. `tools/archive-recordings.py` moves them to disk and `tools/fight_recording.py` reads them.
-  `tools/fight_hits.py` lists what lands and what kills, `tools/replay_hits.py` does it for this PC's VBM replays; `tools/risk_data.py` and `tools/risk_train.py` train and score a model that
+  `tools/fight_hits.py` lists what lands, what takes the most HP and what kills, `tools/replay_hits.py` does it for this PC's VBM replays; `tools/risk_data.py` and `tools/risk_train.py` train and score a model that
   guesses danger 8 s ahead (offline only, nothing in the plugin uses it).
 - **Community**: `CommunityReporter` sends floors anonymously to the site; `RunPresence` tells it a run is going on (the live counter); `CommunityKnowledge` downloads
   what several installations agree on (only ever adds caution, never overrides what this install saw).
