@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.134", "Who keeps switching VBM off?", [
+            new(NoteKind.Fixed, "Another plugin that keeps switching VBM off made the character walk 3 yalms and stand still until the next check, 4 seconds later. "
+                + "VBM now comes back on at once, and the chat names the loaded plugins that could be behind it."),
+        ]),
         new("0.3.133", "No more waiting out the hour", [
             new(NoteKind.Fixed, "Two minutes around the same spot with every way refused: straight on to the Cairn's room or the nearest monster, possible traps or not. "
                 + "One run stood in a room on floor 18 for 35 minutes, until the set's hour was up."),
