@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.127", "Stand still and shoot", [
+            new(NoteKind.Fixed, "Pulling a monster out of a group from range, casters, healers and ranged jobs kept walking into the group. They now really stand "
+                + "still until the shot has landed."),
+            new(NoteKind.Improved, "They only shoot once the monster is in sight, instead of waiting behind a wall."),
+            new(NoteKind.Fixed, "A Red Mage halfway through its combo did nothing while its target was out of reach."),
+        ]),
         new("0.3.126", "Out of the fire", [
             new(NoteKind.Added, "Safety net for damage dealers and healers: standing still in an attack marked on the ground that is about to land, you're now "
                 + "walked out of it, no farther than needed."),
