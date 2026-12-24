@@ -138,6 +138,21 @@ public class FightRulesTests
     public void Past_a_Dread_Beast_only_out_of_its_notice(float x, float z, int turn256, bool unseen)
         => Assert.Equal(unseen, KeepClearRule.Unseen(new(-235, 0, 249), new(-240.3f, 0, 218.3f), new(x, 0, z), turn256 / 256f * MathF.Tau));
 
+    // The room on floor 13 a lamia queen kept closed for a quarter of an hour, at two of the spots she stood on.
+    [Theory]
+    [InlineData(200, false)]  // looking at the way
+    [InlineData(60, false)]   // sideways
+    [InlineData(0, true)]     // her back to it
+    public void Round_a_Dread_Beast_only_behind_its_back(int degrees, bool unseen)
+        => Assert.Equal(unseen, KeepClearRule.UnseenAlong([new(262, 0, -298), new(240, 0, -299), new(222, 0, -296)], 0, new(241, 0, -290), degrees * MathF.PI / 180f));
+
+    [Theory]
+    [InlineData(200f, -296f, true)]
+    [InlineData(292f, -296f, false)]  // our side
+    [InlineData(230f, -296f, false)]  // next to it
+    public void The_far_side_of_a_Dread_Beast(float x, float z, bool beyond)
+        => Assert.Equal(beyond, KeepClearRule.Beyond(new(262, 0, -298), new(x, 0, z), new(241, 0, -290)));
+
     [Fact]
     public void Shared_trap_spots_only_add_what_is_not_known()
         => Assert.Equal([new(10, 1, 10), new(30, 0, 5)], TrapMap.Fill([new(10, 1, 10)], [new(10.4f, 10.2f), new(30, 5)], 0f));
