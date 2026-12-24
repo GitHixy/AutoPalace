@@ -8,6 +8,13 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.120", "No items, no company", [
+            new(NoteKind.Fixed, "On floors that block potions and pomanders, two monsters asleep close together are pulled apart too. It used to take three or more, "
+                + "and pairs woke up together."),
+            new(NoteKind.Improved, "On those floors, jobs other than tanks and healers rest up to 95% HP before each fight."),
+            new(NoteKind.Fixed, "No potion is drunk on the way to cover from a big attack: only when there's no cover in reach."),
+            new(NoteKind.Fixed, "A ranged pull refused because of a wall: you walk on until you see the monster instead of trying again from the same spot."),
+        ]),
         new("0.3.119", "One at a time", [
             new(NoteKind.Fixed, "With two or more monsters asleep right by the open Cairn, jobs other than tanks pull them one at a time before stepping on. "
                 + "It used to wake them all at once."),
