@@ -8,6 +8,13 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.135", "No more waiting behind possible traps", [
+            new(NoteKind.Fixed, "Standing still for minutes with nothing left to fight, because every way on passed a few possible traps. "
+                + "At 90% HP or more it now takes the way past the fewest of them."),
+            new(NoteKind.Fixed, "Tanks: with two deadly casts at once, the stun no longer goes on the monster the interrupt has just stopped."),
+            new(NoteKind.Improved, "Tanks: the invulnerability counts hits that take a fixed share of max HP in full, since Rampart doesn't make them smaller."),
+            new(NoteKind.Improved, "Gudanna (80) and Dendainsonne (180), all jobs but tanks: out from between the tornado and the wall before it starts to hit."),
+        ]),
         new("0.3.134", "Who keeps switching VBM off?", [
             new(NoteKind.Fixed, "Another plugin that keeps switching VBM off made the character walk 3 yalms and stand still until the next check, 4 seconds later. "
                 + "VBM now comes back on at once, and the chat names the loaded plugins that could be behind it."),
