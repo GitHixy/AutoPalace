@@ -8,6 +8,16 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.123", "Moving when it matters", [
+            new(NoteKind.Fixed, "Jobs that cast spells no longer stop to cast while running from an attack: moving comes first and breaks off the spell. "
+                + "They could stand still several times on the way to cover."),
+            new(NoteKind.Improved, "Red Mage heals itself with Vercure between fights."),
+            new(NoteKind.Fixed, "With the Cairn open and VBM standing still, you walk there after 4 seconds instead of up to 30."),
+            new(NoteKind.Fixed, "A boss is no longer fought while still transformed by a Pomander of Rage from the floor before."),
+            new(NoteKind.Improved, "Once everything on you is transformed by a Pomander of Witching, no Steel or Rage is spent on it as well."),
+            new(NoteKind.Improved, "Monsters asleep on the way to the Cairn are still pulled one at a time when the run is only a little behind schedule."),
+            new(NoteKind.Fixed, "A floor could go missing from the run history when its file was being read at that moment."),
+        ]),
         new("0.3.122", "Never two at once", [
             new(NoteKind.Improved, "Past floor 100, jobs other than tanks pull pairs apart too, not just groups of three. In recorded floors, all the deaths there "
                 + "came with two monsters at once."),
