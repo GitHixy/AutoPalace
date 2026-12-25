@@ -55,6 +55,11 @@ public sealed unsafe partial class Runner
 
     private partial bool DungeonHoldsFocus() => addFocusHeld;
 
+    // The Palace has no stones.
+    private partial (int Slot, string Why)? DecideStone(StoneMoment m) => null;
+
+    private static partial string StoneName(byte stone) => "";
+
     private partial void ResetDungeonFloor()
     {
         hornetSince.Clear();
