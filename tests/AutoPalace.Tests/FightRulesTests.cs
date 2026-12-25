@@ -24,6 +24,23 @@ public class FightRulesTests
     }
 
     [Theory]
+    [InlineData(99, 99, false, 3, true)]  // the Palace's: aetherpool only
+    [InlineData(99, 99, true, 1, false)]
+    [InlineData(99, 99, true, 0, true)]
+    [InlineData(99, 98, false, 0, false)]
+    public void Silver_is_useless_only_with_nothing_left_to_gain(int arm, int armor, bool stones, int free, bool useless)
+        => Assert.Equal(useless, SilverRule.Useless(arm, armor, stones, free));
+
+    [Theory]
+    [InlineData(61, false, 71, 20, 20)]
+    [InlineData(71, false, 71, 20, 80)]
+    [InlineData(81, false, 71, 99, 99)]
+    [InlineData(151, true, 71, 20, 20)]
+    [InlineData(91, false, int.MaxValue, 20, 20)]
+    public void The_hard_sets_start_with_potions_for_all_of_them(int next, bool drop, int from, int setting, int wanted)
+        => Assert.Equal(wanted, PotionRule.WantedBefore(next, drop, from, setting));
+
+    [Theory]
     [InlineData(true, 1, false)]
     [InlineData(true, 2, true)]
     [InlineData(false, 2, false)]
