@@ -76,3 +76,15 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
   floors past 100, the landmine floors 171-179, the Lust wait in StatPotion.
 - Known (fixed in the contract work): the start-floor menu is written in words ("Floor fifty-one."), so the shortcut check by number never
   matches. Harmless while title runs start from 1; the profile needs the words before a plugin uses the shortcut.
+- 2026-12-25: phase 5 starts: AutoHeaven, then AutoPilgrim. Checked against the game's sheets and the installed VBM:
+  - Heaven-on-High: DeepDungeon row 2, territories 770-775 and 782-785, Beacon of Passage 2009507, Beacon of Return
+    2009506, entry point 2009524, Empyrean Potion 23163, Kyusei 1025846 in the Ruby Sea (613; -2.0, 3.0, -611.3),
+    "-haloed Sack". Items are the Palace's without Rage, Lust and Resolution, plus Frailty, Concealment and
+    Petrification (rows 17-19); magicite 1-4 (Inferno, Crag, Vortex, Elder). VBM has the bosses of 10-90, none for 100.
+  - Pilgrim's Traverse: DeepDungeon row 4, territories 1281-1290, Pylon of Passage 2014756, Altar of Return 2014755,
+    entry point 2014758, votive candelabra 2014759, Pilgrim's Potion 47102, Vanthau 1054942 in Il Mheg
+    (816; 424.1, 89.4, -772.2). Items are the Palace's first eleven, Haste, Purification, Intuition, Raising and
+    Devotion (rows 36-38); incense in place of magicite. VBM has the bosses of 10-90 and 99.
+  - Trap map without Palace Pal: floor reports already carry the traps a Sight shows (250 of 257 Orthos floors with a
+    Sight), and fight recordings the ones set off. `tools/trap-map.py` only reads the second: add the first, and let
+    installs download the map from the site instead of waiting for a release.
