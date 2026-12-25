@@ -82,6 +82,14 @@ public class FightRulesTests
         => Assert.Equal(wait, RecoveryRule.WaitForDefensive(readyIn, waiting));
 
     [Theory]
+    [InlineData(false, false, true, false)]
+    [InlineData(false, true, true, true)]    // two Nagas: one's blast doesn't wait for the other's
+    [InlineData(true, false, true, true)]
+    [InlineData(false, false, false, true)]
+    public void TheInterruptIsntKeptFromTheBlastItIsFor(bool worthIt, bool keptForThis, bool keptForAnother, bool spend)
+        => Assert.Equal(spend, InterruptRule.MaySpend(worthIt, keptForThis, keptForAnother));
+
+    [Theory]
     [InlineData(0.12f, true, true)]
     [InlineData(0.12f, false, false)]   // resting is enough
     [InlineData(0.7f, true, false)]
