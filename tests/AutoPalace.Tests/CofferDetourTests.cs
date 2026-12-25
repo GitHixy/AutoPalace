@@ -6,6 +6,15 @@ namespace AutoPalace.Tests;
 public class CofferDetourTests
 {
     [Theory]
+    [InlineData(true, 40f, 1f, false, true)]
+    [InlineData(false, 10f, 1f, false, false)]   // not on these floors
+    [InlineData(true, 10f, 0.9f, false, false)]  // it could blow up for 70%
+    [InlineData(true, 10f, 1f, true, false)]     // no time
+    [InlineData(true, 50f, 1f, false, false)]    // too far
+    public void ASilverCofferOffTheWay(bool hunting, float distance, float hp, bool late, bool worth)
+        => Assert.Equal(worth, SilverRule.WorthTheWalk(hunting, distance, hp, late));
+
+    [Theory]
     [InlineData(20f, 20f, 38f, false, true)]   // nearly on the path
     [InlineData(20f, 20f, 38f, true, true)]    // even in a hurry
     [InlineData(18f, 40f, 38f, false, true)]   // 20 y more
