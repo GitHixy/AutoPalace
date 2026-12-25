@@ -269,6 +269,15 @@ public class FightRulesTests
     public void Deep_packs_stay_careful_where_others_lose_theirs(double others, int pull)
         => Assert.Equal(pull, AutoPalace.Learning.PackRule.Pull(27, 0.5, 0.63, others));
 
+    [Theory]
+    [InlineData(3, 0, 0, 0)]     // a set never seen after one where packs went badly
+    [InlineData(2, 1, 0, 0)]     // one floor of its own says little
+    [InlineData(3, 0, 3, 3)]
+    [InlineData(2, 1, 3, 2)]     // it can only be more careful
+    [InlineData(3, 10, 0, 3)]    // its own floors, or everyone's, decide
+    public void AnUnknownSetTakesNoMoreThanTheOneBefore(int pull, double floors, int before, int expected)
+        => Assert.Equal(expected, AutoPalace.Learning.PackRule.AfterSetBefore(pull, floors, before));
+
     // The room on floor 13 a lamia queen kept closed for a quarter of an hour, at two of the spots she stood on.
     [Theory]
     [InlineData(200, false)]  // looking at the way
