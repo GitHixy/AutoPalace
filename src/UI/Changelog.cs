@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.136", "Tanks back to packs", [
+            new(NoteKind.Fixed, "Tanks: two deaths on a set of ten floors, however long ago, switched packs off there for good. "
+                + "It now goes by the share of floors lost: over one in ten means one monster at a time."),
+        ]),
         new("0.3.135", "No more waiting behind possible traps", [
             new(NoteKind.Fixed, "Standing still for minutes with nothing left to fight, because every way on passed a few possible traps. "
                 + "At 90% HP or more it now takes the way past the fewest of them."),
