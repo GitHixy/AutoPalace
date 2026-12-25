@@ -24,6 +24,21 @@ public class FightRulesTests
     }
 
     [Theory]
+    [InlineData(true, 1, false)]
+    [InlineData(true, 2, true)]
+    [InlineData(false, 2, false)]
+    public void Weaponskills_that_heal_go_wide_from_two(bool healing, int inReach, bool aoe)
+        => Assert.Equal(aoe, HealingAoERule.Wanted(healing, inReach));
+
+    [Theory]
+    [InlineData("instant; inflicts frostbite (physical DoT potency 50, 12s); absorbs 95.5% of damage dealt", true)]
+    [InlineData("instant conal AoE; absorbs 100% of damage dealt; inflicts frostbite (physical DoT potency 50, 12s)", true)]
+    [InlineData("telegraphed pointblank AoE; inflicts frostbite (magic DoT potency 100, 21s)", false)]
+    [InlineData("instant circle AoE on random player; inflicts frostbite (magic DoT potency 100, 21s)", false)]
+    public void The_wolves_bite_is_known_from_its_note(string note, bool bite)
+        => Assert.Equal(bite, new BeastAbility { Note = note }.InstantFrostbite);
+
+    [Theory]
     [InlineData(3.2f, 3.2f, false, true)]    // an ordinary cast: from its start
     [InlineData(5.2f, 5.2f, false, true)]    // the longest of them too
     [InlineData(10.2f, 10.2f, false, false)] // the same 3.2 s one under Lethargy: go on hitting

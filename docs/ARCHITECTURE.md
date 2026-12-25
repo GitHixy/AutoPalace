@@ -162,7 +162,7 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 |---|---|
 | when a pomander is used | `PomanderPolicy.cs` (pure rules on a `PomanderContext`) |
 | a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs`; out from between Gudanna's tornado and the wall: `Runner.OpenSide.cs`, `OpenSideRule.cs`; a tank's gauge kept for Ah Puch's adds: `Runner.WaveBurst.cs`, `WaveClock.cs` |
-| how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs`, `LureRule.cs`, `Runner.LureSpot.cs` (stepping back to pull one out of a group) |
+| how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs`, `LureRule.cs`, `Runner.LureSpot.cs` (stepping back to pull one out of a group); the Warrior's AoE while its weaponskills heal: `Runner.HealingAoE.cs`, `HealingAoERule.cs` |
 | walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |
 | defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs` + `BloodbathRule.cs`, `Runner.RangedKit.cs`, `Runner.SoftenHits.cs` + `SoftenRule.cs` (Arm's Length, Feint, Dismantle) |
