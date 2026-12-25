@@ -41,7 +41,7 @@ public sealed partial class Runner
         // data, 60-70% of max HP each time, about 36 s after they joined, with nobody stepping out (boss floors were skipped).
         var spurge = Snap.IsBossFloor && floor == 20 && GameActions.Role != "Tank";
         if (player == null || GameActions.IsDead || (Snap.IsBossFloor && !spurge) || !GameActions.InCombat
-            || GameActions.HasStatus(Ids.Transfigured) || dodgeHeld)
+            || GameActions.Transformed || dodgeHeld)
         { EndHornet(); return; }
 
         var hornets = Plugin.ObjectTable.OfType<IBattleNpc>()
@@ -155,7 +155,7 @@ public sealed partial class Runner
     {
         if (!GameActions.InCombat || GameActions.IsDead || Snap.IsBossFloor || now - lastBerserkTry < TimeSpan.FromSeconds(0.8)) return;
         var player = GameActions.Player;
-        if (player == null || GameActions.HasStatus(Ids.Transfigured)) return;
+        if (player == null || GameActions.Transformed) return;
         var centaur = BerserkCentaur(player);
         if (centaur == null) return;
         lastBerserkTry = now;

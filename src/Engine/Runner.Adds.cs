@@ -175,7 +175,7 @@ public sealed unsafe partial class Runner
         // Nybeth with a tank: the same, Nybeth stays the target with Corses around, except under Resolution (VBM aims
         // Heavenly Judge at the wave).
         var nybethTank = bossName.Contains("Nybeth", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
-                         && !GameActions.HasStatus(Ids.Transfigured)
+                         && !GameActions.Transformed
                          && near.Any(n => n.GameObjectId != boss!.GameObjectId);
         if (add == null && boss != null && (nybethTank || (bossName.Contains("Kirtimukha", StringComparison.OrdinalIgnoreCase) && GameActions.Role == "Tank"
             && near.Any(n => n.En().Contains("Hornet", StringComparison.OrdinalIgnoreCase)))))

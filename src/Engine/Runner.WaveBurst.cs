@@ -36,7 +36,7 @@ public sealed unsafe partial class Runner
         lastWaveTick = now;
         var player = GameActions.Player;
         if (player == null || GameActions.IsDead || !WaveBuffs.TryGetValue(GameActions.JobAbbreviation, out var buff)
-            || GameActions.HasStatus(Ids.Transfigured)) { ClearWaveTracks(); return; }
+            || GameActions.Transformed) { ClearWaveTracks(); return; }
         var foes = Plugin.ObjectTable.OfType<IBattleNpc>()
             .Where(n => GameActions.IsEnemy(n) && !n.IsDead && n.CurrentHp > 0 && Vector3.Distance(n.Position, player.Position) < 60f)
             .ToList();

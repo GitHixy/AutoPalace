@@ -124,7 +124,7 @@ public sealed unsafe partial class Runner
     /// </summary>
     private void LeaveTransformation(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
-        if (!GameActions.HasStatus(Ids.Transfigured) || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
+        if (!GameActions.Transformed || now - lastTransformOff < TimeSpan.FromSeconds(1)) return;
         // Lust only: the opening Lust's 5 stacks stay on Nybeth, and checking them under Resolution dropped every
         // Resolution 2 s in, before a single Heavenly Judge. Resolution ends itself in JudgeCorpses once the wave is down.
         // (Under 40% HP any transformation still goes: LeaveUselessForm, every tick.)
@@ -170,7 +170,7 @@ public sealed unsafe partial class Runner
         System.Collections.Generic.List<IBattleNpc> enemies, IBattleNpc boss)
     {
         if (!Config.AutoPomanders || now - lastBossPom < TimeSpan.FromSeconds(3)) return;
-        if (GameActions.HasStatus(Ids.Transfigured) || GameActions.HasStatus(Ids.ItemPenalty)) return;
+        if (GameActions.Transformed || GameActions.HasStatus(Ids.ItemPenalty)) return;
         var name = boss.En();
         var hp = boss.MaxHp > 0 ? (float)boss.CurrentHp / boss.MaxHp : 1f;
         bool Has(Pomander x) => Snap.Count(x) > 0 && !usedThisFloor.Contains(x);
@@ -256,7 +256,7 @@ public sealed unsafe partial class Runner
         System.Collections.Generic.List<IBattleNpc> enemies, IBattleNpc boss)
     {
         if (nybethJudgeSince == DateTime.MinValue) return;
-        if (!GameActions.HasStatus(Ids.Transfigured))
+        if (!GameActions.Transformed)
         {
             if (now - nybethJudgeSince > TimeSpan.FromSeconds(5)) nybethJudgeSince = DateTime.MinValue;
             return;
