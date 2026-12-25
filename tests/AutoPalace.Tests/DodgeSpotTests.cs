@@ -7,6 +7,25 @@ namespace AutoPalace.Tests;
 /// <summary>Dodge spots around a caster at the origin; we stand 3 y north of it (+Z).</summary>
 public class DodgeSpotTests
 {
+    [Fact]
+    public void Running_in_a_trap_form_goes_away_from_the_pack()
+    {
+        var spot = Assert.NotNull(DodgeSpot.RunFrom(Vector3.Zero, [new(2, 0, 0), new(2, 0, 2)], _ => true));
+        Assert.True(spot.X < 0 && spot.Length() > 23);
+    }
+
+    [Fact]
+    public void Cornered_it_runs_past_the_side_with_room()
+    {
+        // Walls behind and to the sides: only ahead is open, past them on the free side.
+        var spot = Assert.NotNull(DodgeSpot.RunFrom(Vector3.Zero, [new(3, 0, 4)], p => p.Z > 6));
+        Assert.True(spot.X < 0);
+    }
+
+    [Fact]
+    public void Nowhere_to_run()
+        => Assert.Null(DodgeSpot.RunFrom(Vector3.Zero, [new(2, 0, 0)], _ => false));
+
     private static readonly Vector3 Me = new(0, 0, 3);
     private static readonly Vector3 Away = new(0, 0, 1);
 
