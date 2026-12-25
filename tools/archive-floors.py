@@ -8,7 +8,7 @@ Each run writes floors/<plugin>/<first id>-<last id>.jsonl.gz, one floor per lin
 and counted against the database before deep_dungeon_roll (GitHixy-Plugin-Website/supabase/deep_dungeon_archive.sql) adds the
 map, hits and engaged columns up into small totals and empties them. The statistics on the site stay the same.
 """
-import glob, gzip, json, os, sys
+import glob, gzip, json, os, subprocess, sys
 import psycopg2
 from archive_common import FLOORS, database_url, log, ready
 
@@ -120,6 +120,11 @@ def main():
         cur.execute("select pg_size_pretty(pg_database_size(current_database()))")
         log(f"database: {cur.fetchone()[0]}")
         db.close()
+        if done:
+            # The traps those floors showed live on in the built map.
+            made = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "trap-map.py"), "--site"],
+                                  capture_output=True, text=True)
+            log("trap map: " + (made.stdout.strip() or made.stderr.strip()[-300:]))
     sys.exit(1 if failed else 0)
 
 
