@@ -1,4 +1,4 @@
-# floorwatch.py [AutoPalace|AutoOrthos|AutoHeaven] [--set] [--test HH:MM:SS HH:MM:SS]: one report per floor with its anomalies; ends at each
+# floorwatch.py [AutoPalace|AutoOrthos|AutoHeaven|AutoPilgrim] [--set] [--test HH:MM:SS HH:MM:SS]: one report per floor with its anomalies; ends at each
 # floor change, or at once on something urgent (run it again each time). The place in the log is kept in a file, so
 # nothing falls between two runs of it. --set goes on over the floors and ends at the boss (or on something urgent, or a
 # floor that went under 20% HP), with every floor's report so far. --test reports today's floors between two times instead.

@@ -166,6 +166,8 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |
 | defensives | `Runner.TankMits.cs`, `Runner.LastStand.cs`, `Runner.Bloodbath.cs` + `BloodbathRule.cs`, `Runner.RangedKit.cs`, `Runner.SoftenHits.cs` + `SoftenRule.cs` (Arm's Length, Feint, Dismantle) |
 | monsters never to wake | `Runner.KeepClear.cs`, `KeepClearRule.cs` |
+| magicite, demiclones, incense | `Runner.Stones.cs`, each plugin's `MagicitePolicy`, `DemiclonePolicy`, `IncensePolicy` |
+| the last floor, walked to its exit | `Runner.LastFloor.cs`, `SetEnd.cs` |
 | recovery and healing | `RecoveryRule.cs`, `HoldForRecovery`, `SelfHeal` in `Runner.Floor.cs` |
 | what the brain learns | `Brain.cs` (`Learn`, `Reward`, `Choose`, `ChooseGuarded`) |
 | the overlay | `Windows/StatusOverlay.cs`, widgets in `UI/Theme.cs` |

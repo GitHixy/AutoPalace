@@ -26,7 +26,7 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
 
 | core | profile (per dungeon) |
 |---|---|
-| VBM, vnavmesh, Palace Pal IPC | territories, floor sets, save-slot menus, entry NPC and its menus |
+| VBM, vnavmesh, Palantir IPC | territories, floor sets, save-slot menus, entry NPC and its menus |
 | walking, traps, walls, anti-stuck | the exit object (Cairn, Beacon of Passage...), how it opens |
 | pulls, focus, dodges, gazes, defensives, last stand | items: pomanders, magicite, demiclones..., and the rules for them |
 | potions and recovery (item id from the profile) | potion item and how it's bought |
@@ -43,8 +43,8 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
    demiclones, Beacon of Passage, Orthos potions, bosses 10-99 (VBM has all ten), the Orthos aetherpool. Repo,
    custom repo entry, devPlugins test, site tables and page, rankings webhook.
 4. **Community trap map** (core). Traps stepped on and revealed by Sight, per territory and layout, aggregated on
-   the site, downloaded by every plugin. Pilgrim's Traverse needs it (no Palace Pal data there); elsewhere it adds
-   to Palace Pal.
+   the site, downloaded by every plugin. Pilgrim's Traverse needs it (Palantir only knows the places its user has
+   been to there); elsewhere it adds to Palantir.
 5. **AutoHeaven**, then **AutoPilgrim**, the same way.
 
 ## Status
@@ -80,11 +80,16 @@ submodule in each plugin repo (workflow); a plugin releases when its own version
   - Heaven-on-High: DeepDungeon row 2, territories 770-775 and 782-785, Beacon of Passage 2009507, Beacon of Return
     2009506, entry point 2009524, Empyrean Potion 23163, Kyusei 1025846 in the Ruby Sea (613; -2.0, 3.0, -611.3),
     "-haloed Sack". Items are the Palace's without Rage, Lust and Resolution, plus Frailty, Concealment and
-    Petrification (rows 17-19); magicite 1-4 (Inferno, Crag, Vortex, Elder). VBM has the bosses of 10-90, none for 100.
+    Petrification (rows 17-19); magicite 1-4 (Inferno, Crag, Vortex, Elder). VBM has the bosses of 10-90; floor 100 has none, it's
+    one way down to the exit.
   - Pilgrim's Traverse: DeepDungeon row 4, territories 1281-1290, Pylon of Passage 2014756, Altar of Return 2014755,
     entry point 2014758, votive candelabra 2014759, Pilgrim's Potion 47102, Vanthau 1054942 in Il Mheg
     (816; 424.1, 89.4, -772.2). Items are the Palace's first eleven, Haste, Purification, Intuition, Raising and
     Devotion (rows 36-38); incense in place of magicite. VBM has the bosses of 10-90 and 99.
-  - Trap map without Palace Pal: floor reports already carry the traps a Sight shows (250 of 257 Orthos floors with a
-    Sight), and fight recordings the ones set off. `tools/trap-map.py` only reads the second: add the first, and let
-    installs download the map from the site instead of waiting for a release.
+  - Trap map: `tools/trap-map.py` reads the traps a Sight shows and the ones set off, and writes both the shipped
+    file and the site's table; every install downloads the site's (`Learning/TrapMap.cs`).
+  - Stones (magicite, demiclones, incense): `Engine/Runner.Stones.cs` uses them, each plugin's policy decides.
+  - The last floor (Palace 200, the others' 100) is walked to its exit: `Engine/Runner.LastFloor.cs`.
+  - AutoHeaven and AutoPilgrim have their repo, site page (unlisted), database and dev plugin. Left before each
+    release: an in-game test, its records webhook, the release workflow, the custom repo entry, `Released` in
+    `Dungeons/Family.cs` and the site's `family.ts`.
