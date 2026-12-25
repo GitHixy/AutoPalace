@@ -19,6 +19,14 @@ public class SetClockTests
     }
 
     [Fact]
+    public void A_slow_first_floor_can_still_leave_minutes_to_spare()
+    {
+        // 5:05 on the first of ten: past a floor's budget, seven minutes to spare at the usual 269 s a floor and 602 s a boss.
+        Assert.Equal(422, SetClock.ToSpare(TimeSpan.FromSeconds(305), 8, 268.9, 602.2).TotalSeconds, 0);
+        Assert.True(SetClock.ToSpare(TimeSpan.FromMinutes(50), 1, 268.9, 602.2) < TimeSpan.Zero);
+    }
+
+    [Fact]
     public void A_fight_won_with_a_Strength_takes_longer_without_one()
     {
         var helped = Boss(446);

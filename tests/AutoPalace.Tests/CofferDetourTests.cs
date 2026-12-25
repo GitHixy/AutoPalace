@@ -15,12 +15,12 @@ public class CofferDetourTests
         => Assert.Equal(worth, CofferDetour.Worth(toCoffer, cofferToExit, toExit, hurry));
 
     [Theory]
-    [InlineData(false, true, 7, false)]  // Orthos 14: seven coffers in a room just cleared, seven minutes ahead
-    [InlineData(false, true, 1, true)]
+    [InlineData(false, true, 7, false)]
+    [InlineData(false, true, 4, true)]
     [InlineData(false, false, 0, false)]
     [InlineData(true, false, 20, true)]
-    public void A_long_floor_is_no_hurry_with_time_on_the_set(bool deep, bool overdue, int minutes, bool hurry)
-        => Assert.Equal(hurry, CofferDetour.Hurry(deep, overdue, System.TimeSpan.FromMinutes(minutes)));
+    public void A_long_floor_is_no_hurry_with_time_on_the_set(bool deep, bool late, int minutes, bool hurry)
+        => Assert.Equal(hurry, CofferDetour.Hurry(deep, late, System.TimeSpan.FromMinutes(minutes)));
 
     [Theory]
     [InlineData(12f, false, true)]
