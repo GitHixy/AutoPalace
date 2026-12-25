@@ -96,13 +96,15 @@ public class FightRulesTests
     }
 
     [Theory]
-    [InlineData(false, false, false, 100, 2)]
-    [InlineData(false, false, false, 101, 1)]
-    [InlineData(false, true, false, 150, 2)]  // a tank takes the pair
-    [InlineData(false, false, true, 150, 2)]  // no time for it
-    [InlineData(true, true, true, 20, 1)]
-    public void Pairs_are_pulled_apart_where_two_are_too_much(bool noItems, bool tank, bool late, int floor, int company)
-        => Assert.Equal(company, LureRule.Company(noItems, tank, late, floor, 101));
+    [InlineData(false, false, false, false, 100, 2)]
+    [InlineData(false, false, false, false, 101, 1)]
+    [InlineData(false, false, true, false, 150, 2)]  // a tank takes the pair
+    [InlineData(false, false, false, true, 150, 2)]  // no time for it
+    [InlineData(false, true, false, false, 20, 1)]   // HP doesn't come back by itself
+    [InlineData(false, true, true, false, 20, 2)]
+    [InlineData(true, false, true, true, 20, 1)]
+    public void Pairs_are_pulled_apart_where_two_are_too_much(bool noItems, bool noRegen, bool tank, bool late, int floor, int company)
+        => Assert.Equal(company, LureRule.Company(noItems, noRegen, tank, late, floor, 101));
 
     [Theory]
     [InlineData("Melee", 12, true)]
@@ -207,7 +209,15 @@ public class FightRulesTests
     [InlineData(1.5f, 1.4f, 0.5f, true)]
     [InlineData(0.7f, 2.2f, 1.3f, true)] // far to walk: earlier
     public void Steps_out_of_an_area_only_when_VBM_leaves_it_late(float stood, float left, float walk, bool due)
-        => Assert.Equal(due, StepOutRule.Due(stood, left, walk));
+        => Assert.Equal(due, StepOutRule.Due(stood, left, walk, 1));
+
+    [Fact]
+    public void Between_two_areas_the_walk_out_doesnt_wait_for_us_to_stand_still()
+    {
+        Assert.True(StepOutRule.Due(0f, 1.4f, 0.5f, 2));
+        Assert.False(StepOutRule.Due(0f, 1.4f, 0.5f, 1));
+        Assert.False(StepOutRule.Due(0f, 2.5f, 0.5f, 2));
+    }
 
     [Theory]
     [InlineData(0, 33)]
