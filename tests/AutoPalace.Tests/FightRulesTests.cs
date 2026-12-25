@@ -8,6 +8,16 @@ namespace AutoPalace.Tests;
 public class FightRulesTests
 {
     [Theory]
+    [InlineData(3.2f, 3.2f, false, true)]    // an ordinary cast: from its start
+    [InlineData(5.2f, 5.2f, false, true)]    // the longest of them too
+    [InlineData(10.2f, 10.2f, false, false)] // the same 3.2 s one under Lethargy: go on hitting
+    [InlineData(10.2f, 3.4f, false, true)]
+    [InlineData(14.7f, 4.9f, false, false)]
+    [InlineData(14.7f, 4.9f, true, true)]    // a wide one needs a longer walk
+    public void A_slowed_cast_is_answered_near_its_end(float total, float left, bool wide, bool due)
+        => Assert.Equal(due, SlowCastRule.Due(total, left, wide));
+
+    [Theory]
     [InlineData("Melee", false, false, 0.7f, 0.8f)]
     [InlineData("Melee", false, true, 0.8f, 0.8f)]
     [InlineData("Melee", true, false, 0.85f, 0.95f)]
