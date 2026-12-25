@@ -82,6 +82,15 @@ public class FightRulesTests
         => Assert.Equal(wait, RecoveryRule.WaitForDefensive(readyIn, waiting));
 
     [Theory]
+    [InlineData(1f, 3.5f, true)]
+    [InlineData(6f, 3.5f, true)]
+    [InlineData(6.5f, 5f, false)]   // too far
+    [InlineData(3f, 2.6f, false)]   // no time left for the invulnerability
+    [InlineData(-1f, 2.5f, true)]   // there already
+    public void ATankStepsUpToInterrupt(float gap, float left, bool step)
+        => Assert.Equal(step, InterruptRule.WorthAStep(gap, left, 6f));
+
+    [Theory]
     [InlineData(0.73f, 1, 0.10f, false, false)] // the last monster is as good as dead
     [InlineData(0.73f, 1, 0.95f, false, true)]
     [InlineData(1.00f, 3, 3.00f, false, false)] // nothing to heal yet
