@@ -187,6 +187,15 @@ public class FightRulesTests
     public void No_walk_when_not_shut_in(float x, float z, float bossX, float bossZ)
         => Assert.Null(OpenSideRule.Spot(new(x, z), new(bossX, bossZ), 11.6f, Vector2.Zero, [new(-22, 1)]));
 
+    [Theory]
+    [InlineData(0, 0, 1, 3)]
+    [InlineData(34.5, 2.45, 0.57, 3)]  // Orthos 1-10: two deaths over dozens of floors
+    [InlineData(14.9, 5.8, 0.27, 0)]   // Orthos 41-50: more than one floor in three
+    [InlineData(5, 1, 0.6, 2)]
+    [InlineData(30, 0, 0.4, 2)]
+    public void Tank_packs_by_the_share_of_floors_lost(double floors, double deaths, double low, int pull)
+        => Assert.Equal(pull, AutoPalace.Learning.PackRule.Pull(floors, deaths, low));
+
     // The room on floor 13 a lamia queen kept closed for a quarter of an hour, at two of the spots she stood on.
     [Theory]
     [InlineData(200, false)]  // looking at the way
