@@ -196,6 +196,12 @@ public class FightRulesTests
     public void Tank_packs_by_the_share_of_floors_lost(double floors, double deaths, double low, int pull)
         => Assert.Equal(pull, AutoPalace.Learning.PackRule.Pull(floors, deaths, low));
 
+    [Theory]
+    [InlineData(0.054, 2)]  // Palace 141-150, one at a time 0.018
+    [InlineData(0.014, 3)]  // Palace 131-140
+    public void Deep_packs_stay_careful_where_others_lose_theirs(double others, int pull)
+        => Assert.Equal(pull, AutoPalace.Learning.PackRule.Pull(27, 0.5, 0.63, others));
+
     // The room on floor 13 a lamia queen kept closed for a quarter of an hour, at two of the spots she stood on.
     [Theory]
     [InlineData(200, false)]  // looking at the way
