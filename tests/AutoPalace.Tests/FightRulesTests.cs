@@ -34,6 +34,15 @@ public class FightRulesTests
         => Assert.Equal(due, SlowCastRule.Due(total, left, wide));
 
     [Theory]
+    [InlineData("instant AoE sacrificial enrage; used 37 seconds after pull", 37)]
+    [InlineData("instant sacrificial enrage; pointblank AoE after gap-closing to current target. Used after 55 seconds", 55)]
+    [InlineData("huge pointblank AoE enrage used after 25s; inflicts knockback; can be interrupted", 25)]
+    [InlineData("untelegraphed enrage; used about 1 minute after pull; can be interrupted", 60)]
+    [InlineData("used immediately after Scream, and also used out of combat; inflicts disease (30s)", 0)]
+    public void The_time_of_a_timed_move_is_read_from_its_note(string note, int seconds)
+        => Assert.Equal(seconds, Learning.MoveTimer.AfterPull(note));
+
+    [Theory]
     [InlineData("Melee", false, false, 0.7f, 0.8f)]
     [InlineData("Melee", false, true, 0.8f, 0.8f)]
     [InlineData("Melee", true, false, 0.85f, 0.95f)]
