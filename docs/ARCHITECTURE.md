@@ -78,7 +78,7 @@ In priority order, the first one that wants the tick takes it and returns:
 4. traps, the Cairn's safety, Sprint;
 5. monsters asleep right by the open passage or on our way to it, pulled one at a time (`PassageGuards`); the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
 6. the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
-7. **the Cairn**: open → walk to it (coffers a short walk off if the set has time to spare and no monster is around them, `Runner.CairnCoffers.cs`, `CofferDetour`) and stand on
+7. **the Cairn**: open → walk to it (coffers a short walk off if the set has time to spare and no monster is around them, farther on 101-179 while no Steel is held for the boss, `Runner.CairnCoffers.cs`, `CofferDetour`) and stand on
    it; closed → find the next monster (`Runner.PackSeek.cs`), how many depends on the plan; a DPS takes them as they come (`ClearsAsItGoes`). How close it is to
    opening is read in `Runner.Passage.cs`;
 8. **unsticking**: a planned walk that stops jumps over a low obstacle (`JumpWhenStopped`) or is planned again round a solid one (`WatchWalk`); then `UpdateCombatStuck`, `Watchdog`, `WallGuard` (AntiStuck), `AreaStuck`, back-offs. With nothing left to fight nearby and the passage closed, `WalkToAnotherRoom` goes to a room not seen yet (`CairnGrid.NextRoom`). VBM found switched off again and again: back on at once and the player told (`Runner.Meddling.cs`). Two minutes around one spot with all of it refused: straight on past possible traps (`LastResort`).

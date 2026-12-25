@@ -32,6 +32,18 @@ public class CofferDetourTests
         => Assert.Equal(hurry, CofferDetour.Hurry(deep, late, System.TimeSpan.FromMinutes(minutes)));
 
     [Theory]
+    [InlineData(155, 0, 10, true)]
+    [InlineData(155, 1, 10, false)]  // one for the boss already
+    [InlineData(155, 0, 4, false)]   // no time
+    [InlineData(95, 0, 10, false)]   // not on these floors
+    public void A_Steel_for_the_boss(int floor, int steel, int minutes, bool wanted)
+        => Assert.Equal(wanted, CofferDetour.SteelWanted((101, 179), floor, steel, System.TimeSpan.FromMinutes(minutes)));
+
+    [Fact]
+    public void A_wanted_coffer_is_worth_a_longer_walk()
+        => Assert.True(CofferDetour.Worth(28f, 60f, 45f, hurry: false, wanted: true));
+
+    [Theory]
     [InlineData(12f, false, true)]
     [InlineData(12f, true, false)]
     [InlineData(4f, true, true)]
