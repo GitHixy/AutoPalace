@@ -5,7 +5,7 @@ namespace AutoPalace.Tests;
 
 public class BlastClockTests
 {
-    private static readonly TimedBlast Mist = new(8958, 12413, 9.7f, 13.7f, 7.5f, 560);
+    private static readonly TimedBlast Mist = new(7346, 12413, 9.7f, 13.7f, 7.5f, 560);
 
     /// <summary>Times from a recorded fight: Bloody Caress at 1.9, 15.6 and 28.9 s, Acid Mist at 13.6 and 15.4.</summary>
     [Fact]
