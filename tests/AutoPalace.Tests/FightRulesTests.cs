@@ -32,13 +32,20 @@ public class FightRulesTests
         => Assert.Equal(useless, SilverRule.Useless(arm, armor, stones, free));
 
     [Theory]
-    [InlineData(61, false, 71, 20, 20)]
-    [InlineData(71, false, 71, 20, 80)]
-    [InlineData(81, false, 71, 99, 99)]
-    [InlineData(151, true, 71, 20, 20)]
+    [InlineData(61, false, 71, 60, 60)]
+    [InlineData(71, false, 71, 60, 80)]
+    [InlineData(81, false, 71, 100, 100)]
+    [InlineData(151, true, 71, 60, 60)]
     [InlineData(91, false, int.MaxValue, 20, 20)]
-    public void The_hard_sets_start_with_potions_for_all_of_them(int next, bool drop, int from, int setting, int wanted)
-        => Assert.Equal(wanted, PotionRule.WantedBefore(next, drop, from, setting));
+    public void More_potions_are_bought_for_the_hard_sets(int next, bool drop, int from, int setting, int upTo)
+        => Assert.Equal(upTo, PotionRule.BuyUpTo(next, drop, from, setting));
+
+    [Theory]
+    [InlineData(5, 20)]
+    [InlineData(20, 20)]
+    [InlineData(50, 50)]
+    public void Under_a_stack_more_are_bought(int setting, int under)
+        => Assert.Equal(under, PotionRule.BuyUnder(setting));
 
     [Theory]
     [InlineData(true, 1, false)]
