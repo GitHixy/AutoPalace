@@ -184,5 +184,16 @@ public class BrainTests : IDisposable
         for (var i = 0; i < 8; i++) brain.LearnHit("the Ram's Voice", 0f);
         Assert.True(brain.ExpectedHit("the Ram's Voice") < 0.5);
         Assert.Equal(0.86, brain.WorstHit("the Ram's Voice"), 2);
+        Assert.False(brain.NeverHurt("the Ram's Voice"));
+    }
+
+    [Fact]
+    public void ACastNeverHurtOnlyAfterFiveMeasures()
+    {
+        for (var i = 0; i < 4; i++) brain.LearnHit("Entangle", 0f);
+        Assert.False(brain.NeverHurt("Entangle"));
+        brain.LearnHit("Entangle", 0f);
+        Assert.True(brain.NeverHurt("Entangle"));
+        Assert.False(brain.NeverHurt("Never seen"));
     }
 }
