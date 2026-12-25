@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.137", "Deep tank packs stay careful", [
+            new(NoteKind.Changed, "Tanks on the deep floors (Palace from 101, Orthos from 31): where all players' packs lose more than 4% of the floors, "
+                + "a pack is only taken with the big defensives ready, or one of them and potions to spare."),
+        ]),
         new("0.3.136", "Tanks back to packs", [
             new(NoteKind.Fixed, "Tanks: two deaths on a set of ten floors, however long ago, switched packs off there for good. "
                 + "It now goes by the share of floors lost: over one in ten means one monster at a time."),
