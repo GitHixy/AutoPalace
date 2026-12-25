@@ -8,6 +8,17 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.140", "Coffers, the hoard and potions", [
+            new(NoteKind.Improved, "EchoAI sees more of the fight and warns of more dangers. In the overlay its danger is a live line of the last minute, with what it's looking at. It still only watches."),
+            new(NoteKind.Fixed, "The hoard counter goes up when the Accursed Hoard's coffer is opened, not when the hoard is found. The bot opens that coffer itself, before anything else on the floor."),
+            new(NoteKind.Fixed, "A coffer with a possible trap on the way was given up for the whole floor. Now it's tried again from other places. One left because monsters slept around it is taken once they're gone."),
+            new(NoteKind.Fixed, "A coffer with a pomander you're full on is left alone on floors where items are blocked. The bot kept trying to use one."),
+            new(NoteKind.Improved, "Floors 173-176: wolves whose bite leaves Frostbite die first when they come in a group."),
+            new(NoteKind.Changed, "Potions are bought between sets whenever fewer than 20 are left, in stacks of 20."),
+            new(NoteKind.Improved, "A regen potion no longer goes over one that's still running. While resting, only one potion is used at a time."),
+            new(NoteKind.Improved, "Warrior: under Raw Intuition it uses AoE from two monsters up, to heal more."),
+            new(NoteKind.Added, "Overlay: food and stat potions are among the buffs, with the time they have left."),
+        ]),
         new("0.3.139", "EchoAI starts watching", [
             new(NoteKind.Added, "EchoAI, the plugin's own model: in every fight the overlay shows how likely your HP is to fall under 30% in the next ten seconds, why, and how its warnings turned out. It runs on your PC and for now only watches. The fight recordings you share train it, and the plan is to let it make decisions; Settings turn sharing off."),
             new(NoteKind.Improved, "Amnesia: Serenity is used in a fight too. With the exit open the last one is kept for a later floor."),
