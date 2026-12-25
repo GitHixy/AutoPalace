@@ -47,6 +47,8 @@ public sealed class PalaceProfile : IDungeonProfile
     public string PassageName => "Cairn";
     public Vector2 RoomPitch => new(39.5f, 39.8f); // fitted on 4,486 rooms with a known Cairn
     public uint BossExitObject => 2005809;
+    // The dungeon's last floor is one way down to the exit.
+    public Vector3 LastFloorEnd => new(400.5f, 0.4f, 199.8f);
     public uint LobbyExitObject => 2006016;
     public uint SilverCoffer => 2007357;
     public uint GoldCoffer => 2007358;
