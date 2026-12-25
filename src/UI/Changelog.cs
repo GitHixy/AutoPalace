@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.139", "EchoAI starts watching", [
+            new(NoteKind.Added, "EchoAI, the plugin's own model: in every fight the overlay shows how likely your HP is to fall under 30% in the next ten seconds, why, and how its warnings turned out. It runs on your PC and for now only watches. The fight recordings you share train it, and the plan is to let it make decisions; Settings turn sharing off."),
+            new(NoteKind.Improved, "Amnesia: Serenity is used in a fight too. With the exit open the last one is kept for a later floor."),
+            new(NoteKind.Improved, "Resting after a fight: more kinds of bleeding and burning are recognised, and a regen potion is drunk at once."),
+            new(NoteKind.Improved, "Coffers left for the traps around them are tried again after a Safety or a Sight."),
+            new(NoteKind.Improved, "Floors 101-179: gold coffers off the way are fetched while no Steel is held for the boss."),
+            new(NoteKind.Changed, "Floor reports also say which pomanders you held when the floor began."),
+        ]),
         new("0.3.138", "A trap map made by players", [
             new(NoteKind.Fixed, "The invulnerability goes up before a Slime or a Bomb blows up next to you."),
             new(NoteKind.Improved, "Coffers: once the monsters are gone, the coffers left in a cleared room are opened when the set has time for them, not only when the floor does."),
