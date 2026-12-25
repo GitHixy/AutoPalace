@@ -7,6 +7,22 @@ namespace AutoPalace.Tests;
 
 public class FightRulesTests
 {
+    // Heaven-on-High, floor 15: rooms 8 and 13 both marked, 13 the fake.
+    [Theory]
+    [InlineData(13, 39, 7, true)]   // stepped on it: its mark is gone, the other one's is there
+    [InlineData(13, 39, 39, false)] // still marked: give it its time
+    [InlineData(8, 7, 7, false)]    // a room that was never marked
+    [InlineData(-1, 39, 7, false)]
+    public void A_fake_exit_loses_its_mark(int room, int seen, int now, bool fake)
+    {
+        int[] before = new int[25], after = new int[25];
+        before[13] = seen;
+        after[13] = now;
+        before[5] = after[5] = 38;
+        Assert.Equal(fake, FakeExitRule.IsFake(before, after, room));
+        Assert.Equal(seen == 39, FakeExitRule.OneIsFake(before));
+    }
+
     [Theory]
     [InlineData(3.2f, 3.2f, false, true)]    // an ordinary cast: from its start
     [InlineData(5.2f, 5.2f, false, true)]    // the longest of them too
