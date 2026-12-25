@@ -6,20 +6,22 @@ namespace AutoPalace.Tests;
 
 public class EchoAITests
 {
+    private static readonly int Count = Enum.GetValues<Feature>().Length;
+
     /// <summary>One tree on HP (low HP is risky), one on the monsters on us.</summary>
     private static EchoModel Small()
     {
-        var zeros = string.Join(",", Enumerable.Repeat("0", 16));
-        var names = string.Join(",", Enumerable.Repeat("\"f\"", 16));
+        var zeros = string.Join(",", Enumerable.Repeat("0", Count));
+        var names = string.Join(",", Enumerable.Repeat("\"f\"", Count));
         return Parse($$"""
-            {"features":[{{names}}],"threshold":0.5,"base":0,"average":0.01,"usual":[1,{{string.Join(",", Enumerable.Repeat("0", 15))}}],
+            {"features":[{{names}}],"threshold":0.5,"base":0,"average":0.01,"usual":[1,{{string.Join(",", Enumerable.Repeat("0", Count - 1))}}],
              "monsters":{"7346":0.2},"trees":[[[0,0.5,1,2],[2],[-2]],[[3,2,1,2],[-1],[1]]],"checks":[[[{{zeros}}],0.73106]]}
             """);
     }
 
     private static double[] At(double hp, int onUs)
     {
-        var s = new double[16];
+        var s = new double[Count];
         s[(int)Feature.Hp] = hp;
         s[(int)Feature.OnUs] = onUs;
         return s;
@@ -47,10 +49,11 @@ public class EchoAITests
     [Fact]
     public void TheBuiltInModelGivesTheTrainingCodesNumbers()
     {
-        // A build without the model has nothing to compare.
-        if (Current is not { } model) return;
+        // A build without the model has nothing to compare; one with a model it can't read is wrong.
+        if (!typeof(EchoModel).Assembly.GetManifestResourceNames().Contains("echo-ai.json")) return;
+        var model = Assert.IsType<EchoModel>(Current);
         Assert.NotEmpty(model.Checks);
-        Assert.All(model.Checks, c => Assert.Equal(c.Risk, model.Risk(c.Situation), 4));
+        Assert.All(model.Checks, c => Assert.Equal(c.Risk, model.Risk(c.Situation), tolerance: 1e-4));
     }
 
     private static readonly DateTime T = new(2026, 1, 1);
