@@ -9,8 +9,8 @@ import psycopg2
 from archive_common import RECORDINGS, ROOT, database_url, log, ready
 
 plugin, job, reached = sys.argv[1], sys.argv[2], int(sys.argv[3])
-if plugin not in ("autopalace", "autoorthos"):
-    sys.exit("autopalace or autoorthos")
+if plugin not in ("autopalace", "autoorthos", "autoheaven"):
+    sys.exit("autopalace, autoorthos or autoheaven")
 if not ready():
     sys.exit("the archive's drive isn't there")
 

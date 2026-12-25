@@ -13,7 +13,7 @@ import psycopg2
 from archive_common import FLOORS, database_url, log, ready
 
 # Plugin on the site -> its way out, as deep_dungeon_roll wants it. A new deep dungeon plugin goes here.
-PLUGINS = {"autopalace": 2007188, "autoorthos": 2013287}
+PLUGINS = {"autopalace": 2007188, "autoorthos": 2013287, "autoheaven": 2009507}
 KEEP_DAYS = 3
 
 

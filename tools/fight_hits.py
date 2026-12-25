@@ -1,7 +1,7 @@
 """What takes our HP, from the fight recordings: each monster's attack, how often it lands, how much it takes, how we died.
 Recordings of format 2 also say what each hit was: those make the "damage taken" table.
 
-    python tools/fight_hits.py [autoorthos|autopalace] [first recording id]
+    python tools/fight_hits.py [autoorthos|autopalace|autoheaven] [first recording id]
 """
 import collections, glob, json, os, re, sys, urllib.request, zipfile
 from concurrent.futures import ProcessPoolExecutor
