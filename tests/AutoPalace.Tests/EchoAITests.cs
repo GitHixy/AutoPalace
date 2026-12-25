@@ -14,7 +14,7 @@ public class EchoAITests
         var zeros = string.Join(",", Enumerable.Repeat("0", Count));
         var names = string.Join(",", Enumerable.Repeat("\"f\"", Count));
         return Parse($$"""
-            {"features":[{{names}}],"threshold":0.5,"base":0,"average":0.01,"usual":[1,{{string.Join(",", Enumerable.Repeat("0", Count - 1))}}],
+            {"features":[{{names}}],"seconds":1,"threshold":0.5,"base":0,"average":0.01,"usual":[1,{{string.Join(",", Enumerable.Repeat("0", Count - 1))}}],
              "monsters":{"7346":0.2},"trees":[[[0,0.5,1,2],[2],[-2]],[[3,2,1,2],[-1],[1]]],"checks":[[[{{zeros}}],0.73106]]}
             """);
     }
@@ -89,4 +89,12 @@ public class EchoAITests
     [Fact]
     public void ATrapOutsideAFightIsNotMissed()
         => Assert.Equal(EchoScore.Event.None, new EchoScore().Look(T, 0.2, false, false));
+
+    [Fact]
+    public void TheScoreGoesOnAfterARestart()
+    {
+        var s = new EchoScore(5, 2, 1);
+        s.Look(T, 0.25, true, false);
+        Assert.Equal((5, 2, 2, 4), (s.Warnings, s.Right, s.Missed, s.Dangers));
+    }
 }
