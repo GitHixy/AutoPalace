@@ -65,7 +65,7 @@ Everything stays in the plugin's config folder (`brain.json`, `runs.jsonl`).
 
 ## Anonymous stats
 
-By default the plugin sends each floor it plays to the plugin site: job, floor, time, lowest HP, kills, whether it died and to what, the pomanders used, the aetherpool, how many trap spots Palantir knows, which of a fixed list of plugins that could get in the way are loaded (no others), and the plugin version. While a run is going it also says so every 2 minutes, for the site's live counter. A random id made on first run tells installations apart. With each floor goes a recording of its fights, about 6 KB: where you and the monsters stood, what was cast, HP, the effects on you, the hits you took and the skills and items you used. No other player is ever in it. Your character name, world and chat are never sent. The site adds everything up into community records and the bot's fixes come from them. Turn it all off in Settings with "Share anonymous stats", or only the recordings with "Share fight recordings".
+By default the plugin sends each floor it plays to the plugin site: job, floor, time, lowest HP, kills, whether it died and to what, the pomanders used, the aetherpool, how many trap spots Palantir knows, which of a fixed list of plugins that could get in the way are loaded (no others), and the plugin version. While a run is going it also says so every 2 minutes, for the site's live counter. A random id made on first run tells installations apart. With each floor goes a recording of its fights, about 6 KB: where you and the monsters stood, what was cast, HP, the effects on you, the hits you took and the skills and items you used. The recordings also train EchoAI, the plugin's own model: it runs on your PC and watches every fight for danger. For now it only watches; the plan is to let it make decisions once it has learned enough. No other player is ever in it. Your character name, world and chat are never sent. The site adds everything up into community records and the bot's fixes come from them. Turn it all off in Settings with "Share anonymous stats", or only the recordings with "Share fight recordings".
 
 ## Building
 
@@ -77,4 +77,4 @@ Needs the .NET 10 SDK and Dalamud's dev files in `%AppData%\XIVLauncher\addon\Ho
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE).
+GPL-3.0. See [LICENSE](LICENSE). EchoAI's trained model, shipped inside the releases, is not covered by it: all rights reserved, and GitHixy permits distributing it with the plugin.

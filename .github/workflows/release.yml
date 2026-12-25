@@ -60,6 +60,18 @@ jobs:
           Expand-Archive dalamud.zip -DestinationPath $dir -Force
           Remove-Item dalamud.zip
 
+      # EchoAI's trained model is in a private repository; the core builds it in from the EchoAI folder.
+      - name: Fetch EchoAI's model
+        if: steps.version.outputs.exists == 'false'
+        uses: actions/checkout@v4
+        with:
+          repository: GitHixy/EchoAI
+          ssh-key: ${{ secrets.ECHOAI_DEPLOY_KEY }}
+          persist-credentials: false
+          sparse-checkout: echo-ai.json
+          sparse-checkout-cone-mode: false
+          path: EchoAI
+
       - name: Build
         if: steps.version.outputs.exists == 'false'
         run: dotnet build -c Release
