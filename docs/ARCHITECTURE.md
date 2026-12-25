@@ -133,8 +133,8 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
 ## Learning
 
 - **Brain** (`brain.json`): per role and per set of ten floors, five play styles ("arms": Direct, Level,
-  Clear, Pull 2, Pull 3) compete. Every floor's result (time, lowest HP, death) updates them. Practice runs
-  explore with Thompson sampling; the title run picks the safest proven arm. It also learns which monsters are
+  Clear, Pull 2, Pull 3) compete. Every floor's result (time, lowest HP, death) updates them. The run
+  picks the safest proven arm; after a clean floor, at 80% HP or more, it may try a milder one with Thompson sampling. It also learns which monsters are
   dangerous, how hard casts hit (share of max HP), the emergency HP per set and the tank's pack size.
 - **Bestiary**: community data about every monster (NecroLens, bundled; OfDungeonsDeep, downloaded weekly).
 - **Telemetry** (`runs.jsonl`): every floor played, the history the brain learns from.

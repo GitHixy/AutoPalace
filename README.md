@@ -31,7 +31,7 @@ A [Dalamud](https://github.com/goatcorp/Dalamud) plugin for Final Fantasy XIV th
 
 AutoPalace checks all of this for you: after login it tells you what's missing, the Run tab opens the plugin installer on it (or copies its repository URL), Start stays disabled until the required ones answer, and a run stops safely if one of them goes away. It also warns about plugins that would fight it (RotationSolver, Wrath Combo's auto-rotation, AutoDuty, Pandora's Box coffer features), and won't start with BossModReborn loaded: its December 2026 update removed its rotations, so only VBM is supported.
 
-**Sustaining Potions** are bought automatically: when they run low, AutoPalace trades Gelmorran Potsherds for them at the vendor next to the captain (found from the game's data, so it works in every client language). Not enough potsherds for the title run? It plays a practice set to earn some first.
+**Sustaining Potions** are bought automatically: when they run low, AutoPalace trades Gelmorran Potsherds for them at the vendor next to the captain (found from the game's data, so it works in every client language).
 
 ## How it plays
 
@@ -39,14 +39,14 @@ AutoPalace checks all of this for you: after login it tells you what's missing, 
 
 **The brain.** Every floor is recorded: how long it took, how low HP went, who we fought, which pomanders were used, whether we were knocked out. For each set of ten floors and each role, five play styles compete, from *Careful* (straight for the exit) to *Pull three at a time*:
 
-- on practice runs it **explores** (Thompson sampling), where a knock-out costs nothing;
-- on the title run it only **exploits** styles that have proven safe there (best lower confidence bound, never one that has knocked us out on those floors);
+- it plays the style that has proven **safest** there (best lower confidence bound);
+- after a floor that went well, at 80% HP or more, it may **try** a faster one (Thompson sampling), never one that has knocked us out on those floors, and past floor 50 none that pulls two or three at a time;
 - it remembers **monsters that hurt** and plays carefully, with Steel and Strength ready, when one is around;
 - it tunes its own **panic threshold** per set of floors: earlier after a close call, a little later after a clean streak.
 
 Everything stays in the plugin's config folder (`brain.json`, `runs.jsonl`).
 
-**Pomanders.** Raising, Steel and Strength before bosses; Sight and Safety past floor 100; Flight on the title run; Affluence, Fortune and Intuition on practice runs; Serenity against bad enchantments, Purity against pox; Witching, Steel, Lust and Rage when HP drops below the panic line. A full stack is always used before it could waste a coffer.
+**Pomanders.** Raising, Steel and Strength before bosses; Sight and Safety past floor 100; Flight on deep floors, or a spare one; Affluence, Fortune and Intuition for coffers and the Accursed Hoard; Serenity against bad enchantments, Purity against pox; Witching, Steel, Lust and Rage when HP drops below the panic line. A full stack is always used before it could waste a coffer.
 
 **Safety nets.** A watchdog that gets the character moving again when it stalls, a 60-minute budget per set that switches to *exit first* when it falls behind, retries for the captain's menus, and the way out of any duty if something goes wrong.
 
