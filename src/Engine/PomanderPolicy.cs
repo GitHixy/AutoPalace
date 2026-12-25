@@ -98,10 +98,10 @@ public static class PomanderPolicy
         // Pox is matched by name too (the Runner fills c.Pox): one variant's id wasn't in our list.
         if (cfg.PomanderPurity && c.Pox && Has(Pomander.Purity))
             return (Pomander.Purity, "Pox");
-        // Serenity: always against Amnesia (no abilities, and VBM's openers stall on it). Against other bad
+        // Serenity: against Amnesia (no abilities, and VBM's openers stall on it), the last one too. Against other bad
         // enchantments, and Gloom past 170 (Maygi: Gloom's double auto-attacks are the danger of 171-189), only
         // from a stack of two: the last one is kept for a no-items floor.
-        if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && c.Amnesia)
+        if (cfg.PomanderSerenity && Fresh(Pomander.Serenity) && c.CureAmnesia)
             return (Pomander.Serenity, "Amnesia: no abilities");
         if (cfg.PomanderSerenity && !c.InCombat && Fresh(Pomander.Serenity) && p.Count(Pomander.Serenity) >= (p.PassageActive ? 3 : 2)
             && (c.BadEnchantment || (p.Floor > 170 && c.Gloom)))
