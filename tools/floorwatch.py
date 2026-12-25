@@ -116,7 +116,7 @@ while True:
             time.sleep(6); report(f,T.now(),False)
         open(ST,'w').write(str(h.tell()-len(rest))); sys.exit()
     if f:
-        on=(T.now()-f.t0).total_seconds(); u=usual.get(f.n,[]); lim=max(300,1.6*median(u)) if u else 540
+        on=(T.now()-f.t0).total_seconds(); u=usual.get(f.n,[]); lim=max(300,1.6*median(u)) if len(u)>4 else 540  # a few visits say nothing of what is usual
         if f.n%10==0: lim=max(lim,900)
         why=None
         if on>lim: why=f'LONG FLOOR: {on:.0f}s'
