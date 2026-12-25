@@ -74,12 +74,11 @@ public class FightRulesTests
         => Assert.Equal(full, RecoveryRule.FullWithoutItems(role, floor));
 
     [Theory]
-    [InlineData(0f, false, false)]   // one is ready
-    [InlineData(30f, false, true)]
-    [InlineData(70f, false, false)]  // too long to stand there for
-    [InlineData(70f, true, true)]    // waiting already
-    public void ATankWaitsForADefensive(float readyIn, bool waiting, bool wait)
-        => Assert.Equal(wait, RecoveryRule.WaitForDefensive(readyIn, waiting));
+    [InlineData(0f, false)]   // one is ready
+    [InlineData(10f, true)]
+    [InlineData(30f, false)]  // too long to stand there for
+    public void ATankWaitsForADefensiveOnlyWhenItsClose(float readyIn, bool wait)
+        => Assert.Equal(wait, RecoveryRule.WaitForDefensive(readyIn));
 
     [Theory]
     [InlineData(false, false, true, false)]
