@@ -82,6 +82,13 @@ public class FightRulesTests
         => Assert.Equal(wait, RecoveryRule.WaitForDefensive(readyIn, waiting));
 
     [Theory]
+    [InlineData(0.12f, true, true)]
+    [InlineData(0.12f, false, false)]   // resting is enough
+    [InlineData(0.7f, true, false)]
+    public void APotionGoesInAgainstPoisonAfterTheFight(float hp, bool damageOverTime, bool drink)
+        => Assert.Equal(drink, RecoveryRule.DrinkAgainstDamageOverTime(hp, damageOverTime));
+
+    [Theory]
     [InlineData(1f, 3.5f, true)]
     [InlineData(6f, 3.5f, true)]
     [InlineData(6.5f, 5f, false)]   // too far
