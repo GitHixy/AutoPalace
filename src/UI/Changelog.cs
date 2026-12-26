@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.141", "Tell us what went wrong", [
+            new(NoteKind.Added, "\"Report a bug\", in the overlay and in Diagnostics: tell us what went wrong without leaving the game. The plugin's log goes with it unless you leave it out, without your character's name. Every report is read."),
+            new(NoteKind.Fixed, "A coffer with a pomander you have three of: the bot uses one and opens it again to be back at three. It sometimes tried again too early and lost one."),
+            new(NoteKind.Fixed, "Between fights the bot stood still under an attack cast on it from afar. Now it steps out at once, on every job."),
+            new(NoteKind.Improved, "Floors without natural regen: the regen potion is used under 60% HP between fights, and jobs other than tanks pull pairs apart."),
+            new(NoteKind.Fixed, "Changing the save slot while at the entrance counts at once. If the game refuses a slot four times in a row, the bot stops and says so."),
+            new(NoteKind.Improved, "Tomestones: if Knightshopper hasn't been told to buy for this plugin, the settings and the start of a run say so and show where to allow it."),
+        ]),
         new("0.3.140", "Coffers, the hoard and potions", [
             new(NoteKind.Improved, "EchoAI sees more of the fight and warns of more dangers. In the overlay its danger is a live line of the last minute, with what it's looking at. It still only watches."),
             new(NoteKind.Fixed, "The hoard counter goes up when the Accursed Hoard's coffer is opened, not when the hoard is found. The bot opens that coffer itself, before anything else on the floor."),
