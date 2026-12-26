@@ -470,6 +470,13 @@ public class FightRulesTests
         Assert.Equal((thenDonut, thenBlast), (move.ThenDonut, move.ThenBlast));
     }
 
+    [Theory]
+    [InlineData("telegraphed circle AoE, followed by an untelegraphed, larger circle AoE on the same location - get far away from the telegraph!", true)]
+    [InlineData("large circle AoE with late telegraph", false)]
+    [InlineData("pointblank AoE; followed by an instant donut AoE", false)]
+    public void AWiderCircleOnTheSameSpot(string note, bool wider)
+        => Assert.Equal(wider, new BeastAbility { Warning = "pointblank", Note = note }.ThenWider);
+
     [Fact]
     public void Between_a_blast_and_a_ring_there_is_a_spot_out_of_both()
     {
