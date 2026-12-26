@@ -65,6 +65,15 @@ public class FightRulesTests
         => Assert.Equal(line, PotionRule.Line(1f, 0.5f, have, floorsLeft), 3);
 
     [Theory]
+    [InlineData(3, 8, false)]    // floor 71, three minutes in
+    [InlineData(30, 4, false)]
+    [InlineData(46, 0, false)]
+    [InlineData(40, 4, true)]    // four floors and the boss in 19 minutes
+    [InlineData(52, 0, true)]
+    public void A_votive_is_left_only_when_the_hour_is_short(int minutes, int floorsAfter, bool late)
+        => Assert.Equal(late, VotiveRule.Late(System.TimeSpan.FromMinutes(minutes), floorsAfter));
+
+    [Theory]
     [InlineData(true, 1, false)]
     [InlineData(true, 2, true)]
     [InlineData(false, 2, false)]
