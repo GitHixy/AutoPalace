@@ -81,6 +81,31 @@ public class FightRulesTests
     public void Waits_for_the_first_of_two_attacks(float first, float second, float? exit, bool waits)
         => Assert.Equal(waits, DodgeSpot.FirstLandsFirst(first, second, exit, 6f));
 
+    [Theory]
+    [InlineData(0.9f, true, true, true, true)]
+    [InlineData(0.9f, true, true, false, false)] // VBM may still be walking out
+    [InlineData(0.5f, true, true, false, true)]
+    [InlineData(0.9f, true, false, true, false)] // out by then
+    [InlineData(0.5f, false, false, false, false)]
+    public void Caught_in_an_area(float left, bool inside, bool stillIn, bool ownWalk, bool caught)
+        => Assert.Equal(caught, LastStandRule.Caught(left, inside, stillIn, ownWalk));
+
+    [Fact]
+    public void Rocking_against_a_wall_is_no_headway()
+    {
+        // Out of Dark II (Pilgrim 83), from the recording: to and fro for over three seconds on the way to -295.6.
+        var rule = new HeadwayRule();
+        var t = new System.DateTime(2026, 12, 26, 20, 1, 44, System.DateTimeKind.Utc);
+        var goal = new System.Numerics.Vector2(321.6f, -295.6f);
+        Assert.False(rule.Stopped(new(337.4f, -281.5f), goal, t));
+        Assert.False(rule.Stopped(new(336.8f, -282.1f), goal, t.AddSeconds(0.9)));
+        Assert.True(rule.Stopped(new(337.6f, -281.8f), goal, t.AddSeconds(1.2)));
+        rule.Reset();
+        // A walk that gets on.
+        for (var i = 0; i < 20; i++)
+            Assert.False(rule.Stopped(new(337.4f - i * 0.6f, -281.5f), goal, t.AddSeconds(i * 0.1)));
+    }
+
     [Fact]
     public void A_knockback_counts_once_on_landing()
     {
