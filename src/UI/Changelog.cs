@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.148", "Out of the dead ends", [
+            new(NoteKind.Fixed, "Walking back and forth in one spot with possible traps on every way out: it gets out at once instead of starting over (thanks to a player's report)."),
+            new(NoteKind.Fixed, "Answers to bug reports also reach those who sent them from an older version."),
+        ]),
         new("0.3.147", "The dev has responded", [
             new(NoteKind.Added, "Answers to your bug reports: when there is one, \"The dev has responded\" shows in the overlay and the main window. Click it to read the answer and where your report stands."),
         ]),
