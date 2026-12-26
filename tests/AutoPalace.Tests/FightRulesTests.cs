@@ -287,6 +287,13 @@ public class FightRulesTests
         => Assert.Equal(spots, TrapRule.Bearable(deep, hp, nothingElse));
 
     [Theory]
+    [InlineData(0.30f, 0.30f, true)]
+    [InlineData(0.31f, 0.30f, false)]
+    [InlineData(0.05f, 0f, false)]   // no enrage
+    public void An_enrage_has_begun_at_its_hp(float hp, float enrageAt, bool begun)
+        => Assert.Equal(begun, InterruptRule.Enraged(hp, enrageAt));
+
+    [Theory]
     [InlineData(1f, true, int.MaxValue)]
     [InlineData(0.8f, true, 1)]
     [InlineData(1f, false, 1)]
