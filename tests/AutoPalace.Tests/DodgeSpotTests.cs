@@ -222,6 +222,14 @@ public class DodgeSpotTests
         Assert.True(left.Safe(new(-1, 0, 2)));
     }
 
+    [Theory]
+    [InlineData(-0.7f, 7.8f, false)]
+    [InlineData(-0.7f, -0.5f, false)]
+    [InlineData(-0.7f, -1.8f, true)]
+    [InlineData(5.8f, 7.8f, true)]
+    public void A_charge_that_comes_back_misses_behind_its_start_and_beside_its_line(float x, float z, bool safe)
+        => Assert.Equal(safe, DodgeSpot.Zone.Line(Vector3.Zero, 0, 15, 8, 1.5f).Safe(new(x, 0, z)));
+
     [Fact]
     public void Before_a_push_the_nearest_spot_not_thrown_through_a_hazard()
     {
