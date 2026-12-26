@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.147", "The dev has responded", [
+            new(NoteKind.Added, "Answers to your bug reports: when there is one, \"The dev has responded\" shows in the overlay and the main window. Click it to read the answer and where your report stands."),
+        ]),
         new("0.3.146", "Ready for the meteors", [
             new(NoteKind.Fixed, "Gudanna and Dendainsonne (80, 180): tanks keep their invulnerability for Ecliptic Meteor, and use it only when the hit would be the last."),
             new(NoteKind.Improved, "Dendainsonne: a Warrior saves Inner Release and its gauge for the meteors, and Lust waits until they are close."),
