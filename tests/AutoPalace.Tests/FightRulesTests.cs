@@ -477,6 +477,26 @@ public class FightRulesTests
     public void AWiderCircleOnTheSameSpot(string note, bool wider)
         => Assert.Equal(wider, new BeastAbility { Warning = "pointblank", Note = note }.ThenWider);
 
+    [Theory]
+    [InlineData("telegraphed conal AoE in front, followed by an untelegraphed conal AoE behind", true)]
+    [InlineData("telegraphed large frontal 180 degree AoE, immediately followed by an untelegraphed large backward 180 degree AoE - get behind, then quickly in front", true)]
+    [InlineData("short line AoE with late telegraph on random player, followed by an untelegraphed backward conal", false)]
+    [InlineData("telegraphed conal AoE in front - get behind", false)]
+    public void A_front_cone_with_one_behind_right_after(string note, bool behind)
+        => Assert.Equal(behind, new BeastAbility { Warning = "directional", Note = note }.ThenBehind);
+
+    [Fact]
+    public void The_cone_behind_leaves_the_flanks_and_the_front()
+    {
+        // The caster faces +z, the second cone goes to -z: 90 degrees wide, 10 y long.
+        var behind = DodgeSpot.Zone.Cone(default, MathF.PI, 10, 90, 1f);
+        Assert.False(behind.Safe(new(0, 0, -1)));
+        Assert.False(behind.Safe(new(2, 0, -8)));
+        Assert.True(behind.Safe(new(3, 0, 0)));
+        Assert.True(behind.Safe(new(0, 0, 3)));
+        Assert.True(behind.Safe(new(0, 0, -13)));
+    }
+
     [Fact]
     public void Between_a_blast_and_a_ring_there_is_a_spot_out_of_both()
     {
