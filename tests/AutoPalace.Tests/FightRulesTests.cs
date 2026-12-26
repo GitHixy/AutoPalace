@@ -74,6 +74,13 @@ public class FightRulesTests
         => Assert.Equal(late, VotiveRule.Late(System.TimeSpan.FromMinutes(minutes), floorsAfter));
 
     [Theory]
+    [InlineData(2, 15f, 15.5f)]
+    [InlineData(5, 6f, 8.5f)]    // from the edge of its hitbox
+    [InlineData(2, 80f, 25.5f)]
+    public void A_dead_monsters_blast_is_left_by_its_reach(int type, float range, float radius)
+        => Assert.Equal(radius, DeadBlastRule.Radius(type, range, 2f), 3);
+
+    [Theory]
     [InlineData(true, 1, false)]
     [InlineData(true, 2, true)]
     [InlineData(false, 2, false)]
