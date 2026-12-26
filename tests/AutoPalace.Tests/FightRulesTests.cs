@@ -48,6 +48,14 @@ public class FightRulesTests
         => Assert.Equal(under, PotionRule.BuyUnder(setting));
 
     [Theory]
+    [InlineData(29, false, true)]
+    [InlineData(31, false, false)]
+    [InlineData(31, true, true)]    // out for them, and a sack held two
+    [InlineData(60, true, false)]
+    public void A_trip_for_potions_brings_potions(int have, bool cameForThem, bool buys)
+        => Assert.Equal(buys, PotionRule.Buys(have, 30, 60, cameForThem));
+
+    [Theory]
     [InlineData(true, 1, false)]
     [InlineData(true, 2, true)]
     [InlineData(false, 2, false)]
