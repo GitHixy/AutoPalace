@@ -333,4 +333,16 @@ public class DodgeSpotTests
     [InlineData("general_1bxf", null)]
     [InlineData(null, null)]
     public void AConeAngleComesFromItsMarker(string? marker, int? degrees) => Assert.Equal(degrees, DodgeSpot.FanDegrees(marker));
+
+    // The Traverse Cliffmole's Head Butt, 120 degrees and 6 y, 90% of a tank's HP: from past its reach the walk round to its back went through it.
+    [Fact]
+    public void Clear_of_a_cone_in_front_we_stay_there()
+    {
+        var cone = DodgeSpot.Zone.Cone(Vector3.Zero, 0f, 6f, 120f, 0.5f);
+        var (front, back, inside) = (new Vector3(0, 0, 9), new Vector3(0, 0, -4), new Vector3(0, 0, 3));
+        Assert.Equal(front, DodgeSpot.KeepTo(cone, front, null));
+        Assert.Equal(front, DodgeSpot.KeepTo(cone, front, back));
+        Assert.Equal(front, DodgeSpot.KeepTo(cone, inside, front));
+        Assert.Null(DodgeSpot.KeepTo(cone, inside, null));
+    }
 }
