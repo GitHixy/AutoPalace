@@ -82,6 +82,19 @@ public class FightRulesTests
         => Assert.Equal(seconds, Learning.MoveTimer.AfterPull(note));
 
     [Theory]
+    [InlineData("targeted sacrificial enrage; used at 15% HP. Cannot be outranged", 0.15f)]
+    [InlineData("AoE enrage; used repeatedly when below 30% HP (12s interval)", 0.3f)]
+    [InlineData("grants permanent haste to self; used below 50% HP", 0f)]
+    [InlineData("instant AoE enrage; used 37 seconds after pull", 0f)]
+    public void AnEnrageAtLowHpIsReadFromItsNote(string note, float at) => Assert.Equal(at, Learning.MoveTimer.EnrageAt(note));
+
+    [Theory]
+    [InlineData(0.8f, 0.15f, false)]
+    [InlineData(0.4f, 0.15f, true)]
+    [InlineData(0.1f, 0f, false)]
+    public void TheStunWaitsForAnEnrageThatIsNear(float hp, float at, bool waits) => Assert.Equal(waits, InterruptRule.StunWaits(hp, at));
+
+    [Theory]
     [InlineData("Melee", false, false, 0.7f, 0.8f)]
     [InlineData("Melee", false, true, 0.8f, 0.8f)]
     [InlineData("Melee", true, false, 0.85f, 0.95f)]
