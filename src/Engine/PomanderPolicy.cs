@@ -202,11 +202,12 @@ public static class PomanderPolicy
                 if (p.Floor < 81 && p.Floor % 10 is >= 1 and <= 7 && p.Count(Pomander.Intuition) >= 2 && Fresh(Pomander.Intuition))
                     return (Pomander.Intuition, "Look for the Accursed Hoard (a spare Intuition)");
                 // Fewer monsters on the next floor is always welcome when every death is final. From 171 they're
-                // kept for 187-189 and 197-199, which have little a solo player can fight (Maygi).
+                // kept for 187-189 and 197-199, which have little a solo player can fight (Maygi). Past 100 one saves
+                // over a minute, before that half as much: two wait for there.
                 var flightFloor = p.Floor is 186 or 187 or 188 or 196 or 197 or 198;
                 var keepFlight = p.Floor >= 171 && !flightFloor;
                 if (p.Floor % 10 != 9 && p.Count(Pomander.Flight) >= 1 && Fresh(Pomander.Flight) && !keepFlight
-                    && (deep || p.Count(Pomander.Flight) >= 2))
+                    && (deep || p.Count(Pomander.Flight) >= 3 || c.SetLate))
                     return (Pomander.Flight, "Fewer monsters on the next floor");
                 // Affluence or Fortune, one a floor: more coffers means more pomanders and potions later. Fortune
                 // (coffers from kills) on a floor of kills, Affluence (more coffers next floor) where we only open the

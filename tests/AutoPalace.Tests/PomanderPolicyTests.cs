@@ -40,6 +40,19 @@ public class PomanderPolicyTests
 
     private static Pomander? Pick(PomanderContext c) => PomanderPolicy.Decide(c)?.Pomander;
 
+    [Theory]
+    [InlineData(45, 2, false, null)]
+    [InlineData(45, 2, true, Pomander.Flight)]
+    [InlineData(45, 3, false, Pomander.Flight)]
+    [InlineData(105, 1, false, Pomander.Flight)]
+    public void Two_flights_wait_for_the_deep_floors(int floor, int held, bool late, Pomander? expected)
+    {
+        var c = With(Ctx(floor), (Pomander.Flight, held));
+        c.FloorStartDone = false;
+        c.SetLate = late;
+        Assert.Equal(expected, Pick(c));
+    }
+
     // ------------------------------------------------------------ nothing to do
 
     [Fact]
