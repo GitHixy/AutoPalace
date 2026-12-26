@@ -287,6 +287,13 @@ public class FightRulesTests
         => Assert.Equal(spots, TrapRule.Bearable(deep, hp, nothingElse));
 
     [Theory]
+    [InlineData(1f, true, int.MaxValue)]
+    [InlineData(0.8f, true, 1)]
+    [InlineData(1f, false, 1)]
+    public void With_another_room_refused_any_way_on_will_do(float hp, bool nothingElse, int spots)
+        => Assert.Equal(spots, TrapRule.Bearable(true, hp, nothingElse, refusedBefore: true));
+
+    [Theory]
     [InlineData(0.9, 0.05, 0.98, 4, true)]    // floor 141: Charybdis through Rampart, four on us, 8% left
     [InlineData(0.9, 0.05, 1.0, 4, true)]
     [InlineData(0, 0.5, 0.9, 1, false)]
