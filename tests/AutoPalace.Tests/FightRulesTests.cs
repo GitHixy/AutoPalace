@@ -401,6 +401,17 @@ public class FightRulesTests
         => Assert.Equal(now, ResolutionRule.OnTheWave(held, usedOne, bossHp, hp));
 
     [Theory]
+    [InlineData(4.7f, null, false, false)]   // time to fight on, or to stun it
+    [InlineData(0.7f, null, false, true)]
+    [InlineData(null, 0.4f, false, true)]    // landed, the debuff not showing yet
+    [InlineData(null, 1.5f, false, false)]   // it never came
+    [InlineData(null, 2.5f, true, true)]
+    [InlineData(null, null, true, true)]
+    [InlineData(null, null, false, false)]
+    public void Stands_still_from_just_before_it_lands_until_the_debuff_is_gone(float? castLeft, float? sinceHeld, bool debuffed, bool still)
+        => Assert.Equal(still, PyreticRule.StandStill(castLeft, sinceHeld, debuffed));
+
+    [Theory]
     [InlineData(0.4f, false, true, null)]
     [InlineData(0.24f, false, true, true)]
     [InlineData(0.14f, true, true, false)]
