@@ -345,4 +345,13 @@ public class DodgeSpotTests
         Assert.Equal(front, DodgeSpot.KeepTo(cone, inside, front));
         Assert.Null(DodgeSpot.KeepTo(cone, inside, null));
     }
+
+    [Theory]
+    [InlineData(0, -4, false)]   // behind it: on an arm
+    [InlineData(0, 4, false)]
+    [InlineData(-4, 0, false)]
+    [InlineData(6, -6, true)]    // between two
+    [InlineData(0, 41, true)]
+    public void Between_the_arms_of_a_cross_is_safe(float x, float z, bool safe)
+        => Assert.Equal(safe, DodgeSpot.Zone.Cross(Vector3.Zero, 0f, 40f, 10f, 0.5f).Safe(new(x, 0, z)));
 }
