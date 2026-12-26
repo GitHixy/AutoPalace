@@ -74,6 +74,23 @@ public class FightRulesTests
         => Assert.Equal(late, VotiveRule.Late(System.TimeSpan.FromMinutes(minutes), floorsAfter));
 
     [Theory]
+    [InlineData(true, false, false, true, true)]
+    [InlineData(false, false, false, true, false)] // the way out still closed: the form kills
+    [InlineData(true, true, false, true, false)]
+    [InlineData(true, false, true, true, false)]
+    [InlineData(true, false, false, false, false)]
+    public void A_votives_form_ends_for_a_coffer(bool open, bool combat, bool late, bool coffer, bool done)
+        => Assert.Equal(done, VotiveRule.FormDone(open, combat, late, coffer));
+
+    [Theory]
+    [InlineData(true, true, 5f, true)]
+    [InlineData(true, false, 5f, false)] // not started: closer still
+    [InlineData(true, true, 20f, false)] // busy with something else
+    [InlineData(false, true, 5f, false)]
+    public void Stands_still_while_a_votive_is_lit(bool votive, bool busy, float distance, bool still)
+        => Assert.Equal(still, VotiveRule.Lighting(votive, busy, distance));
+
+    [Theory]
     [InlineData(2, 15f, 15.5f)]
     [InlineData(5, 6f, 8.5f)]    // from the edge of its hitbox
     [InlineData(2, 80f, 25.5f)]
