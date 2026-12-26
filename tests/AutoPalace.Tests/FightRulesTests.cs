@@ -81,6 +81,16 @@ public class FightRulesTests
         => Assert.Equal(radius, DeadBlastRule.Radius(type, range, 2f), 3);
 
     [Theory]
+    [InlineData(-217f, 307f, 1)]
+    [InlineData(-285f, 293f, 0)]
+    [InlineData(-300f, 150f, null)]   // no such room on this floor
+    public void With_the_map_hidden_the_room_is_the_nearest_middle(float x, float z, int? room)
+    {
+        System.Numerics.Vector2?[] middles = [new(-300, 300), new(-220, 300), new(-300, 140)];
+        Assert.Equal(room, Learning.ClosedCorridors.RoomAt(new System.Numerics.Vector2(x, z), middles, [8, 4, 0]));
+    }
+
+    [Theory]
     [InlineData(true, 1, false)]
     [InlineData(true, 2, true)]
     [InlineData(false, 2, false)]
