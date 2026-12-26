@@ -54,6 +54,45 @@ public class FightRecordingTests
         Assert.Equal((11, 5, 0), Header(r));
     }
 
+    [Fact]
+    public void A_choice_and_what_it_was_taken_on_come_back()
+    {
+        var state = new DecisionState
+        {
+            Level = 70, Weapon = 40, Armor = 41, InstantPotions = 200, RegenPotions = 20, PotionIn = 12, SetSeconds = 1800, Passage = 11,
+            Flags = StateFlags.Rampart | StateFlags.HeadingOut, Pomanders = DecisionState.Pack([0, 3, 0, 1]), Stones = (1, 0, 3),
+        };
+        using var rec = new FightRecording(1, 1);
+        rec.State(1, state);
+        rec.Choice(1, ChoiceTopic.Pull, 4);
+        using var r = Open(rec.Finish(1, died: false));
+        r.Read7BitEncodedInt64();
+        r.Read7BitEncodedInt64();
+        Assert.Equal((14, 10, 0), Header(r));
+        Assert.Equal([70, 40, 41, 200, 20, 12, 1800, 11], Enumerable.Range(0, 8).Select(_ => r.Read7BitEncodedInt()).ToArray());
+        Assert.Equal((17, 0b01_00_11_00L), (r.ReadByte(), r.Read7BitEncodedInt64()));
+        Assert.Equal([1, 0, 3], r.ReadBytes(3));
+        Assert.Equal((15, 0, 0), Header(r));
+        Assert.Equal((1, 4), (r.ReadByte(), r.Read7BitEncodedInt()));
+        Assert.Equal((11, 0, 0), Header(r));
+    }
+
+    [Fact]
+    public void The_clocks_alone_are_no_new_state()
+    {
+        var state = new DecisionState { InstantPotions = 5, PotionIn = 60, SetSeconds = 100 };
+        Assert.True(state.SameAs(state with { PotionIn = 0, SetSeconds = 200 }));
+        Assert.False(state.SameAs(state with { InstantPotions = 4 }));
+    }
+
+    [Fact]
+    public void Every_kind_of_pomander_fits()
+    {
+        var all = new int[AutoPalace.Game.PalaceSnapshot.ItemKinds];
+        Array.Fill(all, 9);
+        Assert.Equal((1ul << (2 * all.Length)) - 1, DecisionState.Pack(all));
+    }
+
     [Theory]
     [InlineData(3, 500, 0, 0, 500u)]
     [InlineData(5, 500, 0, 0, 500u)]
