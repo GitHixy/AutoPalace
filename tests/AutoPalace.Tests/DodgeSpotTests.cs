@@ -346,6 +346,32 @@ public class DodgeSpotTests
         Assert.Null(DodgeSpot.KeepTo(cone, inside, null));
     }
 
+    // Two Forgiven Riots facing each other, floor 62 of Pilgrim's Traverse: the half still to come from one, the half being cast by the other.
+    [Fact]
+    public void Between_two_halves_the_narrow_wedge_is_found_in_time()
+    {
+        const float turn = MathF.Tau / 256f;
+        DodgeSpot.Zone[] halves =
+        [
+            DodgeSpot.Zone.Cone(new(217, 0, -378.8f), 51 * turn + MathF.PI / 2, 20f, 180f, 2.5f),
+            DodgeSpot.Zone.Cone(new(227.7f, 0, -378.1f), 195 * turn + MathF.PI / 2, 20f, 180f, 1f),
+        ];
+        Vector3 me = new(222.4f, 0, -379.1f);
+        var spot = Assert.NotNull(DodgeSpot.Among(me, halves, [], 2, _ => true));
+        Assert.All(halves, h => Assert.True(h.Safe(spot)));
+        Assert.InRange(Vector3.Distance(me, spot), 0, 12.1f);
+    }
+
+    [Fact]
+    public void A_walk_to_no_place_in_particular_ends_off_the_traps()
+    {
+        Vector3 goal = new(10, 0, 0), trap = new(10.5f, 0, 0.5f);
+        var spot = DodgeSpot.OffTraps(goal, [trap], 2.7f, _ => true);
+        Assert.InRange(Vector3.Distance(trap, spot), 2.7f, 4.5f);
+        Assert.Equal(goal, DodgeSpot.OffTraps(goal, [new(14, 0, 0)], 2.7f, _ => true));
+        Assert.Equal(goal, DodgeSpot.OffTraps(goal, [trap], 2.7f, _ => false));
+    }
+
     [Theory]
     [InlineData(0, -4, false)]   // behind it: on an arm
     [InlineData(0, 4, false)]
