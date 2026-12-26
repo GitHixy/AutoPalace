@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.150", "Out of the way, on the move", [
+            new(NoteKind.Fixed, "Two attacks at once: it stays clear of the first until it lands, then of the second."),
+            new(NoteKind.Fixed, "Thrown by a knockback while leaving an area: it picks a new way out from where it lands."),
+            new(NoteKind.Improved, "Tanks, on the deep floors: still inside a deadly area as it lands, the invulnerability goes up in the last second."),
+            new(NoteKind.Fixed, "Standing still in the doorway between two rooms, and out of combat with nothing in the way: it moves on sooner."),
+            new(NoteKind.Improved, "Effects that punish any movement or action (Pyretic): it stands completely still until they end."),
+            new(NoteKind.Added, "Fight recordings also hold what the plugin chose to do and what it had at that moment, for EchoAI to learn from. EchoAI still only watches. Settings turn the recordings off."),
+        ]),
         new("0.3.149", "Lessons from your reports", [
             new(NoteKind.Fixed, "A gaze and a ground attack together: it no longer looks away so long that the other one lands."),
             new(NoteKind.Fixed, "An open exit behind possible traps: from 90% HP it walks out instead of waiting for minutes."),
