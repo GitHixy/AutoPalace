@@ -480,4 +480,24 @@ public class FightRulesTests
         Assert.All(zones, z => Assert.True(z.Safe(spot.Value)));
         Assert.True(spot.Value.X < -5f);
     }
+
+    [Theory]
+    [InlineData(10, 51, "Tank", true)]
+    [InlineData(10, 51, "Melee", true)]
+    [InlineData(10, 51, "Healer", false)]
+    [InlineData(50, int.MaxValue, "Tank", true)]
+    [InlineData(60, int.MaxValue, "Tank", false)]
+    [InlineData(40, 31, "Tank", false)]
+    public void In_reach_of_a_boss_only_where_an_area_doesnt_kill(int floor, int areasKillFrom, string role, bool stays)
+        => Assert.Equal(stays, BossRule.StaysInReach(floor, areasKillFrom, role));
+
+    [Theory]
+    [InlineData(1.2f, 2, true)]
+    [InlineData(1.2f, 0, false)]
+    [InlineData(6f, 3, false)]
+    public void Braced_for_the_adds_just_before_the_boss_lands(float left, int adds, bool braces)
+    {
+        Assert.Equal(braces, BossRule.Brace(left, adds));
+        Assert.False(BossRule.Brace(null, adds));
+    }
 }
