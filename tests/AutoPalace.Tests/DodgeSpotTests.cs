@@ -203,6 +203,25 @@ public class DodgeSpotTests
     public void A_push_from_near_the_middle_lands_inside_the_arena(float fromMiddle, bool well)
         => Assert.Equal(well, DodgeSpot.LandsWell(new(fromMiddle, 0, 0), Vector3.Zero, 15, 20, []));
 
+    [Theory]
+    [InlineData(MathF.PI / 2, true)]
+    [InlineData(-MathF.PI / 2, true)]
+    [InlineData(0, false)]
+    [InlineData(MathF.PI, false)]
+    [InlineData(0.5f, false)]
+    public void A_cast_at_a_flank_is_told_from_one_in_front_or_behind(float turned, bool sideways)
+        => Assert.Equal(sideways, DodgeSpot.Sideways(3f + turned, 3f));
+
+    [Fact]
+    public void Behind_the_caster_is_on_the_edge_of_a_half_room_and_the_other_flank_is_free()
+    {
+        // Facing +Z, its left is +X.
+        var left = DodgeSpot.Zone.Cone(Vector3.Zero, MathF.PI / 2, 60, 180, 0.5f);
+        Assert.False(left.Safe(new(0, 0, -4)));
+        Assert.False(left.Safe(new(4, 0, 0)));
+        Assert.True(left.Safe(new(-1, 0, 2)));
+    }
+
     [Fact]
     public void Before_a_push_the_nearest_spot_not_thrown_through_a_hazard()
     {
