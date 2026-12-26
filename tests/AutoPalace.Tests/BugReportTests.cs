@@ -1,3 +1,4 @@
+using System;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -41,5 +42,29 @@ public class BugReportTests
         Assert.StartsWith("head\n", text);
         Assert.EndsWith(lines[^1], text);
         Assert.DoesNotContain(lines[0], text);
+    }
+
+    private const string Answered = """
+        {"ok":true,"answers":[{"id":12,"sentAt":"2026-12-26T10:00:00.5+00:00","topic":"death","text":"It died","status":"fixed","reply":"Fixed in the next version.","answeredAt":"2026-12-26T12:00:00.123456+00:00"}]}
+        """;
+
+    [Fact]
+    public void An_answer_is_new_until_read_and_again_when_it_changes()
+    {
+        var answers = BugAnswers.Read(Answered);
+        var a = Assert.Single(answers);
+        Assert.Equal((12, "Fixed", "Fixed in the next version."), (a.Id, a.Standing, a.Reply));
+        Assert.True(BugAnswers.Unread(answers, default));
+        Assert.False(BugAnswers.Unread(answers, a.AnsweredAt));
+        Assert.True(BugAnswers.Unread([a with { AnsweredAt = a.AnsweredAt.AddHours(1) }], a.AnsweredAt));
+    }
+
+    [Fact]
+    public void Answers_are_asked_for_only_after_a_report()
+    {
+        var now = new DateTime(2026, 12, 26, 12, 0, 0, DateTimeKind.Utc);
+        Assert.False(BugAnswers.Waiting(null, now));
+        Assert.True(BugAnswers.Waiting(now.AddDays(-59), now));
+        Assert.False(BugAnswers.Waiting(now.AddDays(-61), now));
     }
 }
