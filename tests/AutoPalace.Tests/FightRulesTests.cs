@@ -458,4 +458,26 @@ public class FightRulesTests
         Vector3[] beasts = [new(0, 0, 8)];
         Assert.Equal(1, KeepClearRule.Pick(Vector3.Zero, beasts, [new(0, 0, 60), new(0, 0, -40)]));
     }
+
+    [Theory]
+    [InlineData("pointblank", "untelegraphed pointblank AoE, followed by untelegraphed huge donut AoE - get out, then get in", true, false)]
+    [InlineData("donut", "untelegraphed huge donut AoE, followed by untelegraphed pointblank AoE - get in, then get out", false, true)]
+    [InlineData("pointblank", "pointblank AoE with late telegraph", false, false)]
+    [InlineData("donut", "donut AoE with late telegraph - get in; followed by arc or conal AoEs", false, false)]
+    public void A_blast_and_donut_pair_is_told_from_its_note(string warning, string note, bool thenDonut, bool thenBlast)
+    {
+        var move = new AutoPalace.Learning.BeastAbility { Warning = warning, Note = note };
+        Assert.Equal((thenDonut, thenBlast), (move.ThenDonut, move.ThenBlast));
+    }
+
+    [Fact]
+    public void Between_a_blast_and_a_ring_there_is_a_spot_out_of_both()
+    {
+        // The Spite's ring leaves 10 y around it, the Worm next to it blasts 10 y: only the far side of the Spite is safe.
+        DodgeSpot.Zone[] zones = [new(new(0, 0, 0), 9.5f, StayIn: true), new(new(4, 0, 0), 10.5f, StayIn: false)];
+        var spot = DodgeSpot.Among(new(3, 0, 1), zones, [], 1f, _ => true);
+        Assert.NotNull(spot);
+        Assert.All(zones, z => Assert.True(z.Safe(spot.Value)));
+        Assert.True(spot.Value.X < -5f);
+    }
 }
