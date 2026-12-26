@@ -346,6 +346,22 @@ public class DodgeSpotTests
         Assert.Null(DodgeSpot.KeepTo(cone, inside, null));
     }
 
+    // Two Forgiven Attachments, floor 66 of Pilgrim's Traverse: a step short of clear of the second Sewer Water, the walk to its
+    // back went through 14 y of it in 2.2 s, and killed at 83% HP.
+    [Theory]
+    [InlineData(2.2f, true)]
+    [InlineData(3f, false)]
+    public void No_walk_round_to_its_back_without_the_time(float left, bool outOfTime)
+        => Assert.Equal(outOfTime, DodgeSpot.OutOfTime(new(-283.3f, 0, 294.1f), new(-291.8f, 0, 307.3f - 0.2f), left, 6f));
+
+    [Theory]
+    [InlineData(true, true, 1f, true)]
+    [InlineData(false, true, 0.83f, true)]
+    [InlineData(false, true, 0.95f, false)]
+    [InlineData(false, false, 0.3f, false)]
+    public void Caught_in_an_area_where_it_kills(bool deep, bool hardAlone, float hp, bool kills)
+        => Assert.Equal(kills, LastStandRule.CaughtKills(deep, hardAlone, hp));
+
     // Two Forgiven Riots facing each other, floor 62 of Pilgrim's Traverse: the half still to come from one, the half being cast by the other.
     [Fact]
     public void Between_two_halves_the_narrow_wedge_is_found_in_time()
