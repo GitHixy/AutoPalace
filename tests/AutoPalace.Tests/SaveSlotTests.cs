@@ -42,6 +42,28 @@ public class SaveSlotTests
     }
 
     [Fact]
+    public void AGoalOf100GoesOnPastItsBoss()
+    {
+        var c = Saved(Run(War, 101));
+        c.Goal = 0;
+        Assert.Equal(100, c.GoalFloor);
+        Assert.Equal((101, false), (Campaign.Next(c)!.StartFloor, Campaign.Next(c)!.ResetFirst));
+        c.TitleRun.NextFloor = 201;
+        Assert.Null(Campaign.Next(c));
+    }
+
+    [Theory]
+    [InlineData(100, 100, 200, false)] // knocked out by its boss
+    [InlineData(101, 100, 200, true)]
+    [InlineData(150, 200, 200, false)]
+    [InlineData(99, 100, 100, false)]
+    public void TheTitleOf100ComesWithARunThatEndsPastIt(int floor, int goal, int last, bool earned)
+        => Assert.Equal(earned, SetEnd.EarnedByEnding(floor, goal, last));
+
+    [Fact]
+    public void ALoadingFloorIsNotLeftInAHurry() => Assert.True(SetEnd.LeaveAfter(true) > 30 && SetEnd.LeaveAfter(false) < 10);
+
+    [Fact]
     public void ALostRunStartsOverInItsOwnSlot()
     {
         var c = Saved(Run(War, 151));

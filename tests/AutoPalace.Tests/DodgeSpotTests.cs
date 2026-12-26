@@ -317,6 +317,16 @@ public class DodgeSpotTests
         Assert.Equal(plain, DodgeSpot.AmongQuiet(Vector3.Zero, [blast], [], 2, _ => true, sleepers, 6));
     }
 
+    [Fact]
+    public void AConeAndAWideBlastTogetherHaveOneSpotSafeFromBoth()
+    {
+        // Two Traverse Phorusrhacos side by side: one storms ahead (36 y, 130 degrees), the other all around it (20 y).
+        var storm = DodgeSpot.Zone.Cone(new(5, 0, 0), -MathF.PI / 2, 36, 130, 0.5f);
+        DodgeSpot.Zone gust = new(Vector3.Zero, 21, StayIn: false);
+        var spot = Assert.NotNull(DodgeSpot.Among(new(-2, 0, 0), [gust, storm], [], 2, _ => true));
+        Assert.True(gust.Safe(spot) && storm.Safe(spot));
+    }
+
     [Theory]
     [InlineData("gl_fan120_1bxf", 120)]
     [InlineData("gl_fan060_y10_1bt", 60)]
