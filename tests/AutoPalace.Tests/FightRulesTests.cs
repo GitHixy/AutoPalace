@@ -56,6 +56,15 @@ public class FightRulesTests
         => Assert.Equal(buys, PotionRule.Buys(have, 30, 60, cameForThem));
 
     [Theory]
+    [InlineData(80, 9, 0.75f)]   // however many: never at full HP
+    [InlineData(27, 9, 0.75f)]
+    [InlineData(20, 9, 0.5f)]
+    [InlineData(20, 2, 0.75f)]
+    [InlineData(5, 0, 0.5f)]
+    public void Potions_are_made_to_last_to_the_boss(int have, int floorsLeft, float line)
+        => Assert.Equal(line, PotionRule.Line(1f, 0.5f, have, floorsLeft), 3);
+
+    [Theory]
     [InlineData(true, 1, false)]
     [InlineData(true, 2, true)]
     [InlineData(false, 2, false)]
