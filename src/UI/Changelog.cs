@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.143", "Better dodges, safer tanks", [
+            new(NoteKind.Fixed, "Attacks that come in two parts: the bot no longer walks back in before the second one lands."),
+            new(NoteKind.Improved, "When two attacks overlap, it picks the way out that is clear of both, or stuns one of them."),
+            new(NoteKind.Improved, "Bosses up to floor 50: tanks and melee keep hitting until it's really time to move."),
+            new(NoteKind.Improved, "Interrupts and stuns are saved for the attacks that need them, and only used in reach."),
+            new(NoteKind.Fixed, "No more waiting in an empty room when possible traps surround the way on."),
+            new(NoteKind.Fixed, "A trip out for potions always comes back with some."),
+        ]),
         new("0.3.142", "Better footwork, fewer lost coffers", [
             new(NoteKind.Fixed, "The end of a run: the last floor counts as cleared as soon as its exit is used, and the duty is never left while the next floor is still loading."),
             new(NoteKind.Fixed, "Goal set to floor 100: the game gives Lonely Explorer for a score past 100, so the run now goes on after that boss until it ends, instead of stopping there."),
