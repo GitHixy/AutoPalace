@@ -82,6 +82,22 @@ public class FightRulesTests
         => Assert.Equal(waits, DodgeSpot.FirstLandsFirst(first, second, exit, 6f));
 
     [Fact]
+    public void A_knockback_counts_once_on_landing()
+    {
+        var rule = new ThrownRule();
+        var t = new System.DateTime(2026, 12, 26, 19, 22, 28, System.DateTimeKind.Utc);
+        var landed = new System.Collections.Generic.List<int>();
+        // Ten steps at a run, ten yalms thrown in half a second, then at a run again: a tick every 0.05 s.
+        var x = 0f;
+        for (var i = 0; i < 50; i++)
+        {
+            x += i is >= 20 and < 30 ? 1f : 0.4f;
+            if (rule.Landed(new(x, 0), t.AddSeconds(i * 0.05))) landed.Add(i);
+        }
+        Assert.InRange(Assert.Single(landed), 30, 36);
+    }
+
+    [Fact]
     public void Back_and_forth_in_a_doorway_goes_on_into_the_first_room()
     {
         var t = new System.DateTime(2026, 12, 26, 18, 28, 21, System.DateTimeKind.Utc);
