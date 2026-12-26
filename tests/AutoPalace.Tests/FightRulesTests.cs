@@ -391,6 +391,16 @@ public class FightRulesTests
         => Assert.Equal(braces, LastPhaseRule.Braces(left, hp));
 
     [Theory]
+    [InlineData(3, false, 0.86f, 0.9f, true)]
+    [InlineData(1, false, 0.86f, 0.9f, false)]   // the only one: not on the first wave
+    [InlineData(1, false, 0.38f, 0.9f, true)]
+    [InlineData(1, false, 0.62f, 0.4f, true)]
+    [InlineData(1, true, 0.62f, 0.9f, true)]     // the second of two
+    [InlineData(0, true, 0.38f, 0.9f, false)]
+    public void The_only_resolution_waits_for_the_last_corses(int held, bool usedOne, float bossHp, float hp, bool now)
+        => Assert.Equal(now, ResolutionRule.OnTheWave(held, usedOne, bossHp, hp));
+
+    [Theory]
     [InlineData(0.4f, false, true, null)]
     [InlineData(0.24f, false, true, true)]
     [InlineData(0.14f, true, true, false)]

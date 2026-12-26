@@ -226,13 +226,14 @@ public sealed unsafe partial class Runner
             // for the vulnerability stacks on Nybeth). Heavenly Judge kills the wave and, again on the corpses, keeps
             // it down. Every Resolution in the bag can go (one a wave), not the usual "once a floor".
             var resolutions = Snap.Count(Pomander.Resolution);
-            if (adds >= 2 && resolutions > 0) pick = (Pomander.Resolution, $"{adds} Corses up: Resolution on the wave");
+            var one = resolutions == 1 && !usedThisFloor.Contains(Pomander.Resolution);
+            if (adds >= 2 && ResolutionRule.OnTheWave(resolutions, !one, hp, GameActions.HpRatio)) pick = (Pomander.Resolution, $"{adds} Corses up: Resolution on the wave");
             else if (adds == 0 && corpses >= 2 && resolutions >= 2) pick = (Pomander.Resolution, $"Resolution on {corpses} Corse corpses so they stay down");
             // The Lust at the pull, while there's nothing else: its stacks are on Nybeth for the burn, and the
             // Resolutions take the waves.
-            else if (adds == 0 && corpses == 0 && hp > 0.9f && resolutions > 0 && Has(Pomander.Lust))
+            else if (adds == 0 && corpses == 0 && hp > 0.9f && resolutions > 0 && !one && Has(Pomander.Lust))
                 pick = (Pomander.Lust, "Lust at the pull: the stacks on Nybeth, Resolution for the waves");
-            else if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up and no Resolution: Lust on the wave");
+            else if (adds >= 2 && Has(Pomander.Lust)) pick = (Pomander.Lust, $"{adds} Corses up{(one ? ", the only Resolution kept for the last wave" : " and no Resolution")}: Lust on the wave");
         }
         else if (Named("Gudanna") || Named("Dendainsonne"))
         {
