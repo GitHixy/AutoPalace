@@ -73,6 +73,24 @@ public class FightRulesTests
     public void A_votive_is_left_only_when_the_hour_is_short(int minutes, int floorsAfter, bool late)
         => Assert.Equal(late, VotiveRule.Late(System.TimeSpan.FromMinutes(minutes), floorsAfter));
 
+    [Fact]
+    public void Back_and_forth_in_a_doorway_goes_on_into_the_first_room()
+    {
+        var t = new System.DateTime(2026, 12, 26, 18, 28, 21, System.DateTimeKind.Utc);
+        var door = new DoorwayRule();
+        Assert.Null(door.Onward(new(-388, 420)));
+        door.Crossed(21, new(-388, 420), t);
+        door.Crossed(16, new(-388, 419), t.AddSeconds(5));
+        Assert.Null(door.Onward(new(-388, 450))); // well inside the room
+        Assert.Equal(21, door.Onward(new(-390, 421)));
+        Assert.Null(door.Onward(new(-390, 421))); // once
+        door.Crossed(21, new(-388, 420), t.AddSeconds(10));
+        Assert.Null(door.Onward(new(-388, 420)));
+        // Much later it's a crossing of its own.
+        door.Crossed(16, new(-388, 420), t.AddSeconds(120));
+        Assert.Equal(16, door.Onward(new(-388, 420)));
+    }
+
     [Theory]
     [InlineData(true, false, false, true, true)]
     [InlineData(false, false, false, true, false)] // the way out still closed: the form kills
