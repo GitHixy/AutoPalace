@@ -95,6 +95,28 @@ public class FightRulesTests
     public void TheStunWaitsForAnEnrageThatIsNear(float hp, float at, bool waits) => Assert.Equal(waits, InterruptRule.StunWaits(hp, at));
 
     [Theory]
+    [InlineData(0.45f, false)]
+    [InlineData(0.35f, true)]
+    [InlineData(0.1f, true)]
+    public void OneThatCantBeEscapedIsKilledBeforeItsEnrage(float hp, bool first) => Assert.Equal(first, InterruptRule.KillFirst(hp, 0.15f, true));
+
+    [Fact]
+    public void TwoMonstersWithTheSameMoveKeepTheirOwnNotes()
+    {
+        var queen = new Learning.Beast
+        {
+            Abilities =
+            [
+                new Learning.BeastAbility { ActionId = 4526, Note = "short line AoE with late telegraph" },
+                new Learning.BeastAbility { ActionId = 919, EnrageAt = 0.15f, Note = "targeted sacrificial enrage; used at 15% HP. Cannot be outranged" },
+            ],
+        };
+        Assert.Equal("short line AoE with late telegraph", Learning.Bestiary.Ability(queen, 4526)!.Note);
+        Assert.True(Learning.Bestiary.Ability(queen, 919)!.Inescapable);
+        Assert.False(Learning.Bestiary.Ability(queen, 4526)!.Inescapable);
+    }
+
+    [Theory]
     [InlineData("Melee", false, false, 0.7f, 0.8f)]
     [InlineData("Melee", false, true, 0.8f, 0.8f)]
     [InlineData("Melee", true, false, 0.85f, 0.95f)]
@@ -291,7 +313,7 @@ public class FightRulesTests
     [InlineData(0.31f, 0.30f, false)]
     [InlineData(0.05f, 0f, false)]   // no enrage
     public void An_enrage_has_begun_at_its_hp(float hp, float enrageAt, bool begun)
-        => Assert.Equal(begun, InterruptRule.Enraged(hp, enrageAt));
+        => Assert.Equal(begun, InterruptRule.KillFirst(hp, enrageAt, false));
 
     [Theory]
     [InlineData(1f, true, int.MaxValue)]
