@@ -8,6 +8,15 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.142", "Better footwork, fewer lost coffers", [
+            new(NoteKind.Fixed, "The end of a run: the last floor counts as cleared as soon as its exit is used, and the duty is never left while the next floor is still loading."),
+            new(NoteKind.Fixed, "Goal set to floor 100: the game gives Lonely Explorer for a score past 100, so the run now goes on after that boss until it ends, instead of stopping there."),
+            new(NoteKind.Fixed, "A cone and a wide blast cast at the same time: the bot walks once to a spot safe from both, instead of turning back and forth between the two."),
+            new(NoteKind.Fixed, "Coffers: some were given up without even a look, after another one couldn't be reached. Each coffer now gets its own try."),
+            new(NoteKind.Improved, "A coffer waiting for a pomander to be used is opened before stopping to eat, and an empty room is left at once."),
+            new(NoteKind.Improved, "Attacks that hit one half of the room and then the other: the bot takes the free side and crosses over for the second half."),
+            new(NoteKind.Fixed, "Where the walking map has a gap, the bot walks straight on past it instead of standing there."),
+        ]),
         new("0.3.141", "Tell us what went wrong", [
             new(NoteKind.Added, "\"Report a bug\", in the overlay and in Diagnostics: tell us what went wrong without leaving the game. The plugin's log goes with it unless you leave it out, without your character's name. Every report is read."),
             new(NoteKind.Fixed, "A coffer with a pomander you have three of: the bot uses one and opens it again to be back at three. It sometimes tried again too early and lost one."),
