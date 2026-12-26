@@ -489,14 +489,13 @@ public class FightRulesTests
     }
 
     [Theory]
-    [InlineData(10, 51, "Tank", true)]
-    [InlineData(10, 51, "Melee", true)]
-    [InlineData(10, 51, "Healer", false)]
-    [InlineData(50, int.MaxValue, "Tank", true)]
-    [InlineData(60, int.MaxValue, "Tank", false)]
-    [InlineData(40, 31, "Tank", false)]
-    public void In_reach_of_a_boss_only_where_an_area_doesnt_kill(int floor, int areasKillFrom, string role, bool stays)
-        => Assert.Equal(stays, BossRule.StaysInReach(floor, areasKillFrom, role));
+    [InlineData(true, "Tank", true)]
+    [InlineData(true, "Melee", true)]
+    [InlineData(true, "Healer", false)]
+    [InlineData(false, "Tank", false)]
+    [InlineData(false, "Melee", false)]
+    public void In_reach_of_a_boss_only_when_its_adds_enrage(bool addsEnrage, string role, bool stays)
+        => Assert.Equal(stays, BossRule.StaysInReach(addsEnrage, role));
 
     [Theory]
     [InlineData(1.2f, 2, true)]
