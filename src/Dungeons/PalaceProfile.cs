@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Numerics;
+using AutoPalace.Engine;
 using AutoPalace.Game;
 
 namespace AutoPalace.Dungeons;
@@ -62,6 +63,18 @@ public sealed class PalaceProfile : IDungeonProfile
     public string PotionName => "Sustaining Potion";
     public string PotionMenuEntry => "Gelmorran Potsherd Exchange";
     public (int WarnBelow, int Required, int BuyUpTo) PotionDefaults => (20, 5, 60);
+
+    public IReadOnlyList<(uint Id, string Name)> EmergencyPotions { get; } = [(23167, "Super-Potion"), (13637, "Max-Potion")];
+
+    // Anzu: a stun, a bleed and more damage taken on top of heavy plain attacks. The only monster that killed tanks on 171-179.
+    public uint[] FoughtAlone { get; } = [5459];
+
+    public LastPhase? LastPhaseOf(int floor) => floor switch
+    {
+        80 => new("Ecliptic Meteor", 0.17f, Repeats: false),
+        180 => new("Ecliptic Meteor", 0.15f, Repeats: true),
+        _ => null,
+    };
 
     // DeepDungeonItem rows 1-16 are the Palace's pomanders, numbered as the Pomander enum.
     public Pomander[] Items { get; } = Enumerable.Range(1, 16).Select(i => (Pomander)i).ToArray();

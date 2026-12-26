@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.146", "Ready for the meteors", [
+            new(NoteKind.Fixed, "Gudanna and Dendainsonne (80, 180): tanks keep their invulnerability for Ecliptic Meteor, and use it only when the hit would be the last."),
+            new(NoteKind.Improved, "Dendainsonne: a Warrior saves Inner Release and its gauge for the meteors, and Lust waits until they are close."),
+            new(NoteKind.Improved, "Anzu (176-179): tanks fight it alone."),
+            new(NoteKind.Added, "Super-Potions and Max-Potions you bring are drunk under 30% HP in a fight."),
+        ]),
         new("0.3.145", "Traps and blame", [
             new(NoteKind.Fixed, "The HP you lose when a trap's transformation wears off is no longer blamed on a monster."),
         ]),

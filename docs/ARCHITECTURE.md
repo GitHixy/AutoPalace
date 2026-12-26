@@ -161,7 +161,7 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | you want to change | look in |
 |---|---|
 | when a pomander is used | `PomanderPolicy.cs` (pure rules on a `PomanderContext`) |
-| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs`; out from between Gudanna's tornado and the wall: `Runner.OpenSide.cs`, `OpenSideRule.cs`; the boss led out of its Douse puddle: `DouseRule.cs`; a tank's gauge kept for Ah Puch's adds: `Runner.WaveBurst.cs`, `WaveClock.cs` |
+| a boss's handling | `Runner.BossTactics.cs`, `Bosses.cs`; adds first or the boss: `Runner.Adds.cs`, `BossFinish.cs`; out from between Gudanna's tornado and the wall: `Runner.OpenSide.cs`, `OpenSideRule.cs`; the boss led out of its Douse puddle: `DouseRule.cs`; a tank's gauge kept for Ah Puch's adds: `Runner.WaveBurst.cs`, `WaveClock.cs`; what is kept for the Ecliptic Meteors of 80 and 180: the profile's `LastPhaseOf`, core `Runner.LastPhase.cs`, `LastPhaseRule.cs` |
 | how monsters are picked and pulled | `Runner.PackSeek.cs`, `Runner.Aggro.cs`, `Runner.Focus.cs`, `LureRule.cs`, `Runner.LureSpot.cs` (stepping back to pull one out of a group); the Warrior's AoE while its weaponskills heal: `Runner.HealingAoE.cs`, `HealingAoERule.cs`; Heaven-on-High's creatures that give a buff: `Runner.Auspice.cs` |
 | walking, traps, walls | `Runner.SafeNav.cs`, `Runner.WallGuard.cs`, `Walls.cs`, `Runner.Landmine.cs` |
 | getting unstuck | `Runner.CombatStuck.cs`, `Runner.WallGuard.cs`, `Watchdog` in `Runner.Floor.cs` |

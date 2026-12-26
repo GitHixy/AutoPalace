@@ -238,7 +238,8 @@ public sealed unsafe partial class Runner
         {
             // Burn through the Ecliptic Meteor phase (17% / 15%) as fast as possible. At 25%, not 21%: the stacks
             // take a few seconds to build, and they should be up before the Meteor cast starts.
-            if (hp <= 0.25f && Has(Pomander.Lust)) pick = (Pomander.Lust, "Lust for the burn before Ecliptic Meteor");
+            // Against a boss that goes down slowly they'd run out before it.
+            if (hp <= 0.25f && Has(Pomander.Lust) && (BossLastPhase is not { } phase || SecondsToLastPhase(phase) <= 25)) pick = (Pomander.Lust, "Lust for the burn before Ecliptic Meteor");
         }
         else if (Named("Kirtimukha"))
         {

@@ -373,6 +373,31 @@ public class FightRulesTests
     public void Invulnerability_for_what_would_leave_us_nothing(double ofMax, double measured, double hp, int onUs, bool worth)
         => Assert.Equal(worth, LastStandRule.Worth(ofMax, measured, hp, onUs));
 
+    [Theory]
+    [InlineData(0.95f, 23, 240, false)]   // back long before the meteors
+    [InlineData(0.55f, 286, 240, false)]
+    [InlineData(0.45f, 286, 240, true)]
+    [InlineData(0.55f, 286, 420, true)]   // Hallowed Ground takes longer
+    [InlineData(0.14f, 445, 240, true)]
+    [InlineData(1f, 5, 240, false)]
+    public void Invulnerability_kept_when_it_would_not_be_back_for_the_last_phase(float bossHp, double seconds, double recast, bool kept)
+        => Assert.Equal(kept, LastPhaseRule.KeepInvuln(LastPhaseRule.SecondsTo(bossHp, seconds, 0.15f), recast));
+
+    [Theory]
+    [InlineData(5f, 0.3f, false)]   // time for a heal
+    [InlineData(1.4f, 0.3f, true)]
+    [InlineData(1.4f, 0.95f, false)]
+    public void Meteor_braced_for_at_the_end_of_its_cast(float left, float hp, bool braces)
+        => Assert.Equal(braces, LastPhaseRule.Braces(left, hp));
+
+    [Theory]
+    [InlineData(0.4f, false, true, null)]
+    [InlineData(0.24f, false, true, true)]
+    [InlineData(0.14f, true, true, false)]
+    [InlineData(0.24f, false, false, null)]
+    public void Burst_waits_for_meteors_that_repeat(float bossHp, bool begun, bool repeats, bool? held)
+        => Assert.Equal(held, LastPhaseRule.HoldBurst(new("Ecliptic Meteor", 0.15f, repeats), bossHp, begun));
+
     // The fourth tornado of the recorded Gudanna fights: boss at (-20, 0) from the middle, tornado at (-22, 1).
     [Theory]
     [InlineData(-22f, 7f)]
