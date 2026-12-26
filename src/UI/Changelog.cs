@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.144", "Safer bosses", [
+            new(NoteKind.Fixed, "Bosses: tanks and melee no longer hold on to the boss for too long before moving to safety."),
+            new(NoteKind.Improved, "Yaquaru and Yulunggu (floors 70 and 170): the whole boss is led out of the puddle that hastes it."),
+            new(NoteKind.Improved, "Getting behind a monster no longer leads into another one's attack."),
+            new(NoteKind.Fixed, "Circles that fall on the ground are left by their own middle, not the caster's."),
+        ]),
         new("0.3.143", "Better dodges, safer tanks", [
             new(NoteKind.Fixed, "Attacks that come in two parts: the bot no longer walks back in before the second one lands."),
             new(NoteKind.Improved, "When two attacks overlap, it picks the way out that is clear of both, or stuns one of them."),
