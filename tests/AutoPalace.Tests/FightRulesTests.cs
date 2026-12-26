@@ -73,6 +73,14 @@ public class FightRulesTests
     public void A_votive_is_left_only_when_the_hour_is_short(int minutes, int floorsAfter, bool late)
         => Assert.Equal(late, VotiveRule.Late(System.TimeSpan.FromMinutes(minutes), floorsAfter));
 
+    [Theory]
+    [InlineData(0.35f, 4.65f, 6f, true)] // Mighty Spin about to land, Trounce just begun
+    [InlineData(0.35f, 4.65f, null, true)]
+    [InlineData(2.5f, 3f, 4f, false)] // no time left for the second
+    [InlineData(4f, 1f, 4f, false)] // the second lands first
+    public void Waits_for_the_first_of_two_attacks(float first, float second, float? exit, bool waits)
+        => Assert.Equal(waits, DodgeSpot.FirstLandsFirst(first, second, exit, 6f));
+
     [Fact]
     public void Back_and_forth_in_a_doorway_goes_on_into_the_first_room()
     {
