@@ -496,6 +496,14 @@ public class FightRulesTests
         => Assert.Equal(still, PyreticRule.StandStill(castLeft, sinceHeld, debuffed));
 
     [Theory]
+    [InlineData(0.7f, 0f, false, false)]
+    [InlineData(0f, 0f, false, true)]
+    [InlineData(null, 0.1f, false, true)]
+    [InlineData(null, 0.6f, true, true)]
+    public void Out_of_an_area_first_while_the_cast_lasts(float? castLeft, float? sinceDue, bool debuffed, bool still)
+        => Assert.Equal(still, PyreticRule.StandStill(castLeft, sinceDue, debuffed, leavingArea: true));
+
+    [Theory]
     [InlineData(0.4f, false, true, null)]
     [InlineData(0.24f, false, true, true)]
     [InlineData(0.14f, true, true, false)]
