@@ -331,6 +331,13 @@ public class FightRulesTests
         => Assert.Equal(pull, AutoPalace.Learning.PackRule.Pull(27, 0.5, 0.63, others));
 
     [Theory]
+    [InlineData(3, true, 2)]
+    [InlineData(0, true, 0)]
+    [InlineData(3, false, 3)]
+    public void Packs_are_never_full_where_one_monster_is_hard(int pull, bool hard, int expected)
+        => Assert.Equal(expected, AutoPalace.Learning.PackRule.WhereOneIsHard(pull, hard));
+
+    [Theory]
     [InlineData(3, 0, 0, 0)]     // a set never seen after one where packs went badly
     [InlineData(2, 1, 0, 0)]     // one floor of its own says little
     [InlineData(3, 0, 3, 3)]
