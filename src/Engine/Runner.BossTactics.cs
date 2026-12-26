@@ -64,31 +64,70 @@ public sealed unsafe partial class Runner
 
     // ------------------------------------------------------------------ Yaquaru 70 / Yulunggu 170
 
-    private DateTime douseSeen = DateTime.MinValue;
-    private DateTime douseMoved = DateTime.MinValue;
+    /// <summary>Boss and walk together: it only starts after us 3 s after the cast.</summary>
+    private static readonly TimeSpan DouseWalk = TimeSpan.FromSeconds(11);
 
-    /// <summary>Douse leaves a puddle that hastes (and on 170 buffs) the boss: lead it out (Maygi).</summary>
+    private DateTime douseAt = DateTime.MinValue;
+    private Vector2 dousePuddle;
+    private Vector2 douseGoal;
+    private bool douseHeld;
+
+    /// <summary>
+    /// Douse leaves a puddle that hastes the boss (and on 170 makes it hit harder). Far enough away for it to follow all
+    /// the way out, and there until it has: let go of before, VBM walks back and the boss stays in it.
+    /// </summary>
     private void LeadOutOfDouse(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc boss)
     {
         var name = boss.En();
-        if (!name.Contains("Yaquaru", StringComparison.OrdinalIgnoreCase) && !name.Contains("Yulunggu", StringComparison.OrdinalIgnoreCase)) return;
-        if (boss.IsCasting && ActionName(boss.CastActionId).Equals("Douse", StringComparison.OrdinalIgnoreCase))
+        Vector2? arena = name.Contains("Yaquaru", StringComparison.OrdinalIgnoreCase) ? new(-300, -220)
+            : name.Contains("Yulunggu", StringComparison.OrdinalIgnoreCase) ? new(-300, -300) : null;
+        if (arena is not { } centre) return;
+        var me = new Vector2(player.Position.X, player.Position.Z);
+        var at = new Vector2(boss.Position.X, boss.Position.Z);
+        var dousing = boss.IsCasting && ActionName(boss.CastActionId).Equals("Douse", StringComparison.OrdinalIgnoreCase);
+
+        if (douseHeld)
         {
-            douseSeen = now;
+            var led = Vector2.Distance(at, dousePuddle) >= DouseRule.Out(boss.HitboxRadius);
+            if (led || now - douseAt > DouseWalk || (boss.IsCasting && !dousing) || dodgeHeld || Halted)
+            {
+                Plugin.Log.Debug("Floor {Floor}: {Boss} {Far:F1} y from the puddle after {Seconds:F1} s", floor, name,
+                    Vector2.Distance(at, dousePuddle), (now - douseAt).TotalSeconds);
+                EndDouseWalk();
+            }
+            else if (!Navmesh.Busy && Vector2.Distance(me, douseGoal) > 1.5f) WalkFromDouse(me, player.Position.Y, boss.HitboxRadius, centre);
             return;
         }
-        // Cast just ended: the puddle is under the boss. Walk ~12y away so it follows us out.
-        if (douseSeen != DateTime.MinValue && now - douseSeen < TimeSpan.FromSeconds(4) && now - douseMoved > TimeSpan.FromSeconds(6))
-        {
-            douseMoved = now;
-            var away = player.Position - boss.Position;
-            away.Y = 0;
-            if (away.LengthSquared() < 0.01f) away = new Vector3(1, 0, 0);
-            var goal = boss.Position + Vector3.Normalize(away) * (boss.HitboxRadius + 12f);
-            goal.Y = player.Position.Y;
-            BossMoveTo(goal);
-            Note($"Floor {floor}: Douse puddle under {name}, leading it out.");
-        }
+        if (!dousing || now - douseAt < DouseWalk || dodgeHeld || Halted) return;
+        dousePuddle = at;
+        if (!WalkFromDouse(me, player.Position.Y, boss.HitboxRadius, centre)) return;
+        douseAt = now;
+        douseHeld = true;
+        Vbm.Set("AIConfig", "ForbidMovement", "true");
+        Vbm.HoldStill(Config.VbmPreset);
+        Note($"Floor {floor}: Douse puddle under {name}, leading it out.");
+    }
+
+    private bool WalkFromDouse(Vector2 me, float height, float hitbox, Vector2 centre)
+    {
+        var way = DouseRule.Way(me, dousePuddle, hitbox, centre, spot => Navmesh.OnMesh(new(spot.X, height, spot.Y)));
+        if (way.Count == 0) return false;
+        douseGoal = way[^1];
+        ownBossMoveUntil = DateTime.UtcNow + DouseWalk;
+        return Navmesh.Follow([new(me.X, height, me.Y), .. way.Select(p => new Vector3(p.X, height, p.Y))]);
+    }
+
+    private void EndDouseWalk()
+    {
+        if (!douseHeld) return;
+        douseHeld = false;
+        ownBossMoveUntil = DateTime.MinValue;
+        // A dodge took over: the walk and VBM's hold are its own now.
+        if (dodgeHeld) return;
+        Vbm.LetWalk();
+        if (Halted) return;
+        Navmesh.Stop();
+        if (!chaseHeld && !hornetHeld && !tornadoHeld) Vbm.Set("AIConfig", "ForbidMovement", "false");
     }
 
     // ------------------------------------------------------------------ Gudanna 80 / Dendainsonne 180
