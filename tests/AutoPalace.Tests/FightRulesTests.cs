@@ -90,6 +90,17 @@ public class FightRulesTests
     public void Caught_in_an_area(float left, bool inside, bool stillIn, bool ownWalk, bool caught)
         => Assert.Equal(caught, LastStandRule.Caught(left, inside, stillIn, ownWalk));
 
+    [Theory]
+    [InlineData(0f, 2f, true)]     // Bloody Puddle: 8 yalms to go, two seconds left
+    [InlineData(0f, 1.7f, false)]
+    [InlineData(5f, 1.1f, true)]   // round the corner, 3 to go
+    [InlineData(5f, 0.9f, false)]  // held up there
+    public void No_invulnerability_on_a_walk_to_cover_that_gets_there(float walked, float left, bool inTime)
+    {
+        Vector3[] path = [new(0, 0, 0), new(5, 0, 0), new(5, 0, 3)];
+        Assert.Equal(inTime, LastStandRule.ThereInTime(new(walked, 0, 0), path, 6f, left));
+    }
+
     [Fact]
     public void Rocking_against_a_wall_is_no_headway()
     {
