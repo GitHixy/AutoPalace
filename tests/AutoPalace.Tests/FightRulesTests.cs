@@ -704,4 +704,22 @@ public class FightRulesTests
     [InlineData(false, true, 0.4f)]
     public void The_form_for_kills_stays_longer_in_a_fight(bool forKills, bool inCombat, float under)
         => Assert.Equal(under, TransformationRule.LeaveUnder(forKills, inCombat));
+
+    [Theory]
+    [InlineData(32380u, 3f, 14f)] // thrown 11 y further off
+    [InlineData(6372u, 12f, 2f)]  // drawn in, up to its edge
+    [InlineData(6372u, 1f, 1f)]   // there already
+    public void Knows_where_a_throw_ends(uint action, float from, float to)
+        => Assert.Equal(to, ThrowRule.Ends(action, new(from, 0, 0), default, 2f)!.Value.X, 3);
+
+    [Fact]
+    public void An_attack_that_throws_nobody() => Assert.Null(ThrowRule.Ends(1, new(3, 0, 0), default, 2f));
+
+    [Fact]
+    public void Cards_of_the_sibling_plugins_stack_up()
+    {
+        var cards = new System.Collections.Generic.Dictionary<string, long[]> { ["A"] = [100, 1000], ["B"] = [90, 1000], ["C"] = [80, 500], ["D"] = [100, 1000] };
+        Assert.Equal(0, AutoPalace.Windows.CardStack.Below(cards, "A", 1000, 10));
+        Assert.Equal(210, AutoPalace.Windows.CardStack.Below(cards, "D", 1000, 10)); // C's is gone
+    }
 }
