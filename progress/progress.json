@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-27T21:26:55+00:00",
+  "updated": "2026-12-27T21:35:20+00:00",
   "summary": {
-    "floorsPlayed": 2296,
-    "titleFloorsPlayed": 2296,
+    "floorsPlayed": 2298,
+    "titleFloorsPlayed": 2298,
     "deaths": 17,
     "deepestFloor": 155,
     "monstersKnown": 227,
@@ -23,7 +23,7 @@
   "titleRun": {
     "active": true,
     "attempt": 48,
-    "nextFloor": 41,
+    "nextFloor": 151,
     "bestFloor": 155,
     "goal": 200
   },
@@ -31,11 +31,11 @@
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 729,
-      "titleFloors": 729,
+      "floors": 731,
+      "titleFloors": 731,
       "deaths": 3,
       "deepestFloor": 155,
-      "hoursPlayed": 34.7
+      "hoursPlayed": 34.8
     },
     {
       "job": "DRK",
@@ -279,11 +279,11 @@
     {
       "from": 151,
       "to": 160,
-      "plays": 5,
+      "plays": 7,
       "deaths": 1,
       "timeouts": 0,
-      "avgSeconds": 248.3,
-      "avgLowestHp": 0.551,
+      "avgSeconds": 211.3,
+      "avgLowestHp": 0.635,
       "emergencyHp": 0.53,
       "favouriteStyle": "Level"
     }
@@ -848,7 +848,7 @@
     },
     {
       "name": "Water",
-      "seen": 1893,
+      "seen": 1899,
       "worst": 0.431,
       "average": 0.038
     },

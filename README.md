@@ -65,7 +65,7 @@ Everything stays in the plugin's config folder (`brain.json`, `runs.jsonl`).
 
 ## Cinematic camera
 
-Pick a key in Settings, *BossMod and feedback*, and press it to watch the bot as a film: the camera cuts from shot to shot, the interface goes away, and what stays is the numbers of the fight, your HP and the target's, and a panel with what the bot is doing. Press it again to go back. Only the picture changes; the bot plays on as it would. [HitSpark](https://github.com/GitHixy/HitSpark)'s numbers stay visible too, from its version 0.10.1.
+Pick a key in Settings, *BossMod and feedback*, and press it during a run to watch the bot as a film: the camera cuts from shot to shot, the interface goes away, and what stays is the numbers of the fight, your HP and the target's, and a panel with what the bot is doing. Press it again to go back; it also ends with the run. With the same key in more than one of the plugins, only the one playing answers. Only the picture changes; the bot plays on as it would. [HitSpark](https://github.com/GitHixy/HitSpark)'s numbers stay visible too, from its version 0.10.1.
 
 ## Anonymous stats
 
