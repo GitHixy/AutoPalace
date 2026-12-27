@@ -1,3 +1,4 @@
+using AutoPalace.Engine;
 using AutoPalace.Learning;
 using Xunit;
 using static AutoPalace.Learning.EchoModel;
@@ -57,6 +58,27 @@ public class EchoAITests
     }
 
     private static readonly DateTime T = new(2026, 1, 1);
+
+    [Fact]
+    public void TheHistoryAnswersInSecondsHoweverOftenItIsFed()
+    {
+        var often = new EchoHistory<int>(TimeSpan.FromSeconds(9));
+        for (var i = 0; i <= 200; i++) often.Add(T.AddSeconds(i / 10.0), i);
+        Assert.True(often.Ago(T.AddSeconds(20), 8, out var then));
+        Assert.Equal(120, then);
+        var young = new EchoHistory<int>(TimeSpan.FromSeconds(9));
+        young.Add(T, 1);
+        Assert.False(young.Ago(T.AddSeconds(3), 8, out _));
+    }
+
+    [Fact]
+    public void AWarningFreesTheSparePotionsButNotTheLastTwo()
+    {
+        Assert.Equal(0.8f, InstantPotionRule.Line(5, 1, false, warned: true));
+        Assert.Equal(0.6f, InstantPotionRule.Line(5, 1, false));
+        Assert.Equal(0.5f, InstantPotionRule.Line(2, 1, false, warned: true));
+        Assert.Equal(0f, InstantPotionRule.Line(0, 1, false, warned: true));
+    }
 
     [Fact]
     public void AWarningIsRightWhenHpFallsWithinTenSeconds()
