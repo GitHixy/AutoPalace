@@ -381,6 +381,18 @@ public class FightRulesTests
         Assert.False(StepOutRule.Due(0f, 2.5f, 0.5f, 2));
     }
 
+    [Fact]
+    public void AQuietWayOutGoesFirstOnlyWhenTheNearestWakesSomeoneAndThereIsTime()
+    {
+        DodgeSpot.Sleeper[] sleepers = [new(new(16, 0, 0), 11)];
+        Vector3 noisy = new(7, 0, 0), quiet = new(0, 0, 8);
+        Assert.True(StepOutRule.Quieter(Vector3.Zero, quiet, noisy, sleepers, 3f, 1.3f));
+        Assert.False(StepOutRule.Quieter(Vector3.Zero, quiet, noisy, sleepers, 2f, 1.3f));
+        Assert.False(StepOutRule.Quieter(Vector3.Zero, quiet, quiet, sleepers, 3f, 1.3f));
+        Assert.False(StepOutRule.Quieter(Vector3.Zero, noisy, noisy, sleepers, 3f, 1.3f));
+        Assert.False(StepOutRule.Quieter(Vector3.Zero, quiet, null, sleepers, 3f, 1.3f));
+    }
+
     [Theory]
     [InlineData(0, 33)]
     [InlineData(33, 81.5)]     // the pair just came
