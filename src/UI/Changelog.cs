@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.169", "Walls on floors 81 to 110", [
+            new(NoteKind.Fixed, "With Mapping the Realm and no vnavmesh, VBM had no map of the walls on floors 81 to 110: the doors there are deeper, and the rooms never came together into one map. It ran straight at walls and got stuck. Now the map is drawn there too. Reported by a player."),
+        ]),
         new("0.3.168", "Cinematic camera", [
             new(NoteKind.Added, "Cinematic camera: pick a key in Settings, BossMod and feedback, and press it to film the bot. The camera cuts between seven kinds of shot. The interface goes away: what's left is the fight's numbers, your HP and the target's, and a panel with what the bot is doing. The key again brings everything back. It changes only the picture, not how the bot plays."),
             new(NoteKind.Fixed, "With Mapping the Realm doing the walking, it could run into the wall beside a door and stay there. The map of the walls we draw for VBM showed the sides of a doorway as open ground: now only its middle is, and VBM goes through there. Reported by a player."),

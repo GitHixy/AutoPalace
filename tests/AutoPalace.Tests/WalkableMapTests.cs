@@ -82,6 +82,22 @@ public class WalkableMapTests
         return (WalkableMap.Rooms([floors], size, Vector2.Zero, 0.5f, [door])!, door);
     }
 
+    [Theory]
+    [InlineData(0.39f)]
+    [InlineData(1.21f)]
+    [InlineData(2f)]
+    [InlineData(2.2f)]
+    [InlineData(2.74f)] // floors 81 to 110 of the Palace
+    public void Rooms_join_across_the_deepest_doors(float depth)
+    {
+        const int size = 60;
+        // The ground stops half a yalm before the wall that closes the door, on both sides.
+        var floors = Enumerable.Range(0, size * size).Select(at => (at % size, at / size) is var (x, z)
+            && x is >= 5 and < 55 && z is >= 10 and < 50 && MathF.Abs((x + 0.5f) * 0.5f - 15f) > depth + 0.5f ? 0f : float.NaN).ToArray();
+        var map = WalkableMap.Rooms([floors], size, Vector2.Zero, 0.5f, [new Door(new Vector2(15f, 15f), depth, true)]);
+        Assert.Equal(50, map?.Width);
+    }
+
     [Fact]
     public void The_frame_of_a_door_stays_a_wall()
     {
