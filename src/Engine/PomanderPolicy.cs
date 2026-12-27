@@ -163,6 +163,8 @@ public static class PomanderPolicy
         if (c.Kind == RunKind.Title && p.Floor > 140 && !p.IsBossFloor && Spare(Pomander.Strength) && !Lasts(Pomander.Strength)
             && p.Count(Pomander.Strength) >= 2)
             return (Pomander.Strength, "Faster kills against the set clock");
+        if (c.LastStrengthNow)
+            return (Pomander.Strength, "Seven minutes left in the set: it lasts to the end");
         // 101-140 too, when the set runs late.
         if (c.Kind == RunKind.Title && p.Floor > 100 && p.Floor <= 140 && c.SetLate && !p.IsBossFloor && Spare(Pomander.Strength)
             && !Lasts(Pomander.Strength) && p.Count(Pomander.Strength) >= 2)
