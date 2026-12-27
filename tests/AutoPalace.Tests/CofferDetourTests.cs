@@ -59,6 +59,13 @@ public class CofferDetourTests
         => Assert.True(CofferDetour.Worth(28f, 60f, 45f, hurry: false, wanted: true));
 
     [Theory]
+    [InlineData(false, 25, true)]
+    [InlineData(false, 9, false)]
+    [InlineData(true, 25, false)]  // on the deep floors the way out comes first
+    public void Gold_farther_off_only_with_plenty_of_time(bool deep, double minutes, bool plenty)
+        => Assert.Equal(plenty, CofferDetour.Plenty(deep, System.TimeSpan.FromMinutes(minutes)));
+
+    [Theory]
     [InlineData(2, 8, 4f, true)]
     [InlineData(3, 8, 4f, false)]    // taken: three again
     [InlineData(2, 200, 4f, false)]
