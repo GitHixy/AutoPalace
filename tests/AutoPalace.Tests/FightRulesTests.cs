@@ -772,4 +772,18 @@ public class FightRulesTests
     [InlineData(9f, 2f, false)]
     public void A_splash_wakes_who_sleeps_next_to_the_target(float away, float hitbox, bool wakes)
         => Assert.Equal(wakes, SplashRule.Wakes(default, new(away, 3, 0), hitbox));
+
+    [Theory]
+    [InlineData("xan.MCH", false, "Manual")]
+    [InlineData("xan.BRD", false, "Manual")]
+    [InlineData("xan.GNB", false, "Auto")]    // a tank's pulls stay as they are
+    [InlineData("xan.GNB", true, "Manual")]
+    [InlineData("xan.HealerAI", true, null)]  // no such track
+    public void Skills_go_at_our_own_target(string module, bool tanks, string? option)
+    {
+        var tracks = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["Track"] = "AOE", ["Option"] = "AOE" });
+        if (module == "xan.GNB") tracks.Add(new System.Text.Json.Nodes.JsonObject { ["Track"] = "Targeting", ["Option"] = "Auto" });
+        AutoPalace.Ipc.TargetingTrack.OurTargetOnly(new System.Text.Json.Nodes.JsonObject { ["BossMod.Autorotation." + module] = tracks }, tanks);
+        Assert.Equal(option, tracks.SingleOrDefault(t => (string?)t!["Track"] == "Targeting")?["Option"]?.GetValue<string>());
+    }
 }

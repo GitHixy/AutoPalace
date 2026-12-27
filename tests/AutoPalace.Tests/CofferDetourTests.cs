@@ -59,6 +59,14 @@ public class CofferDetourTests
         => Assert.True(CofferDetour.Worth(28f, 60f, 45f, hurry: false, wanted: true));
 
     [Theory]
+    [InlineData(2, 8, 4f, true)]
+    [InlineData(3, 8, 4f, false)]    // taken: three again
+    [InlineData(2, 200, 4f, false)]
+    [InlineData(2, 8, 40f, false)]
+    public void The_coffer_a_pomander_was_used_for_is_gone_back_to(int held, double seconds, float away, bool owed)
+        => Assert.Equal(owed, CofferDetour.Owed(held, seconds, away));
+
+    [Theory]
     [InlineData(12f, false, true)]
     [InlineData(12f, true, false)]
     [InlineData(4f, true, true)]
