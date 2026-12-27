@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.170", "The gold next to the silver", [
+            new(NoteKind.Fixed, "With the aetherpool at 99/99 silver coffers are left, but while one was the closest, the gold ones nearby were skipped too, even one it was already walking to. Now the free gold ones are opened. Reported by a player."),
+        ]),
         new("0.3.169", "Walls on floors 81 to 110", [
             new(NoteKind.Fixed, "With Mapping the Realm and no vnavmesh, VBM had no map of the walls on floors 81 to 110: the doors there are deeper, and the rooms never came together into one map. It ran straight at walls and got stuck. Now the map is drawn there too. Reported by a player."),
         ]),
