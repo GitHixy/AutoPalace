@@ -303,6 +303,51 @@ public class FightRulesTests
         => Assert.Equal(spend, InterruptRule.MaySpend(worthIt, keptForThis, keptForAnother));
 
     [Theory]
+    [InlineData("out of combat only, can be LoSed, ends when pulled", true, true)]
+    [InlineData("roomwide, can be LoSed", true, false)]
+    [InlineData("get out", false, false)]
+    public void ABlastFromSomeoneNobodyFightsIsHiddenFrom(string note, bool hide, bool pull)
+    {
+        var move = new BeastAbility { Warning = "pointblank", Note = note };
+        Assert.Equal(hide, move.HideFrom);
+        Assert.Equal(pull, move.EndsWhenPulled);
+    }
+
+    [Theory]
+    [InlineData(12f, false)]   // the floor goes on meanwhile
+    [InlineData(4f, true)]
+    public void BehindAWallAlreadyOnlyItsLastSecondsAreWaitedOut(float left, bool stay)
+        => Assert.Equal(stay, LastStandRule.StayHidden(left));
+
+    [Theory]
+    [InlineData(7, 0, true)]
+    [InlineData(7, 2, false)]
+    [InlineData(2, 0, false)]
+    public void AnotherOfACrowdIsPulledWhenOneCantBe(int around, int failed, bool another)
+        => Assert.Equal(another, LureRule.TryAnother(around, failed));
+
+    [Theory]
+    [InlineData(1.3, false, false)]   // VBM mostly opens by then
+    [InlineData(3, false, true)]
+    [InlineData(3, true, false)]
+    [InlineData(4, false, false)]
+    public void APullVbmDoesntOpenIsOursAfterAWhile(double waited, bool casting, bool own)
+        => Assert.Equal(own, LureRule.OwnShot(waited, casting));
+
+    [Theory]
+    [InlineData(12f, true, true, false)]
+    [InlineData(12f, false, false, true)]   // a wall in between
+    [InlineData(17f, true, false, false)]   // no reason to leave, but no spot to walk to either
+    [InlineData(19f, true, false, true)]
+    [InlineData(9f, false, false, false)]
+    public void ARestIsTakenAwayFromMonsters(float far, bool inSight, bool leave, bool quiet)
+    {
+        const float notices = 10.5f;
+        Assert.Equal(leave, RecoveryRule.TooNearToRest(far, notices, inSight));
+        Assert.Equal(quiet, RecoveryRule.QuietToRest(far, notices, inSight));
+    }
+
+    [Theory]
     [InlineData(0.12f, true, true)]
     [InlineData(0.12f, false, false)]   // resting is enough
     [InlineData(0.7f, true, false)]

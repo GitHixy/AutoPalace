@@ -64,6 +64,24 @@ public class StepSearchTests
         }
     }
 
+    [Theory]
+    [InlineData(20f, true)]
+    [InlineData(-10f, false)]   // the other side is a lot longer: past them instead
+    public void Traps_all_along_one_side_of_a_room_send_us_round_the_other(float extra, bool found)
+    {
+        // A block in the middle of a room, three possible traps in the passage on its right and none on its left.
+        var goal = new Vector3(0, 0, 30);
+        Vector3[] traps = [new(10, 0, 10), new(10, 0, 14), new(10, 0, 18)];
+        const float past = 40f;
+        var search = new StepSearch(Vector3.Zero, past + extra,
+            (a, b) => MathF.Abs(b.X) > 12 || b.Z is < -4 or > 34 || (MathF.Abs(b.X) < 8 && b.Z is > 6 and < 24)
+                      || DodgeSpot.Crosses(a, b, traps, 2.2f) ? null : (b, 1f),
+            spot => Vector3.Distance(goal, spot) < 2.5f, goal);
+        Assert.True(search.Run(() => false));
+        Assert.Equal(found, search.Path != null);
+        if (found) Assert.True(search.Path!.Min(p => p.X) <= -8);
+    }
+
     [Fact]
     public void A_closed_room_has_no_cover_outside_it()
     {
