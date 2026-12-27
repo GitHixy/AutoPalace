@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.154", "Let them sleep", [
+            new(NoteKind.Fixed, "Dodging and backing away from a pack wake fewer monsters: it turns back sooner when it nears sleeping ones, and takes the quieter way out of an attack when there's time."),
+            new(NoteKind.Fixed, "On a floor with knockbacks disabled, Rage kills nothing and keeps you from healing. If you're in that form there, whoever used it, it goes back to normal at once. BossMod's Auto-poms option can use one by itself: best turned off, full stacks are already taken care of. Reported by a player."),
+            new(NoteKind.Improved, "EchoAI's part of the overlay is calmer: a smooth line that turns red only from 30% risk, and a window that no longer changes height during fights."),
+            new(NoteKind.Improved, "When EchoAI sees danger, a tank's short defensive and a spare instant potion can go in a little sooner. It's a small help, and it's still learning."),
+        ]),
         new("0.3.153", "Around the traps, in a fight too", [
             new(NoteKind.Fixed, "In a fight, a monster behind possible traps: the way around them was found but never walked, and it kept throwing ranged attacks from where it stood. Now it walks there. Reported by a player."),
             new(NoteKind.Improved, "Fight recordings say where an attack is aimed and when a monster is stunned, asleep, bound or slowed, and no longer count damage given back to a monster as damage to you."),
