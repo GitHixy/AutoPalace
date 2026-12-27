@@ -41,6 +41,39 @@ public class PomanderPolicyTests
     private static Pomander? Pick(PomanderContext c) => PomanderPolicy.Decide(c)?.Pomander;
 
     [Theory]
+    [InlineData(3, 2, false, true)]
+    [InlineData(2, 2, false, false)] // kept for three
+    [InlineData(3, 1, false, false)]
+    [InlineData(3, 2, true, false)]  // a pack the tank took
+    public void One_of_three_witchings_goes_on_two_monsters(int count, int aggro, bool packs, bool used)
+    {
+        var c = With(Ctx(35), (Pomander.Witching, count));
+        c.InCombat = true;
+        c.Aggro = aggro;
+        c.TankPacks = packs;
+        Assert.Equal(used ? Pomander.Witching : null, Pick(c));
+    }
+
+    [Theory]
+    [InlineData(45, 3, 0, 3, false, true)]
+    [InlineData(145, 3, 0, 3, false, true)]
+    [InlineData(45, 2, 0, 3, false, false)]
+    [InlineData(15, 3, 0, 3, false, false)]  // too easy for one
+    [InlineData(45, 3, 8, 3, false, false)]  // the Cairn is nearly open
+    [InlineData(45, 3, 0, 2, false, false)]  // too few monsters around
+    [InlineData(45, 3, 0, 3, true, false)]   // a pack the tank took
+    public void One_of_three_rages_goes_on_the_kills(int floor, int count, int progress, int near, bool packs, bool used)
+    {
+        var c = With(Ctx(floor), (Pomander.Rage, count));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.MonstersNear = near;
+        c.TankPacks = packs;
+        c.Palace.PassageProgress = progress;
+        Assert.Equal(used ? Pomander.Rage : null, Pick(c));
+    }
+
+    [Theory]
     [InlineData(38, 400, 0, Pomander.Strength)]
     [InlineData(38, 480, 0, null)]      // the boss may still need it
     [InlineData(38, 400, 300, null)]    // one is running already

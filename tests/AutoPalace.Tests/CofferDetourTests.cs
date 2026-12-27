@@ -3,6 +3,16 @@ using Xunit;
 
 namespace AutoPalace.Tests;
 
+public class DependencyTests
+{
+    [Theory]
+    [InlineData("MappingTheRealm,vnavmesh", "vnavmesh")]   // it leaves the walking to vnavmesh while both are on
+    [InlineData("BossMod,MappingTheRealm", "MappingTheRealm")]
+    [InlineData("BossMod,Palantir", null)]
+    public void Either_walker_will_do(string loaded, string? used)
+        => Assert.Equal(used, AutoPalace.Ipc.Dependency.FirstOf(["vnavmesh", "MappingTheRealm"], loaded.Split(',')));
+}
+
 public class CofferDetourTests
 {
     [Theory]
@@ -72,6 +82,22 @@ public class CofferDetourTests
     [InlineData(true, 25, false)]  // on the deep floors the way out comes first
     public void Gold_farther_off_only_with_plenty_of_time(bool deep, double minutes, bool plenty)
         => Assert.Equal(plenty, CofferDetour.Plenty(deep, System.TimeSpan.FromMinutes(minutes)));
+
+    [Theory]
+    [InlineData(false, 12, 70f, 1f, true)]
+    [InlineData(true, 12, 70f, 1f, false)]    // the deep floors
+    [InlineData(false, 9, 70f, 1f, false)]    // no time
+    [InlineData(false, 12, 85f, 1f, false)]   // too far
+    [InlineData(false, 12, 70f, 0.7f, false)] // hurt
+    public void Gold_in_another_room(bool deep, double minutes, float distance, float hp, bool fetched)
+        => Assert.Equal(fetched, CofferDetour.Far(deep, System.TimeSpan.FromMinutes(minutes), distance, hp));
+
+    [Theory]
+    [InlineData(95f, 0, true)]
+    [InlineData(105f, 0, false)]
+    [InlineData(60f, 1, false)]
+    public void Only_a_short_way_that_wakes_no_one(float walk, int woken, bool worth)
+        => Assert.Equal(worth, CofferDetour.FarWayWorth(walk, woken));
 
     [Theory]
     [InlineData(2, 8, 4f, true)]

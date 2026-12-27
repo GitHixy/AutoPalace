@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.166", "The next room's gold", [
+            new(NoteKind.Improved, "About a quarter of the gold coffers were in rooms it never walked into. With the exit open and at least 10 minutes to spare, it now fetches the free ones close by, for more pomanders. Only when no monster is asleep around them or on the way, and no possible trap either. Up to floor 100. Suggested by a player."),
+            new(NoteKind.Improved, "With three pomanders of Witching the next one stays in its coffer, and on many floors it held three without using any. Holding three, it now uses one on two monsters instead of waiting for three. Not while a tank takes packs. On title runs, floors 21-180, one of three Rages now goes on the kills in the same way. Suggested by a player."),
+            new(NoteKind.Changed, "Mapping the Realm (2.0 or later) now does the walking in place of vnavmesh. Install it, then turn vnavmesh off: the setup guide has its repository and reminds you when both are on. If you only have vnavmesh, everything works as before."),
+            new(NoteKind.Added, "VBM draws the walls and pillars of a floor with vnavmesh, and without it would walk into them. With Mapping the Realm, the plugin now draws that map for it."),
+            new(NoteKind.Added, "A badge in the overlay tells what walks and whether the ground here is ready (its mesh), still being built or missing."),
+            new(NoteKind.Fixed, "On the way to the open exit, a walk cut short by a fight counted as being stuck. After three of them it could stand still for up to a minute."),
+        ]),
         new("0.3.165", "Quiet feet", [
             new(NoteKind.Improved, "Monsters that hear: it walked past them until a fight began, then ran and woke them too. Now it keeps walking near them in a fight as well, and runs as soon as a monster casts, there's something to get away from, or HP is under 50%. Not for tanks taking packs. Reported by a player."),
             new(NoteKind.Improved, "The last pomander of Strength was kept for the boss even with the set about to run out. With seven minutes left and the boss not reached, it is used at once: it lasts to the end of the set. Suggested by a player."),

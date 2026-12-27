@@ -14,6 +14,10 @@ public static class PomanderPolicy
     /// <summary>Turn you into something else: never used just to make room.</summary>
     private static readonly HashSet<Pomander> Transformations = [Pomander.Rage, Pomander.Lust, Pomander.Resolution];
 
+    /// <summary>A spare Rage only while the Cairn still wants several kills, and with this many monsters within reach.</summary>
+    private const int SpareRageUntil = 5;
+    private const int SpareRageMonsters = 3;
+
     public static (Pomander Pomander, string Why)? Decide(PomanderContext c)
     {
         var p = c.Palace;
@@ -56,6 +60,8 @@ public static class PomanderPolicy
         var bigPull = c.TankPacks ? c.Aggro >= 5 || (c.Aggro >= 4 && c.HpRatio < 0.5f) || (c.Aggro >= 3 && c.HpRatio < 0.4f) : c.Aggro >= 3;
         if (cfg.PomanderEmergency && c.InCombat && bigPull && !p.IsBossFloor && WitchingReady())
             return (Pomander.Witching, $"{c.Aggro} enemies on us");
+        if (cfg.PomanderEmergency && c.SpareWitching && WitchingReady())
+            return (Pomander.Witching, $"{c.Aggro} enemies on us: one of three Witchings");
 
         // No Witching left for this pack past floor 100: Rage (the manticore kills most things in a couple of hits)
         // while there's still HP to spend, since transformed we can't heal or drink. One Rage is kept for 187-189
@@ -72,6 +78,12 @@ public static class PomanderPolicy
             && !c.HoardAhead && c.HpRatio >= 0.6f && rageWorks && Fresh(Pomander.Rage)
             && p.Count(Pomander.Rage) >= (p.Floor >= 181 ? 1 : p.Floor > 100 ? 3 : 2))
             return (Pomander.Rage, "the set's clock is running out: Rage for the kills");
+        // Three of them: the next one found stays in its coffer. One for the floor's kills, early on and with several
+        // monsters around; two are left, as many as 187-189 want.
+        if (c.InCombat && c.Kind == RunKind.Title && !c.TankPacks && p.Floor is >= 21 and <= 180 && !p.IsBossFloor
+            && p.PassageProgress <= SpareRageUntil && c.Aggro >= 1 && c.MonstersNear >= SpareRageMonsters && !c.HoardAhead
+            && c.HpRatio >= 0.6f && rageWorks && p.Count(Pomander.Rage) >= 3 && Fresh(Pomander.Rage))
+            return (Pomander.Rage, "one of three Rages for the kills");
 
         // ------------------------------------------------------------ emergencies
         if (cfg.PomanderEmergency && c.InCombat && c.HpRatio < c.Plan.EmergencyHp)

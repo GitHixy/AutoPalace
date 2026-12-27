@@ -5,7 +5,7 @@ what. The *why* of each rule lives next to the code; the history lives in git an
 
 ## The big picture
 
-AutoPalace does not fight. **VBM** (BossMod) fights, dodges and walks to monsters; **vnavmesh** walks routes;
+AutoPalace does not fight. **VBM** (BossMod) fights, dodges and walks to monsters; **Mapping the Realm** (or vnavmesh) walks routes;
 **Palantir** supplies the known trap locations that VBM and AutoPalace's walks steer around. AutoPalace is the conductor that
 decides *what happens next* and, for short moments, takes control away from VBM to do something itself.
 
@@ -83,7 +83,7 @@ In priority order, the first one that wants the tick takes it and returns:
    opening is read in `Runner.Passage.cs`;
 8. **unsticking**: a planned walk that stops jumps over a low obstacle (`JumpWhenStopped`) or is planned again round a solid one (`WatchWalk`); then `UpdateCombatStuck`, `Watchdog`, `WallGuard` (AntiStuck), `AreaStuck`, back-offs. With nothing left to fight nearby and the passage closed, `WalkToAnotherRoom` goes to a room not seen yet (`CairnGrid.NextRoom`). VBM found switched off again and again: back on at once and the player told (`Runner.Meddling.cs`). Two minutes around one spot with all of it refused: straight on past possible traps (`LastResort`).
 
-## Who has control: VBM, vnavmesh or AutoPalace
+## Who has control: VBM, the walker or AutoPalace
 
 `Halt(reason, on)` (`Runner.Floor.cs`) is the switch. While **any** reason is on, VBM's AI is off and its
 movement forbidden; AutoPalace walks (through vnavmesh) or acts itself. When the last reason is released, VBM
@@ -93,8 +93,11 @@ takes over again with the right preset. The overlay shows the reasons ("AutoPala
 possible traps, sleeping monsters or walls (`PathHitsWall`), and falls back step by step (another way round, the
 fewest possible traps when healthy, back to VBM). `TrapRule` says how many: more of them when a walk is asked for with
 `nothingElse`, nothing left to fight or do where we are. A path through a closed corridor is planned again room by room, by the
-open doors (`RoomsOnTheWay`). vnavmesh runs one query at a time: never queue background
+open doors (`RoomsOnTheWay`). The walker runs one query at a time: never queue background
 pathfinding, it makes every real walk wait.
+
+Both walkers answer to vnavmesh's calls (`Ipc/Navmesh.cs`). VBM asks vnavmesh for two more to draw the walls of a floor;
+Mapping the Realm doesn't have them, so `Ipc/ObstacleMaps.cs` answers those from its walkable grid, in deep dungeons only.
 
 ## Dodging (`Runner.Dodge.cs`, `DodgeSpot.cs`)
 
@@ -116,7 +119,7 @@ blast, or hide from one that covers the room. `DodgeSpot` holds the geometry, wi
   The same search takes a walk (the way out, a coffer) round a wall that stopped it, or between the traps a Sight has shown.
 - **Traps:** the possible spots come from Palantir. When it knows fewer than 120 for the territory, `TrapMap` adds those where
   players set one off in the shared recordings (`tools/trap-map.py`), and VBM gets them too (`TellVbmTraps`).
-- **Closed corridors:** vnavmesh walks through the corridors a floor doesn't have. `ClosedCorridors` knows where their
+- **Closed corridors:** the walker's mesh leads through the corridors a floor doesn't have. `ClosedCorridors` knows where their
   walls stand from the rooms' open sides, and every distance `Game/Walls.cs` gives counts them.
 - **Other walls nobody sees:** walking rays look for what stops the character (0x2000) or the
   sight (0x4000), hiding for the sight only. The navmesh leaves some out. A dodge
