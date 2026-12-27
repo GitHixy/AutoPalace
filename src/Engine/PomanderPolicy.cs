@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AutoPalace.Dungeons;
 using AutoPalace.Game;
 using AutoPalace.Models;
 
@@ -223,13 +224,15 @@ public static class PomanderPolicy
                 if (p.Floor % 10 != 9 && p.Count(Pomander.Flight) >= 1 && Fresh(Pomander.Flight) && !keepFlight
                     && (deep || p.Count(Pomander.Flight) >= 3 || c.SetLate))
                     return (Pomander.Flight, "Fewer monsters on the next floor");
+                if (AlterRule.Worth(p.Floor, p.Count(Pomander.Alteration), Dungeon.Current.AlteredFloors, c.SetLate, c.UsedThisFloor) && Fresh(Pomander.Alteration))
+                    return (Pomander.Alteration, "A spare one: a room of mimics or mandragoras on the next floor");
                 // Affluence or Fortune, one a floor: more coffers means more pomanders and potions later. Fortune
                 // (coffers from kills) on a floor of kills, Affluence (more coffers next floor) where we only open the
                 // way, never Affluence before a boss floor (no coffers there). The other one when the pick is missing.
                 if (!c.UsedThisFloor.Contains(Pomander.Fortune) && !c.UsedThisFloor.Contains(Pomander.Affluence))
                 {
                     var affluenceUseful = p.Floor % 10 != 9;
-                    var killsHere = c.Plan.Clear != Learning.ClearMode.Passage || !affluenceUseful;
+                    var killsHere = c.Altered || c.Plan.Clear != Learning.ClearMode.Passage || !affluenceUseful;
                     var first = killsHere ? Pomander.Fortune : Pomander.Affluence;
                     var second = killsHere ? Pomander.Affluence : Pomander.Fortune;
                     foreach (var x in new[] { first, second })

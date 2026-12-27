@@ -475,6 +475,43 @@ public class PomanderPolicyTests
         Assert.Equal(Pomander.Affluence, Pick(c));
     }
 
+    [Theory]
+    [InlineData(19, 3, false)] // a boss next
+    [InlineData(18, 3, false)] // too early to be worth it
+    [InlineData(20, 3, false)] // the boss floor itself
+    [InlineData(21, 3, true)]
+    [InlineData(35, 3, true)]
+    [InlineData(35, 2, false)] // kept until one is spare
+    [InlineData(97, 3, true)]
+    [InlineData(98, 3, false)]
+    [InlineData(135, 3, false)] // a room of mimics is too much
+    public void A_spare_alteration_changes_a_room_of_the_next_floor(int floor, int count, bool used)
+    {
+        var c = With(Ctx(floor), (Pomander.Alteration, count));
+        c.FloorStartDone = false;
+        Assert.Equal(used, Pick(c) == Pomander.Alteration);
+    }
+
+    [Fact]
+    public void Never_an_alteration_with_a_flight_or_late_or_twice()
+    {
+        (int, int) floors = (21, 98);
+        Assert.True(AlterRule.Worth(35, 3, floors, false, new HashSet<Pomander>()));
+        Assert.False(AlterRule.Worth(35, 3, floors, true, new HashSet<Pomander>()));
+        foreach (var other in new[] { Pomander.Flight, Pomander.Devotion, Pomander.Alteration })
+            Assert.False(AlterRule.Worth(35, 3, floors, false, new HashSet<Pomander> { other }));
+        Assert.False(AlterRule.Worth(35, 3, (0, 0), false, new HashSet<Pomander>())); // a dungeon without the rule
+    }
+
+    [Fact]
+    public void Fortune_first_on_a_floor_with_a_changed_room()
+    {
+        var c = With(Ctx(35, Careful), (Pomander.Affluence, 1), (Pomander.Fortune, 1));
+        c.FloorStartDone = false;
+        c.Altered = true;
+        Assert.Equal(Pomander.Fortune, Pick(c));
+    }
+
     [Fact]
     public void FortuneFirstOnAFloorOfKills()
     {

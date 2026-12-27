@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.167", "A room of mimics", [
+            new(NoteKind.Changed, "The pomander of Alteration was never used, so with three held the next one stayed in its coffer. On title runs one of three is now used when the next floor is among floors 21 to 98: it turns one room there into mimics or mandragoras. Never before a boss, never with a Flight, and not when the set runs late."),
+            new(NoteKind.Improved, "On a floor changed that way a Fortune goes first, so the mimics can leave coffers."),
+            new(NoteKind.Improved, "Tanks pull nothing more in while they fight a mimic."),
+            new(NoteKind.Improved, "The mandragoras an Alteration makes never attack first, so it no longer goes round them or counts them as guards."),
+        ]),
         new("0.3.166", "The next room's gold", [
             new(NoteKind.Improved, "About a quarter of the gold coffers were in rooms it never walked into. With the exit open and at least 10 minutes to spare, it now fetches the free ones close by, for more pomanders. Only when no monster is asleep around them or on the way, and no possible trap either. Up to floor 100. Suggested by a player."),
             new(NoteKind.Improved, "With three pomanders of Witching the next one stays in its coffer, and on many floors it held three without using any. Holding three, it now uses one on two monsters instead of waiting for three. Not while a tank takes packs. On title runs, floors 21-180, one of three Rages now goes on the kills in the same way. Suggested by a player."),
