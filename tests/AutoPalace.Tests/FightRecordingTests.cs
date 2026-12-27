@@ -99,6 +99,8 @@ public class FightRecordingTests
     [InlineData(3, 500, 1, 0x40, 66_036u)]
     [InlineData(3, 500, 1, 0, 500u)]
     [InlineData(4, 500, 0, 0, 0u)] // a heal
+    [InlineData(3, 500, 0, 0x80, 0u)] // given back to the attacker
+    [InlineData(3, 500, 1, 0xC0, 0u)]
     public void Damage_past_two_bytes_counts_whole(byte type, ushort value, byte high, byte flags, uint damage)
         => Assert.Equal(damage, AutoPalace.Game.ActionDamage.Of(type, value, high, flags));
 

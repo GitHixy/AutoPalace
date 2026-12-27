@@ -8,6 +8,7 @@ MAX_PLAIN = 2 * 1024 * 1024  # the plugin stops at 1 MB: more is no recording of
 KINDS = {1: "actor", 2: "move", 3: "cast", 4: "cast_end", 5: "hp", 6: "status_on", 7: "status_off", 8: "dead", 9: "combat", 10: "on_us", 11: "end", 12: "hit", 13: "act", 14: "state", 15: "choice"}
 STATE = ("level", "weapon", "armor", "instant_potions", "regen_potions", "potion_in", "set_seconds", "passage")
 FLAGS = ("rampart", "big_defensive", "invulnerable", "items_blocked", "heading_out", "traps_known")
+GIVES_BACK = {89: .7, 3832: .6}  # Vengeance and Damnation: how much of a hit they let through
 CHOICES = {1: "pull", 2: "rest", 3: "pomander", 4: "stone", 5: "pull_in"}
 
 
@@ -23,9 +24,29 @@ def decompress(data):
     return bytes(plain)
 
 
+def without_given_back(events):
+    """Up to format 3 the damage Vengeance gives back to the attacker was added to ours. Where a hit under it isn't smaller than the same
+    one without, it's put at what gets through; with nothing to compare it to, it stays."""
+    plain, under, up = collections.defaultdict(list), [], {}
+    for i, e in enumerate(events):
+        if e[1] == "status_on" and e[2] == 0 and e[3] in GIVES_BACK: up[e[3]] = e[0] + (e[4] or float("inf"))
+        elif e[1] == "status_off" and e[2] == 0: up.pop(e[3], None)
+        elif e[1] == "hit":
+            now = [s for s, until in up.items() if until > e[0]]
+            if now: under.append((i, GIVES_BACK[now[0]]))
+            else:
+                for key in ((e[2], e[3]), e[3]): plain[key].append(e[4])
+    for i, through in under:
+        t, kind, who, action, damage = events[i]
+        usual = plain.get((who, action)) or plain.get(action)
+        if not usual: continue
+        usual = sum(usual) / len(usual)
+        if damage > usual * (through + .15): events[i] = (t, kind, who, action, round(usual * through))
+
+
 def read(data):
     """(territory, our max HP, [(seconds, kind, who, fields...)]). Who: 0 is us, the monsters count from 1."""
-    if data[:3] != b"DDF" or data[3] not in (1, 2, 3):
+    if data[:3] != b"DDF" or data[3] not in (1, 2, 3, 4):
         raise ValueError("not a recording of a known format")
     plain, at = decompress(data[4:]), 0
 
@@ -87,6 +108,7 @@ def read(data):
         events.append((tenths / 10, kind, who, *fields))
     if not events or events[-1][1] != "end":
         raise ValueError("no end")
+    if data[3] < 4: without_given_back(events)
     return territory, max_hp, events
 
 
