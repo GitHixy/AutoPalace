@@ -169,6 +169,15 @@ public class FightRulesTests
         => Assert.Equal(done, VotiveRule.FormDone(open, combat, late, coffer));
 
     [Theory]
+    [InlineData(true, true, false, false, true)]
+    [InlineData(false, true, false, false, false)] // ourselves: VBM may light it
+    [InlineData(true, false, false, false, false)]
+    [InlineData(true, true, true, false, false)] // the way out open: the form is dropped for it
+    [InlineData(true, true, false, true, false)]
+    public void A_form_walks_on_from_a_votive(bool form, bool seen, bool open, bool combat, bool walks)
+        => Assert.Equal(walks, VotiveRule.DrawsTheForm(form, seen, open, combat));
+
+    [Theory]
     [InlineData(true, true, 5f, true)]
     [InlineData(true, false, 5f, false)] // not started: closer still
     [InlineData(true, true, 20f, false)] // busy with something else
@@ -760,8 +769,9 @@ public class FightRulesTests
     [Theory]
     [InlineData(21u, true)]
     [InlineData(31u, true)]
-    [InlineData(19u, false)]
-    [InlineData(35u, false)]
+    [InlineData(41u, true)]
+    [InlineData(24u, false)] // White Mage: VBM doesn't read its option
+    [InlineData(28u, false)]
     public void Only_jobs_VBM_can_hold_keep_their_burst_for_adds(uint job, bool keeps)
         => Assert.Equal(keeps, BossRule.KeepsBurstForAdds(job));
 
