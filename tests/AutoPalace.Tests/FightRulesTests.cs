@@ -583,6 +583,14 @@ public class FightRulesTests
     public void Round_a_Dread_Beast_only_behind_its_back(int degrees, bool unseen)
         => Assert.Equal(unseen, KeepClearRule.UnseenAlong([new(262, 0, -298), new(240, 0, -299), new(222, 0, -296)], 0, new(241, 0, -290), degrees * MathF.PI / 180f));
 
+    [Fact]
+    public void Watching_a_Dread_Beast_is_done_out_of_its_notice_and_within_what_stops_us()
+    {
+        foreach (var open in new[] { true, false })
+            Assert.InRange(KeepClearRule.WatchFrom(open), KeepClearRule.Noticed, KeepClearRule.TurnAt - 2f);
+        Assert.True(KeepClearRule.WatchFrom(true) > KeepClearRule.WatchFrom(false));
+    }
+
     [Theory]
     [InlineData(200f, -296f, true)]
     [InlineData(292f, -296f, false)]  // our side
