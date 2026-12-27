@@ -722,4 +722,22 @@ public class FightRulesTests
         Assert.Equal(0, AutoPalace.Windows.CardStack.Below(cards, "A", 1000, 10));
         Assert.Equal(210, AutoPalace.Windows.CardStack.Below(cards, "D", 1000, 10)); // C's is gone
     }
+
+    [Theory]
+    [InlineData(true, false, true, false, 3, 14f, false, RendRule.Leap.Now)]
+    [InlineData(true, false, true, false, 3, 10f, false, RendRule.Leap.Vbm)]  // the free cleaves would run out
+    [InlineData(true, false, true, false, 0, 0f, true, RendRule.Leap.Vbm)]    // rooted under an attack
+    [InlineData(true, false, false, false, 0, 0f, false, RendRule.Leap.Vbm)]  // no leap from afar
+    [InlineData(true, false, false, true, 0, 0f, false, RendRule.Leap.Never)] // a trap on the way
+    [InlineData(false, true, true, true, 0, 0f, true, RendRule.Leap.Now)]     // Ruination neither leaps nor roots
+    [InlineData(false, false, true, false, 0, 0f, false, RendRule.Leap.Vbm)]
+    public void Primal_Rend_goes_early_but_never_over_a_trap(bool rend, bool ruination, bool melee, bool trap, int cleaves, float left, bool hit, RendRule.Leap leap)
+        => Assert.Equal(leap, RendRule.Choose(rend, ruination, melee, trap, cleaves, left, hit));
+
+    [Theory]
+    [InlineData(2.7f, 1.5f, true)]  // the Claw and Tail that killed us
+    [InlineData(4.7f, 0.5f, false)] // time to walk out of it afterwards
+    [InlineData(0f, 0.5f, false)]
+    public void An_area_that_lands_while_we_must_stand_still(float otherLeft, float castLeft, bool meanwhile)
+        => Assert.Equal(meanwhile, PyreticRule.LandsMeanwhile(otherLeft, castLeft));
 }
