@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.163", "The other way round", [
+            new(NoteKind.Fixed, "Damage dealers and healers: when pulling one monster out of a group from range failed, it walked into the group instead. Now it stays out, and Machinist, Bard and Dancer send the first shot themselves when VBM doesn't."),
+            new(NoteKind.Improved, "Big groups, such as treasure rooms: when one monster can't be pulled out on its own, it tries from a tighter spot and then another monster of the group, before anyone walks in among them. Reported by a player."),
+            new(NoteKind.Fixed, "In a room with a block in the middle and possible traps all along one side, it stood there and then walked over them. Now it looks for the way round the other side first, up to 40 yalms longer, as long as that wakes no more monsters. Reported by a player."),
+            new(NoteKind.Improved, "Resting, or waiting out a trap's debuff, with a monster close by: it goes to a quiet spot first, and moves again when one comes along. Reported by a player."),
+        ]),
         new("0.3.162", "Time for gold", [
             new(NoteKind.Improved, "Gold coffers with the way out open: a longer walk for them, up to 50 yalms instead of 25, before the deep floors and with 10 minutes or more to spare in the set. Still not with monsters asleep around them or on the way. Suggested by a player."),
         ]),
