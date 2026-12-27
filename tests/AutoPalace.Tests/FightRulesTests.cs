@@ -676,4 +676,25 @@ public class FightRulesTests
         Assert.Equal(braces, BossRule.Brace(left, adds));
         Assert.False(BossRule.Brace(null, adds));
     }
+
+    [Theory]
+    [InlineData(true, false, true, true)]   // Rage with knockbacks disabled
+    [InlineData(true, true, false, true)]
+    [InlineData(true, false, false, false)]
+    [InlineData(false, false, true, false)] // Lust and Resolution don't need them
+    public void The_form_for_kills_is_left_where_it_kills_nothing(bool forKills, bool boss, bool noKnockback, bool useless)
+        => Assert.Equal(useless, TransformationRule.Useless(forKills, boss, noKnockback));
+
+    [Theory]
+    [InlineData(1, null, true)]    // never asked for
+    [InlineData(-1, null, true)]   // the count can fall after the form shows
+    [InlineData(1, 1, false)]      // ours
+    [InlineData(1, 300, true)]     // ours was another one, minutes ago
+    [InlineData(20, null, false)]  // thrown away long before
+    public void Knows_a_transformation_it_didnt_start(int leftBagBefore, int? askedBefore, bool notOurs)
+    {
+        var now = new System.DateTime(2026, 1, 1, 12, 0, 0);
+        System.DateTime? asked = askedBefore is { } s ? now.AddSeconds(-s) : null;
+        Assert.Equal(notOurs, TransformationRule.NotOurs(now.AddSeconds(-leftBagBefore), now, asked));
+    }
 }
