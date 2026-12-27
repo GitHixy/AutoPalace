@@ -750,6 +750,14 @@ public class FightRulesTests
         => Assert.Equal(stays, BossRule.StaysInReach(addsEnrage, role));
 
     [Theory]
+    [InlineData(21u, true)]
+    [InlineData(31u, true)]
+    [InlineData(19u, false)]
+    [InlineData(35u, false)]
+    public void Only_jobs_VBM_can_hold_keep_their_burst_for_adds(uint job, bool keeps)
+        => Assert.Equal(keeps, BossRule.KeepsBurstForAdds(job));
+
+    [Theory]
     [InlineData(1.2f, 2, true)]
     [InlineData(1.2f, 0, false)]
     [InlineData(6f, 3, false)]
