@@ -6,6 +6,14 @@ namespace AutoPalace.Tests;
 public class CofferDetourTests
 {
     [Theory]
+    [InlineData(false, true, false, true)]
+    [InlineData(true, false, false, true)]
+    [InlineData(false, true, true, false)]
+    [InlineData(false, false, false, false)]
+    public void Stuck_once_the_other_coffers_are_still_opened(bool guards, bool stuck, bool hurry, bool ours)
+        => Assert.Equal(ours, CofferDetour.OursToOpen(guards, stuck, hurry));
+
+    [Theory]
     [InlineData(true, 40f, 1f, false, true)]
     [InlineData(false, 10f, 1f, false, false)]   // not on these floors
     [InlineData(true, 10f, 0.9f, false, false)]  // it could blow up for 70%
