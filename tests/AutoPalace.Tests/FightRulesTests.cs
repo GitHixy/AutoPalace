@@ -584,6 +584,14 @@ public class FightRulesTests
         => Assert.Equal(unseen, KeepClearRule.UnseenAlong([new(262, 0, -298), new(240, 0, -299), new(222, 0, -296)], 0, new(241, 0, -290), degrees * MathF.PI / 180f));
 
     [Fact]
+    public void The_nearest_sleeper_that_can_be_pulled_off_the_way_out_goes_first()
+    {
+        Assert.Equal(2, KeepClearRule.PullFirst([(20f, true), (9f, false), (15f, true)]));
+        Assert.Equal(-1, KeepClearRule.PullFirst([(9f, false)]));
+        Assert.Equal(-1, KeepClearRule.PullFirst([]));
+    }
+
+    [Fact]
     public void Watching_a_Dread_Beast_is_done_out_of_its_notice_and_within_what_stops_us()
     {
         foreach (var open in new[] { true, false })
