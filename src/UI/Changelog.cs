@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.155", "Out first, then the pomander", [
+            new(NoteKind.Fixed, "Using a pomander roots you for about a second and a half, and it could happen in the middle of a dodge, with the attack about to land. Now it waits until you're out."),
+            new(NoteKind.Fixed, "Rage taken as a last resort was dropped a second later under 40% HP, for nothing. In a fight it now stays until 25%, and hard hits are still dodged while transformed."),
+            new(NoteKind.Improved, "A death is put down to the attack that really landed, so the right one is learned from."),
+        ]),
         new("0.3.154", "Let them sleep", [
             new(NoteKind.Fixed, "Dodging and backing away from a pack wake fewer monsters: it turns back sooner when it nears sleeping ones, and takes the quieter way out of an attack when there's time."),
             new(NoteKind.Fixed, "On a floor with knockbacks disabled, Rage kills nothing and keeps you from healing. If you're in that form there, whoever used it, it goes back to normal at once. BossMod's Auto-poms option can use one by itself: best turned off, full stacks are already taken care of. Reported by a player."),
