@@ -105,6 +105,18 @@ public class FightRecordingTests
         => Assert.Equal(damage, AutoPalace.Game.ActionDamage.Of(type, value, high, flags));
 
     [Fact]
+    public void A_monsters_status_carries_its_number()
+    {
+        using var rec = new FightRecording(1, 1);
+        rec.StatusOn(1, 2, 5f, who: 7);
+        using var r = Open(rec.Finish(2, died: false));
+        r.Read7BitEncodedInt64();
+        r.Read7BitEncodedInt64();
+        Assert.Equal((6, 10, 7), Header(r));
+        Assert.Equal((2, 50), (r.Read7BitEncodedInt64(), r.Read7BitEncodedInt()));
+    }
+
+    [Fact]
     public void A_clock_going_back_never_gives_a_negative_time()
     {
         using var rec = new FightRecording(1, 1);
