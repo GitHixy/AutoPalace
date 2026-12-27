@@ -15,6 +15,21 @@ public class CofferDetourTests
         => Assert.Equal(worth, SilverRule.WorthTheWalk(hunting, distance, hp, late));
 
     [Theory]
+    [InlineData(6, true, 3, false)]    // no magicite this low
+    [InlineData(7, true, 1, true)]
+    [InlineData(30, true, 3, true)]
+    [InlineData(16, true, 0, false)]   // no room for one
+    [InlineData(16, false, 3, false)]  // not a climb: it would never be used
+    [InlineData(31, false, 0, true)]   // for the aetherpool
+    [InlineData(61, true, 3, false)]
+    public void Silver_off_the_way_for_the_aetherpool_or_a_stone(int floor, bool climbing, int free, bool hunting)
+        => Assert.Equal(hunting, SilverRule.Hunting(floor, (31, 60), (7, 30), climbing, free));
+
+    [Fact]
+    public void A_dungeon_that_hunts_no_stones()
+        => Assert.False(SilverRule.Hunting(16, (31, 60), (0, 0), true, 3));
+
+    [Theory]
     [InlineData(20f, 20f, 38f, false, true)]   // nearly on the path
     [InlineData(20f, 20f, 38f, true, true)]    // even in a hurry
     [InlineData(18f, 40f, 38f, false, true)]   // 20 y more
