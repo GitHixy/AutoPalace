@@ -7,6 +7,14 @@ namespace AutoPalace.Tests;
 
 public class FightRulesTests
 {
+    [Theory]
+    [InlineData(0.9, false, false, true)]
+    [InlineData(0.9, true, false, false)]
+    [InlineData(0.9, false, true, false)]
+    [InlineData(0.4, false, false, false)]
+    public void Walks_past_ears_in_a_fight_only_while_nothing_calls_for_running(double hp, bool moving, bool casting, bool walks)
+        => Assert.Equal(walks, WalkRule.InAFight(hp, moving, casting));
+
     // Heaven-on-High, floor 15: rooms 8 and 13 both marked, 13 the fake.
     [Theory]
     [InlineData(13, 39, 7, true)]   // stepped on it: its mark is gone, the other one's is there
