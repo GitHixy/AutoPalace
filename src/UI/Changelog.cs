@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.164", "Gold after getting stuck", [
+            new(NoteKind.Fixed, "Getting stuck near a coffer switched off all the coffers of that floor, gold ones in other rooms included. Now only those within 20 yalms of that spot are left, and the others we come by are opened. Reported by a player."),
+        ]),
         new("0.3.163", "The other way round", [
             new(NoteKind.Fixed, "Damage dealers and healers: when pulling one monster out of a group from range failed, it walked into the group instead. Now it stays out, and Machinist, Bard and Dancer send the first shot themselves when VBM doesn't."),
             new(NoteKind.Improved, "Big groups, such as treasure rooms: when one monster can't be pulled out on its own, it tries from a tighter spot and then another monster of the group, before anyone walks in among them. Reported by a player."),
