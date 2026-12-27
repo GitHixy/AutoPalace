@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.162", "Time for gold", [
+            new(NoteKind.Improved, "Gold coffers with the way out open: a longer walk for them, up to 50 yalms instead of 25, before the deep floors and with 10 minutes or more to spare in the set. Still not with monsters asleep around them or on the way. Suggested by a player."),
+        ]),
         new("0.3.161", "Not when you're nearly out", [
             new(NoteKind.Fixed, "Tanks: an attack to run or hide from (the Orthos Kelpie's Bloody Puddle, the Heavenly Naga's Baleful Roar) used the invulnerability two seconds before it landed, even when you were about to get out of it. Now it's kept if you get there in time. Reported by a player."),
         ]),
