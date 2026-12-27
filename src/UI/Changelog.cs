@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.159", "Your run, continued", [
+            new(NoteKind.Added, "Continue a solo run you started yourself: in the main window, pick its floor and save slot and it becomes the title run. Suggested by a player."),
+            new(NoteKind.Fixed, "Started inside a run of yours, the plugin began a new attempt after the set and could reset a save slot. Now it stops there and leaves both saves alone."),
+            new(NoteKind.Fixed, "A Pomander of Steel was used for low HP with the last monster already dying. Now it's kept when the fight is about to end, unless HP is under 25%. Reported by a player."),
+        ]),
         new("0.3.158", "Let them sleep", [
             new(NoteKind.Fixed, "Machinist: a skill that splashes could still wake a monster next to the target: the hold came late and ended as the target walked away. Now it covers everything on you and lasts 2 seconds longer."),
         ]),
