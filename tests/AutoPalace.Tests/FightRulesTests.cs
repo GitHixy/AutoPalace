@@ -640,6 +640,14 @@ public class FightRulesTests
         => Assert.Equal(expected, AutoPalace.Learning.PackRule.WhereOneIsHard(pull, hard));
 
     [Theory]
+    [InlineData(70, 71, false, false)]
+    [InlineData(71, 71, false, true)]
+    [InlineData(71, 71, true, false)]
+    [InlineData(171, int.MaxValue, false, false)] // Palace, Orthos
+    public void A_tank_fights_alone_from_a_floor_on(int floor, int from, bool anointed, bool alone)
+        => Assert.Equal(alone, AutoPalace.Learning.PackRule.Alone(floor, from, anointed));
+
+    [Theory]
     [InlineData(3, 0, 0, 0)]     // a set never seen after one where packs went badly
     [InlineData(2, 1, 0, 0)]     // one floor of its own says little
     [InlineData(3, 0, 3, 3)]
