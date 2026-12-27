@@ -740,4 +740,10 @@ public class FightRulesTests
     [InlineData(0f, 0.5f, false)]
     public void An_area_that_lands_while_we_must_stand_still(float otherLeft, float castLeft, bool meanwhile)
         => Assert.Equal(meanwhile, PyreticRule.LandsMeanwhile(otherLeft, castLeft));
+
+    [Theory]
+    [InlineData(7f, 2f, true)]
+    [InlineData(9f, 2f, false)]
+    public void A_splash_wakes_who_sleeps_next_to_the_target(float away, float hitbox, bool wakes)
+        => Assert.Equal(wakes, SplashRule.Wakes(default, new(away, 3, 0), hitbox));
 }
