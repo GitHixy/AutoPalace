@@ -175,6 +175,7 @@ follows the run plan (next job's gear set, or close the game / shut the PC down)
 | recovery and healing | `RecoveryRule.cs`, `HoldForRecovery`, `SelfHeal` in `Runner.Floor.cs` |
 | what the brain learns | `Brain.cs` (`Learn`, `Reward`, `Choose`, `ChooseGuarded`) |
 | the overlay | `Windows/StatusOverlay.cs`, widgets in `UI/Theme.cs` |
+| the cinematic camera | `Cinema/`: `ShotRule` picks and places the shots, `CinemaCamera` moves the picture only while a frame is drawn, `CinemaHud` hides the windows |
 
 ## Files it keeps (pluginConfigs/AutoPalace)
 
