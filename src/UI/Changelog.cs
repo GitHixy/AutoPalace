@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.173", "Let them sleep", [
+            new(NoteKind.Added, "Cinematic camera: twelve new shots. Zooms out and in, from the floor up, straight down; in a fight what the monster sees, over its shoulder, a duel from the side; on a boss its entrance, the whole room from above and one for the victory."),
+            new(NoteKind.Fixed, "Past floor 100 a Rage often went a few seconds after a Witching, on monsters that had just become harmless. Now it goes only for those that can still hit you, and the others are kept for later. Reported by a player."),
+            new(NoteKind.Fixed, "Tanks: with one or two monsters on you, area attacks could wake others sleeping right next to the fight, most of all a Warrior's under Raw Intuition or Bloodwhetting. Now they hit one at a time there, unless the plan has room for the ones asleep. Reported by a player."),
+        ]),
         new("0.3.172", "The camera follows the run", [
             new(NoteKind.Fixed, "The cinematic camera's key works only while this plugin is running, and the camera goes off when the run ends. With the same key set in several of the plugins, one that wasn't playing could answer."),
         ]),

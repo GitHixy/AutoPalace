@@ -45,10 +45,82 @@ public class ShotRuleTests
         for (var i = 0; i < 200; i++)
         {
             var next = ShotRule.Next(fighting: true, Shot.Orbit, Shot.High, random.NextDouble, _ => true);
-            Assert.True(next is Shot.Ground or Shot.Side or Shot.Follow);
+            Assert.True(next is Shot.Ground or Shot.Side or Shot.Follow or Shot.PullOut or Shot.Overhead);
         }
         Assert.Null(ShotRule.Next(false, Shot.Follow, Shot.Side, random.NextDouble, _ => false)); // no room for any
         Assert.Equal(Shot.Front, ShotRule.Next(false, Shot.Follow, Shot.Side, random.NextDouble, s => s == Shot.Front));
+    }
+
+    /// <summary>A boss 10 yalms ahead of us, at the origin.</summary>
+    private static readonly Foe Boss = new(new(0, 0, 10), 4);
+
+    private static Vector3 At(Shot shot, float seconds, Foe foe) => ShotRule.Spot(shot, Vector3.Zero, 0, false, seconds, 8, foe);
+
+    [Fact]
+    public void Monster_shots_only_with_a_monster_and_boss_shots_only_on_a_boss()
+    {
+        var random = new Random(1);
+        bool Seen(Shot shot, bool fighting, Foe? foe, bool boss)
+        {
+            for (var i = 0; i < 400; i++)
+                if (ShotRule.Next(fighting, Shot.Orbit, Shot.High, random.NextDouble, _ => true, foe, boss) == shot) return true;
+            return false;
+        }
+        Assert.True(Seen(Shot.Eyes, true, new(Vector3.One, 1), false));
+        Assert.False(Seen(Shot.Eyes, true, null, false));
+        Assert.False(Seen(Shot.Eyes, false, Boss, true));
+        Assert.True(Seen(Shot.Arena, true, Boss, true));
+        Assert.False(Seen(Shot.Arena, true, Boss, false));
+        Assert.True(Seen(Shot.Giant, true, Boss, false));
+        Assert.False(Seen(Shot.Giant, true, new(Vector3.One, 1), false));
+        Assert.False(Seen(Shot.Reveal, true, Boss, true)); // only as the fight begins
+    }
+
+    [Fact]
+    public void Zooming_out_ends_farther_and_higher()
+    {
+        var (start, end) = (At(Shot.PullOut, 0, default), At(Shot.PullOut, 8, default));
+        Assert.True(end.Length() > start.Length() + 6 && end.Y > start.Y + 4);
+        Assert.True(At(Shot.PushIn, 8, default).Length() < At(Shot.PushIn, 0, default).Length() - 5);
+    }
+
+    [Fact]
+    public void The_monsters_eyes_are_at_its_head_and_never_on_top_of_us()
+    {
+        var eyes = At(Shot.Eyes, 0, Boss);
+        Assert.InRange(eyes.Z, 6, 10);
+        Assert.True(eyes.Y > 4);
+        var close = At(Shot.Eyes, 0, new(new(0, 0, 1.5f), 0.8f));
+        Assert.True(close.Z > 2.9f);
+    }
+
+    [Theory]
+    [InlineData(2f, 1f)]
+    [InlineData(10f, 4f)]
+    [InlineData(20f, 3f)]
+    public void A_duel_has_both_in_the_picture(float apart, float radius)
+    {
+        var foe = new Foe(new(0, 0, apart), radius);
+        var us = ShotRule.Look(Vector3.Zero);
+        foreach (var seconds in new[] { 0f, 4f, 8f })
+        {
+            var camera = At(Shot.Duel, seconds, foe);
+            var look = ShotRule.Centred(camera, us, ShotRule.Aim(Shot.Duel, us, foe, 0.5f), ShotRule.Off(Shot.Duel, true, 0.5f));
+            foreach (var one in new[] { us, foe.Feet + new Vector3(0, 1, 0) })
+                Assert.True(Vector3.Dot(Vector3.Normalize(one - camera), Vector3.Normalize(look - camera)) > MathF.Cos(0.62f));
+        }
+    }
+
+    [Fact]
+    public void A_boss_is_shown_from_its_face_back_to_us()
+    {
+        var us = ShotRule.Look(Vector3.Zero);
+        Assert.InRange(At(Shot.Reveal, 0, Boss).Z, 2, 6);
+        Assert.True(At(Shot.Reveal, 8, Boss).Z < -4);
+        Assert.True(ShotRule.Aim(Shot.Reveal, us, Boss, 0).Z > 9);
+        Assert.Equal(us, ShotRule.Aim(Shot.Reveal, us, Boss, 1));
+        for (var s = 0f; s <= 8; s += 0.25f)
+            Assert.True(Vector3.Distance(At(Shot.Reveal, s, Boss), us) > ShotRule.Squeezed); // round us, not through
     }
 
     [Fact]

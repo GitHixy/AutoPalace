@@ -66,11 +66,12 @@ public static class PomanderPolicy
 
         // No Witching left for this pack past floor 100: Rage (the manticore kills most things in a couple of hits)
         // while there's still HP to spend, since transformed we can't heal or drink. One Rage is kept for 187-189
-        // until the set before them.
+        // until the set before them. The ones a Witching has just caught don't hit us: only the others count.
+        var hitting = c.Aggro - c.Witched;
         if (cfg.PomanderEmergency && c.InCombat && c.Kind == RunKind.Title && p.Floor > 100 && !p.IsBossFloor
-            && !WitchingReady() && (c.Aggro >= 3 || (c.Aggro >= 2 && c.HpRatio < 0.75f)) && c.HpRatio >= 0.5f
+            && !WitchingReady() && (hitting >= 3 || (hitting >= 2 && c.HpRatio < 0.75f)) && c.HpRatio >= 0.5f
             && rageWorks && Fresh(Pomander.Rage) && (p.Count(Pomander.Rage) >= 2 || p.Floor >= 181))
-            return (Pomander.Rage, $"{c.Aggro} enemies on us and no Witching: Rage");
+            return (Pomander.Rage, $"{hitting} enemies on us and no Witching: Rage");
 
         // The set's hour running out (25 minutes left, any floor): a Rage one-shots the kills the Cairn still wants.
         // Only healthy (no healing while transformed), with the Cairn still closed and a fight on. One Rage stays in

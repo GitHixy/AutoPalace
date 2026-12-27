@@ -230,6 +230,26 @@ public class PomanderPolicyTests
         Assert.Equal(expected, Pick(c));
     }
 
+    [Theory]
+    [InlineData(3, 3, 0.9f, null)]          // the Witching caught them all
+    [InlineData(4, 3, 0.9f, null)]          // one more came: nothing to spend a Rage on
+    [InlineData(3, 1, 0.9f, null)]
+    [InlineData(3, 1, 0.7f, Pomander.Rage)] // two still hit and HP is going
+    [InlineData(6, 3, 0.9f, Pomander.Rage)]
+    [InlineData(3, 0, 0.9f, Pomander.Rage)] // it wore off, or missed
+    public void After_a_witching_only_those_it_missed_call_for_a_rage(int onUs, int witched, float hp, Pomander? expected)
+    {
+        var c = With(Ctx(148), (Pomander.Rage, 2));
+        c.InCombat = true;
+        c.Aggro = onUs;
+        c.Witched = witched;
+        c.AllWitched = onUs == witched;
+        c.HpRatio = hp;
+        c.UsedThisFloor.Add(Pomander.Witching);
+        c.SinceWitching = TimeSpan.FromSeconds(3);
+        Assert.Equal(expected, Pick(c));
+    }
+
     [Fact]
     public void RageKeptWhenOnlyOneBefore181()
     {

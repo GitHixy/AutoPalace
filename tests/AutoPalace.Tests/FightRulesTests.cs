@@ -210,6 +210,17 @@ public class FightRulesTests
         => Assert.Equal(aoe, HealingAoERule.Wanted(healing, inReach));
 
     [Theory]
+    [InlineData(2, 1, 0, true, true)] // heading out, two on us, a Vinegaroon asleep next to them
+    [InlineData(2, 1, 4, true, true)] // room for a pack, but the exit is open: nobody more is needed
+    [InlineData(1, 1, 0, false, true)]
+    [InlineData(2, 1, 3, false, false)] // the pack still wants it
+    [InlineData(2, 2, 3, false, true)]
+    [InlineData(3, 1, 0, true, false)] // three on us: AoE ends it sooner
+    [InlineData(2, 0, 0, true, false)]
+    public void Area_attacks_let_the_neighbours_sleep(int onUs, int asleep, int allowed, bool exitOpen, bool quiet)
+        => Assert.Equal(quiet, HealingAoERule.LetSleep(onUs, asleep, allowed, exitOpen));
+
+    [Theory]
     [InlineData("instant; inflicts frostbite (physical DoT potency 50, 12s); absorbs 95.5% of damage dealt", true)]
     [InlineData("instant conal AoE; absorbs 100% of damage dealt; inflicts frostbite (physical DoT potency 50, 12s)", true)]
     [InlineData("telegraphed pointblank AoE; inflicts frostbite (magic DoT potency 100, 21s)", false)]
