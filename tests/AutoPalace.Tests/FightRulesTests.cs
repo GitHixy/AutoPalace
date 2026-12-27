@@ -583,6 +583,16 @@ public class FightRulesTests
     public void Round_a_Dread_Beast_only_behind_its_back(int degrees, bool unseen)
         => Assert.Equal(unseen, KeepClearRule.UnseenAlong([new(262, 0, -298), new(240, 0, -299), new(222, 0, -296)], 0, new(241, 0, -290), degrees * MathF.PI / 180f));
 
+    [Theory]
+    [InlineData(1, 0.05f, 40, 0.41f, false, true)]   // two seconds left in it
+    [InlineData(1, 0.5f, 20, 0.41f, false, false)]
+    [InlineData(2, 0.05f, 40, 0.41f, false, false)]  // another one on us
+    [InlineData(1, 0.05f, 40, 0.2f, false, false)]   // too low to wait
+    [InlineData(1, 0.01f, 90, 0.41f, true, false)]   // a boss
+    [InlineData(1, 1f, 5, 0.41f, false, false)]
+    public void No_Steel_for_a_fight_that_is_over(int onUs, float share, double fought, float hp, bool boss, bool kept)
+        => Assert.Equal(kept, FightEnd.KeepsSteel(onUs, share, fought, hp, boss));
+
     [Fact]
     public void The_nearest_sleeper_that_can_be_pulled_off_the_way_out_goes_first()
     {

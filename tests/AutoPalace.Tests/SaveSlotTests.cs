@@ -42,6 +42,28 @@ public class SaveSlotTests
     }
 
     [Fact]
+    public void ARunStartedByHandGoesOnFromItsSetInItsSlot()
+    {
+        var c = new Configuration { TitleRun = new TitleRunState { Attempts = 4, BestFloor = 160 } };
+        Assert.True(Campaign.TakeOver(c, Mch, 67, 1, default));
+        var next = Campaign.Next(c)!;
+        Assert.Equal((1, 61, false), (next.Slot, next.StartFloor, next.ResetFirst));
+        Assert.Equal((Mch, 5, 160, 0), (c.TitleRun.JobId, c.TitleRun.Attempts, c.TitleRun.BestFloor, c.FarmSlot));
+    }
+
+    [Fact]
+    public void ARunStartedByHandNeverTakesTheSlotOfOneOfOurs()
+    {
+        var going = Saved(Run(War, 151));
+        Assert.False(Campaign.TakeOver(going, Mch, 61, 1, default));
+        Assert.Equal((War, 151), (going.TitleRun.JobId, going.TitleRun.NextFloor));
+        var parked = Saved(new TitleRunState(), Run(War, 151));
+        Assert.False(Campaign.TakeOver(parked, Mch, 61, 1, default));
+        Assert.True(Campaign.TakeOver(parked, Mch, 61, 0, default));
+        Assert.True(parked.ParkedRun.Active);
+    }
+
+    [Fact]
     public void AGoalOf100GoesOnPastItsBoss()
     {
         var c = Saved(Run(War, 101));
