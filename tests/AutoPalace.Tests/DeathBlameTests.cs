@@ -12,6 +12,14 @@ public class DeathBlameTests
         => new(caster, "Cast", hp, expected, Died.AddSeconds(-secondsBefore));
 
     [Fact]
+    public void TheHitTheGameReportsWins()
+    {
+        EndedCast[] casts = [Cast("Monk", 0.36f, 0.1, 0.36), Cast("Zaratan", 0.39f, 0.8) with { Action = "Sewer Water" }];
+        Assert.Equal("Monk", DeathBlame.Blow(casts, Died)?.Caster);
+        Assert.Equal("Zaratan", DeathBlame.Blow(casts, Died, "Sewer Water")?.Caster);
+    }
+
+    [Fact]
     public void TheCastThatLandedIsBlamed() => Assert.Equal("Grenade", DeathBlame.Blow([Cast("Grenade", 0.87f, 0.4)], Died)?.Caster);
 
     [Fact]

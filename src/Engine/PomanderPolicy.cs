@@ -90,7 +90,7 @@ public static class PomanderPolicy
             // Rage as the last resort past 100, whatever is kept for 181-189: the manticore ends the fight in a hit or
             // two, and a run that dies here never sees 181. Not Lust: it doesn't end a fight that fast.
             if (c.Kind == RunKind.Title && p.Floor > 100 && !p.IsBossFloor && rageWorks && Fresh(Pomander.Rage)
-                && !c.AllWitched && (c.Aggro >= 2 || c.HpRatio < 0.4f) && c.Aggro >= 1)
+                && !c.AllWitched && (c.Aggro >= 2 || c.HpRatio < 0.4f) && c.Aggro >= 1 && c.HpRatio >= 0.3f)
                 return (Pomander.Rage, $"HP {c.HpRatio:P0} with {c.Aggro} on us: Rage to end it");
         }
 

@@ -697,4 +697,11 @@ public class FightRulesTests
         System.DateTime? asked = askedBefore is { } s ? now.AddSeconds(-s) : null;
         Assert.Equal(notOurs, TransformationRule.NotOurs(now.AddSeconds(-leftBagBefore), now, asked));
     }
+
+    [Theory]
+    [InlineData(true, true, 0.25f)]
+    [InlineData(true, false, 0.4f)] // the fight is over: time to heal
+    [InlineData(false, true, 0.4f)]
+    public void The_form_for_kills_stays_longer_in_a_fight(bool forKills, bool inCombat, float under)
+        => Assert.Equal(under, TransformationRule.LeaveUnder(forKills, inCombat));
 }
