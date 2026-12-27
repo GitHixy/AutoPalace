@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.153", "Around the traps, in a fight too", [
+            new(NoteKind.Fixed, "In a fight, a monster behind possible traps: the way around them was found but never walked, and it kept throwing ranged attacks from where it stood. Now it walks there. Reported by a player."),
+            new(NoteKind.Improved, "Fight recordings say where an attack is aimed and when a monster is stunned, asleep, bound or slowed, and no longer count damage given back to a monster as damage to you."),
+        ]),
         new("0.3.152", "The short way out", [
             new(NoteKind.Fixed, "A dodge could leave a safe spot and run through the attack to get behind the monster. With no time for that it now takes the nearest way out."),
             new(NoteKind.Improved, "Two Pomanders of Flight are saved up for the deep floors, where they save the most time. They still go sooner when the set is late. Suggested by a player."),
