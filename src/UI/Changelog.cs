@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.172", "The camera follows the run", [
+            new(NoteKind.Fixed, "The cinematic camera's key works only while this plugin is running, and the camera goes off when the run ends. With the same key set in several of the plugins, one that wasn't playing could answer."),
+        ]),
         new("0.3.171", "Straight out of attacks", [
             new(NoteKind.Fixed, "With Mapping the Realm, a short step out of an attack could turn into a jump: it backed up into the attack for the run-up first. Now, with nothing in the way, it walks straight out."),
         ]),

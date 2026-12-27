@@ -3,9 +3,9 @@
     <AssemblyTitle>AutoPalace</AssemblyTitle>
     <Product>AutoPalace</Product>
     <Copyright>Copyright © GitHixy 2026</Copyright>
-    <AssemblyVersion>0.3.171.0</AssemblyVersion>
-    <FileVersion>0.3.171.0</FileVersion>
-    <InformationalVersion>0.3.171</InformationalVersion>
+    <AssemblyVersion>0.3.172.0</AssemblyVersion>
+    <FileVersion>0.3.172.0</FileVersion>
+    <InformationalVersion>0.3.172</InformationalVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
