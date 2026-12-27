@@ -81,7 +81,7 @@ def read(data):
         elif kind == "move":
             fields = (*spot(), fixed("B")[0])  # x, z, facing in 1/256 of a turn
         elif kind == "cast":
-            fields = (number(), number() / 10, fixed("B")[0], *spot())  # action, seconds, facing, where it's aimed
+            fields = (number(), number() / 10, fixed("B")[0], *spot())  # action, seconds, facing, where it's aimed (up to format 3: where the caster looked, and 0, 0 if not at the ground)
         elif kind == "hp":
             fields = (fixed("B")[0] / 255,)
         elif kind == "status_on":
