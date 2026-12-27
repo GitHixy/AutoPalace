@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.158", "Let them sleep", [
+            new(NoteKind.Fixed, "Machinist: a skill that splashes could still wake a monster next to the target: the hold came late and ended as the target walked away. Now it covers everything on you and lasts 2 seconds longer."),
+        ]),
         new("0.3.157", "No coffer left behind", [
             new(NoteKind.Fixed, "Every job but the tanks: with one coffer left alone because monsters sleep around it, the free ones nearby were left too. Now they're opened."),
             new(NoteKind.Fixed, "Machinist: Checkmate, Double Check and Ricochet splash around the target and woke who slept next to it. They wait until nobody does."),
