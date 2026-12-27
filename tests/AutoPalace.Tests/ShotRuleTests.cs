@@ -1,0 +1,123 @@
+using System;
+using System.Numerics;
+using AutoPalace.Cinema;
+using Xunit;
+
+namespace AutoPalace.Tests;
+
+public class ShotRuleTests
+{
+    [Fact]
+    public void Following_stands_behind_and_passing_by_ahead()
+    {
+        // Facing 0 looks towards +Z.
+        Assert.True(ShotRule.Spot(Shot.Follow, Vector3.Zero, 0).Z < -3);
+        Assert.True(ShotRule.Spot(Shot.PassBy, Vector3.Zero, 0).Z > 6);
+        Assert.True(ShotRule.Spot(Shot.Follow, Vector3.Zero, MathF.PI / 2).X < -3);
+        var (one, other) = (ShotRule.Spot(Shot.Side, Vector3.Zero, 0), ShotRule.Spot(Shot.Side, Vector3.Zero, 0, mirrored: true));
+        Assert.Equal(one.X, -other.X, 3);
+    }
+
+    [Fact]
+    public void A_wall_brings_the_camera_in_front_of_it()
+    {
+        var look = new Vector3(0, 1, 0);
+        var spot = new Vector3(0, 1, 10);
+        Assert.Equal(spot, ShotRule.BeforeTheWall(look, spot, 10));
+        Assert.Equal(3.6f, ShotRule.BeforeTheWall(look, spot, 4).Z, 3);
+        Assert.True(ShotRule.BeforeTheWall(look, spot, 0.1f).Z > 0); // never on top of what it looks at
+    }
+
+    [Theory]
+    [InlineData(Shot.Follow, 3, 5, false)]
+    [InlineData(Shot.Follow, 7, 5, true)]
+    [InlineData(Shot.Follow, 3, 0.5, false)] // a wall behind us: close, but it moves with us
+    [InlineData(Shot.Ground, 3, 0.5, true)]  // we'd walk through it
+    [InlineData(Shot.PassBy, 3, 17, true)] // left behind
+    [InlineData(Shot.PassBy, 3, 9, false)]
+    public void When_a_shot_ends(Shot shot, float seconds, float distance, bool over)
+        => Assert.Equal(over, ShotRule.Over(shot, seconds, 7, distance));
+
+    [Fact]
+    public void The_next_shot_fits_the_moment_and_isnt_one_of_the_last_two()
+    {
+        var random = new Random(1);
+        for (var i = 0; i < 200; i++)
+        {
+            var next = ShotRule.Next(fighting: true, Shot.Orbit, Shot.High, random.NextDouble, _ => true);
+            Assert.True(next is Shot.Ground or Shot.Side or Shot.Follow);
+        }
+        Assert.Null(ShotRule.Next(false, Shot.Follow, Shot.Side, random.NextDouble, _ => false)); // no room for any
+        Assert.Equal(Shot.Front, ShotRule.Next(false, Shot.Follow, Shot.Side, random.NextDouble, s => s == Shot.Front));
+    }
+
+    [Fact]
+    public void The_look_leans_to_the_enemy_but_keeps_us_in_the_picture()
+    {
+        Assert.Equal(0.7f, ShotRule.Lean(Vector3.Zero, new(2, 0, 0)).X, 3);
+        Assert.Equal(3f, ShotRule.Lean(Vector3.Zero, new(25, 0, 0)).X, 3);
+    }
+
+    [Theory]
+    [InlineData(0f, 4f, 3f, true)]    // right on the line
+    [InlineData(5f, 4f, 3f, false)]   // beside it
+    [InlineData(0f, 12f, 3f, false)]  // beyond us
+    [InlineData(0f, 4f, 0.6f, false)] // small, and the camera looks over it
+    public void A_big_monster_in_between_hides_us(float x, float z, float radius, bool covers)
+        => Assert.Equal(covers, ShotRule.Covers(new(x, 0, z), radius, new(0, 2.5f, 0), new(0, 2.2f, 8)));
+
+    [Fact]
+    public void We_stay_near_the_middle_of_the_picture()
+    {
+        Vector3 camera = new(0, 1, 0), us = new(0, 1, 4);
+        Assert.Equal(new Vector3(0.1f, 1, 4), ShotRule.Centred(camera, us, new(0.1f, 1, 4), 0.2f));
+        var held = ShotRule.Centred(camera, us, new(3, 1, 4), 0.2f) - camera;   // three yalms behind a run
+        Assert.Equal(0.2f, MathF.Atan2(held.X, held.Z), 3);
+        Assert.Equal(us, ShotRule.Centred(camera, us, new(0, 1, -4), 0.2f));
+    }
+
+    [Theory]
+    [InlineData("ScreenLog", true)]
+    [InlineData("_FlyText", true)]
+    [InlineData("_WideText", true)]
+    [InlineData("_ActionBar", false)]
+    [InlineData("NamePlate", false)]
+    [InlineData("_TextError", false)]
+    public void Only_the_texts_of_a_fight_stay(string window, bool stays) => Assert.Equal(stays, CinemaHud.Stays(window));
+
+    [Fact]
+    public void Small_turns_are_ignored()
+    {
+        Assert.Equal(1f, ShotRule.Heading(1f, 1.3f));
+        Assert.Equal(1.6f, ShotRule.Heading(1f, 1.6f));
+        Assert.Equal(3.1f, ShotRule.Heading(3.1f, -3.1f)); // next to each other across the half turn
+    }
+
+    [Theory]
+    [InlineData(0f, 1.5f)]
+    [InlineData(0f, 3f)]
+    [InlineData(3f, -2f)] // the short way round
+    public void A_pan_arrives_gently_and_never_overshoots(float from, float to)
+    {
+        var way = MathF.IEEERemainder(to - from, MathF.Tau);
+        var (at, speed, before) = (from, 0f, 0f);
+        for (var i = 0; i < 900; i++)
+        {
+            var next = ShotRule.Pan(at, to, ref speed, 1 / 60f);
+            Assert.True(MathF.Abs(next - at) * 60f <= ShotRule.FastestPan * 1.05f);
+            at = next;
+            var done = (at - from) / way;
+            Assert.InRange(done, before - 1e-3f, 1.001f);
+            before = done;
+            if (i == 0) Assert.True(done < 0.01f); // no jerk at the start
+        }
+        Assert.InRange((at - from) / way, 0.99f, 1.001f);
+    }
+
+    [Fact]
+    public void A_wall_pulls_the_camera_in_at_once_and_lets_it_out_slowly()
+    {
+        Assert.Equal(1f, ShotRule.Reach(4f, 1f, 0.02f));
+        Assert.Equal(1.04f, ShotRule.Reach(1f, 4f, 0.02f), 3);
+    }
+}

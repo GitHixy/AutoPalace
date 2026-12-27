@@ -72,6 +72,40 @@ public class WalkableMapTests
         Assert.True(map[18, 5]);
     }
 
+    /// <summary>Two rooms 2.5 y apart, joined by an opening of nine cells: the ground of both runs along the whole wall.</summary>
+    private static (WalkableMap Map, Door Door) ThinFrame()
+    {
+        const int size = 60;
+        var floors = Enumerable.Range(0, size * size).Select(at => (at % size, at / size) is var (x, z)
+            && x is >= 5 and < 55 && z is >= 10 and < 50 && (x is < 28 or >= 33 || z is >= 26 and <= 34) ? 0f : float.NaN).ToArray();
+        var door = new Door(new Vector2(15.25f, 15.25f), 0.5f, true);
+        return (WalkableMap.Rooms([floors], size, Vector2.Zero, 0.5f, [door])!, door);
+    }
+
+    [Fact]
+    public void The_frame_of_a_door_stays_a_wall()
+    {
+        var (map, _) = ThinFrame();
+        Assert.True(map[25, 20]);
+        Assert.False(map[25, 9]);    // 5.5 y beside the middle of the door
+        Assert.False(map[25, 31]);
+    }
+
+    [Fact]
+    public void Only_our_old_maps_with_open_frames_are_drawn_again()
+    {
+        var (map, door) = ThinFrame();
+        var same = map.ToBitmap();
+        Assert.False(map.MendsDoorsOf(same, [door]));
+        var row = (map.Width + 31) / 32 * 4;
+        var old = (byte[])same.Clone();
+        for (var z = 5; z < 15; z++) old[62 + z * row + 25 / 8] &= 0b10111111;
+        Assert.True(map.MendsDoorsOf(old, [door]));
+        for (var x = 0; x < map.Width; x++) old[62 + x / 8] |= (byte)(0x80 >> x % 8);   // another's: half a yalm less along a wall
+        Assert.False(map.MendsDoorsOf(old, [door]));
+        Assert.False(map.MendsDoorsOf(new byte[100], [door]));
+    }
+
     [Fact]
     public void A_room_that_cannot_be_joined_gives_no_map() => Assert.Null(TwoRooms(18));
 
