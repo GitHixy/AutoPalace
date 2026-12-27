@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.161", "Not when you're nearly out", [
+            new(NoteKind.Fixed, "Tanks: an attack to run or hide from (the Orthos Kelpie's Bloody Puddle, the Heavenly Naga's Baleful Roar) used the invulnerability two seconds before it landed, even when you were about to get out of it. Now it's kept if you get there in time. Reported by a player."),
+        ]),
         new("0.3.160", "Eyes on the target", [
             new(NoteKind.Fixed, "Every job but the tanks: skills that hit several monsters could go off at two sleeping ones up to 25 yalms away instead of at the target, and wake both. Machinist above all, with Checkmate and Double Check. Off the boss floors they now always go at the target."),
             new(NoteKind.Fixed, "Every job but the tanks: in a fight with one monster, a dodge could bring a sleeping one closer, and the next shot went to it. Now the target stays the same until it's dead."),
