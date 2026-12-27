@@ -396,4 +396,20 @@ public class DodgeSpotTests
     [InlineData(0, 41, true)]
     public void Between_the_arms_of_a_cross_is_safe(float x, float z, bool safe)
         => Assert.Equal(safe, DodgeSpot.Zone.Cross(Vector3.Zero, 0f, 40f, 10f, 0.5f).Safe(new(x, 0, z)));
+
+    [Fact]
+    public void Before_a_push_a_spot_with_room_around_it()
+    {
+        // Twintania's Clone, Turbine, as a player's recording had it: thrown from the first spot we came down in a Biting Wind.
+        var boss = new Vector3(-597.9f, 0, -301f);
+        (float X, float Z)[] at = [(-592.5f, -316.5f), (-586, -314), (-580, -300), (-586.5f, -297.5f), (-597.5f, -286.5f), (-597, -306), (-600, -320),
+            (-614, -314), (-616.5f, -292.5f), (-620, -300), (-607.5f, -283.5f), (-614, -286), (-606, -297), (-600, -280), (-583.5f, -307.5f)];
+        var winds = at.Select(w => new DodgeSpot.Zone(new Vector3(w.X, 0, w.Z), 5.5f, StayIn: false)).ToList();
+        bool Good(Vector3 s) => DodgeSpot.LandsWell(s, boss, 15f, 20f, winds);
+
+        Assert.False(Good(new(-600.9f, 0, -299.9f)));
+        var spot = DodgeSpot.WithRoom(new(-600.9f, 0, -299.9f), boss, 5f, 12f, Good, winds);
+        Assert.NotNull(spot);
+        Assert.True(Good(spot.Value + new Vector3(0.4f, 0, 0)) && Good(spot.Value - new Vector3(0.4f, 0, 0)));
+    }
 }
