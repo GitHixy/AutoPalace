@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.175", "Shields, and finishing the boss", [
+            new(NoteKind.Fixed, "Boss almost dead with adds around (Tisiphone, floor 150): the target kept jumping between the boss and the adds, "
+                + "and tanks took about twice as long as they should to finish. Now it stays on the boss. Reported by a player."),
+            new(NoteKind.Added, "Reaper, Summoner, Samurai and Pictomancer now use their own shield in every fight: Arcane Crest, Radiant Aegis, "
+                + "Third Eye (Tengentsu) and Tempera Coat. Before, plain attacks never set them off. Asked by a player."),
+        ]),
         new("0.3.174", "EchoAI watches the patrols", [
             new(NoteKind.Added, "EchoAI follows the monsters that walk about and learns their rounds on the floor. When one is about to come within reach of a fight with one or two monsters, the fight moves off its path before it joins. The overlay says which one is coming and in how many seconds. A tank taking packs still takes them."),
             new(NoteKind.Fixed, "Moving a fight away from sleeping monsters: once at the quiet spot, VBM could walk you straight back next to them. Now you stay there until the monster has come to you. And the spot is no longer picked next to another monster that sleeps."),

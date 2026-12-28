@@ -188,10 +188,12 @@ public sealed unsafe partial class Runner
         if (add == null)
         {
             EndAddChase();
-            HoldAddFocus(false);
-            // Left on an add when the boss got that low: back on the boss.
-            if (boss is { MaxHp: > 0 } && Plugin.TargetManager.Target is IBattleNpc on && on.GameObjectId != boss.GameObjectId
-                && BossFinish.First((float)boss.CurrentHp / boss.MaxHp, on.En())) Plugin.TargetManager.Target = boss;
+            // Nearly dead with adds around: the target is held on the boss. Left to VBM it went to an add again every time we
+            // put it back, and tanks took twice as long as they should over Tisiphone's last HP.
+            var finishing = boss is { MaxHp: > 0 } && boss.GameObjectId == bossActorId && near.Any(n => n.GameObjectId != boss.GameObjectId
+                && BossFinish.First((float)boss.CurrentHp / boss.MaxHp, n.En()));
+            HoldAddFocus(finishing);
+            if (finishing && Plugin.TargetManager.Target?.GameObjectId != boss!.GameObjectId) Plugin.TargetManager.Target = boss;
             return;
         }
         // One at a time: the add we're on stays the target until it dies, unless a more urgent kind turns up (a bomb, a hornet: ranks under 30). Ordinary
