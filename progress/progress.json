@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-27T22:18:04+00:00",
+  "updated": "2026-12-28T00:20:05+00:00",
   "summary": {
-    "floorsPlayed": 2306,
-    "titleFloorsPlayed": 2306,
-    "deaths": 17,
-    "deepestFloor": 161,
-    "monstersKnown": 231,
-    "riskyMonsters": 31,
-    "attacksMeasured": 142,
+    "floorsPlayed": 2315,
+    "titleFloorsPlayed": 2315,
+    "deaths": 18,
+    "deepestFloor": 169,
+    "monstersKnown": 241,
+    "riskyMonsters": 35,
+    "attacksMeasured": 143,
     "jobs": [
       "AST",
       "BRD",
@@ -21,21 +21,21 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 48,
-    "nextFloor": 161,
-    "bestFloor": 161,
+    "nextFloor": 1,
+    "bestFloor": 169,
     "goal": 200
   },
   "jobs": [
     {
       "job": "WAR",
       "role": "Tank",
-      "floors": 739,
-      "titleFloors": 739,
-      "deaths": 3,
-      "deepestFloor": 160,
-      "hoursPlayed": 35.5
+      "floors": 748,
+      "titleFloors": 748,
+      "deaths": 4,
+      "deepestFloor": 169,
+      "hoursPlayed": 36.2
     },
     {
       "job": "DRK",
@@ -286,9 +286,27 @@
       "avgLowestHp": 0.653,
       "emergencyHp": 0.52,
       "favouriteStyle": "Direct"
+    },
+    {
+      "from": 161,
+      "to": 170,
+      "plays": 9,
+      "deaths": 1,
+      "timeouts": 0,
+      "avgSeconds": 265.6,
+      "avgLowestHp": 0.577,
+      "emergencyHp": 0.53,
+      "favouriteStyle": "Direct"
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-27",
+      "floor": 169,
+      "kind": "title",
+      "job": "WAR",
+      "killedBy": "Deep Palace Diplocaulus"
+    },
     {
       "date": "2026-12-22",
       "floor": 140,
@@ -456,6 +474,14 @@
       "kills": 1,
       "avgLowestHp": 0.381,
       "deepestFloor": 120,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Diplocaulus",
+      "encounters": 2,
+      "kills": 1,
+      "avgLowestHp": 0.395,
+      "deepestFloor": 169,
       "risky": true
     },
     {
@@ -659,6 +685,30 @@
       "risky": true
     },
     {
+      "name": "Deep Palace Archaeosaur",
+      "encounters": 2,
+      "kills": 0,
+      "avgLowestHp": 0.293,
+      "deepestFloor": 169,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Pteranodon",
+      "encounters": 3,
+      "kills": 0,
+      "avgLowestHp": 0.34,
+      "deepestFloor": 169,
+      "risky": true
+    },
+    {
+      "name": "Deep Palace Triceratops",
+      "encounters": 4,
+      "kills": 0,
+      "avgLowestHp": 0.388,
+      "deepestFloor": 169,
+      "risky": true
+    },
+    {
       "name": "Iron Corse",
       "encounters": 20,
       "kills": 0,
@@ -696,38 +746,6 @@
       "kills": 0,
       "avgLowestHp": 0.486,
       "deepestFloor": 100,
-      "risky": false
-    },
-    {
-      "name": "Deep Palace Marolith",
-      "encounters": 3,
-      "kills": 0,
-      "avgLowestHp": 0.496,
-      "deepestFloor": 156,
-      "risky": false
-    },
-    {
-      "name": "Ishgardian Pikeman",
-      "encounters": 4,
-      "kills": 0,
-      "avgLowestHp": 0.557,
-      "deepestFloor": 26,
-      "risky": false
-    },
-    {
-      "name": "Frenzied Freebooter",
-      "encounters": 2,
-      "kills": 0,
-      "avgLowestHp": 0.564,
-      "deepestFloor": 28,
-      "risky": false
-    },
-    {
-      "name": "Fanatic Vodoriga",
-      "encounters": 2,
-      "kills": 0,
-      "avgLowestHp": 0.571,
-      "deepestFloor": 150,
       "risky": false
     }
   ],
