@@ -1,8 +1,8 @@
 {
-  "updated": "2026-12-28T14:51:23+00:00",
+  "updated": "2026-12-28T15:14:35+00:00",
   "summary": {
-    "floorsPlayed": 2315,
-    "titleFloorsPlayed": 2315,
+    "floorsPlayed": 2326,
+    "titleFloorsPlayed": 2326,
     "deaths": 18,
     "deepestFloor": 169,
     "monstersKnown": 241,
@@ -21,9 +21,9 @@
     ]
   },
   "titleRun": {
-    "active": false,
+    "active": true,
     "attempt": 48,
-    "nextFloor": 1,
+    "nextFloor": 51,
     "bestFloor": 169,
     "goal": 200
   },
@@ -49,11 +49,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 458,
-      "titleFloors": 458,
+      "floors": 469,
+      "titleFloors": 469,
       "deaths": 5,
       "deepestFloor": 128,
-      "hoursPlayed": 15.7
+      "hoursPlayed": 16.0
     },
     {
       "job": "DRG",
@@ -158,21 +158,21 @@
     {
       "from": 41,
       "to": 50,
-      "plays": 189,
+      "plays": 199,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 147.0,
-      "avgLowestHp": 0.819,
+      "avgSeconds": 144.5,
+      "avgLowestHp": 0.82,
       "emergencyHp": 0.3,
       "favouriteStyle": "Direct"
     },
     {
       "from": 51,
       "to": 60,
-      "plays": 190,
+      "plays": 191,
       "deaths": 0,
       "timeouts": 0,
-      "avgSeconds": 120.8,
+      "avgSeconds": 120.6,
       "avgLowestHp": 0.884,
       "emergencyHp": 0.3,
       "favouriteStyle": "Clear"
@@ -788,7 +788,7 @@
     },
     {
       "name": "Ripper Claw",
-      "seen": 154,
+      "seen": 158,
       "worst": 0.732,
       "average": 0.014
     },
@@ -818,7 +818,7 @@
     },
     {
       "name": "Blizzard",
-      "seen": 3317,
+      "seen": 3327,
       "worst": 0.678,
       "average": 0.034
     },
