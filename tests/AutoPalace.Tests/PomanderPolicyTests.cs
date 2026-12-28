@@ -259,6 +259,21 @@ public class PomanderPolicyTests
         Assert.Null(Pick(c));
     }
 
+    [Theory]
+    [InlineData(5, 0.7f, false, Pomander.Rage)]
+    [InlineData(8, 0.7f, true, Pomander.Rage)] // a tank taking packs never chose eight
+    [InlineData(5, 0.9f, true, null)]          // not needed yet
+    [InlineData(4, 0.7f, true, null)]
+    public void The_last_Rage_goes_on_a_crowd(int aggro, float hp, bool packs, Pomander? expected)
+    {
+        var c = With(Ctx(148), (Pomander.Rage, 1));
+        c.InCombat = true;
+        c.Aggro = aggro;
+        c.HpRatio = hp;
+        c.TankPacks = packs;
+        Assert.Equal(expected, Pick(c));
+    }
+
     [Fact]
     public void NoRageWithKnockbackPenalty()
     {

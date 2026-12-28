@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.183", "Crowds, Reprisal and the last Rage", [
+            new(NoteKind.Fixed, "Tanks: Reprisal no longer goes off with a monster asleep in its reach, which it woke up. Area attacks wait too while two or more sleep in reach. Reported by a player."),
+            new(NoteKind.Improved, "Title runs past floor 100: with five or more monsters on you, no Witching and HP under 80%, the last Pomander of Rage is used right away instead of being saved. Reported by a player."),
+            new(NoteKind.Fixed, "Rage was dropped the moment it took effect when HP was already under 25%. With three or more monsters on you it now stays for at least 5 seconds. Reported by a player."),
+        ]),
         new("0.3.182", "Tanks back away with a mimic", [
             new(NoteKind.Fixed, "Tanks taking packs: after pulling a mimic from range, they now back away from the others with it."),
         ]),

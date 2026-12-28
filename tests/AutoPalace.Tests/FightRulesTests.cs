@@ -216,6 +216,8 @@ public class FightRulesTests
     [InlineData(2, 1, 3, false, false)] // the pack still wants it
     [InlineData(2, 2, 3, false, true)]
     [InlineData(3, 1, 0, true, false)] // three on us: AoE ends it sooner
+    [InlineData(4, 4, 3, false, true)] // eight would be too many
+    [InlineData(4, 0, 3, false, false)]
     [InlineData(2, 0, 0, true, false)]
     public void Area_attacks_let_the_neighbours_sleep(int onUs, int asleep, int allowed, bool exitOpen, bool quiet)
         => Assert.Equal(quiet, HealingAoERule.LetSleep(onUs, asleep, allowed, exitOpen));
@@ -824,6 +826,15 @@ public class FightRulesTests
         System.DateTime? asked = askedBefore is { } s ? now.AddSeconds(-s) : null;
         Assert.Equal(notOurs, TransformationRule.NotOurs(now.AddSeconds(-leftBagBefore), now, asked));
     }
+
+    [Theory]
+    [InlineData(true, true, 0.1, 8, true)]
+    [InlineData(true, true, 6, 8, false)]
+    [InlineData(true, true, 0.1, 2, false)] // a potion makes up for two
+    [InlineData(true, false, 0.1, 3, false)]
+    [InlineData(false, true, 0.1, 8, false)]
+    public void The_form_for_kills_gets_to_hit_a_pack(bool forKills, bool inCombat, double seconds, int onUs, bool stays)
+        => Assert.Equal(stays, TransformationRule.TooSoonToLeave(forKills, inCombat, seconds, onUs));
 
     [Theory]
     [InlineData(true, true, 0.25f)]
