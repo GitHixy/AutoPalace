@@ -412,4 +412,20 @@ public class DodgeSpotTests
         Assert.NotNull(spot);
         Assert.True(Good(spot.Value + new Vector3(0.4f, 0, 0)) && Good(spot.Value - new Vector3(0.4f, 0, 0)));
     }
+
+    [Fact]
+    public void AStepOffStaysInReachOfTheTarget()
+    {
+        // 8 y from it, reach 8.5: a step that keeps to it is there, and it's the full step.
+        var spot = DodgeSpot.StepOff(new(8, 0, 0), Vector3.Zero, 8.5f, 6f, _ => true)!.Value;
+        Assert.True(DodgeSpot.Flat(spot, Vector3.Zero) <= 8.5f);
+        Assert.Equal(6f, DodgeSpot.Flat(spot, new(8, 0, 0)), 3);
+    }
+
+    [Fact]
+    public void AStepOffTakesTheGoodSideOrNone()
+    {
+        Assert.True(DodgeSpot.StepOff(new(8, 0, 0), Vector3.Zero, 8.5f, 6f, s => s.X > 9)!.Value.X > 9);
+        Assert.Null(DodgeSpot.StepOff(new(8, 0, 0), Vector3.Zero, 8.5f, 6f, _ => false));
+    }
 }
