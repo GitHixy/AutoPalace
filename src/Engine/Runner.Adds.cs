@@ -34,7 +34,7 @@ public sealed unsafe partial class Runner
 
     /// <summary>
     /// Bosses whose adds end the run if left up (Console Games Wiki): Spurge/Kirtimukha's hornets
-    /// Final Sting, Ixtab/Ah Puch's adds bring Scream and Tornado, Tisiphone eats her Succubus to heal
+    /// Final Sting, Ixtab/Ah Puch's adds bring Scream and Tornado, Tisiphone eats her Succubus to heal (SuccubusRule)
     /// and her Zombies pin us. On these floors every add comes before the boss, the named ones first.
     /// </summary>
     private static readonly string[] KillAddsFirstBosses = ["Spurge", "Kirtimukha", "Ixtab", "Ah Puch", "Tisiphone"];
@@ -45,9 +45,9 @@ public sealed unsafe partial class Runner
     /// </summary>
     private static readonly string[] IgnoreAddsBosses = [];
 
-    private static readonly string[] UrgentAdds = ["Fanatic Succubus", "Fanatic Zombie", "Palace Hornet", "Hornet"];
+    private static readonly string[] UrgentAdds = ["Fanatic Zombie", "Fanatic Succubus", "Palace Hornet", "Hornet"];
 
-    private int AddRankFor(IBattleNpc n, string bossName, ulong bossId)
+    private int AddRankFor(IBattleNpc n, string bossName, ulong bossId, uint bossHp)
     {
         if (IgnoreAddsBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase))) return -1;
         // The bomb that gets pushed into the boss isn't killed: PushGiddyBomb handles it.
@@ -58,10 +58,9 @@ public sealed unsafe partial class Runner
         if (KillAddsFirstBosses.Any(b => bossName.Contains(b, StringComparison.OrdinalIgnoreCase)))
         {
             var name = n.En();
-            // Tisiphone (150): the Succubus is optional (Maygi): she eats it and gets back only the HP it has left, so
-            // every hit on it is a hit on her, and chasing it between dodges can run the set's clock out.
             if (bossName.Contains("Tisiphone", StringComparison.OrdinalIgnoreCase)
-                && name.Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)) return -1;
+                && name.Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)
+                && !SuccubusRule.Kill(GameActions.Role, bossHp, n.CurrentHp)) return -1;
             // Her Zombies: killing each as it spawns took 60-78 kills and 15-20 minutes a fight (about 40 s of every
             // 110 s cycle off the boss), and Blood Rain kills whatever is left. They walk to us anyway: one dies once it
             // is close (it would grab us and root us in the AoEs), not before.
@@ -165,7 +164,7 @@ public sealed unsafe partial class Runner
         }
         var bossId = boss?.GameObjectId ?? 0;
         var ranked = near
-            .Select(n => (Npc: n, Rank: AddRankFor(n, bossName, bossId)))
+            .Select(n => (Npc: n, Rank: AddRankFor(n, bossName, bossId, boss?.CurrentHp ?? 0)))
             .Where(x => x.Rank >= 0 && !(boss is { MaxHp: > 0 } && BossFinish.First((float)boss.CurrentHp / boss.MaxHp, x.Npc.En())))
             .OrderBy(x => x.Rank)
             .ThenBy(x => x.Npc.CurrentHp)
@@ -229,6 +228,8 @@ public sealed unsafe partial class Runner
     private void ChaseAdd(DateTime now, Dalamud.Game.ClientState.Objects.SubKinds.IPlayerCharacter player, IBattleNpc add)
     {
         if (GameActions.Role is not ("Tank" or "Melee")) { EndAddChase(); return; }
+        // The Succubus comes to us: VBM keeps its feet, to dodge Tisiphone's attacks.
+        if (add.En().Contains("Fanatic Succubus", StringComparison.OrdinalIgnoreCase)) { EndAddChase(); return; }
         // The Giddy Bomb has its own spot (behind it, to knock it into the Godmother): don't fight PushGiddyBomb.
         if (add.En().Contains("Giddy Bomb", StringComparison.OrdinalIgnoreCase)
             || lastBossName.Contains("Godfather", StringComparison.OrdinalIgnoreCase) && add.En().Contains("Lava Bomb", StringComparison.OrdinalIgnoreCase))

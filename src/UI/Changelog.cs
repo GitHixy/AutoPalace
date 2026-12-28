@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.187", "Tisiphone's Succubus", [
+            new(NoteKind.Changed, "Tisiphone (floor 150), every job but the tanks: the Fanatic Succubus is now killed instead of ignored. Most recorded deaths of those jobs came while both were hitting. It costs no time: Tisiphone eats her and heals by the HP she has left. Zombies that get close still come first, and tanks stay on the boss."),
+        ]),
         new("0.3.186", "The right save slot", [
             new(NoteKind.Fixed, "Continue a run you started yourself: it suggested the slot of the bot's last run even when that run was over, and the game won't open that one. It now suggests the other slot, and a wrong pick can be corrected."),
             new(NoteKind.Fixed, "Going to an inn: the trip could stop in front of the innkeeper and give up instead of asking for the room."),
