@@ -413,6 +413,19 @@ public class PomanderPolicyTests
     // ------------------------------------------------------------ out of combat
 
     [Fact]
+    public void RaisingSwitchOffKeepsItForLowHp()
+    {
+        var c = With(Ctx(15), (Pomander.Raising, 1));
+        c.Config.PomanderRaisingOnBoss = false;
+        Assert.NotEqual(Pomander.Raising, Pick(c));
+
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.HpRatio = 0.2f;
+        Assert.Equal(Pomander.Raising, Pick(c));
+    }
+
+    [Fact]
     public void RaisingArmedAsSoonAsWeHaveOne()
     {
         var c = With(Ctx(15), (Pomander.Raising, 1));

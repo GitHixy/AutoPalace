@@ -8,6 +8,13 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.176", "Waiting for the kill to count", [
+            new(NoteKind.Fixed, "Monsters that blow up as they die count as killed about 2 seconds later. With the Cairn still closed, the bot could start "
+                + "another fight in between for nothing. Now it waits for that kill to count. Suggested by a player."),
+            new(NoteKind.Fixed, "The Raising switch in the pomander settings: turned off, one was still used early on a title run. Now it stays in the bag until HP "
+                + "gets low in a fight. Reported by a player."),
+            new(NoteKind.Improved, "The pomander settings say what they do, and warn that VBM's own automatic pomanders should be off while the plugin's are on."),
+        ]),
         new("0.3.175", "Shields, and finishing the boss", [
             new(NoteKind.Fixed, "Boss almost dead with adds around (Tisiphone, floor 150): the target kept jumping between the boss and the adds, "
                 + "and tanks took about twice as long as they should to finish. Now it stays on the boss. Reported by a player."),

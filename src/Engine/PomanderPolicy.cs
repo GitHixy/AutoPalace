@@ -138,7 +138,7 @@ public static class PomanderPolicy
 
         // Keep a Raising on us all the time: it stays until a KO uses it or the set ends, so arming it early costs
         // nothing, and a death with one still in the bag ends the run for no reason.
-        if (c.Kind == RunKind.Title && !c.RaisingArmed && Fresh(Pomander.Raising))
+        if (cfg.PomanderRaisingOnBoss && c.Kind == RunKind.Title && !c.RaisingArmed && Fresh(Pomander.Raising))
             return (Pomander.Raising, "A second life ready");
 
         // ------------------------------------------------------------ boss floor, before the pull
