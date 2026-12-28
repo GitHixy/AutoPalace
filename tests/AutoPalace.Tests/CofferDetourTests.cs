@@ -57,6 +57,13 @@ public class CofferDetourTests
         => Assert.Equal(worth, CofferDetour.Worth(toCoffer, cofferToExit, toExit, hurry));
 
     [Theory]
+    [InlineData(true, 11, false)] // a deep floor with minutes left: the gold one by the way out is worth it
+    [InlineData(true, 4, true)]
+    [InlineData(false, 0, false)]
+    public void Gold_by_the_way_out_waits_for_the_clock_not_the_depth(bool deepOrLate, int minutes, bool hurry)
+        => Assert.Equal(hurry, CofferDetour.HurryForGold(deepOrLate, System.TimeSpan.FromMinutes(minutes)));
+
+    [Theory]
     [InlineData(false, true, 7, false)]
     [InlineData(false, true, 4, true)]
     [InlineData(false, false, 0, false)]
