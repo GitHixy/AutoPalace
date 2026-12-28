@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.180", "Pomanders used by VBM or by hand count", [
+            new(NoteKind.Fixed, "A pomander used by hand, or by VBM's own setting to make room for a coffer's, went unnoticed, and a second one could follow for nothing "
+                + "(an Intuition for a hoard already shown). Now it counts as used on that floor. Reported by a player."),
+        ]),
         new("0.3.179", "Dodging right after a pomander", [
             new(NoteKind.Fixed, "A dodge that started right after a pomander took the short pause it causes for a wall, and gave up the right way out. Reported by a player."),
         ]),
