@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-28T19:21:35+00:00",
+  "updated": "2026-12-28T19:28:35+00:00",
   "summary": {
-    "floorsPlayed": 2424,
-    "titleFloorsPlayed": 2424,
-    "deaths": 18,
+    "floorsPlayed": 2425,
+    "titleFloorsPlayed": 2425,
+    "deaths": 19,
     "deepestFloor": 169,
     "monstersKnown": 241,
-    "riskyMonsters": 35,
+    "riskyMonsters": 37,
     "attacksMeasured": 143,
     "jobs": [
       "AST",
@@ -21,9 +21,9 @@
     ]
   },
   "titleRun": {
-    "active": true,
+    "active": false,
     "attempt": 48,
-    "nextFloor": 141,
+    "nextFloor": 1,
     "bestFloor": 169,
     "goal": 200
   },
@@ -40,11 +40,11 @@
     {
       "job": "MCH",
       "role": "Ranged",
-      "floors": 567,
-      "titleFloors": 567,
-      "deaths": 5,
-      "deepestFloor": 149,
-      "hoursPlayed": 20.0
+      "floors": 568,
+      "titleFloors": 568,
+      "deaths": 6,
+      "deepestFloor": 150,
+      "hoursPlayed": 20.1
     },
     {
       "job": "DRK",
@@ -268,12 +268,12 @@
     {
       "from": 141,
       "to": 150,
-      "plays": 39,
-      "deaths": 0,
+      "plays": 40,
+      "deaths": 1,
       "timeouts": 1,
-      "avgSeconds": 304.3,
-      "avgLowestHp": 0.59,
-      "emergencyHp": 0.58,
+      "avgSeconds": 301.6,
+      "avgLowestHp": 0.576,
+      "emergencyHp": 0.65,
       "favouriteStyle": "Direct"
     },
     {
@@ -300,6 +300,13 @@
     }
   ],
   "deaths": [
+    {
+      "date": "2026-12-28",
+      "floor": 150,
+      "kind": "title",
+      "job": "MCH",
+      "killedBy": "Tisiphone"
+    },
     {
       "date": "2026-12-27",
       "floor": 169,
@@ -466,6 +473,14 @@
       "kills": 2,
       "avgLowestHp": 0.815,
       "deepestFloor": 155,
+      "risky": true
+    },
+    {
+      "name": "Tisiphone",
+      "encounters": 3,
+      "kills": 1,
+      "avgLowestHp": 0.306,
+      "deepestFloor": 150,
       "risky": true
     },
     {
@@ -693,6 +708,14 @@
       "risky": true
     },
     {
+      "name": "Fanatic Succubus",
+      "encounters": 3,
+      "kills": 0,
+      "avgLowestHp": 0.306,
+      "deepestFloor": 150,
+      "risky": true
+    },
+    {
       "name": "Deep Palace Pteranodon",
       "encounters": 3,
       "kills": 0,
@@ -707,22 +730,6 @@
       "avgLowestHp": 0.388,
       "deepestFloor": 169,
       "risky": true
-    },
-    {
-      "name": "Tisiphone",
-      "encounters": 2,
-      "kills": 0,
-      "avgLowestHp": 0.446,
-      "deepestFloor": 150,
-      "risky": false
-    },
-    {
-      "name": "Fanatic Succubus",
-      "encounters": 2,
-      "kills": 0,
-      "avgLowestHp": 0.446,
-      "deepestFloor": 150,
-      "risky": false
     },
     {
       "name": "Iron Corse",
@@ -860,9 +867,9 @@
     },
     {
       "name": "Void Aero",
-      "seen": 63,
+      "seen": 65,
       "worst": 0.434,
-      "average": 0.026
+      "average": 0.025
     },
     {
       "name": "Water",
