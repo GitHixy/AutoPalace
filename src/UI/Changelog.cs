@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.182", "Tanks back away with a mimic", [
+            new(NoteKind.Fixed, "Tanks taking packs: after pulling a mimic from range, they now back away from the others with it."),
+        ]),
         new("0.3.181", "Coffers, mimics and altered rooms", [
             new(NoteKind.Improved, "The Pygmaioi an Alteration makes are killed first: they die in a hit and count for the Cairn like any other monster. Suggested by a player."),
             new(NoteKind.Improved, "Mimics are pulled one at a time from range when others sleep next to them, by tanks too. Reported by a player."),
