@@ -64,6 +64,43 @@ public class SaveSlotTests
     }
 
     [Fact]
+    public void ARunStartedByHandIsLookedForWhereOursWasnt()
+    {
+        var lost = Saved(new TitleRunState { Attempts = 12, BestFloor = 175 });
+        Assert.Equal(lost.FarmSlot, Campaign.OwnRunSlot(lost));
+        var never = Saved(new TitleRunState());
+        Assert.Equal(never.TitleSlot, Campaign.OwnRunSlot(never));
+        var parked = Saved(new TitleRunState { Attempts = 3 }, Run(War, 151));
+        Assert.Equal(parked.TitleSlot, Campaign.OwnRunSlot(parked));
+    }
+
+    [Fact]
+    public void ARunThatIsntInTheSlotPickedCanBePickedAgain()
+    {
+        var c = Saved(new TitleRunState { Attempts = 12, BestFloor = 175 });
+        var (wrong, right) = (c.TitleSlot, c.FarmSlot);
+        Assert.True(Campaign.TakeOver(c, Mch, 11, wrong, default));
+        Assert.True(Campaign.NotThere(c));
+        Assert.Equal((false, 12, 175), (c.TitleRun.Active, c.TitleRun.Attempts, c.TitleRun.BestFloor));
+        Assert.True(Campaign.TakeOver(c, Mch, 11, right, default));
+        Assert.Equal((right, 11), (Campaign.Next(c)!.Slot, Campaign.Next(c)!.StartFloor));
+    }
+
+    [Fact]
+    public void OnceInsideTheRunIsOnTheFloorWeSee()
+    {
+        var c = Saved(new TitleRunState());
+        Assert.True(Campaign.TakeOver(c, Mch, 11, c.TitleSlot, default));
+        Assert.True(Campaign.Seen(c.TitleRun, 1));
+        Assert.Equal(1, c.TitleRun.NextFloor);
+        Assert.False(Campaign.NotThere(c));
+        Assert.True(c.TitleRun.Active);
+        var ours = Run(War, 151);
+        Assert.False(Campaign.Seen(ours, 1));
+        Assert.Equal(151, ours.NextFloor);
+    }
+
+    [Fact]
     public void AGoalOf100GoesOnPastItsBoss()
     {
         var c = Saved(Run(War, 101));
