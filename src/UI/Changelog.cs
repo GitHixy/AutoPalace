@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.179", "Dodging right after a pomander", [
+            new(NoteKind.Fixed, "A dodge that started right after a pomander took the short pause it causes for a wall, and gave up the right way out. Reported by a player."),
+        ]),
         new("0.3.178", "Clemency, and coffers when late", [
             new(NoteKind.Added, "Paladin: Clemency in a fight, under 50% HP when no instant potion is about to be ready and under 35% in any case. Before, it was "
                 + "only cast between fights. Reported by a player."),
