@@ -8,6 +8,13 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.181", "Coffers, mimics and altered rooms", [
+            new(NoteKind.Improved, "The Pygmaioi an Alteration makes are killed first: they die in a hit and count for the Cairn like any other monster. Suggested by a player."),
+            new(NoteKind.Improved, "Mimics are pulled one at a time from range when others sleep next to them, by tanks too. Reported by a player."),
+            new(NoteKind.Fixed, "With three of a pomander held, a coffer's one was sometimes left behind after VBM used one to make room, or for the next fight. Now that coffer comes first. Reported by a player."),
+            new(NoteKind.Improved, "The wait for a dead monster's kill to count is only for when the Cairn is close to opening."),
+            new(NoteKind.Improved, "Bug reports also carry the log lines from before the last death, unless the game was restarted since."),
+        ]),
         new("0.3.180", "Pomanders used by VBM or by hand count", [
             new(NoteKind.Fixed, "A pomander used by hand, or by VBM's own setting to make room for a coffer's, went unnoticed, and a second one could follow for nothing "
                 + "(an Intuition for a hoard already shown). Now it counts as used on that floor. Reported by a player."),
