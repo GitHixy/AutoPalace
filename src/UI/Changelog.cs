@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.185", "Home after the run", [
+            new(NoteKind.Added, "After a lost title run, or at the end of a run plan, the bot can stop and go home, to an inn you pick or to your Free Company's house. It needs Mapping the Realm. It's new and hasn't been tried in every city yet: if a trip fails, it stays where it is and says so."),
+            new(NoteKind.Fixed, "The dungeon's last floor now counts as cleared when you use its exit yourself with the bot running."),
+        ]),
         new("0.3.184", "Short steps in boss fights", [
             new(NoteKind.Fixed, "Turning away from a boss's gaze: since the last few versions the short step was cancelled as soon as it began, so Cold Feet (Edda Blackbosom, floor 50) could catch you. The same went for short dodges in boss fights."),
         ]),
