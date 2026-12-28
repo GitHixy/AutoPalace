@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.178", "Clemency, and coffers when late", [
+            new(NoteKind.Added, "Paladin: Clemency in a fight, under 50% HP when no instant potion is about to be ready and under 35% in any case. Before, it was "
+                + "only cast between fights. Reported by a player."),
+            new(NoteKind.Fixed, "Title runs from floor 101, behind schedule: gold coffers were ignored for the rest of the floor, even right next to the way. Now those "
+                + "within a few steps are always opened, and those a little farther with 5 minutes or more to spare. Reported by a player."),
+            new(NoteKind.Fixed, "Title runs from floor 101: with one coffer guarded by sleeping monsters, the free ones nearby were left too. Now the free gold ones "
+                + "are opened, with 5 minutes or more to spare."),
+        ]),
         new("0.3.177", "Gold coffers by the way out", [
             new(NoteKind.Fixed, "Title runs from floor 101: with the Cairn open, gold coffers more than about 5 yalms off the way were left behind, "
                 + "even with plenty of time in the set. Now they're opened with 5 minutes or more to spare, when nothing is asleep near them. Reported by a player."),
