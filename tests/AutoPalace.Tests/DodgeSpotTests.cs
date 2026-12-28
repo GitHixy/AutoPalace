@@ -422,6 +422,16 @@ public class DodgeSpotTests
         Assert.Equal(6f, DodgeSpot.Flat(spot, new(8, 0, 0)), 3);
     }
 
+    [Theory]
+    [InlineData(0.0, 4f, false, true)]
+    [InlineData(4.0, 4f, false, true)]
+    [InlineData(4.4, 4f, false, false)] // the next cast is near
+    [InlineData(1.0, null, false, false)]
+    [InlineData(1.0, 12f, false, false)]
+    [InlineData(1.0, 4f, true, false)]
+    public void WeStayAwayFromATwisterUntilItsGone(double past, float? nearest, bool threatened, bool stays)
+        => Assert.Equal(stays, Dungeons.BossTwister.Stays(past, nearest, threatened));
+
     [Fact]
     public void AStepOffTakesTheGoodSideOrNone()
     {
