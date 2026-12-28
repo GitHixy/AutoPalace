@@ -432,6 +432,16 @@ public class DodgeSpotTests
     public void WeStayAwayFromATwisterUntilItsGone(double past, float? nearest, bool threatened, bool stays)
         => Assert.Equal(stays, Dungeons.BossTwister.Stays(past, nearest, threatened));
 
+    [Theory]
+    [InlineData(0, true)]    // straight at it
+    [InlineData(80, true)]
+    [InlineData(95, true)]   // too close to call
+    [InlineData(120, false)]
+    [InlineData(180, false)]
+    [InlineData(-120, false)]
+    public void KnowsWhenAGazeIsStillInFrontOfUs(float degrees, bool faces)
+        => Assert.Equal(faces, DodgeSpot.Faces(new(3, 0, 3), degrees * MathF.PI / 180f, new(3, 0, 8)));
+
     [Fact]
     public void AStepOffTakesTheGoodSideOrNone()
     {

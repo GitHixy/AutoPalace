@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.184", "Short steps in boss fights", [
+            new(NoteKind.Fixed, "Turning away from a boss's gaze: since the last few versions the short step was cancelled as soon as it began, so Cold Feet (Edda Blackbosom, floor 50) could catch you. The same went for short dodges in boss fights."),
+        ]),
         new("0.3.183", "Crowds, Reprisal and the last Rage", [
             new(NoteKind.Fixed, "Tanks: Reprisal no longer goes off with a monster asleep in its reach, which it woke up. Area attacks wait too while two or more sleep in reach. Reported by a player."),
             new(NoteKind.Improved, "Title runs past floor 100: with five or more monsters on you, no Witching and HP under 80%, the last Pomander of Rage is used right away instead of being saved. Reported by a player."),
