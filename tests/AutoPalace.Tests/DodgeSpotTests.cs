@@ -456,4 +456,29 @@ public class DodgeSpotTests
         Assert.True(DodgeSpot.StepOff(new(8, 0, 0), Vector3.Zero, 8.5f, 6f, s => s.X > 9)!.Value.X > 9);
         Assert.Null(DodgeSpot.StepOff(new(8, 0, 0), Vector3.Zero, 8.5f, 6f, _ => false));
     }
+    [Theory]
+    [InlineData("gl_dnt_6005ar2", 60, 5f)]
+    [InlineData("er_sicle_4010_n1", 40, 10f)]
+    // Drawn at half its size: players 4 y away were safe, one at 8.7 y was hit.
+    [InlineData("gl_sircle_6010bf", 30, 5f)]
+    [InlineData("general_1bf", 10, null)]
+    [InlineData(null, 30, null)]
+    public void The_safe_middle_is_in_a_donuts_marker(string? marker, float range, float? hole) => Assert.Equal(hole, DodgeSpot.DonutHole(marker, range));
+
+    [Theory]
+    [InlineData(4, true)]
+    [InlineData(4.8f, false)]
+    [InlineData(20, false)]
+    [InlineData(61, true)]
+    public void A_donut_is_safe_in_its_middle_and_past_its_edge(float x, bool safe)
+        => Assert.Equal(safe, DodgeSpot.Zone.Donut(Vector3.Zero, 5, 60, 0.5f).Safe(new(x, 0, 0)));
+
+    [Fact]
+    public void Out_of_a_circle_is_not_through_the_donut_around_us()
+    {
+        var donut = DodgeSpot.Zone.Donut(Vector3.Zero, 5, 60, 0.5f);
+        DodgeSpot.Zone circle = new(new(3, 0, 0), 8.5f, StayIn: false);
+        Assert.Null(DodgeSpot.Among(new(3, 0, 0), [donut, circle], [], 2, _ => true));
+        Assert.True(donut.Crosses(new(3, 0, 0), new(12, 0, 0)) || !donut.Safe(new(12, 0, 0)));
+    }
 }

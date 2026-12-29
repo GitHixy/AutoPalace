@@ -358,6 +358,25 @@ public class PomanderPolicyTests
         Assert.Equal(Pomander.Steel, Pick(c));
     }
 
+    [Theory]
+    [InlineData(157, true, 0.4f, false)]
+    [InlineData(152, true, 0.4f, false)]
+    [InlineData(152, true, 0.2f, true)]
+    [InlineData(152, false, 0.4f, true)]
+    [InlineData(125, true, 0.4f, true)]
+    public void A_damage_dealers_last_Steel_is_the_deep_bosss(int floor, bool dps, float hp, bool used)
+    {
+        var c = With(Ctx(floor), (Pomander.Steel, 1));
+        c.InCombat = true;
+        c.Aggro = 1;
+        c.Dps = dps;
+        c.HpRatio = hp;
+        Assert.Equal(used ? Pomander.Steel : null, Pick(c));
+
+        c = With(c, (Pomander.Steel, 2));
+        Assert.Equal(Pomander.Steel, Pick(c));
+    }
+
     // ------------------------------------------------------------ cures
 
     [Fact]

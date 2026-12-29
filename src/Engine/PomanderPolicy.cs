@@ -51,6 +51,10 @@ public static class PomanderPolicy
         // The last Steel and Strength of a set belong to its boss: spending them all on 91-99 left Nybeth
         // to be fought with none.
         var hardSet = c.Kind == RunKind.Title && !p.IsBossFloor && (p.Floor % 10 >= 6 || p.Floor is >= 91 and <= 99 or >= 181 and <= 189);
+        // A damage dealer's last Steel from 131 on is the boss's too, on every floor of the set: at 150, 160 and 170 they died
+        // 14 times in 15 without one, 14 in 72 with it.
+        var bossSteel = c is { Dps: true, Kind: RunKind.Title, HpRatio: >= 0.25f } && !p.IsBossFloor && p.Floor is >= 131 and <= 199
+                        && p.Count(Pomander.Steel) == 1;
         bool Spare(Pomander x) => Fresh(x) && (!hardSet || x is not (Pomander.Steel or Pomander.Strength) || p.Count(x) > 1);
 
         // ------------------------------------------------------------ big pulls
@@ -101,7 +105,7 @@ public static class PomanderPolicy
                 return (Pomander.Witching, $"HP {c.HpRatio:P0} with {c.Aggro} enemies on us");
             // Steel on any floor. On a boss, or under half HP anywhere, even the last one goes: a run that dies
             // holding it for later gains nothing.
-            if (!c.AllWitched && (p.IsBossFloor || c.HpRatio < 0.5f ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && c.SteelLeft <= 0)
+            if (!c.AllWitched && !bossSteel && (p.IsBossFloor || c.HpRatio < 0.5f ? Fresh(Pomander.Steel) : Spare(Pomander.Steel)) && c.SteelLeft <= 0)
                 return (Pomander.Steel, $"HP {c.HpRatio:P0}: harden up");
             // Rage as the last resort past 100, whatever is kept for 181-189: the manticore ends the fight in a hit or
             // two, and a run that dies here never sees 181. Not Lust: it doesn't end a fight that fast.

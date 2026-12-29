@@ -1,3 +1,4 @@
+using System;
 using System.Numerics;
 using AutoPalace.Engine;
 using AutoPalace.Learning;
@@ -998,5 +999,29 @@ public class FightRulesTests
         if (module == "xan.GNB") tracks.Add(new System.Text.Json.Nodes.JsonObject { ["Track"] = "Targeting", ["Option"] = "Auto" });
         AutoPalace.Ipc.TargetingTrack.OurTargetOnly(new System.Text.Json.Nodes.JsonObject { ["BossMod.Autorotation." + module] = tracks }, tanks);
         Assert.Equal(option, tracks.SingleOrDefault(t => (string?)t!["Track"] == "Targeting")?["Option"]?.GetValue<string>());
+    }
+    [Fact]
+    public void Out_of_sight_in_reach_is_walked_round_after_standing_there()
+    {
+        var rule = new UnseenRule();
+        var start = new DateTime(2026, 12, 29);
+        Assert.False(rule.Due(1, new(0, 0), true, start));
+        Assert.False(rule.Due(1, new(0.5f, 0), true, start.AddSeconds(1)));
+        Assert.True(rule.Due(1, new(0.5f, 0), true, start.AddSeconds(2.1)));
+        // Moving, or back in sight: the wait starts over.
+        Assert.False(rule.Due(1, new(0, 0), true, start.AddSeconds(3)));
+        Assert.False(rule.Due(1, new(3, 0), true, start.AddSeconds(6)));
+        rule.Seen();
+        Assert.False(rule.Due(1, new(3, 0), true, start.AddSeconds(9)));
+    }
+
+    [Fact]
+    public void Four_walks_to_an_unseen_monster_at_most()
+    {
+        var rule = new UnseenRule();
+        var at = new DateTime(2026, 12, 29);
+        var walks = 0;
+        for (var i = 0; i < 100; i++) if (rule.Due(1, default, true, at.AddSeconds(i))) walks++;
+        Assert.Equal(4, walks);
     }
 }
