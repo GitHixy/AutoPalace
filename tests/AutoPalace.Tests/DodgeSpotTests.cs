@@ -425,12 +425,20 @@ public class DodgeSpotTests
     [Theory]
     [InlineData(0.0, 4f, false, true)]
     [InlineData(4.0, 4f, false, true)]
-    [InlineData(4.4, 4f, false, false)] // the next cast is near
+    [InlineData(5.2, 2.2f, false, true)] // walked back into at 5.9 s
+    [InlineData(11.4, 4f, false, false)]
     [InlineData(1.0, null, false, false)]
     [InlineData(1.0, 12f, false, false)]
     [InlineData(1.0, 4f, true, false)]
-    public void WeStayAwayFromATwisterUntilItsGone(double past, float? nearest, bool threatened, bool stays)
-        => Assert.Equal(stays, Dungeons.BossTwister.Stays(past, nearest, threatened));
+    public void WeStayAwayFromATwisterUntilItsGone(double past, float? nearest, bool nextComing, bool stays)
+        => Assert.Equal(stays, Dungeons.BossTwister.Stays(past, nearest, nextComing));
+
+    [Theory]
+    [InlineData(-5f, 0f, true)]  // away from it
+    [InlineData(5f, 0f, false)]  // through it
+    [InlineData(0f, 5f, true)]   // past its side, no nearer than we are
+    public void AWalkNextToATwisterOnlyLeadsAwayFromIt(float x, float z, bool clear)
+        => Assert.Equal(clear, DodgeSpot.ClearOf(default, new(x, 0, z), [new(new(2.2f, 0, 0), 2.5f, StayIn: false)]));
 
     [Theory]
     [InlineData(0, true)]    // straight at it
