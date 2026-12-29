@@ -243,6 +243,13 @@ public class FightRulesTests
         => Assert.Equal(leave, TrapRule.SameWall(again, exitThere));
 
     [Theory]
+    [InlineData(0f, 12f, true)]   // through its front
+    [InlineData(0f, -12f, false)] // away behind its back
+    [InlineData(-12f, -3f, false)] // off its flank
+    public void The_way_out_goes_round_what_lands_again(float x, float z, bool through)
+        => Assert.Equal(through, DodgeSpot.Through(new(0, 0, -0.3f), new(x, 0, z), [DodgeSpot.Zone.Cone(default, 0f, 12f, 180, 0f)]));
+
+    [Theory]
     [InlineData(39f, true)]
     [InlineData(43f, true)]  // chosen from 40 y, still ours a little past it
     [InlineData(53f, false)]
