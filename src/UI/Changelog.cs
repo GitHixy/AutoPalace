@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.190", "Guarded coffers", [
+            new(NoteKind.Fixed, "A gold coffer with a single monster asleep next to it, once the exit is open: when that monster could not be pulled, the same pull was tried again and again. It is now left after the first try."),
+        ]),
         new("0.3.189", "More gold coffers", [
             new(NoteKind.Added, "Gold coffers with one or two monsters asleep next to them are no longer left behind once the exit is open: everyone but tanks pulls them away one by one first, with 10 minutes to spare and 70% HP."),
             new(NoteKind.Fixed, "Ranged pulls: when the game refused the shot because something small was in the way, the same spot was tried again for up to 20 seconds. Now it steps closer."),
