@@ -548,6 +548,15 @@ public class FightRulesTests
     public void Steps_out_of_an_area_only_when_VBM_leaves_it_late(float stood, float left, float walk, bool due)
         => Assert.Equal(due, StepOutRule.Due(stood, left, walk, 1));
 
+    [Theory]
+    [InlineData(true, true, 78, 51, true)]
+    [InlineData(true, true, 50, 51, false)]
+    [InlineData(true, false, 50, 51, true)]
+    [InlineData(false, true, 5, 51, true)]
+    [InlineData(true, true, 150, int.MaxValue, false)]
+    public void ATankStepsOutWhereAreasKill(bool tank, bool fighting, int floor, int from, bool ours)
+        => Assert.Equal(ours, StepOutRule.Ours(tank, fighting, floor, from));
+
     [Fact]
     public void Between_two_areas_the_walk_out_doesnt_wait_for_us_to_stand_still()
     {

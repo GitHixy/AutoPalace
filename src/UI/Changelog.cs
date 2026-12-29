@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.198", "Manticore and walls", [
+            new(NoteKind.Improved, "In manticore form (Pomander of Rage), the character goes somewhere else the second time it runs into the same wall, not the third, so less of the transformation is lost. Reported by a player."),
+        ]),
         new("0.3.197", "Run time and coffers by the exit", [
             new(NoteKind.Added, "The overlay shows how long the title run has taken so far, next to the floor. Only the time inside counts, not the breaks between sessions."),
             new(NoteKind.Fixed, "A coffer next to the way out could be left behind without a way to it being looked for, when another coffer had just been given up. Reported by a player."),
