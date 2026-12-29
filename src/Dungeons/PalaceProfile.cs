@@ -22,6 +22,7 @@ public sealed class PalaceProfile : IDungeonProfile
     public int LastFloor => 200;
     public int ShortcutFloor => 51;
     public int DeepFloor => 101;
+    public int TankThreeFrom => 141;
     public (int From, int To) AlteredFloors => (21, 98);
     public string ShortcutWords => "fifty-one";
     public (int Floor, string Title)[] Goals { get; } = [(100, "Lonely Explorer"), (200, "The Necromancer")];
