@@ -914,6 +914,15 @@ public class FightRulesTests
         => Assert.Equal(keeps, BossRule.KeepsBurstForAdds(job));
 
     [Theory]
+    [InlineData(0, 0f, true)]
+    [InlineData(0, 10.5f, true)]    // the fourth wave of a Paladin
+    [InlineData(0, 14.5f, false)]   // the fifth: the sixth gets it whole
+    [InlineData(1.5, 11f, false)]
+    [InlineData(40, 0f, false)]     // ready again long after they fell
+    public void The_burst_waits_for_the_next_adds_when_its_late(double fallen, float readyIn, bool now)
+        => Assert.Equal(now, BossRule.BurstInTime(fallen, readyIn));
+
+    [Theory]
     [InlineData(1.2f, 2, true)]
     [InlineData(1.2f, 0, false)]
     [InlineData(6f, 3, false)]
