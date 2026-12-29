@@ -223,6 +223,33 @@ public class FightRulesTests
         => Assert.Equal(quiet, HealingAoERule.LetSleep(onUs, asleep, allowed, exitOpen));
 
     [Theory]
+    [InlineData("WAR", true, true, 3, 0.9f, true)]
+    [InlineData("GNB", true, true, 4, 0.5f, true)]
+    [InlineData("WAR", true, true, 2, 0.9f, false)]
+    [InlineData("WAR", false, true, 3, 0.9f, false)] // the first floors
+    [InlineData("WAR", true, false, 3, 0.9f, false)] // one of them still itself
+    [InlineData("WAR", true, true, 3, 0.4f, false)]  // the area attacks heal
+    [InlineData("PLD", true, true, 3, 0.9f, false)]
+    [InlineData("GNB", false, false, 1, 0.2f, false)]
+    public void Witched_ones_die_one_at_a_time(string job, bool deep, bool allWitched, int inReach, float hp, bool one)
+        => Assert.Equal(one, HealingAoERule.OneOfTheWitched(job, deep, allWitched, inReach, hp));
+
+    [Theory]
+    [InlineData(0, true, false)]
+    [InlineData(1, true, true)]
+    [InlineData(1, false, false)]
+    [InlineData(2, false, true)]
+    public void The_same_wall_again_is_left(int again, bool exitThere, bool leave)
+        => Assert.Equal(leave, TrapRule.SameWall(again, exitThere));
+
+    [Theory]
+    [InlineData(39f, true)]
+    [InlineData(43f, true)]  // chosen from 40 y, still ours a little past it
+    [InlineData(53f, false)]
+    public void The_sleeper_chosen_on_the_way_out_stays_chosen(float distance, bool held)
+        => Assert.Equal(held, GuardRule.Holds(distance, 40f));
+
+    [Theory]
     [InlineData("instant; inflicts frostbite (physical DoT potency 50, 12s); absorbs 95.5% of damage dealt", true)]
     [InlineData("instant conal AoE; absorbs 100% of damage dealt; inflicts frostbite (physical DoT potency 50, 12s)", true)]
     [InlineData("telegraphed pointblank AoE; inflicts frostbite (magic DoT potency 100, 21s)", false)]
