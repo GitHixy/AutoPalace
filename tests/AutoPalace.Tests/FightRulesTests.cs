@@ -381,6 +381,15 @@ public class FightRulesTests
     public void OneFoughtAloneIsNeverTakenWithAnother(bool tank, bool alone, int company, bool among, bool apart)
         => Assert.Equal(apart, LureRule.NeverTogether(tank, alone, company, among));
 
+    [Theory]
+    [InlineData(false, 5, 0, true, true)]
+    [InlineData(false, 0, 5, true, true)]
+    [InlineData(false, 0, 12, true, false)]
+    [InlineData(false, 5, 0, false, false)]
+    [InlineData(true, 0, 0, true, false)]
+    public void MovesOffAPatrolAreCountedApart(bool late, int sleepers, int patrols, bool patrol, bool may)
+        => Assert.Equal(may, LureRule.MayPullAway(late, sleepers, patrols, patrol));
+
     [Fact]
     public void OneFoughtAloneCountsFromFartherByTheWayOut()
         => Assert.True(LureRule.ByTheWayOut(10.5f, true) > 14.7f && LureRule.ByTheWayOut(10.5f, false) == 10.5f);
