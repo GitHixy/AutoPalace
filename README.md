@@ -81,4 +81,4 @@ Needs the .NET 10 SDK and Dalamud's dev files in `%AppData%\XIVLauncher\addon\Ho
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE). EchoAI's trained model, shipped inside the releases, is not covered by it: all rights reserved, and GitHixy permits distributing it with the plugin.
+GPL-3.0. See [LICENSE](LICENSE). [EchoAI](https://github.com/GitHixy/EchoAI), the trained model shipped inside the releases, is GPL-3.0 too.
