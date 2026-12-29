@@ -16,6 +16,16 @@ public class DependencyTests
 public class CofferDetourTests
 {
     [Theory]
+    [InlineData(57, 51, 1, 8f, 1f, true)]
+    [InlineData(57, 51, 1, 12f, 1f, false)]
+    [InlineData(57, 51, 1, 8f, 0.9f, false)]  // some blow up
+    [InlineData(57, 51, 0, 8f, 1f, false)]    // no room for a stone
+    [InlineData(44, 51, 1, 8f, 1f, false)]
+    [InlineData(57, 0, 1, 8f, 1f, false)]
+    public void Late_silver_only_next_to_us_and_with_room_for_a_stone(int floor, int from, int free, float distance, float hp, bool worth)
+        => Assert.Equal(worth, SilverRule.WorthItLate(floor, from, free, distance, hp));
+
+    [Theory]
     [InlineData(false, true, false, true)]
     [InlineData(true, false, false, true)]
     [InlineData(false, true, true, false)]

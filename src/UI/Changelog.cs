@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.195", "Shared core update", [
+            new(NoteKind.Improved, "Shared core updated along with the other plugins. Nothing changes in this dungeon."),
+        ]),
         new("0.3.194", "Groups on the way out", [
             new(NoteKind.Fixed, "Two or more monsters asleep halfway to the open exit are now pulled out from range one by one, like those right next to it. The character could walk past them and wake both. For damage dealers and healers, and tanks where they fight one at a time. Reported by a player."),
         ]),

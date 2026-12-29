@@ -672,6 +672,8 @@ public class FightRulesTests
 
     [Theory]
     [InlineData(4.7f, null, false, false)]   // time to fight on, or to stun it
+    [InlineData(2.3f, null, false, false)]
+    [InlineData(1.9f, null, false, true)]    // a skill queued now would still go off
     [InlineData(0.7f, null, false, true)]
     [InlineData(null, 0.4f, false, true)]    // landed, the debuff not showing yet
     [InlineData(null, 1.5f, false, false)]   // it never came
@@ -683,11 +685,22 @@ public class FightRulesTests
 
     [Theory]
     [InlineData(0.7f, 0f, false, false)]
+    [InlineData(0.3f, 0f, false, true)]
     [InlineData(0f, 0f, false, true)]
     [InlineData(null, 0.1f, false, true)]
     [InlineData(null, 0.6f, true, true)]
     public void Out_of_an_area_first_while_the_cast_lasts(float? castLeft, float? sinceDue, bool debuffed, bool still)
         => Assert.Equal(still, PyreticRule.StandStill(castLeft, sinceDue, debuffed, leavingArea: true));
+
+    [Theory]
+    [InlineData(false, 43326u, 0f, true)]
+    [InlineData(false, 0u, 2.6f, true)]      // between two blows
+    [InlineData(false, 44293u, 1.4f, false)] // Bellows itself: behind it
+    [InlineData(false, 0u, 6f, false)]
+    [InlineData(false, 43322u, 1f, false)]
+    [InlineData(true, 43326u, 0f, false)]    // there already
+    public void Ranged_jobs_come_in_for_the_blows_before_Bellows(bool melee, uint casting, float sinceBlow, bool comes)
+        => Assert.Equal(comes, BlowsRule.ComeIn(melee, casting, sinceBlow));
 
     [Theory]
     [InlineData(0.4f, false, true, null)]
