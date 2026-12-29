@@ -77,7 +77,7 @@ In priority order, the first one that wants the tick takes it and returns:
    its far side (`WayPast`); then low HP or a bad debuff (`RecoveryRule`) → stand still, self-heal (healers, PLD), drink, wait (`HoldForRecovery`);
 4. traps, the Cairn's safety, Sprint;
 5. monsters asleep right by the open passage or on our way to it, pulled one at a time (`PassageGuards`); the **Accursed Hoard**, **coffers** (guarded ones, dropped ones);
-6. the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
+6. a stone that killed the whole floor: the rooms left, for their coffers (`SweepRooms`, `FloorSweep`); the **atlas lookout**: nothing in sight → walk to where monsters usually stand (`AtlasLookout`);
 7. **the Cairn**: open → walk to it (coffers a short walk off if the set has time to spare and no monster is around them, farther on 101-179 while no Steel is held for the boss, `Runner.CairnCoffers.cs`, `CofferDetour`) and stand on
    it; closed → find the next monster (`Runner.PackSeek.cs`), how many depends on the plan; a DPS takes them as they come (`ClearsAsItGoes`). How close it is to
    opening is read in `Runner.Passage.cs`;
