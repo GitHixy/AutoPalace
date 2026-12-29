@@ -373,6 +373,26 @@ public class FightRulesTests
         => Assert.Equal(another, LureRule.TryAnother(around, failed));
 
     [Theory]
+    [InlineData(true, true, 1, false, true)]
+    [InlineData(true, false, 1, true, true)]
+    [InlineData(true, true, 0, false, false)]
+    [InlineData(true, false, 3, false, false)]
+    [InlineData(false, true, 1, false, false)]   // the others split pairs by floor already
+    public void OneFoughtAloneIsNeverTakenWithAnother(bool tank, bool alone, int company, bool among, bool apart)
+        => Assert.Equal(apart, LureRule.NeverTogether(tank, alone, company, among));
+
+    [Fact]
+    public void OneFoughtAloneCountsFromFartherByTheWayOut()
+        => Assert.True(LureRule.ByTheWayOut(10.5f, true) > 14.7f && LureRule.ByTheWayOut(10.5f, false) == 10.5f);
+
+    [Theory]
+    [InlineData(true, 0, true)]
+    [InlineData(true, 1, false)]
+    [InlineData(false, 0, false)]
+    public void ADangerousOneOnTheWayOnlyInsteadOfAnother(bool closestDangerous, int company, bool may)
+        => Assert.Equal(may, LureRule.DangerousInstead(closestDangerous, company));
+
+    [Theory]
     [InlineData(1.3, false, false)]   // VBM mostly opens by then
     [InlineData(3, false, true)]
     [InlineData(3, true, false)]
