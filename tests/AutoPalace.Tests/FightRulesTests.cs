@@ -685,6 +685,21 @@ public class FightRulesTests
         => Assert.Equal(still, PyreticRule.StandStill(castLeft, sinceHeld, debuffed));
 
     [Theory]
+    [InlineData(0.9f, false, 0.1f, true)]
+    [InlineData(0.9f, true, 0.1f, false)]  // the stun first
+    [InlineData(0.9f, true, 2f, true)]     // it never went out
+    [InlineData(0.05f, false, 0.1f, false)] // dead before it lands
+    public void Behind_a_wall_when_nothing_else_stops_the_cast(float casterHp, bool stunReady, float castFor, bool hides)
+        => Assert.Equal(hides, PyreticRule.WorthHiding(casterHp, stunReady, castFor));
+
+    [Theory]
+    [InlineData(4.7f, 22.8f)]
+    [InlineData(2f, 6.6f)]
+    [InlineData(0.8f, 0f)]
+    public void The_wall_is_reached_before_the_last_moment_to_stop(float left, float walk)
+        => Assert.Equal(walk, PyreticRule.WalkBehindWall(left, 6f), 1);
+
+    [Theory]
     [InlineData(0.7f, 0f, false, false)]
     [InlineData(0.3f, 0f, false, true)]
     [InlineData(0f, 0f, false, true)]
