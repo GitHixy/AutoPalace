@@ -258,6 +258,13 @@ public class FightRulesTests
         => Assert.Equal(held, GuardRule.Holds(distance, 40f));
 
     [Theory]
+    [InlineData(2, false, true)]
+    [InlineData(1, true, true)]   // no way round it
+    [InlineData(1, false, false)] // walked past asleep
+    public void A_sleeper_on_the_way_out_is_pulled_when_the_walk_wakes_it(int group, bool wakes, bool pull)
+        => Assert.Equal(pull, GuardRule.Pull(group, wakes));
+
+    [Theory]
     [InlineData(2.7f, 14f, true)]  // in the doorway we'd walk through
     [InlineData(-8.4f, 16f, true)] // off to the side, but in reach
     [InlineData(14f, 15f, false)]
