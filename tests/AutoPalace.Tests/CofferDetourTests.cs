@@ -121,4 +121,15 @@ public class CofferDetourTests
     [InlineData(20f, false, false)]
     public void Before_the_way_out_is_in_sight_there_and_back_counts(float toCoffer, bool hurry, bool worth)
         => Assert.Equal(worth, CofferDetour.Worth(toCoffer, null, null, hurry));
+
+    [Theory]
+    [InlineData(2, 50, 70, 12, 0.9f, true)]
+    [InlineData(1, 50, 70, 12, 0.9f, true)]
+    [InlineData(3, 50, 70, 12, 0.9f, false)]
+    [InlineData(2, 71, 70, 12, 0.9f, false)]
+    [InlineData(1, 5, 0, 12, 0.9f, false)]   // a dungeon where it isn't done
+    [InlineData(2, 50, 70, 8, 0.9f, false)]
+    [InlineData(2, 50, 70, 12, 0.6f, false)]
+    public void Gold_with_guards_and_the_way_out_open(int guards, int floor, int upTo, double minutes, float hp, bool worth)
+        => Assert.Equal(worth, CofferDetour.GuardsWorth(guards, floor, upTo, System.TimeSpan.FromMinutes(minutes), hp));
 }

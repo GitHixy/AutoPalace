@@ -8,6 +8,10 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.189", "More gold coffers", [
+            new(NoteKind.Added, "Gold coffers with one or two monsters asleep next to them are no longer left behind once the exit is open: everyone but tanks pulls them away one by one first, with 10 minutes to spare and 70% HP."),
+            new(NoteKind.Fixed, "Ranged pulls: when the game refused the shot because something small was in the way, the same spot was tried again for up to 20 seconds. Now it steps closer."),
+        ]),
         new("0.3.188", "The dangerous ones first", [
             new(NoteKind.Changed, "Tanks: never four at once from floor 141. Packs of three go on as before."),
             new(NoteKind.Improved, "Who dies first: with several monsters on you, the one that hits hardest for the HP it has left. How hard each one hits comes from the fight recordings players share. Two asleep together: the harder one is pulled out first."),
