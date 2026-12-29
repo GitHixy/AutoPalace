@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.193", "Steadier on the way out", [
+            new(NoteKind.Fixed, "Going for a monster asleep on the way to the exit, it could pick it, drop it and pick it again several times a second. The one it chose now stays chosen."),
+            new(NoteKind.Fixed, "Running into the same wall again with the exit already open, it now walks to the exit by itself the second time, and one possible trap on the way no longer stops it."),
+            new(NoteKind.Improved, "Warriors, Dark Knights and Gunbreakers on the deep floors kill monsters under a Witching one at a time when there are three or more, so fewer are left when it wears off."),
+            new(NoteKind.Fixed, "Moving a fight off the path of a monster that walks about no longer stops working after a few times on the same floor."),
+            new(NoteKind.Fixed, "Hidden from one attack while another one is cast on us: it chose a way out but stood still. It now walks out of it."),
+            new(NoteKind.Fixed, "Tanks no longer walk up to a monster to interrupt it on floors where abilities are blocked: they go straight to cover."),
+        ]),
         new("0.3.192", "Hoards and coffers", [
             new(NoteKind.Fixed, "On its way to the Accursed Hoard it walked past sleeping monsters and only fought once attacked. They are now pulled out from range first, one at a time."),
             new(NoteKind.Fixed, "A revealed Accursed Hoard that went out of sight for a moment, during a fight or around a corner, was taken for dug up and left there. It is now gone back to."),
