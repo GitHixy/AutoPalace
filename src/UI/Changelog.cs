@@ -8,6 +8,11 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.197", "Run time and coffers by the exit", [
+            new(NoteKind.Added, "The overlay shows how long the title run has taken so far, next to the floor. Only the time inside counts, not the breaks between sessions."),
+            new(NoteKind.Fixed, "A coffer next to the way out could be left behind without a way to it being looked for, when another coffer had just been given up. Reported by a player."),
+            new(NoteKind.Improved, "Viper, Reaper and Samurai use their ranged attack while they wait for a monster to come, or keep away from one on purpose. They used to stand there doing nothing."),
+        ]),
         new("0.3.196", "Steel for deep bosses, corners and Pox", [
             new(NoteKind.Changed, "Damage dealers on floors 131-199 keep their last Steel for the next boss, unless HP is under 25%. Without it, almost every damage dealer's fight with the bosses of 150, 160 and 170 was lost."),
             new(NoteKind.Fixed, "In a fight, a monster close enough to hit but out of sight behind a corner is walked around to. The character could stand there taking hits without fighting back."),
