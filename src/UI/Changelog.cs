@@ -8,6 +8,12 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.192", "Hoards and coffers", [
+            new(NoteKind.Fixed, "On its way to the Accursed Hoard it walked past sleeping monsters and only fought once attacked. They are now pulled out from range first, one at a time."),
+            new(NoteKind.Fixed, "A revealed Accursed Hoard that went out of sight for a moment, during a fight or around a corner, was taken for dug up and left there. It is now gone back to."),
+            new(NoteKind.Improved, "Tanks too open the gold coffers with no monster next to them before the next pack, up to 30 yalms away."),
+            new(NoteKind.Fixed, "With the set running late, a gold coffer right next to us was chosen and then dropped a moment later, and not tried again. It is now opened, before the next fight."),
+        ]),
         new("0.3.191", "A clear shot", [
             new(NoteKind.Fixed, "Pulls from range with a corner or something small in the way: it stood there trying to shoot, sometimes twice from the same spot. The game is now asked whether the monster is in sight before stopping, and a refused shot is tried again from closer."),
             new(NoteKind.Fixed, "Two pulled instead of one: a patrol that walked in just as the first shot went at another monster became the new target, and both came. The one already being shot at is now kept."),

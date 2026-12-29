@@ -44,4 +44,17 @@ public class SetClockTests
         Assert.InRange(SetClock.PerFloor(Usual, 674).TotalMinutes, 5.0, 5.1);
         Assert.Equal(3.5, SetClock.PerFloor(Usual, 3000).TotalMinutes, 3);
     }
+
+    [Fact]
+    public void NotLateFromTheFirstSecondWhereTheUsualPaceFillsTheHour()
+    {
+        // Pilgrim's Traverse 81-90: 302 s a floor and 733 for the boss.
+        Assert.False(SetClock.Late(TimeSpan.FromSeconds(30), 0, 302, 733));
+        Assert.True(SetClock.Late(TimeSpan.FromSeconds(320), 0, 302, 733));
+        Assert.False(SetClock.Late(TimeSpan.FromSeconds(1500), 4, 302, 733));
+        Assert.True(SetClock.Late(TimeSpan.FromSeconds(1600), 4, 302, 733));
+        // With time to spare in the set, only what's left counts.
+        Assert.False(SetClock.Late(TimeSpan.FromSeconds(700), 0, 170, 300));
+        Assert.True(SetClock.Late(TimeSpan.FromSeconds(1800), 0, 170, 300));
+    }
 }

@@ -332,6 +332,22 @@ public class FightRulesTests
     public void TheInterruptIsntKeptFromTheBlastItIsFor(bool worthIt, bool keptForThis, bool keptForAnother, bool spend)
         => Assert.Equal(spend, InterruptRule.MaySpend(worthIt, keptForThis, keptForAnother));
 
+    [Fact]
+    public void WithADeadlyOneToComeNothingElseGetsTheInterrupt()
+    {
+        Assert.False(InterruptRule.MaySpend(worthIt: true, keptForThis: false, keptForAnother: true, orWeDie: true));
+        Assert.True(InterruptRule.MaySpend(worthIt: true, keptForThis: true, keptForAnother: true, orWeDie: true));
+        Assert.True(InterruptRule.BackInTime(readyIn: 8f, castLeft: 11.7f));
+        Assert.False(InterruptRule.BackInTime(readyIn: 24f, castLeft: 11.7f));
+    }
+
+    [Theory]
+    [InlineData("single-target ranged enrage with long cast; Can be interrupted or LoSed", true)]
+    [InlineData("huge pointblank AoE; can be interrupted or LoSed", false)]
+    [InlineData("single-target attack", false)]
+    public void AWallDoesNothingAgainstOneAimedAtUs(string note, bool through)
+        => Assert.Equal(through, new AutoPalace.Learning.BeastAbility { Note = note }.KillsThroughWalls);
+
     [Theory]
     [InlineData("out of combat only, can be LoSed, ends when pulled", true, true)]
     [InlineData("roomwide, can be LoSed", true, false)]

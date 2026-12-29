@@ -7,7 +7,8 @@ public class ClearedGoldTests
 {
     [Theory]
     [InlineData(false, false, false, 40, false, true)]
-    [InlineData(true, false, false, 10, true, false)]   // tanks fight where they stand, and VBM opens it
+    [InlineData(true, false, false, 25, true, true)]
+    [InlineData(true, false, false, 40, true, false)]   // tanks fight where they stand
     [InlineData(false, true, false, 10, true, false)]   // the way out open: the other rules
     [InlineData(false, false, true, 10, true, false)]
     [InlineData(false, false, false, 60, false, false)]
