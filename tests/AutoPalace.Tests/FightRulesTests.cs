@@ -257,6 +257,15 @@ public class FightRulesTests
         => Assert.Equal(held, GuardRule.Holds(distance, 40f));
 
     [Theory]
+    [InlineData(2.7f, 14f, true)]  // in the doorway we'd walk through
+    [InlineData(-8.4f, 16f, true)] // off to the side, but in reach
+    [InlineData(14f, 15f, false)]
+    [InlineData(0f, -12f, false)]  // behind us
+    [InlineData(0f, 45f, false)]   // well past the exit
+    public void Sleepers_across_the_straight_way_out_count_as_guards(float aside, float ahead, bool across)
+        => Assert.Equal(across, GuardRule.Across(default, new(0, 0, 30f), new(aside, 0, ahead), 11f));
+
+    [Theory]
     [InlineData("instant; inflicts frostbite (physical DoT potency 50, 12s); absorbs 95.5% of damage dealt", true)]
     [InlineData("instant conal AoE; absorbs 100% of damage dealt; inflicts frostbite (physical DoT potency 50, 12s)", true)]
     [InlineData("telegraphed pointblank AoE; inflicts frostbite (magic DoT potency 100, 21s)", false)]
