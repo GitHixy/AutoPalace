@@ -161,6 +161,15 @@ public class FightRulesTests
     }
 
     [Theory]
+    [InlineData(30f, null, true)] // the way out closed or unknown
+    [InlineData(30f, 80f, true)]
+    [InlineData(30f, 30f, true)] // it is in that room
+    [InlineData(30f, -80f, false)]
+    [InlineData(30f, 5f, false)] // right here, that room is farther
+    public void With_the_way_out_open_a_doorway_is_only_gone_through_toward_it(float middle, float? exit, bool on)
+        => Assert.Equal(on, DoorwayRule.TowardExit(default, new(middle, 0), exit is { } x ? new System.Numerics.Vector2(x, 0) : null));
+
+    [Theory]
     [InlineData(true, false, false, true, true)]
     [InlineData(false, false, false, true, false)] // the way out still closed: the form kills
     [InlineData(true, true, false, true, false)]
