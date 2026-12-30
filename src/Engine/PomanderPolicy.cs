@@ -31,7 +31,7 @@ public static class PomanderPolicy
         // No items: Serenity is the only way out (Maygi), since a whole floor without potions can kill.
         // If the game refuses it too, the refusal cap leaves it for the floor.
         if (c.ItemPenalty)
-            return cfg.PomanderSerenity && !c.InCombat && p.Floor > 30 && Fresh(Pomander.Serenity)
+            return cfg.PomanderSerenity && p.Floor > 30 && Fresh(Pomander.Serenity) && c.LiftItemPenalty(30)
                 ? (Pomander.Serenity, "No items on this floor") : null;
         // Rage does nothing with knockback disabled (Maygi).
         var rageWorks = !c.KnockbackPenalty;

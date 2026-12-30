@@ -132,6 +132,8 @@ public class PomanderPolicyTests
         var c = With(Ctx(45), (Pomander.Serenity, 1), (Pomander.Witching, 3));
         c.ItemPenalty = true;
         Assert.Equal(Pomander.Serenity, Pick(c));
+        c.Palace.PassageProgress = 11;
+        Assert.Null(Pick(c));
     }
 
     [Fact]
