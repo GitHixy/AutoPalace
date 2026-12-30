@@ -578,8 +578,19 @@ public class FightRulesTests
         Assert.False(StepOutRule.Due(0f, 1.4f, 0.5f, 1));
         Assert.False(StepOutRule.Due(0f, 2.5f, 0.5f, 2));
         Assert.True(StepOutRule.Due(0f, 1.4f, 0.5f, 1, unmarked: true));
-        Assert.Equal(120, BlowsRule.Fan(44293));
-        Assert.Null(BlowsRule.Fan(43326));
+        Assert.Equal(120, UnmarkedCones.Width(44293));
+        Assert.Null(UnmarkedCones.Width(43326));
+    }
+
+    [Fact]
+    public void The_way_out_of_a_sneeze_from_its_tip_leads_away_from_it()
+    {
+        var cone = DodgeSpot.Zone.Cone(Vector3.Zero, 0f, 7f, UnmarkedCones.Width(32473)!.Value, 0.5f);
+        Vector3 us = new(0, 0, 7.2f);
+        var spot = DodgeSpot.Among(us, [cone], [], 1f, _ => true);
+        Assert.NotNull(spot);
+        Assert.True(spot.Value.Z >= 7f);
+        Assert.True(Vector3.Distance(us, spot.Value) < 2f);
     }
 
     [Fact]
