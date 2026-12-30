@@ -161,34 +161,40 @@ public class FightRulesTests
     }
 
     [Fact]
-    public void An_explanation_stays_long_enough_to_be_read_and_isnt_repeated()
+    public void The_latest_decisions_come_newest_first_and_go_faint()
     {
         var t = new System.DateTime(2026, 12, 30, 12, 0, 0, System.DateTimeKind.Utc);
         var why = new Explanations();
-        Assert.Null(why.Latest(t));
         why.Say("rest", "HP 40%", t);
-        why.Say("rest", "HP 60%", t.AddSeconds(1));
-        why.Say("gaze", "Looking away", t.AddSeconds(2));
-        Assert.Equal("HP 60%", why.Latest(t.AddSeconds(3))?.Text);
-        Assert.Equal("Looking away", why.Latest(t.AddSeconds(6))?.Text);
-        why.Say("rest", "HP 50%", t.AddSeconds(30)); // said a moment ago
-        Assert.Equal("Looking away", why.Latest(t.AddSeconds(31))?.Text);
-        why.Say("rest", "HP 50%", t.AddSeconds(91));
-        Assert.Equal("HP 50%", why.Latest(t.AddSeconds(91))?.Text);
-        why.Say("hoard", "No room", t.AddSeconds(92));
-        why.Say("coffer", "Leaving it", t.AddSeconds(93)); // the newest of those that wait
-        Assert.Equal("HP 50%", why.Latest(t.AddSeconds(95))?.Text);
-        Assert.Equal("Leaving it", why.Latest(t.AddSeconds(97))?.Text);
+        why.Say("coffer", "Leaving it", t.AddSeconds(1));
+        why.Say("rest", "HP 60%", t.AddSeconds(1.5)); // still resting: it stays where it is
+        Assert.Equal(["Leaving it", "HP 60%"], why.Latest.Select(e => e.Text));
+        Assert.All(why.Latest, e => Assert.True(e.Live(t.AddSeconds(3))));
+        Assert.All(why.Latest, e => Assert.False(e.Live(t.AddSeconds(20))));
+        why.Say("rest", "HP 50%", t.AddSeconds(30)); // another rest takes the last one's place, on top
+        Assert.Equal(["HP 50%", "Leaving it"], why.Latest.Select(e => e.Text));
+        why.Say("rest", "HP 30%", t.AddSeconds(100));
+        Assert.Equal(["HP 30%", "HP 50%", "Leaving it"], why.Latest.Select(e => e.Text));
     }
 
     [Fact]
-    public void An_explanation_that_waited_too_long_is_dropped()
+    public void A_decision_that_goes_on_stays_lit()
     {
         var t = new System.DateTime(2026, 12, 30, 12, 0, 0, System.DateTimeKind.Utc);
         var why = new Explanations();
-        why.Say("a", "A", t);
-        why.Say("b", "B", t.AddSeconds(1));
-        Assert.Equal("A", why.Latest(t.AddSeconds(20))?.Text);
+        for (var i = 0; i <= 30; i++) why.Say("wait", "Waiting", t.AddSeconds(i));
+        Assert.True(Assert.Single(why.Latest).Live(t.AddSeconds(31)));
+        Assert.False(why.Latest[0].Live(t.AddSeconds(33)));
+    }
+
+    [Fact]
+    public void Only_so_many_decisions_are_kept()
+    {
+        var t = new System.DateTime(2026, 12, 30, 12, 0, 0, System.DateTimeKind.Utc);
+        var why = new Explanations();
+        for (var i = 0; i < 9; i++) why.Say($"{i}", $"{i}", t.AddSeconds(i));
+        Assert.Equal(Explanations.Kept, why.Latest.Count);
+        Assert.Equal("8", why.Latest[0].Text);
     }
 
     [Theory]
@@ -197,6 +203,21 @@ public class FightRulesTests
     [InlineData("unbreakable-word", "unbreakable-word", "")]
     public void A_text_breaks_over_two_lines_at_a_space(string text, string first, string second)
         => Assert.Equal((first, second), AutoPalace.Windows.TwoLines.Split(text, s => s.Length <= 8));
+
+    [Theory]
+    [InlineData(0f, 700f, 700f)] // never dragged
+    [InlineData(400f, 700f, 400f)]
+    [InlineData(400f, 300f, 300f)] // less to show than that
+    [InlineData(50f, 700f, 220f)]
+    [InlineData(50f, 150f, 150f)]
+    public void The_overlay_is_as_tall_as_dragged_and_never_taller_than_it_shows(float chosen, float content, float height)
+        => Assert.Equal(height, AutoPalace.Windows.OverlaySize.Height(chosen, content, 220f));
+
+    [Theory]
+    [InlineData(400f, 700f, 400f)]
+    [InlineData(697f, 700f, 0f)]
+    public void Dragged_back_to_the_whole_the_overlay_follows_what_it_shows(float height, float content, float kept)
+        => Assert.Equal(kept, AutoPalace.Windows.OverlaySize.Dragged(height, content));
 
     [Theory]
     [InlineData(30f, null, true)] // the way out closed or unknown
