@@ -8,6 +8,15 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.202", "Why it does that", [
+            new(NoteKind.Added, "The overlay lists the last five decisions and why: a coffer opened or left, a rest, a dodge, a defensive, a pomander used or kept. What still holds is lit, the rest goes faint. It can be turned off in Settings."),
+            new(NoteKind.Added, "The overlay's height can be dragged, and NOW, DANGER and EchoAI fold away with a click on their title. The list of decisions stays in sight."),
+            new(NoteKind.Improved, "After a revival nothing new is woken until the Weakness is over, unless you're late. About 4 in 10 fights begun right after getting up ended in another knock-out."),
+            new(NoteKind.Fixed, "Tanks: the interrupt goes before the defensives on a room-wide blast such as Quake. Their animations could take up the whole cast."),
+            new(NoteKind.Fixed, "A monster asleep in the only corridor to the exit could stop the walk for two minutes. The straight way is now taken when there is no way round."),
+            new(NoteKind.Fixed, "Standing still in a doorway with the exit open, the character walked on into the wrong room. It now heads for the exit."),
+            new(NoteKind.Fixed, "Ranged jobs kept trying to shoot a monster the game says is out of sight. They now walk round until it shows."),
+        ]),
         new("0.3.201", "Lethargy and stuns", [
             new(NoteKind.Fixed, "Attacks slowed by Lethargy: after leaving the area, the character was taken for stuck and walked back into it before it landed. It now waits outside."),
             new(NoteKind.Fixed, "Every kind of stun, sleep and petrification is recognised. An unknown one was taken for a wall in the way, and the tries to reach cover were wasted on it."),
