@@ -292,6 +292,17 @@ public class FightRulesTests
         => Assert.Equal(due, SlowCastRule.Due(total, left, wide));
 
     [Theory]
+    [InlineData(12f, 5f, true)]    // out of the circle, the monster's side in it
+    [InlineData(8f, 5f, false)]    // still in it: getting out is the dodge's
+    [InlineData(14f, 11f, false)]  // the spot to hit from is out of it as well
+    public void Outside_an_area_being_cast_isnt_stuck(float at, float nextToIt, bool standingOff)
+        => Assert.Equal(standingOff, SlowCastRule.StandingOff([new(Vector3.Zero, 10f, StayIn: false)], new(at, 0, 0), new(nextToIt, 0, 0)));
+
+    [Fact]
+    public void Nothing_being_cast_is_no_reason_to_stand_off()
+        => Assert.False(SlowCastRule.StandingOff([], new(12, 0, 0), new(5, 0, 0)));
+
+    [Theory]
     [InlineData("instant AoE sacrificial enrage; used 37 seconds after pull", 37)]
     [InlineData("instant sacrificial enrage; pointblank AoE after gap-closing to current target. Used after 55 seconds", 55)]
     [InlineData("huge pointblank AoE enrage used after 25s; inflicts knockback; can be interrupted", 25)]
