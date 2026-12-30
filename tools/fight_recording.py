@@ -85,7 +85,7 @@ def read(data):
         elif kind == "hp":
             fields = (fixed("B")[0] / 255,)
         elif kind == "status_on":
-            fields = (number(), number() / 10)  # on a monster (format 4 on) only what holds it back: stuns, sleep, binds, slows
+            fields = (number(), number() / 10)  # on a monster (format 4 on) only what holds it back: stuns, sleep, binds, slows; from 31/12/2026 Evasion Up too
         elif kind == "status_off":
             fields = (number(),)
         elif kind == "hit":
