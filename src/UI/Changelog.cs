@@ -8,6 +8,9 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.200", "NPCs outside the view", [
+            new(NoteKind.Fixed, "The entrance, the appraiser, the shops and the innkeeper are talked to even when the camera faces another way. The game refused, and the character stood there trying again and again."),
+        ]),
         new("0.3.199", "Safer walks and Hyper-Potions", [
             new(NoteKind.Fixed, "On the way to a hiding place, the character waits for another attack that is about to land across it, instead of running through it."),
             new(NoteKind.Fixed, "With nothing left to fight and the Cairn of Passage still closed, the character walks to another room. It now stops as soon as a monster is in sight there, and pulls from a distance. It used to walk right up to the group and wake them all."),

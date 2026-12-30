@@ -427,7 +427,8 @@ public class DodgeSpotTests
     [InlineData(4.0, 4f, false, true)]
     [InlineData(5.2, 2.2f, false, true)] // walked back into at 5.9 s
     [InlineData(11.4, 4f, false, false)]
-    [InlineData(1.0, null, false, false)]
+    [InlineData(0.0, null, false, true)] // not there yet: it appeared a moment later, on the way back
+    [InlineData(2.5, null, false, false)]
     [InlineData(1.0, 12f, false, false)]
     [InlineData(1.0, 4f, true, false)]
     public void WeStayAwayFromATwisterUntilItsGone(double past, float? nearest, bool nextComing, bool stays)
