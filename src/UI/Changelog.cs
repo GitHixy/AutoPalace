@@ -8,6 +8,14 @@ public static partial class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("0.3.199", "Safer walks and Hyper-Potions", [
+            new(NoteKind.Fixed, "On the way to a hiding place, the character waits for another attack that is about to land across it, instead of running through it."),
+            new(NoteKind.Fixed, "With nothing left to fight and the Cairn of Passage still closed, the character walks to another room. It now stops as soon as a monster is in sight there, and pulls from a distance. It used to walk right up to the group and wake them all."),
+            new(NoteKind.Added, "Hyper-Potions you bring are drunk under 30% HP in a fight too, like Super-Potions and Max-Potions. The one that heals you most goes first. Suggested by players."),
+            new(NoteKind.Improved, "With the Cairn of Passage open, a lone sleeping monster that can't be passed without waking it is pulled from range first, instead of being walked into. Tanks taking packs still walk in. Reported by a player."),
+            new(NoteKind.Fixed, "Holding three pomanders of Rage, one is used when three monsters are near. The small ones an Alteration makes (Pygmaioi) no longer count: they die in a hit. Reported by a player."),
+            new(NoteKind.Improved, "Going back and forth against the same wall with nothing to fight in reach, the character goes to another room after 20 seconds, instead of trying the same spot again."),
+        ]),
         new("0.3.198", "Manticore and walls", [
             new(NoteKind.Improved, "In manticore form (Pomander of Rage), the character goes somewhere else the second time it runs into the same wall, not the third, so less of the transformation is lost. Reported by a player."),
         ]),

@@ -564,6 +564,13 @@ public class FightRulesTests
     public void ATankStepsOutWhereAreasKill(bool tank, bool fighting, int floor, int from, bool ours)
         => Assert.Equal(ours, StepOutRule.Ours(tank, fighting, floor, from));
 
+    [Theory]
+    [InlineData(1f, 2f, 6f, true)]
+    [InlineData(1f, 2f, 4f, true)]
+    [InlineData(2.5f, 2f, 5f, false)] // no time left for the walk after it
+    public void AnAreaAcrossTheWayToCoverLandsFirst(float area, float walk, float blast, bool waits)
+        => Assert.Equal(waits, StepOutRule.LetItLand(area, walk, blast));
+
     [Fact]
     public void Between_two_areas_the_walk_out_doesnt_wait_for_us_to_stand_still()
     {
