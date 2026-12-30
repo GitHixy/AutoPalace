@@ -120,6 +120,19 @@ public class SaveSlotTests
         => Assert.Equal(earned, SetEnd.EarnedByEnding(floor, goal, last));
 
     [Fact]
+    public void AnEmptyArenaIsWaitedLongerOn99()
+        => Assert.True(SetEnd.EmptyArena(99) > SetEnd.EmptyArena(90));
+
+    [Theory]
+    [InlineData(90, false, true, true)]   // it only appears once the boss is down
+    [InlineData(99, false, true, false)]  // there from the start: the fight is still to come
+    [InlineData(99, false, false, false)]
+    [InlineData(99, true, true, false)]   // out of combat after a Raising
+    [InlineData(99, true, false, true)]
+    public void TheExitInSightMeansTheBossIsDown(int floor, bool engaged, bool alive, bool down)
+        => Assert.Equal(down, SetEnd.ExitMeansDown(floor, engaged, alive));
+
+    [Fact]
     public void ALoadingFloorIsNotLeftInAHurry() => Assert.True(SetEnd.LeaveAfter(true) > 30 && SetEnd.LeaveAfter(false) < 10);
 
     [Fact]
