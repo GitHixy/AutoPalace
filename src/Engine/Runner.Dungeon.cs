@@ -59,6 +59,8 @@ public sealed unsafe partial class Runner
     // The Palace has no stones.
     private partial (int Slot, string Why)? DecideStone(StoneMoment m) => null;
 
+    private partial string? StoneKept(StoneMoment m) => null;
+
     private partial void ResetDungeonFloor()
     {
         hornetSince.Clear();

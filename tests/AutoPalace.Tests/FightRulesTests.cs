@@ -160,6 +160,44 @@ public class FightRulesTests
         Assert.Equal(16, door.Onward(new(-388, 420)));
     }
 
+    [Fact]
+    public void An_explanation_stays_long_enough_to_be_read_and_isnt_repeated()
+    {
+        var t = new System.DateTime(2026, 12, 30, 12, 0, 0, System.DateTimeKind.Utc);
+        var why = new Explanations();
+        Assert.Null(why.Latest(t));
+        why.Say("rest", "HP 40%", t);
+        why.Say("rest", "HP 60%", t.AddSeconds(1));
+        why.Say("gaze", "Looking away", t.AddSeconds(2));
+        Assert.Equal("HP 60%", why.Latest(t.AddSeconds(3))?.Text);
+        Assert.Equal("Looking away", why.Latest(t.AddSeconds(6))?.Text);
+        why.Say("rest", "HP 50%", t.AddSeconds(30)); // said a moment ago
+        Assert.Equal("Looking away", why.Latest(t.AddSeconds(31))?.Text);
+        why.Say("rest", "HP 50%", t.AddSeconds(91));
+        Assert.Equal("HP 50%", why.Latest(t.AddSeconds(91))?.Text);
+        why.Say("hoard", "No room", t.AddSeconds(92));
+        why.Say("coffer", "Leaving it", t.AddSeconds(93)); // the newest of those that wait
+        Assert.Equal("HP 50%", why.Latest(t.AddSeconds(95))?.Text);
+        Assert.Equal("Leaving it", why.Latest(t.AddSeconds(97))?.Text);
+    }
+
+    [Fact]
+    public void An_explanation_that_waited_too_long_is_dropped()
+    {
+        var t = new System.DateTime(2026, 12, 30, 12, 0, 0, System.DateTimeKind.Utc);
+        var why = new Explanations();
+        why.Say("a", "A", t);
+        why.Say("b", "B", t.AddSeconds(1));
+        Assert.Equal("A", why.Latest(t.AddSeconds(20))?.Text);
+    }
+
+    [Theory]
+    [InlineData("short", "short", "")]
+    [InlineData("one two three", "one two", "three")]
+    [InlineData("unbreakable-word", "unbreakable-word", "")]
+    public void A_text_breaks_over_two_lines_at_a_space(string text, string first, string second)
+        => Assert.Equal((first, second), AutoPalace.Windows.TwoLines.Split(text, s => s.Length <= 8));
+
     [Theory]
     [InlineData(30f, null, true)] // the way out closed or unknown
     [InlineData(30f, 80f, true)]
