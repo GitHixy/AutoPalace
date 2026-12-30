@@ -67,7 +67,7 @@ public sealed class PalaceProfile : IDungeonProfile
     public string PotionMenuEntry => "Gelmorran Potsherd Exchange";
     public (int WarnBelow, int Required, int BuyUpTo) PotionDefaults => (20, 5, 60);
 
-    public IReadOnlyList<(uint Id, string Name)> EmergencyPotions { get; } = [(23167, "Super-Potion"), (13637, "Max-Potion")];
+    public IReadOnlyList<(uint Id, string Name)> EmergencyPotions { get; } = [(38956, "Hyper-Potion"), (23167, "Super-Potion"), (13637, "Max-Potion")];
 
     // Anzu: a stun, a bleed and more damage taken on top of heavy plain attacks. The only monster that killed tanks on 171-179.
     public uint[] FoughtAlone { get; } = [5459];
