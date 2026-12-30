@@ -683,6 +683,9 @@ public class FightRulesTests
     public void Between_two_areas_the_walk_out_doesnt_wait_for_us_to_stand_still()
     {
         Assert.False(StepOutRule.GotAway(0.7f));
+        Assert.True(StepOutRule.Due(0.5f, 3f, 0.5f, 1, kills: true));
+        Assert.False(StepOutRule.Due(0.3f, 3f, 0.5f, 1, kills: true));
+        Assert.False(StepOutRule.Due(0.7f, 3f, 0.5f, 1));
         Assert.True(StepOutRule.GotAway(1.8f));
         Assert.True(StepOutRule.Due(0f, 1.4f, 0.5f, 2));
         Assert.False(StepOutRule.Due(0f, 1.4f, 0.5f, 1));
