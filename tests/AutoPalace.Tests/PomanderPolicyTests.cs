@@ -566,6 +566,7 @@ public class PomanderPolicyTests
     {
         (int, int) floors = (21, 98);
         Assert.True(AlterRule.Worth(35, 3, floors, false, new HashSet<Pomander>()));
+        Assert.True(AlterRule.HitFrom(melee: true) < 3f); // it never wakes: we have to be in reach of it
         Assert.False(AlterRule.Worth(35, 3, floors, true, new HashSet<Pomander>()));
         foreach (var other in new[] { Pomander.Flight, Pomander.Devotion, Pomander.Alteration })
             Assert.False(AlterRule.Worth(35, 3, floors, false, new HashSet<Pomander> { other }));
