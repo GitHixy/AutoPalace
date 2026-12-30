@@ -20,6 +20,12 @@ public class DirectWalkTests
     [Fact]
     public void Far_away_needs_a_route() => Assert.False(Works(Here + new Vector3(16, 0, 0)));
 
+    [Theory]
+    [InlineData(22, true)]
+    [InlineData(31, false)]
+    public void Out_of_an_attack_it_goes_straight_farther(float yalms, bool straight)
+        => Assert.Equal(straight, DirectWalk.Works(Here, Here + new Vector3(yalms, 0, 0), (_, _) => true, s => s, hurry: true));
+
     [Fact]
     public void A_hole_on_the_way_needs_a_route()
         => Assert.False(Works(Here + new Vector3(6, 0, 0), ground: s => s.X - Here.X is > 2.5f and < 3.5f ? null : s));
