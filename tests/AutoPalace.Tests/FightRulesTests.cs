@@ -160,6 +160,35 @@ public class FightRulesTests
         Assert.Equal(16, door.Onward(new(-388, 420)));
     }
 
+    [Theory]
+    [InlineData(true, false, false, false, false, true)]
+    [InlineData(false, false, false, false, false, false)]
+    [InlineData(true, true, false, false, false, false)] // the boss
+    [InlineData(true, false, true, false, false, false)] // the exit is free
+    [InlineData(true, false, true, true, false, true)] // the one that killed us is back on the way there
+    [InlineData(true, false, false, false, true, false)] // late
+    public void Weakness_is_waited_out_before_the_next_fight(bool weak, bool boss, bool open, bool guarded, bool late, bool wait)
+        => Assert.Equal(wait, RecoveryRule.WaitOutWeakness(weak, boss, open, guarded, late));
+
+    [Fact]
+    public void What_the_game_calls_hidden_stays_hidden_from_there()
+    {
+        var t = new System.DateTime(2026, 12, 30, 12, 0, 0, System.DateTimeKind.Utc);
+        var rule = new HiddenRule();
+        Assert.False(rule.From(7, default, t));
+        rule.Told(7, default, t);
+        Assert.True(rule.From(7, new(1, 1), t.AddSeconds(5)));
+        Assert.False(rule.From(8, default, t.AddSeconds(5)));
+        Assert.False(rule.From(7, new(4, 0), t.AddSeconds(5)));
+        Assert.False(rule.From(7, default, t.AddSeconds(16)));
+    }
+
+    [Theory]
+    [InlineData(0f, 4.6f, true)]
+    [InlineData(0.1f, 3f, true)]
+    [InlineData(0f, 2.3f, false)] // the defensives' turn
+    public void The_interrupt_has_the_first_half_of_the_cast(float gap, float left, bool first) => Assert.Equal(first, InterruptRule.WorthAStep(gap, left, 6f));
+
     [Fact]
     public void The_latest_decisions_come_newest_first_and_go_faint()
     {
