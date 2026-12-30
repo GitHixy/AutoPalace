@@ -577,6 +577,9 @@ public class FightRulesTests
         Assert.True(StepOutRule.Due(0f, 1.4f, 0.5f, 2));
         Assert.False(StepOutRule.Due(0f, 1.4f, 0.5f, 1));
         Assert.False(StepOutRule.Due(0f, 2.5f, 0.5f, 2));
+        Assert.True(StepOutRule.Due(0f, 1.4f, 0.5f, 1, unmarked: true));
+        Assert.Equal(120, BlowsRule.Fan(44293));
+        Assert.Null(BlowsRule.Fan(43326));
     }
 
     [Fact]
